@@ -652,16 +652,40 @@
   document.getElementById("modalReq").textContent = req;
   document.getElementById("modalReqRow").style.display = req ? "block" : "none";
 
-  try {
-    localStorage.setItem("selectedJob", JSON.stringify({
-      title: title,
-      org: org,
-      deadline: dl,
-      req: req,
-      details: req,
-      applyUrl: externalUrl
-    }));
-  } catch (e) {}
+try {
+        var specs = (/cdg|صندوق الإيداع والتدبير/i.test(String(title || "") + " " + String(org || ""))) ? [
+          {
+            name: "رئيس مشروع مركز التحليل",
+            count: "01 منصب",
+            pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/f0c4818a-b0b6-4f52-9d6c-f2bcaeb0e48e/0"
+          },
+          {
+            name: "مهندس في تطوير البرمجيات والذكاء الاصطناعي",
+            count: "01 منصب - قبل 10 دجنبر 2026",
+            pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/b01421f9-af17-4620-a6c9-a8d725600478/0"
+          },
+          {
+            name: "مكلف بإدارة المشاريع التقنية – التطوير والذكاء الاصطناعي",
+            count: "01 منصب - قبل 10 دجنبر 2026",
+            pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/cfce9d15-2e4e-4932-b249-2fa4213ab2e3"
+          },
+          {
+            name: "مكلف بقيادة وتتبع مهام التفويض في التسيير",
+            count: "01 منصب - قبل 10 دجنبر 2026",
+            pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/0408c54b-8315-40d1-9bb2-058785cd9c67"
+          }
+        ] : [];
+
+        localStorage.setItem("selectedJob", JSON.stringify({
+          title: title,
+          org: org,
+          deadline: dl,
+          req: req,
+          details: req,
+          applyUrl: externalUrl,
+          specialties: specs
+        }));
+      } catch (e) {}
 
   document.getElementById("modalApplyLink").href = "job-details.html";
   var uniEl = document.getElementById("modaluniLink");
