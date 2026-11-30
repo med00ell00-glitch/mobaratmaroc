@@ -118,35 +118,59 @@
         </div>
     </footer>
 
-    <script>
-    const savedJob = localStorage.getItem('selectedJob');
-    if (savedJob) {
-        try {
-            const job = JSON.parse(savedJob);
-            if (job.title) document.getElementById('jobTitle').textContent = job.title;
-            if (job.org) document.getElementById('jobOrg').textContent = job.org;
-            if (job.deadline) document.getElementById('jobDeadline').textContent = job.deadline;
-            if (job.req) document.getElementById('jobReq').textContent = job.req;
-            if (job.pdfUrl) {
-  const safeUrl = String(job.pdfUrl).trim();
-  if (/^https?:\/\//i.test(safeUrl) || safeUrl.startsWith('/')) {
-    const pdfLink = document.createElement('a');
-    pdfLink.href = safeUrl;
-    pdfLink.target = '_blank';
-    pdfLink.rel = 'noopener noreferrer';
-    pdfLink.textContent = job.pdfLabel || 'تحميل ملف PDF';
-    pdfLink.style.display = 'inline-block';
-    pdfLink.style.marginTop = '14px';
-    pdfLink.style.padding = '10px 18px';
-    pdfLink.style.backgroundColor = '#1e3d59';
-    pdfLink.style.color = '#ffffff';
-    pdfLink.style.borderRadius = '6px';
-    pdfLink.style.textDecoration = 'none';
-    document.querySelector('.container')?.appendChild(pdfLink);
+<script>
+  const savedJob = localStorage.getItem('selectedJob');
+  if (savedJob) {
+    try {
+      const job = JSON.parse(savedJob);
+
+      if (job.title && document.getElementById('jobTitle')) {
+        document.getElementById('jobTitle').textContent = job.title;
+      }
+
+      if (job.org && document.getElementById('jobOrg')) {
+        document.getElementById('jobOrg').textContent = job.org;
+      }
+
+      if (job.deadline && document.getElementById('jobDeadline')) {
+        document.getElementById('jobDeadline').textContent = job.deadline;
+      }
+
+      const fullDetails = job.req || job.details;
+      if (fullDetails && document.getElementById('jobReq')) {
+        document.getElementById('jobReq').textContent = fullDetails;
+      }
+
+      if (job.applyUrl) {
+        const safeApplyUrl = String(job.applyUrl).trim();
+        if (/^https?:\/\//i.test(safeApplyUrl)) {
+          const applyLink = document.querySelector('.apply-box a[target="_blank"]');
+          if (applyLink) {
+            applyLink.href = safeApplyUrl;
+          }
+        }
+      }
+
+      if (job.pdfUrl) {
+        const safeUrl = String(job.pdfUrl).trim();
+        if (/^https?:\/\//i.test(safeUrl) || safeUrl.startsWith('/')) {
+          const pdfLink = document.createElement('a');
+          pdfLink.href = safeUrl;
+          pdfLink.target = '_blank';
+          pdfLink.rel = 'noopener noreferrer';
+          pdfLink.textContent = job.pdfLabel || 'تحميل ملف PDF';
+          pdfLink.style.display = 'inline-block';
+          pdfLink.style.marginTop = '14px';
+          pdfLink.style.padding = '10px 18px';
+          pdfLink.style.backgroundColor = '#1e3d59';
+          pdfLink.style.color = '#ffffff';
+          pdfLink.style.borderRadius = '6px';
+          pdfLink.style.textDecoration = 'none';
+          document.querySelector('.container')?.appendChild(pdfLink);
+        }
+      }
+    } catch (e) {}
   }
-}
-        } catch (e) {}
-    }
-    </script>
+</script>
 </body>
 </html>
