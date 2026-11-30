@@ -637,20 +637,36 @@
         renderJobs();
     }
 
-    function openModalFromBtn(b) {
-        document.getElementById("modalTitle").textContent = b.getAttribute("data-title") || "";
-        var org = b.getAttribute("data-org") || "";
-        var dl = b.getAttribute("data-deadline") || "";
-        var req = b.getAttribute("data-req") || "";
-        document.getElementById("modalOrg").textContent = org;
-        document.getElementById("modalOrgRow").style.display = org ? "block" : "none";
-        document.getElementById("modalDeadline").textContent = dl;
-        document.getElementById("modalDeadlineRow").style.display = dl ? "block" : "none";
-        document.getElementById("modalReq").textContent = req;
-        document.getElementById("modalReqRow").style.display = req ? "block" : "none";
-        document.getElementById("modalApplyLink").href = b.getAttribute("data-url") || DEFAULT_URL;
-        document.getElementById("modalUniLink").style.display = org.indexOf("سيدي محمد بن عبد الله") !== -1 ? "inline-block" : "none";
-        document.getElementById("jobModal").style.display = "flex";
+   function openModalFromBtn(b) {
+  var title = b.getAttribute("data-title") || "";
+  var org = b.getAttribute("data-org") || "";
+  var dl = b.getAttribute("data-deadline") || "";
+  var req = b.getAttribute("data-req") || "";
+  var externalUrl = b.getAttribute("data-url") || DEFAULT_URL;
+
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalOrg").textContent = org;
+  document.getElementById("modalOrgRow").style.display = org ? "block" : "none";
+  document.getElementById("modalDeadline").textContent = dl;
+  document.getElementById("modalDeadlineRow").style.display = dl ? "block" : "none";
+  document.getElementById("modalReq").textContent = req;
+  document.getElementById("modalReqRow").style.display = req ? "block" : "none";
+
+  try {
+    localStorage.setItem("selectedJob", JSON.stringify({
+      title: title,
+      org: org,
+      deadline: dl,
+      req: req,
+      details: req,
+      applyUrl: externalUrl
+    }));
+  } catch (e) {}
+
+  document.getElementById("modalApplyLink").href = "job-details.html";
+  document.getElementById("modaluniLink").style.display = org.indexOf("سيدي محمد بن عبد الله") !== -1 ? "inline-block" : "none";
+  document.getElementById("jobModal").style.display = "flex";
+
     }
 
     function closeModal() {
