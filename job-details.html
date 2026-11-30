@@ -141,6 +141,63 @@
         document.getElementById('jobReq').textContent = fullDetails;
       }
 
+      if (Array.isArray(job.specialties) && job.specialties.length > 0) {
+        const container = document.querySelector('.container') || document.body;
+        const specBox = document.createElement('div');
+        specBox.style.marginTop = '18px';
+        specBox.style.padding = '14px';
+        specBox.style.borderRadius = '8px';
+        specBox.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+
+        const heading = document.createElement('h3');
+        heading.textContent = 'التخصصات المطلوبة وملفات الإعلان (PDF):';
+        heading.style.marginBottom = '12px';
+        specBox.appendChild(heading);
+
+        job.specialties.forEach((item) => {
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.justifyContent = 'space-between';
+          row.style.alignItems = 'center';
+          row.style.flexWrap = 'wrap';
+          row.style.gap = '10px';
+          row.style.padding = '10px 0';
+          row.style.borderBottom = '1px solid rgba(255, 255, 255, 0.1)';
+
+          const info = document.createElement('span');
+          const countText = item.count ? ` (${item.count})` : '';
+          info.textContent = `${item.name}${countText}`;
+          row.appendChild(info);
+
+          if (item.pdfUrl) {
+            const safePdf = String(item.pdfUrl).trim();
+            if (/^https?:\/\//i.test(safePdf) || safePdf.startsWith('/')) {
+              const btn = document.createElement('a');
+              btn.href = safePdf;
+              btn.target = '_blank';
+              btn.rel = 'noopener noreferrer';
+              btn.textContent = 'تحميل PDF';
+              btn.style.padding = '6px 14px';
+              btn.style.backgroundColor = '#c0392b';
+              btn.style.color = '#ffffff';
+              btn.style.borderRadius = '6px';
+              btn.style.textDecoration = 'none';
+              btn.style.fontSize = '14px';
+              row.appendChild(btn);
+            }
+          }
+
+          specBox.appendChild(row);
+        });
+
+        const applyBox = document.querySelector('.apply-box');
+        if (applyBox && applyBox.parentNode) {
+          applyBox.parentNode.insertBefore(specBox, applyBox);
+        } else {
+          container.appendChild(specBox);
+        }
+      }
+
       if (job.applyUrl) {
         const safeApplyUrl = String(job.applyUrl).trim();
         if (/^https?:\/\//i.test(safeApplyUrl)) {
