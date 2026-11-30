@@ -664,7 +664,8 @@
   } catch (e) {}
 
   document.getElementById("modalApplyLink").href = "job-details.html";
-  document.getElementById("modaluniLink").style.display = org.indexOf("سيدي محمد بن عبد الله") !== -1 ? "inline-block" : "none";
+  var uniEl = document.getElementById("modaluniLink");
+if (uniEl) { uniEl.style.display = org.indexOf("سيدي محمد بن عبد الله") !== -1 ? "inline-block" : "none"; }
   document.getElementById("jobModal").style.display = "flex";
 
     }
