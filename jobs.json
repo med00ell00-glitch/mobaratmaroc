@@ -1,5 +1,34 @@
 [
   {
+  "title": "صندوق الإيداع والتدبير: الترشيح لتوظيف 4 مناصب في عدة تخصصات",
+  "org": "صندوق الإيداع والتدبير (CDG)",
+  "deadline": "قبل 7 و 10 دجنبر 2026",
+  "req": "الترشيح مفتوح لتوظيف 4 مناصب موزعة على التخصصات المبينة أسفله حسب الشروط المحددة في كل إعلان.",
+  "applyUrl": "https://alwadifa-maroc.com/offre/show/id/23915",
+  "specialties": [
+    {
+      "name": "رئيس مشروع مركز التحليل",
+      "count": "01 منصب",
+      "pdfUrl": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/f0c4818a-b0b6-4f52-9d6c-f2bcaeb0e48e/0"
+    },
+    {
+      "name": "مهندس في تطوير البرمجيات والذكاء الاصطناعي",
+      "count": "01 منصب - قبل 10 دجنبر 2026",
+      "pdfUrl": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/b01421f9-af17-4620-a6c9-a8d725600478/0"
+    },
+    {
+      "name": "مكلف بإدارة المشاريع التقنية – التطوير والذكاء الاصطناعي",
+      "count": "01 منصب - قبل 10 دجنبر 2026",
+      "pdfUrl": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/cfce9d15-2e4e-4932-b249-2fa4213ab2e3"
+    },
+    {
+      "name": "مكلف بقيادة وتتبع مهام التفويض في التسيير",
+      "count": "01 منصب - قبل 10 دجنبر 2026",
+      "pdfUrl": "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/0408c54b-8315-40d1-9bb2-058785cd9c67"
+    }
+  ]
+}
+  {
     "title": "مباراة توظيف 100 متصرف من الدرجة الثانية في عدة تخصصات",
     "category": "عمومية",
     "status": "مفتوح للترشيح",
