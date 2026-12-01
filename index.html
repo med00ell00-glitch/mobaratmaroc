@@ -675,8 +675,24 @@ try {
             pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/0408c54b-8315-40d1-9bb2-058785cd9c67"
           }
         ] : [];
-if ((!Array.isArray(specs) || specs.length === 0) && typeof job !== "undefined" && Array.isArray(job.specialties)) {
-  specs = job.specialties;
+if ((!Array.isArray(specs) || specs.length === 0) && /dgapr|المندوبية العامة لإدارة السجون/i.test(String(title || "") + " " + String(org || ""))) {
+  specs = [
+    {
+      name: "ملف PDF - PQD (1)",
+      count: "06 دجنبر 2026",
+      pdfUrl: "https://www.dgapr.gov.ma/concour/pdf/20261201165121_32.pdf"
+    },
+    {
+      name: "ملف PDF - PQD (2)",
+      count: "06 دجنبر 2026",
+      pdfUrl: "https://www.dgapr.gov.ma/concour/pdf/20261201161617_40.pdf"
+    },
+    {
+      name: "ملف PDF - PQD (3)",
+      count: "06 دجنبر 2026",
+      pdfUrl: "https://www.dgapr.gov.ma/concour/pdf/20261201162304_23.pdf"
+    }
+  ];
 }
         localStorage.setItem("selectedJob", JSON.stringify({
           title: title,
