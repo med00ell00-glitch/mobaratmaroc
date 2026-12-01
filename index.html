@@ -675,7 +675,9 @@ try {
             pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/0408c54b-8315-40d1-9bb2-058785cd9c67"
           }
         ] : [];
-
+if ((!Array.isArray(specs) || specs.length === 0) && typeof job !== "undefined" && Array.isArray(job.specialties)) {
+  specs = job.specialties;
+}
         localStorage.setItem("selectedJob", JSON.stringify({
           title: title,
           org: org,
