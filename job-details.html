@@ -204,6 +204,19 @@
           const applyLink = document.querySelector('.apply-box a[target="_blank"]');
           if (applyLink) {
             applyLink.href = safeApplyUrl;
+              const isAppeal =
+              String(job.id || "").includes("reclamation") ||
+              String(job.type || "").includes("الطعون") ||
+              String(job.title || "").includes("الطعون");
+
+            if (isAppeal) {
+              const boxTitle = document.querySelector(".apply-box p strong");
+              if (boxTitle) {
+                boxTitle.textContent = "رابط تقديم الطعن الرسمي:";
+              }
+              applyLink.innerHTML =
+                '<i class="fa-solid fa-arrow-up-right-from-square"></i> تقديم الطعن الآن (اضغط هنا)';
+            }
           }
         }
       }
