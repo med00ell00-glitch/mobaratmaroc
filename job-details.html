@@ -207,7 +207,55 @@
           }
         }
       }
+const appealLinks = [];
+      if (job.apply_url) {
+        appealLinks.push({
+          url: String(job.apply_url).trim(),
+          label: "تقديم الطعن عبر بوابة الأكاديمية (areforcre.ma)",
+          bg: "#198754"
+        });
+      }
+      if (job.form_url) {
+        appealLinks.push({
+          url: String(job.form_url).trim(),
+          label: "تقديم الطعن عبر الاستمارة الإلكترونية (Google Form)",
+          bg: "#0d6efd"
+        });
+      }
 
+      if (appealLinks.length > 0) {
+        const appealBox = document.createElement("div");
+        appealBox.style.marginTop = "14px";
+        appealBox.style.display = "flex";
+        appealBox.style.flexWrap = "wrap";
+        appealBox.style.gap = "10px";
+
+        appealLinks.forEach((item) => {
+          if (/^https?:\/\//i.test(item.url)) {
+            const btn = document.createElement("a");
+            btn.href = item.url;
+            btn.target = "_blank";
+            btn.rel = "noopener noreferrer";
+            btn.textContent = item.label;
+            btn.style.display = "inline-block";
+            btn.style.padding = "10px 16px";
+            btn.style.backgroundColor = item.bg;
+            btn.style.color = "#ffffff";
+            btn.style.borderRadius = "6px";
+            btn.style.textDecoration = "none";
+            btn.style.fontSize = "14px";
+            appealBox.appendChild(btn);
+          }
+        });
+
+        const targetContainer =
+          document.querySelector(".apply-box") ||
+          document.querySelector(".container") ||
+          document.body;
+        if (targetContainer && appealBox.childNodes.length > 0) {
+          targetContainer.appendChild(appealBox);
+        }
+      }
       if (job.pdfUrl) {
         const safeUrl = String(job.pdfUrl).trim();
         if (/^https?:\/\//i.test(safeUrl) || safeUrl.startsWith('/')) {
