@@ -140,7 +140,24 @@
       if (fullDetails && document.getElementById('jobReq')) {
         document.getElementById('jobReq').textContent = fullDetails;
       }
+if (job.description) {
+        const reqEl = document.getElementById('jobReq');
+        if (reqEl) {
+          reqEl.textContent = String(job.description).trim();
+        }
+      }
 
+      if (Array.isArray(job.requirements) && job.requirements.length > 0) {
+        const stepsList = document.querySelector('.card ul');
+        if (stepsList) {
+          stepsList.innerHTML = '';
+          job.requirements.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = String(item).trim();
+            stepsList.appendChild(li);
+          });
+        }
+      }
       if (Array.isArray(job.specialties) && job.specialties.length > 0) {
         const container = document.querySelector('.container') || document.body;
         const specBox = document.createElement('div');
