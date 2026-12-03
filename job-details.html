@@ -157,6 +157,59 @@ if (job.description) {
             stepsList.appendChild(li);
           });
         }
+          // تحويل أي رابط (www... أو http...) داخل jobReq إلى رابط قابل للضغط
+      const reqBox = document.getElementById('jobReq');
+      if (reqBox && reqBox.textContent) {
+        const safeText = reqBox.textContent
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        const linkedText = safeText.replace(
+          /((?:https?:\/\/|www\.)[^\s<]+)/gi,
+          (match) => {
+            const cleanUrl = match.replace(/[.,،؛)]+$/, '');
+            const trailing = match.slice(cleanUrl.length);
+            const href = cleanUrl.toLowerCase().startsWith('http')
+              ? cleanUrl
+              : 'https://' + cleanUrl;
+
+            return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:underline;font-weight:600;">${cleanUrl}</a>${trailing}`;
+          }
+        );
+
+        reqBox.innerHTML = linkedText;
+      }
+
+      // عرض صورة الإعلان إلا كانت متوفرة في الكائن (photo أو image)
+      const photoUrl = job.photo || job.image || '';
+      if (photoUrl) {
+        const reqElement = document.getElementById('jobReq');
+        const parentCard = (reqElement && reqElement.closest('.card')) || document.querySelector('.card');
+        if (parentCard && !document.getElementById('jobPhotoBox')) {
+          const photoWrap = document.createElement('div');
+          photoWrap.id = 'jobPhotoBox';
+          photoWrap.style.marginTop = '16px';
+          photoWrap.style.textAlign = 'center';
+
+          const img = document.createElement('img');
+          img.src = photoUrl;
+          img.alt = job.title || 'صورة الإعلان';
+          img.style.maxWidth = '100%';
+          img.style.height = 'auto';
+          img.style.borderRadius = '8px';
+          img.style.border = '1px solid rgba(255,255,255,0.12)';
+          img.style.cursor = 'pointer';
+          img.onclick = () => window.open(photoUrl, '_blank', 'noopener,noreferrer');
+
+          photoWrap.appendChild(img);
+          if (reqElement && reqElement.parentNode) {
+            reqElement.parentNode.insertBefore(photoWrap, reqElement.nextSibling);
+          } else {
+            parentCard.appendChild(photoWrap);
+          }
+        }
+      }
       }
       if (Array.isArray(job.specialties) && job.specialties.length > 0) {
         const container = document.querySelector('.container') || document.body;
