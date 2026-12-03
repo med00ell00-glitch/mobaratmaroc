@@ -359,6 +359,30 @@ const appealLinks = [];
       }
     } catch (e) {}
   }
+    document.addEventListener('DOMContentLoaded', () => {
+        const reqBox = document.getElementById('jobReq');
+        if (!reqBox || !reqBox.textContent) return;
+
+        const escaped = reqBox.textContent
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+
+        const withLinks = escaped.replace(
+          /((?:https?:\/\/|www\.)[^\s<]+)/gi,
+          (match) => {
+            const cleanUrl = match.replace(/[.,،؛)]+$/, '');
+            const trailing = match.slice(cleanUrl.length);
+            const href = cleanUrl.toLowerCase().startsWith('http')
+              ? cleanUrl
+              : 'https://' + cleanUrl;
+
+            return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:underline;font-weight:600;cursor:pointer;">${cleanUrl}</a>${trailing}`;
+          }
+        );
+
+        reqBox.innerHTML = withLinks;
+      });
 </script>
 </body>
 </html>
