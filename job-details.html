@@ -380,7 +380,27 @@ const appealLinks = [];
             return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:underline;font-weight:600;cursor:pointer;">${cleanUrl}</a>${trailing}`;
           }
         );
+document.addEventListener('DOMContentLoaded', () => {
+        const applyBtn =
+          document.getElementById('applyBtn') ||
+          document.querySelector('a[href*="chuoujda"], a[class*="apply"], .btn-apply, .apply-btn');
 
+        const storedJob = (() => {
+          try {
+            return JSON.parse(localStorage.getItem('selectedJob') || '{}');
+          } catch (e) {
+            return {};
+          }
+        })();
+
+        const hasValidApplyLink =
+          typeof storedJob.applyUrl === 'string' &&
+          /^https?:\/\//i.test(storedJob.applyUrl.trim());
+
+        if (applyBtn && !hasValidApplyLink) {
+          applyBtn.style.display = 'none';
+        }
+      });
         reqBox.innerHTML = withLinks;
       });
 </script>
