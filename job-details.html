@@ -95,7 +95,10 @@
             <p><strong>المؤسسة المصدرة للإعلان:</strong> <span id="jobOrg">الإدارة / الوزارة المعنية</span></p>
             <p><strong>آخر أجل لإيداع الترشيحات:</strong> <span id="jobDeadline">حسب قرار المباراة المعلن</span></p>
             <p><strong>الشروط الأساسية للترشيح:</strong> <span id="jobReq">استيفاء الشروط النظامية والشهادة المطلوبة للمباراة.</span></p>
-
+<div id="pdfButtonsBox" style="display: none; margin-top: 16px;">
+  <strong>ملفات الإعلانات (PDF):</strong>
+  <div id="pdfButtonsList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;"></div>
+</div>
             <h3>خطوات الترشيح:</h3>
             <ul>
                 <li>مراجعة شروط المباراة والوثائق المطلوبة بدقة قبل إرسال الملف.</li>
@@ -143,6 +146,23 @@
       if (fullDetails && document.getElementById('jobReq')) {
         document.getElementById('jobReq').textContent = fullDetails;
       }
+        const pdfBox = document.getElementById('pdfButtonsBox');
+const pdfList = document.getElementById('pdfButtonsList');
+if (pdfBox && pdfList && Array.isArray(job.pdfs) && job.pdfs.length > 0) {
+  pdfList.innerHTML = '';
+  job.pdfs.forEach(function (item) {
+    if (item && item.url) {
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.label || 'تحميل PDF';
+      link.style.cssText = 'display: inline-block; width: fit-content; background: #e67e22; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;';
+      pdfList.appendChild(link);
+    }
+  });
+  pdfBox.style.display = 'block';
+}
 if (job.description) {
         const reqEl = document.getElementById('jobReq');
         if (reqEl) {
