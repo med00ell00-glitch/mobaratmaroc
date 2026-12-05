@@ -448,7 +448,7 @@ document.addEventListener('DOMContentLoaded', () => {
       });
         reqBox.innerHTML = withLinks;
       });
-    document.addEventListener('DOMContentLoaded', () => {
+ document.addEventListener('DOMContentLoaded', () => {
   try {
     const rawJob = localStorage.getItem('selectedJob') || localStorage.getItem('currentJob') || localStorage.getItem('jobData');
     let currentJob = (typeof job !== 'undefined' && job) ? job : null;
@@ -458,42 +458,39 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!currentJob || !Array.isArray(currentJob.pdfs) || currentJob.pdfs.length === 0) return;
 
     let pdfBox = document.getElementById('pdfButtonsBox');
-    let pdfList = document.getElementById('pdfButtonsList');
-    if (!pdfBox) {
-      pdfBox = document.createElement('div');
-      pdfBox.id = 'pdfButtonsBox';
-      pdfBox.style.marginTop = '16px';
-      const titleEl = document.createElement('strong');
-      titleEl.textContent = 'ملفات الإعلانات (PDF):';
-      pdfList = document.createElement('div');
-      pdfList.id = 'pdfButtonsList';
-      pdfList.style.display = 'flex';
-      pdfList.style.flexDirection = 'column';
-      pdfList.style.gap = '10px';
-      pdfList.style.marginTop = '10px';
-      pdfBox.appendChild(titleEl);
-      pdfBox.appendChild(pdfList);
-      const reqEl = document.getElementById('jobReq');
-      const cardEl = (reqEl && reqEl.closest('.card')) || document.querySelector('.card');
-      if (cardEl) {
-        cardEl.appendChild(pdfBox);
-      }
-    }
+    if (pdfBox) pdfBox.remove();
 
-    if (pdfBox && pdfList) {
-      pdfList.innerHTML = '';
-      currentJob.pdfs.forEach((item) => {
-        if (item && item.url) {
-          const link = document.createElement('a');
-          link.href = item.url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = item.label || 'تحميل PDF';
-          link.style.cssText = 'display: inline-block; width: fit-content; background: #e67e22; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;';
-          pdfList.appendChild(link);
-        }
-      });
-      pdfBox.style.display = 'block';
+    pdfBox = document.createElement('div');
+    pdfBox.id = 'pdfButtonsBox';
+    pdfBox.dir = 'rtl';
+    pdfBox.style.cssText = 'display: block; clear: both; width: 100%; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.15); text-align: right;';
+
+    const titleEl = document.createElement('div');
+    titleEl.textContent = 'ملفات الإعلانات (PDF):';
+    titleEl.style.cssText = 'font-weight: bold; margin-bottom: 10px; color: #fff;';
+
+    const pdfList = document.createElement('div');
+    pdfList.id = 'pdfButtonsList';
+    pdfList.style.cssText = 'display: flex; flex-direction: column; align-items: flex-start; gap: 10px;';
+
+    currentJob.pdfs.forEach((item) => {
+      if (item && item.url) {
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = item.label || 'تحميل PDF';
+        link.style.cssText = 'display: inline-block; background: #e67e22; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px;';
+        pdfList.appendChild(link);
+      }
+    });
+
+    pdfBox.appendChild(titleEl);
+    pdfBox.appendChild(pdfList);
+
+    const cardEl = document.querySelector('.card');
+    if (cardEl) {
+      cardEl.appendChild(pdfBox);
     }
   } catch (err) {}
 });
