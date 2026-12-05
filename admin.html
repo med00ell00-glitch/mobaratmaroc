@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>مركز إدارة المباريات الشامل - Mobaratmaroc.com</title>
+  <title>إدارة المباريات - Mobaratmaroc</title>
   <style>
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --card-2: #0b1220;
+      --card-2: #162032;
+      --border: rgba(255, 255, 255, 0.12);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-hover: #059669;
-      --blue: #3b82f6;
-      --blue-hover: #2563eb;
-      --amber: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+      --accent: #e67e22;
+      --accent-hover: #cf6d17;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --info: #2563eb;
     }
 
     * { box-sizing: border-box; }
@@ -29,25 +27,15 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      padding: 20px;
     }
 
     .container {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
+      padding: 20px;
     }
 
-    .lock-box {
-      max-width: 420px;
-      margin: 80px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .top-bar {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -55,76 +43,46 @@
       gap: 12px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
       padding: 16px 20px;
-      margin-bottom: 20px;
-    }
-
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .stat-card {
-      flex: 1;
-      min-width: 160px;
-      background: var(--card);
-      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 16px;
+      margin-bottom: 20px;
     }
 
-    .stat-num {
+    .topbar h1 {
+      margin: 0;
       font-size: 20px;
-      font-weight: 700;
-      color: #6ee7b7;
+    }
+
+    .topbar p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
     }
 
     .grid {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 20px;
+      align-items: start;
     }
 
-    @media (max-width: 950px) {
+    @media (max-width: 900px) {
       .grid { grid-template-columns: 1fr; }
     }
 
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 12px;
+      padding: 18px;
       margin-bottom: 20px;
     }
 
-    h1, h2, h3 { margin-top: 0; }
-
-    .field { margin-bottom: 14px; }
-
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 6px;
-      font-size: 14px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
-    }
-
-    textarea {
-      min-height: 115px;
-      resize: vertical;
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
     }
 
     .row-2 {
@@ -133,11 +91,55 @@
       gap: 12px;
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .row-2 { grid-template-columns: 1fr; }
     }
 
-    .btns {
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .item-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .item-box { grid-template-columns: 1fr; }
+    }
+
+    .btn-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -146,88 +148,63 @@
 
     button {
       border: none;
-      border-radius: 10px;
-      padding: 10px 15px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       color: #fff;
-      background: var(--blue);
-      transition: 0.15s ease;
+      font-family: inherit;
     }
 
-    button:hover { background: var(--blue-hover); }
-    button.green { background: var(--accent); }
-    button.green:hover { background: var(--accent-hover); }
-    button.amber { background: var(--amber); color: #0f172a; }
-    button.red { background: var(--danger); }
-    button.gray { background: #475569; }
-    button.gray:hover { background: #334155; }
+    .btn-primary { background: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-success { background: var(--success); }
+    .btn-info { background: var(--info); }
+    .btn-danger { background: var(--danger); }
+    .btn-secondary { background: #334155; }
 
-    .preview-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      margin-bottom: 8px;
-    }
-
-    .pdf-pill {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 6px 12px;
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
       border-radius: 8px;
-      background: rgba(59, 130, 246, 0.18);
-      border: 1px solid rgba(59, 130, 246, 0.4);
-      color: #93c5fd;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      display: none;
     }
 
-    .job-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px;
+    .status.show { display: block; }
+    .status.ok { background: rgba(22, 163, 74, 0.2); border: 1px solid var(--success); }
+    .status.err { background: rgba(220, 38, 38, 0.2); border: 1px solid var(--danger); }
+
+    .job-list-item {
+      background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      background: var(--card-2);
-      margin-bottom: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
 
-    .job-item-title {
-      font-size: 13px;
+    .job-list-title {
       font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
     }
 
-    .job-item-sub {
+    .job-list-meta {
       font-size: 12px;
       color: var(--muted);
+      margin-bottom: 8px;
     }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 20px;
-      background: var(--accent);
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-weight: 600;
-      display: none;
-      z-index: 9999;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-actions button {
+      padding: 6px 10px;
+      font-size: 12px;
     }
 
     .hint {
@@ -235,546 +212,506 @@
       color: var(--muted);
       margin-top: 4px;
     }
-
-    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-
-  <!-- شاشة الدخول بكلمة سر -->
-  <div id="lockScreen" class="lock-box">
-    <h2>لوحة إدارة المباريات</h2>
-    <p class="hint">أدخل كلمة السر للوصول إلى صفحة الإدارة الشاملة.</p>
-    <div class="field">
-      <input type="password" id="passInput" placeholder="أدخل كلمة السر" />
-    </div>
-    <button class="green" style="width:100%" onclick="unlockAdmin()">دخول</button>
-  </div>
-
-  <!-- لوحة الإدارة -->
-  <div id="adminApp" class="container hidden">
-    <div class="top-bar">
+  <div class="container">
+    <div class="topbar">
       <div>
-        <h1 style="margin:0; font-size:20px;">مركز إدارة مباريات Mobaratmaroc.com</h1>
-        <div class="hint">إضافة، تعديل، ترتيب، إضافة روابط PDF، وتوليد jobs.json بضغطة زر</div>
+        <h1>لوحة إدارة المباريات — Mobaratmaroc</h1>
+        <p>إضافة وتعديل المباريات وملفات PDF والصور والنشر المباشر إلى jobs.json</p>
       </div>
-      <div class="btns" style="margin:0;">
-        <button class="green" onclick="loadCurrentJobsFromSite()">جلب المباريات الحالية من الموقع</button>
-        <button class="gray" onclick="fillSampleJob()">نموذج تجريبي</button>
-        <button class="gray" onclick="clearDraft()">تفريغ الحقول</button>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn-info" onclick="loadJobsFromSite()">جلب الحالي من الموقع</button>
+        <button class="btn-success" onclick="publishToGitHub()">نشر مباشر إلى GitHub</button>
+        <button class="btn-secondary" onclick="downloadJobsJson()">تحميل jobs.json</button>
       </div>
     </div>
 
-    <!-- إحصائيات سريعة -->
-    <div class="stats">
-      <div class="stat-card">
-        <div class="hint" style="margin:0;">عدد المباريات في القائمة</div>
-        <div class="stat-num" id="statTotal">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="hint" style="margin:0;">مباريات مرفقة بملف PDF</div>
-        <div class="stat-num" id="statPdf">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="hint" style="margin:0;">حالة النموذج الحالي</div>
-        <div class="stat-num" id="statMode" style="font-size:15px; color:#93c5fd;">إضافة جديدة</div>
-      </div>
-    </div>
+    <div id="globalStatus" class="status"></div>
 
     <div class="grid">
-      <!-- العمود الأيمن: النموذج واللائحة -->
       <div>
         <div class="panel">
           <h2 id="formTitle">إضافة مباراة جديدة</h2>
 
-          <div class="field">
-            <label for="title">عنوان المباراة *</label>
-            <input type="text" id="title" placeholder="مثال: مباراة توظيف متصرف من الدرجة الثانية وتقني من الدرجة الثالثة..." oninput="updatePreview()" />
+          <div class="row-2">
+            <div class="field">
+              <label>عنوان المباراة *</label>
+              <input id="title" type="text" placeholder="مثال: مباراة توظيف..." oninput="autoSlugIfEmpty()" />
+            </div>
+            <div class="field">
+              <label>المعرف (ID)</label>
+              <input id="id" type="text" placeholder="يتولد تلقائياً من العنوان" />
+            </div>
           </div>
 
           <div class="row-2">
             <div class="field">
-              <label for="category">التصنيف (القطاع)</label>
-              <select id="category" onchange="updatePreview()">
-                <option value="عمومية">عمومية</option>
-                <option value="التعليم">التعليم</option>
-                <option value="القضائية">القضائية</option>
-                <option value="الداخلية">الداخلية</option>
-                <option value="الصحة">الصحة</option>
-                <option value="المالية">المالية</option>
+              <label>المؤسسة / الإدارة *</label>
+              <input id="org" type="text" placeholder="مثال: مكتب التكوين المهني وإنعاش الشغل" />
+            </div>
+            <div class="field">
+              <label>الوزارة / القطاع</label>
+              <input id="ministry" type="text" placeholder="مثال: قطاع التكوين المهني" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label>التصنيف</label>
+              <select id="category">
+                <option value="المؤسسات والمقاولات العمومية">المؤسسات والمقاولات العمومية</option>
+                <option value="الإدارات العمومية">الإدارات العمومية</option>
                 <option value="الجماعات الترابية">الجماعات الترابية</option>
+                <option value="القوات العمومية والأمن">القوات العمومية والأمن</option>
                 <option value="أخرى">أخرى</option>
               </select>
             </div>
-
             <div class="field">
-              <label for="status">حالة المباراة</label>
-              <select id="status" onchange="updatePreview()">
-                <option value="مفتوح للترشيح">مفتوح للترشيح</option>
-                <option value="قريب الانتهاء">قريب الانتهاء</option>
-                <option value="معلن عن النتائج">معلن عن النتائج</option>
-              </select>
+              <label>المدينة / مقر العمل</label>
+              <input id="city" type="text" placeholder="مثال: الرباط / عدة مدن" />
             </div>
           </div>
 
           <div class="row-2">
             <div class="field">
-              <label for="org">المؤسسة / الإدارة *</label>
-              <input type="text" id="org" placeholder="مثال: غرفة الصناعة التقليدية لجهة فاس - مكناس" oninput="updatePreview()" />
+              <label>عدد المناصب</label>
+              <input id="positions" type="text" placeholder="مثال: 14" />
             </div>
-
             <div class="field">
-              <label for="deadline">آخر أجل للإيداع</label>
-              <input type="text" id="deadline" placeholder="مثال: 04 دجنبر 2026 - 16:30" oninput="updatePreview()" />
+              <label>آخر أجل للترشيح</label>
+              <input id="deadline" type="text" placeholder="مثال: 21 دجنبر 2026" />
             </div>
           </div>
 
           <div class="field">
-            <label for="req">التفاصيل والشروط والوثائق ومكان الإيداع</label>
-            <textarea id="req" placeholder="اكتب المناصب، التخصصات، الاختبارات، الوثائق المطلوبة، وطريقة/مكان الإيداع..." oninput="updatePreview()"></textarea>
-            <div class="hint">قوالب سريعة:</div>
-            <div class="btns" style="margin-top:6px;">
-              <button type="button" class="gray" onclick="insertTemplate('emploi')">+ قالب emploi-public.ma</button>
-              <button type="button" class="gray" onclick="insertTemplate('docs')">+ قالب الوثائق المعتادة</button>
-              <button type="button" class="gray" onclick="insertTemplate('exam')">+ قالب الاختبارات</button>
-            </div>
-          </div>
-
-          <div class="row-2">
-            <div class="field">
-              <label for="applyUrl">رابط التقديم أو الإعلان الرسمي</label>
-              <input type="url" id="applyUrl" value="https://www.emploi-public.ma/ar/" oninput="updatePreview()" />
-            </div>
-
-            <div class="field">
-              <label for="pdfType">نوع ملف PDF (إن وجد)</label>
-              <select id="pdfType" onchange="updatePreview()">
-                <option value="قرار المباراة (PDF)">قرار المباراة (PDF)</option>
-                <option value="لائحة المدعوين (PDF)">لائحة المدعوين (PDF)</option>
-                <option value="النتائج النهائية (PDF)">النتائج النهائية (PDF)</option>
-                <option value="ملف مرفق (PDF)">ملف مرفق (PDF)</option>
-              </select>
-            </div>
+            <label>رابط التقديم أو الإعلان الرسمي</label>
+            <input id="applyUrl" type="url" placeholder="https://www.emploi-public.ma" />
           </div>
 
           <div class="field">
-            <label for="pdfUrl">رابط ملف PDF (اختياري)</label>
-            <input type="url" id="pdfUrl" placeholder="مثال: https://drive.google.com/... أو https://.../arrete.pdf" oninput="updatePreview()" />
-            <div class="hint">يمكنك وضع رابط مباشر لملف PDF أو رابط مشاركة من Google Drive.</div>
+            <label>التفاصيل والشروط الكاملة *</label>
+            <textarea id="details" placeholder="اكتب تفاصيل المباراة، الشروط، الوثائق المطلوبة، وطريقة الترشيح..."></textarea>
           </div>
 
-          <div class="btns">
-            <button class="green" id="saveBtn" onclick="saveJobToList()">+ إضافة المباراة للقائمة</button>
-            <button class="amber" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">إلغاء التعديل</button>
-            <button onclick="copySingleJob()">نسخ إعلان واحد فقط (JSON)</button>
+          <div class="field">
+            <label>التخصصات (كل تخصص في سطر)</label>
+            <textarea id="specialties" style="min-height:75px;" placeholder="مثال:&#10;RH 183/2026: Standardiste (2 مناصب)&#10;RH 184/2026: Gestionnaire de magasin (6 مناصب)"></textarea>
           </div>
-        </div>
 
-        <!-- لائحة المباريات -->
-        <div class="panel">
-          <h2>المباريات في القائمة (<span id="jobsCount">0</span>)</h2>
-          <div class="hint" style="margin-bottom:10px;">
-            يمكنك تعديل أي مباراة، ترتيبها للأعلى أو الأسفل، أو حذفها قبل التصدير.
+          <div class="field">
+            <label>ملفات PDF المرفقة</label>
+            <div id="pdfsContainer"></div>
+            <button type="button" class="btn-secondary" onclick="addPdfRow()">+ إضافة ملف PDF</button>
           </div>
-          <div id="jobsListContainer"></div>
-          <div class="btns">
-            <button class="green" onclick="copyFullJson()">نسخ ملف jobs.json كامل</button>
-            <button onclick="downloadJsonFile()">تحميل ملف jobs.json</button>
-            <button class="red" onclick="clearJobsList()">حذف الكل من القائمة</button>
+
+          <div class="field">
+            <label>صور الإعلان (اختياري)</label>
+            <div id="imagesContainer"></div>
+            <button type="button" class="btn-secondary" onclick="addImageRow()">+ إضافة صورة</button>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn-primary" onclick="saveJob()">حفظ المباراة في القائمة</button>
+            <button type="button" class="btn-secondary" onclick="resetForm()">تفريغ النموذج</button>
           </div>
         </div>
       </div>
 
-      <!-- العمود الأيسر: المعاينة وتوليد JSON -->
       <div>
         <div class="panel">
-          <h2>معاينة الإعلان</h2>
-          <div class="preview-card">
-            <span class="badge" id="prevStatus">مفتوح للترشيح</span>
-            <div style="font-size:12px; color:var(--muted);" id="prevCat">التصنيف: عمومية</div>
-            <h3 style="margin:6px 0;" id="prevTitle">عنوان المباراة سيظهر هنا</h3>
-            <p style="margin:4px 0;" id="prevOrg"><strong>المؤسسة:</strong> —</p>
-            <p style="margin:4px 0;" id="prevDeadline"><strong>آخر أجل:</strong> —</p>
-            <p style="margin:8px 0; font-size:13px; color:#cbd5e1;" id="prevReq">التفاصيل والشروط ستظهر هنا...</p>
-            <div style="font-size:12px; color:#93c5fd; word-break:break-all;" id="prevUrl">رابط التقديم: https://www.emploi-public.ma/ar/</div>
-            <div id="prevPdfBox" class="pdf-pill" style="display:none;"></div>
+          <h2>إعدادات النشر المباشر (GitHub)</h2>
+          <div class="row-2">
+            <div class="field">
+              <label>GitHub Owner</label>
+              <input id="ghOwner" type="text" value="med00ell00-glitch" />
+            </div>
+            <div class="field">
+              <label>Repository</label>
+              <input id="ghRepo" type="text" value="mobaratmaroc" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label>Branch</label>
+              <input id="ghBranch" type="text" value="main" />
+            </div>
+            <div class="field">
+              <label>File Path</label>
+              <input id="ghPath" type="text" value="jobs.json" />
+            </div>
+          </div>
+          <div class="field">
+            <label>GitHub Token (يُحفظ محلياً في متصفحك فقط)</label>
+            <input id="ghToken" type="password" placeholder="ghp_..." />
+            <div class="hint">يحتاج صلاحية Contents: Read and write على المستودع.</div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" onclick="saveGhSettings()">حفظ الإعدادات</button>
+            <button type="button" class="btn-info" onclick="loadJobsFromGitHub()">جلب من GitHub</button>
           </div>
         </div>
 
         <div class="panel">
-          <h2>كود JSON الناتج</h2>
-          <div class="hint" style="margin-bottom:8px;">
-            هذا هو النص الصحيح الذي تضعه في ملف <code>jobs.json</code>.
+          <h2>المباريات الحالية (<span id="jobsCount">0</span>)</h2>
+          <div class="field">
+            <input id="searchJobs" type="text" placeholder="بحث بالعنوان أو المؤسسة..." oninput="renderJobsList()" />
           </div>
-          <textarea id="jsonOutput" style="min-height:290px; direction:ltr; text-align:left;" readonly></textarea>
+          <div id="jobsList"></div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    // يمكنك تغيير كلمة السر هنا إلى ما يناسبك
-    const ADMIN_PASS = "ZABALA9090ZABI@";
-    const STORAGE_KEY_JOBS = "mobaratmaroc_admin_jobs_v2";
-    const STORAGE_KEY_FORM = "mobaratmaroc_admin_form_v2";
+    let jobsData = [];
+    let editingIndex = -1;
 
-    let jobsList = [];
-    let editingIndex = null;
-
-    function showToast(msg, isError = false) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.background = isError ? "#ef4444" : "#10b981";
-      t.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        t.style.display = "none";
-      }, 2800);
+    function showStatus(msg, isError = false) {
+      const el = document.getElementById('globalStatus');
+      el.textContent = msg;
+      el.className = 'status show ' + (isError ? 'err' : 'ok');
     }
 
-    function unlockAdmin() {
-      const val = document.getElementById("passInput").value.trim();
-      if (val === ADMIN_PASS ) {
-        document.getElementById("lockScreen").classList.add("hidden");
-        document.getElementById("adminApp").classList.remove("hidden");
-        initAdminData();
-      } else {
-        showToast("كلمة السر غير صحيحة", true);
+    function slugify(str) {
+      const clean = String(str || '')
+        .toLowerCase()
+        .replace(/[^\u0600-\u06FFa-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      return (clean || 'job') + '-' + Date.now().toString().slice(-5);
+    }
+
+    function autoSlugIfEmpty() {
+      const idInput = document.getElementById('id');
+      if (editingIndex === -1 && !idInput.dataset.manual) {
+        idInput.value = slugify(document.getElementById('title').value);
       }
     }
 
-    function initAdminData() {
-      try {
-        const savedJobs = localStorage.getItem(STORAGE_KEY_JOBS);
-        if (savedJobs) {
-          const parsed = JSON.parse(savedJobs);
-          if (Array.isArray(parsed)) jobsList = parsed;
-        }
-        const savedForm = localStorage.getItem(STORAGE_KEY_FORM);
-        if (savedForm) {
-          const f = JSON.parse(savedForm);
-          if (f.title) document.getElementById("title").value = f.title;
-          if (f.category) document.getElementById("category").value = f.category;
-          if (f.status) document.getElementById("status").value = f.status;
-          if (f.org) document.getElementById("org").value = f.org;
-          if (f.deadline) document.getElementById("deadline").value = f.deadline;
-          if (f.req) document.getElementById("req").value = f.req;
-          if (f.applyUrl) document.getElementById("applyUrl").value = f.applyUrl;
-          if (f.pdfType) document.getElementById("pdfType").value = f.pdfType;
-          if (f.pdfUrl) document.getElementById("pdfUrl").value = f.pdfUrl;
-        }
-      } catch (e) {}
+    document.getElementById('id').addEventListener('input', function () {
+      this.dataset.manual = this.value.trim() ? '1' : '';
+    });
 
-      renderJobsList();
-      updateStats();
-      updatePreview();
+    function addPdfRow(label = '', url = '') {
+      const wrap = document.getElementById('pdfsContainer');
+      const row = document.createElement('div');
+      row.className = 'item-box pdf-row';
+      row.innerHTML = `
+        <input type="text" class="pdf-label" placeholder="اسم الزر (مثال: قرار المباراة PDF)" value="${escapeAttr(label)}" />
+        <input type="url" class="pdf-url" placeholder="رابط PDF (https://...)" value="${escapeAttr(url)}" />
+        <button type="button" class="btn-danger" onclick="this.parentElement.remove()">حذف</button>
+      `;
+      wrap.appendChild(row);
     }
 
-    function getFormJobObject() {
-      const pdfUrlVal = document.getElementById("pdfUrl").value.trim();
-      const pdfTypeVal = document.getElementById("pdfType").value.trim() || "ملف مرفق (PDF)";
-
-      const obj = {
-        title: document.getElementById("title").value.trim(),
-        category: document.getElementById("category").value.trim() || "عمومية",
-        status: document.getElementById("status").value.trim() || "مفتوح للترشيح",
-        org: document.getElementById("org").value.trim(),
-        deadline: document.getElementById("deadline").value.trim() || "حسب الإعلان الرسمي",
-        req: document.getElementById("req").value.trim(),
-        applyUrl: document.getElementById("applyUrl").value.trim() || "https://www.emploi-public.ma/ar/"
-      };
-
-      if (pdfUrlVal) {
-        obj.pdfUrl = pdfUrlVal;
-        obj.pdfLabel = pdfTypeVal;
-      }
-
-      return obj;
+    function addImageRow(label = '', url = '') {
+      const wrap = document.getElementById('imagesContainer');
+      const row = document.createElement('div');
+      row.className = 'item-box img-row';
+      row.innerHTML = `
+        <input type="text" class="img-label" placeholder="وصف الصورة (اختياري)" value="${escapeAttr(label)}" />
+        <input type="url" class="img-url" placeholder="رابط الصورة (https://...)" value="${escapeAttr(url)}" />
+        <button type="button" class="btn-danger" onclick="this.parentElement.remove()">حذف</button>
+      `;
+      wrap.appendChild(row);
     }
 
-    function saveFormDraft() {
-      try {
-        const draft = {
-          ...getFormJobObject(),
-          pdfType: document.getElementById("pdfType").value,
-          pdfUrl: document.getElementById("pdfUrl").value
-        };
-        localStorage.setItem(STORAGE_KEY_FORM, JSON.stringify(draft));
-      } catch (e) {}
+    function escapeAttr(val) {
+      return String(val || '').replace(/"/g, '&quot;');
     }
 
-    function updateStats() {
-      document.getElementById("statTotal").textContent = jobsList.length;
-      const pdfCount = jobsList.filter(j => Boolean(j.pdfUrl)).length;
-      document.getElementById("statPdf").textContent = pdfCount;
-      document.getElementById("statMode").textContent = editingIndex !== null
-        ? `تعديل مباراة #${editingIndex + 1}`
-        : "إضافة جديدة";
+    function collectPdfs() {
+      return Array.from(document.querySelectorAll('.pdf-row'))
+        .map((r) => ({
+          label: r.querySelector('.pdf-label').value.trim() || 'تحميل PDF',
+          url: r.querySelector('.pdf-url').value.trim()
+        }))
+        .filter((x) => x.url);
     }
 
-    function updatePreview() {
-      saveFormDraft();
-      updateStats();
-      const job = getFormJobObject();
-
-      document.getElementById("prevStatus").textContent = job.status;
-      document.getElementById("prevCat").textContent = "التصنيف: " + job.category;
-      document.getElementById("prevTitle").textContent = job.title || "عنوان المباراة سيظهر هنا";
-      document.getElementById("prevOrg").innerHTML = "<strong>المؤسسة:</strong> " + (job.org || "—");
-      document.getElementById("prevDeadline").innerHTML = "<strong>آخر أجل:</strong> " + (job.deadline || "—");
-      document.getElementById("prevReq").textContent = job.req || "التفاصيل والشروط ستظهر هنا...";
-      document.getElementById("prevUrl").textContent = "رابط التقديم: " + job.applyUrl;
-
-      const pdfBox = document.getElementById("prevPdfBox");
-      if (job.pdfUrl) {
-        pdfBox.style.display = "inline-block";
-        pdfBox.textContent = `${job.pdfLabel || "ملف PDF"}: ${job.pdfUrl}`;
-      } else {
-        pdfBox.style.display = "none";
-      }
-
-      const fullArray = jobsList.length > 0 ? jobsList : (job.title ? [job] : []);
-      document.getElementById("jsonOutput").value = JSON.stringify(fullArray, null, 2);
+    function collectImages() {
+      return Array.from(document.querySelectorAll('.img-row'))
+        .map((r) => ({
+          label: r.querySelector('.img-label').value.trim() || 'صورة الإعلان',
+          url: r.querySelector('.img-url').value.trim()
+        }))
+        .filter((x) => x.url);
     }
 
-    function saveJobToList() {
-      const job = getFormJobObject();
-      if (!job.title) {
-        showToast("المرجو إدخال عنوان المباراة أولاً", true);
+    function saveJob() {
+      const title = document.getElementById('title').value.trim();
+      const org = document.getElementById('org').value.trim();
+      const details = document.getElementById('details').value.trim();
+
+      if (!title || !org || !details) {
+        showStatus('المرجو تعبئة العنوان، المؤسسة، والتفاصيل على الأقل.', true);
         return;
       }
 
-      if (editingIndex !== null) {
-        jobsList[editingIndex] = job;
-        editingIndex = null;
-        document.getElementById("saveBtn").textContent = "+ إضافة المباراة للقائمة";
-        document.getElementById("formTitle").textContent = "إضافة مباراة جديدة";
-        document.getElementById("cancelEditBtn").style.display = "none";
-        showToast("تم تحديث المباراة بنجاح");
+      const idVal = document.getElementById('id').value.trim() || slugify(title);
+      const applyUrl = document.getElementById('applyUrl').value.trim();
+      const specialties = document.getElementById('specialties').value
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const jobObj = {
+        id: idVal,
+        title,
+        org,
+        ministry: document.getElementById('ministry').value.trim() || org,
+        category: document.getElementById('category').value,
+        city: document.getElementById('city').value.trim(),
+        positions: document.getElementById('positions').value.trim(),
+        deadline: document.getElementById('deadline').value.trim(),
+        url: applyUrl,
+        applyUrl,
+        apply_url: applyUrl,
+        req: details,
+        details,
+        specialties,
+        pdfs: collectPdfs(),
+        images: collectImages(),
+        updatedAt: new Date().toISOString()
+      };
+
+      if (editingIndex >= 0) {
+        jobsData[editingIndex] = jobObj;
+        showStatus('تم تحديث المباراة في القائمة.');
       } else {
-        jobsList.unshift(job);
-        showToast("تمت إضافة المباراة إلى القائمة بنجاح");
+        jobsData.unshift(jobObj);
+        showStatus('تمت إضافة المباراة إلى أعلى القائمة.');
       }
 
-      localStorage.setItem(STORAGE_KEY_JOBS, JSON.stringify(jobsList));
       renderJobsList();
-      updatePreview();
+      resetForm();
     }
 
     function editJob(index) {
-      const j = jobsList[index];
+      const j = jobsData[index];
       if (!j) return;
       editingIndex = index;
+      document.getElementById('formTitle').textContent = 'تعديل مباراة: ' + (j.title || '');
+      document.getElementById('id').value = j.id || '';
+      document.getElementById('id').dataset.manual = '1';
+      document.getElementById('title').value = j.title || '';
+      document.getElementById('org').value = j.org || '';
+      document.getElementById('ministry').value = j.ministry || '';
+      document.getElementById('category').value = j.category || 'المؤسسات والمقاولات العمومية';
+      document.getElementById('city').value = j.city || '';
+      document.getElementById('positions').value = j.positions || '';
+      document.getElementById('deadline').value = j.deadline || '';
+      document.getElementById('applyUrl').value = j.applyUrl || j.apply_url || j.url || '';
+      document.getElementById('details').value = j.details || j.req || '';
+      document.getElementById('specialties').value = Array.isArray(j.specialties) ? j.specialties.join('\n') : '';
 
-      document.getElementById("title").value = j.title || "";
-      document.getElementById("category").value = j.category || "عمومية";
-      document.getElementById("status").value = j.status || "مفتوح للترشيح";
-      document.getElementById("org").value = j.org || "";
-      document.getElementById("deadline").value = j.deadline || "";
-      document.getElementById("req").value = j.req || "";
-      document.getElementById("applyUrl").value = j.applyUrl || "https://www.emploi-public.ma/ar/";
-      document.getElementById("pdfUrl").value = j.pdfUrl || "";
-      if (j.pdfLabel) {
-        document.getElementById("pdfType").value = j.pdfLabel;
+      document.getElementById('pdfsContainer').innerHTML = '';
+      if (Array.isArray(j.pdfs) && j.pdfs.length) {
+        j.pdfs.forEach((p) => addPdfRow(p.label, p.url));
+      } else {
+        addPdfRow();
       }
 
-      document.getElementById("saveBtn").textContent = "حفظ التعديلات على المباراة";
-      document.getElementById("formTitle").textContent = `تعديل المباراة رقم ${index + 1}`;
-      document.getElementById("cancelEditBtn").style.display = "inline-block";
-
-      updatePreview();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast("تم تحميل المباراة للتعديل");
-    }
-
-    function cancelEdit() {
-      editingIndex = null;
-      document.getElementById("saveBtn").textContent = "+ إضافة المباراة للقائمة";
-      document.getElementById("formTitle").textContent = "إضافة مباراة جديدة";
-      document.getElementById("cancelEditBtn").style.display = "none";
-      updatePreview();
-    }
-
-    function renderJobsList() {
-      const container = document.getElementById("jobsListContainer");
-      document.getElementById("jobsCount").textContent = jobsList.length;
-
-      if (jobsList.length === 0) {
-        container.innerHTML = '<div class="hint">لا توجد مباريات في القائمة بعد. يمكنك جلب المباريات الحالية من الموقع أو إضافة مباراة جديدة.</div>';
-        return;
+      document.getElementById('imagesContainer').innerHTML = '';
+      if (Array.isArray(j.images) && j.images.length) {
+        j.images.forEach((im) => addImageRow(im.label, im.url));
       }
 
-      container.innerHTML = jobsList.map((j, idx) => `
-        <div class="job-item">
-          <div>
-            <div class="job-item-title">${idx + 1}. ${escapeHtml(j.title)} ${j.pdfUrl ? '<span style="color:#6ee7b7; font-size:11px;">[PDF]</span>' : ''}</div>
-            <div class="job-item-sub">${escapeHtml(j.org || "")} — آخر أجل: ${escapeHtml(j.deadline || "")}</div>
-          </div>
-          <div class="btns" style="margin:0;">
-            <button type="button" class="amber" onclick="editJob(${idx})">تعديل</button>
-            ${idx > 0 ? `<button type="button" class="gray" onclick="moveJob(${idx}, -1)">↑</button>` : ""}
-            ${idx < jobsList.length - 1 ? `<button type="button" class="gray" onclick="moveJob(${idx}, 1)">↓</button>` : ""}
-            <button type="button" class="red" onclick="deleteJob(${idx})">حذف</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    function moveJob(index, delta) {
-      const target = index + delta;
-      if (target < 0 || target >= jobsList.length) return;
-      const temp = jobsList[index];
-      jobsList[index] = jobsList[target];
-      jobsList[target] = temp;
-      if (editingIndex === index) editingIndex = target;
-      else if (editingIndex === target) editingIndex = index;
-      localStorage.setItem(STORAGE_KEY_JOBS, JSON.stringify(jobsList));
-      renderJobsList();
-      updatePreview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function deleteJob(index) {
-      jobsList.splice(index, 1);
-      if (editingIndex === index) cancelEdit();
-      localStorage.setItem(STORAGE_KEY_JOBS, JSON.stringify(jobsList));
+      if (!confirm('واش متأكد بغيتي تحذف هاد المباراة من القائمة؟')) return;
+      jobsData.splice(index, 1);
       renderJobsList();
-      updatePreview();
-      showToast("تم حذف المباراة من القائمة");
+      showStatus('تم حذف المباراة من القائمة.');
     }
 
-    function clearJobsList() {
-      jobsList = [];
-      cancelEdit();
-      localStorage.removeItem(STORAGE_KEY_JOBS);
-      renderJobsList();
-      updatePreview();
-      showToast("تم تفريغ القائمة");
-    }
-
-    function clearDraft() {
-      cancelEdit();
-      document.getElementById("title").value = "";
-      document.getElementById("org").value = "";
-      document.getElementById("deadline").value = "";
-      document.getElementById("req").value = "";
-      document.getElementById("applyUrl").value = "https://www.emploi-public.ma/ar/";
-      document.getElementById("pdfUrl").value = "";
-      localStorage.removeItem(STORAGE_KEY_FORM);
-      updatePreview();
-      showToast("تم تفريغ الحقول");
-    }
-
-    function fillSampleJob() {
-      cancelEdit();
-      document.getElementById("title").value = "مباراة توظيف متصرف من الدرجة الثانية وتقني من الدرجة الثالثة";
-      document.getElementById("category").value = "عمومية";
-      document.getElementById("status").value = "مفتوح للترشيح";
-      document.getElementById("org").value = "غرفة الصناعة التقليدية لجهة فاس - مكناس";
-      document.getElementById("deadline").value = "04 دجنبر 2026 - 16:30";
-      document.getElementById("req").value = "المناصب: متصرف من الدرجة الثانية (السلم 11) وتقني من الدرجة الثالثة (السلم 09). الوثائق المطلوبة: طلب خطي، سيرة ذاتية، نسخة من البطاقة الوطنية، نسخة مصادق عليها من الدبلوم، وترخيص المشاركة بالنسبة للموظفين. المصدر: emploi-public.ma.";
-      document.getElementById("applyUrl").value = "https://www.emploi-public.ma/ar/";
-      updatePreview();
-      showToast("تم تعبئة نموذج تجريبي");
-    }
-
-    function insertTemplate(type) {
-      const reqEl = document.getElementById("req");
-      if (type === "emploi") {
-        if (!reqEl.value.includes("emploi-public.ma")) {
-          reqEl.value = (reqEl.value + " المصدر: emploi-public.ma.").trim();
-        }
-      } else if (type === "docs") {
-        if (!reqEl.value.includes("الوثائق المطلوبة")) {
-          reqEl.value = (reqEl.value + " الوثائق المطلوبة: طلب خطي، سيرة ذاتية، نسخة من البطاقة الوطنية، نسخة مصادق عليها من الدبلوم، وترخيص المشاركة بالنسبة للموظفين.").trim();
-        }
-      } else if (type === "exam") {
-        if (!reqEl.value.includes("الاختبارات")) {
-          reqEl.value = (reqEl.value + " الاختبارات: اختبار كتابي واختبار شفوي أو تطبيقي وفق الإعلان الرسمي.").trim();
-        }
-      }
-      updatePreview();
-    }
-
-    function copyText(text, successMsg) {
-      if (!text) {
-        showToast("لا يوجد محتوى للنسخ", true);
-        return;
-      }
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(successMsg);
-      }).catch(() => {
-        const ta = document.getElementById("jsonOutput");
-        ta.select();
-        document.execCommand("copy");
-        showToast(successMsg);
-      });
-    }
-
-    function copySingleJob() {
-      const job = getFormJobObject();
-      if (!job.title) {
-        showToast("المرجو إدخال عنوان المباراة أولاً", true);
-        return;
-      }
-      const singleJson = JSON.stringify(job, null, 2) + ",";
-      copyText(singleJson, "تم نسخ إعلان واحد جاهز للإضافة");
-    }
-
-    function copyFullJson() {
-      const job = getFormJobObject();
-      const dataToExport = jobsList.length > 0 ? jobsList : (job.title ? [job] : []);
-      if (dataToExport.length === 0) {
-        showToast("أضف مباراة واحدة على الأقل أولاً", true);
-        return;
-      }
-      copyText(JSON.stringify(dataToExport, null, 2), "تم نسخ ملف jobs.json كامل بنجاح");
-    }
-
-    function downloadJsonFile() {
-      const job = getFormJobObject();
-      const dataToExport = jobsList.length > 0 ? jobsList : (job.title ? [job] : []);
-      if (dataToExport.length === 0) {
-        showToast("أضف مباراة واحدة على الأقل قبل التحميل", true);
-        return;
-      }
-      const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "jobs.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تحميل ملف jobs.json");
-    }
-
-    function loadCurrentJobsFromSite() {
-      fetch("./jobs.json?v=" + Date.now())
-        .then(res => res.ok ? res.json() : null)
-        .then(data => {
-          if (Array.isArray(data) && data.length > 0) {
-            jobsList = data;
-            cancelEdit();
-            localStorage.setItem(STORAGE_KEY_JOBS, JSON.stringify(jobsList));
-            renderJobsList();
-            updatePreview();
-            showToast("تم جلب " + data.length + " مباراة من الموقع");
-          } else {
-            showToast("تعذر جلب المباريات الحالية من jobs.json", true);
-          }
-        })
-        .catch(() => {
-          showToast("تأكد من فتح الصفحة من رابط الموقع المنشور وليس من الحاسوب مباشرة", true);
+    function resetForm() {
+      editingIndex = -1;
+      document.getElementById('formTitle').textContent = 'إضافة مباراة جديدة';
+      ['id', 'title', 'org', 'ministry', 'city', 'positions', 'deadline', 'applyUrl', 'details', 'specialties']
+        .forEach((id) => {
+          const el = document.getElementById(id);
+          el.value = '';
+          delete el.dataset.manual;
         });
+      document.getElementById('pdfsContainer').innerHTML = '';
+      document.getElementById('imagesContainer').innerHTML = '';
+      addPdfRow();
+    }
+
+    function renderJobsList() {
+      const q = document.getElementById('searchJobs').value.trim().toLowerCase();
+      const listEl = document.getElementById('jobsList');
+      document.getElementById('jobsCount').textContent = jobsData.length;
+
+      const filtered = jobsData
+        .map((job, idx) => ({ job, idx }))
+        .filter(({ job }) => {
+          if (!q) return true;
+          return (
+            String(job.title || '').toLowerCase().includes(q) ||
+            String(job.org || '').toLowerCase().includes(q) ||
+            String(job.city || '').toLowerCase().includes(q)
+          );
+        });
+
+      if (!filtered.length) {
+        listEl.innerHTML = '<p style="color:var(--muted);font-size:13px;">لا توجد مباريات مطابقة.</p>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(({ job, idx }) => {
+        const pdfCount = Array.isArray(job.pdfs) ? job.pdfs.length : 0;
+        const imgCount = Array.isArray(job.images) ? job.images.length : 0;
+        return `
+          <div class="job-list-item">
+            <div class="job-list-title">${escapeHtml(job.title || 'بدون عنوان')}</div>
+            <div class="job-list-meta">
+              ${escapeHtml(job.org || '')} • PDF: ${pdfCount} • صور: ${imgCount}
+            </div>
+            <div class="mini-actions">
+              <button type="button" class="btn-info" onclick="editJob(${idx})">تعديل</button>
+              <button type="button" class="btn-danger" onclick="deleteJob(${idx})">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
+
+    function downloadJobsJson() {
+      const blob = new Blob([JSON.stringify(jobsData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'jobs.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showStatus('تم تحميل ملف jobs.json بنجاح.');
+    }
+
+    function getGhConfig() {
+      return {
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        path: document.getElementById('ghPath').value.trim() || 'jobs.json',
+        token: document.getElementById('ghToken').value.trim()
+      };
+    }
+
+    function saveGhSettings() {
+      const cfg = getGhConfig();
+      localStorage.setItem('mm_gh_cfg', JSON.stringify({
+        owner: cfg.owner,
+        repo: cfg.repo,
+        branch: cfg.branch,
+        path: cfg.path,
+        token: cfg.token
+      }));
+      showStatus('تم حفظ إعدادات GitHub محلياً في المتصفح.');
+    }
+
+    function loadGhSettings() {
+      try {
+        const raw = localStorage.getItem('mm_gh_cfg');
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        if (cfg.owner) document.getElementById('ghOwner').value = cfg.owner;
+        if (cfg.repo) document.getElementById('ghRepo').value = cfg.repo;
+        if (cfg.branch) document.getElementById('ghBranch').value = cfg.branch;
+        if (cfg.path) document.getElementById('ghPath').value = cfg.path;
+        if (cfg.token) document.getElementById('ghToken').value = cfg.token;
+      } catch (e) {}
+    }
+
+    async function loadJobsFromSite() {
+      try {
+        const res = await fetch('./jobs.json?v=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        jobsData = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
+        renderJobsList();
+        showStatus('تم جلب ' + jobsData.length + ' مباراة من الموقع.');
+      } catch (e) {
+        showStatus('تعذر جلب jobs.json من الموقع.', true);
+      }
+    }
+
+    async function loadJobsFromGitHub() {
+      const cfg = getGhConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.path) {
+        showStatus('المرجو إدخال Owner و Repo و Path.', true);
+        return;
+      }
+      try {
+        const url = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+        const headers = cfg.token ? { Authorization: 'Bearer ' + cfg.token } : {};
+        const res = await fetch(url, { headers });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.message || 'خطأ في الجلب من GitHub');
+
+        const decoded = decodeURIComponent(escape(atob(json.content.replace(/\n/g, ''))));
+        const parsed = JSON.parse(decoded);
+        jobsData = Array.isArray(parsed) ? parsed : [];
+        renderJobsList();
+        showStatus('تم جلب ' + jobsData.length + ' مباراة مباشرة من GitHub.');
+      } catch (e) {
+        showStatus('خطأ أثناء الجلب من GitHub: ' + e.message, true);
+      }
+    }
+
+    async function publishToGitHub() {
+      const cfg = getGhConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
+        showStatus('المرجو تعبئة إعدادات GitHub والـ Token أولاً.', true);
+        return;
+      }
+      try {
+        const getUrl = `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${encodeURIComponent(cfg.branch)}`;
+        const headers = {
+          Authorization: 'Bearer ' + cfg.token,
+          'Content-Type': 'application/json'
+        };
+
+        const currentRes = await fetch(getUrl, { headers });
+        const currentFile = await currentRes.json();
+        if (!currentRes.ok) throw new Error(currentFile.message || 'تعذر قراءة الملف الحالي في GitHub');
+
+        const contentStr = JSON.stringify(jobsData, null, 2) + '\n';
+        const base64Content = btoa(unescape(encodeURIComponent(contentStr)));
+
+        const putRes = await fetch(getUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: 'Update jobs.json via Mobaratmaroc Admin',
+            content: base64Content,
+            sha: currentFile.sha,
+            branch: cfg.branch
+          })
+        });
+
+        const putJson = await putRes.json();
+        if (!putRes.ok) throw new Error(putJson.message || 'فشل النشر إلى GitHub');
+
+        showStatus('تم نشر التحديثات مباشرة إلى GitHub بنجاح! سيقوم Vercel بالتحديث تلقائياً.');
+      } catch (e) {
+        showStatus('فشل النشر: ' + e.message, true);
+      }
+    }
+
+    loadGhSettings();
+    addPdfRow();
+    loadJobsFromSite();
   </script>
 </body>
 </html>
