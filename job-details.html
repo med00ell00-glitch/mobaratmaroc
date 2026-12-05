@@ -448,6 +448,55 @@ document.addEventListener('DOMContentLoaded', () => {
       });
         reqBox.innerHTML = withLinks;
       });
+    document.addEventListener('DOMContentLoaded', () => {
+  try {
+    const rawJob = localStorage.getItem('selectedJob') || localStorage.getItem('currentJob') || localStorage.getItem('jobData');
+    let currentJob = (typeof job !== 'undefined' && job) ? job : null;
+    if (!currentJob && rawJob) {
+      currentJob = JSON.parse(rawJob);
+    }
+    if (!currentJob || !Array.isArray(currentJob.pdfs) || currentJob.pdfs.length === 0) return;
+
+    let pdfBox = document.getElementById('pdfButtonsBox');
+    let pdfList = document.getElementById('pdfButtonsList');
+    if (!pdfBox) {
+      pdfBox = document.createElement('div');
+      pdfBox.id = 'pdfButtonsBox';
+      pdfBox.style.marginTop = '16px';
+      const titleEl = document.createElement('strong');
+      titleEl.textContent = 'ملفات الإعلانات (PDF):';
+      pdfList = document.createElement('div');
+      pdfList.id = 'pdfButtonsList';
+      pdfList.style.display = 'flex';
+      pdfList.style.flexDirection = 'column';
+      pdfList.style.gap = '10px';
+      pdfList.style.marginTop = '10px';
+      pdfBox.appendChild(titleEl);
+      pdfBox.appendChild(pdfList);
+      const reqEl = document.getElementById('jobReq');
+      const cardEl = (reqEl && reqEl.closest('.card')) || document.querySelector('.card');
+      if (cardEl) {
+        cardEl.appendChild(pdfBox);
+      }
+    }
+
+    if (pdfBox && pdfList) {
+      pdfList.innerHTML = '';
+      currentJob.pdfs.forEach((item) => {
+        if (item && item.url) {
+          const link = document.createElement('a');
+          link.href = item.url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = item.label || 'تحميل PDF';
+          link.style.cssText = 'display: inline-block; width: fit-content; background: #e67e22; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;';
+          pdfList.appendChild(link);
+        }
+      });
+      pdfBox.style.display = 'block';
+    }
+  } catch (err) {}
+});
 </script>
 </body>
 </html>
