@@ -448,52 +448,68 @@ document.addEventListener('DOMContentLoaded', () => {
       });
         reqBox.innerHTML = withLinks;
       });
- document.addEventListener('DOMContentLoaded', () => {
-  try {
-    const rawJob = localStorage.getItem('selectedJob') || localStorage.getItem('currentJob') || localStorage.getItem('jobData');
-    let currentJob = (typeof job !== 'undefined' && job) ? job : null;
-    if (!currentJob && rawJob) {
-      currentJob = JSON.parse(rawJob);
-    }
-    if (!currentJob || !Array.isArray(currentJob.pdfs) || currentJob.pdfs.length === 0) return;
+(function () {
+  function drawPdfBox(pdfs) {
+    if (!Array.isArray(pdfs) || pdfs.length === 0) return;
 
-    let pdfBox = document.getElementById('pdfButtonsBox');
-    if (pdfBox) pdfBox.remove();
+    const old = document.getElementById('pdfButtonsBox');
+    if (old) old.remove();
 
-    pdfBox = document.createElement('div');
-    pdfBox.id = 'pdfButtonsBox';
-    pdfBox.dir = 'rtl';
-    pdfBox.style.cssText = 'display: block; clear: both; width: 100%; margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.15); text-align: right;';
+    const box = document.createElement('div');
+    box.id = 'pdfButtonsBox';
+    box.dir = 'rtl';
+    box.style.cssText = 'display:block; margin-top:20px; padding:14px; border-top:1px solid rgba(255,255,255,0.2); text-align:right;';
 
-    const titleEl = document.createElement('div');
-    titleEl.textContent = 'ملفات الإعلانات (PDF):';
-    titleEl.style.cssText = 'font-weight: bold; margin-bottom: 10px; color: #fff;';
+    const title = document.createElement('div');
+    title.textContent = 'ملفات الإعلانات (PDF):';
+    title.style.cssText = 'font-weight:bold; margin-bottom:10px; color:#fff;';
+    box.appendChild(title);
 
-    const pdfList = document.createElement('div');
-    pdfList.id = 'pdfButtonsList';
-    pdfList.style.cssText = 'display: flex; flex-direction: column; align-items: flex-start; gap: 10px;';
+    const list = document.createElement('div');
+    list.id = 'pdfButtonsList';
+    list.style.cssText = 'display:flex; flex-direction:column; align-items:flex-start; gap:8px;';
 
-    currentJob.pdfs.forEach((item) => {
-      if (item && item.url) {
-        const link = document.createElement('a');
-        link.href = item.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = item.label || 'تحميل PDF';
-        link.style.cssText = 'display: inline-block; background: #e67e22; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px;';
-        pdfList.appendChild(link);
-      }
+    pdfs.forEach((p) => {
+      if (!p || !p.url) return;
+      const a = document.createElement('a');
+      a.href = p.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = p.label || 'تحميل PDF';
+      a.style.cssText = 'display:inline-block; background:#e67e22; color:#fff; padding:9px 16px; border-radius:6px; text-decoration:none; font-weight:bold;';
+      list.appendChild(a);
     });
 
-    pdfBox.appendChild(titleEl);
-    pdfBox.appendChild(pdfList);
+    box.appendChild(list);
 
-    const cardEl = document.querySelector('.card');
-    if (cardEl) {
-      cardEl.appendChild(pdfBox);
+    const card = document.querySelector('.card');
+    if (card) {
+      card.appendChild(box);
+    } else {
+      document.body.appendChild(box);
     }
-  } catch (err) {}
-});
+  }
+
+  fetch('./jobs.json?v=' + Date.now(), { cache: 'no-store' })
+    .then((r) => r.json())
+    .then((data) => {
+      const arr = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+
+      let target = null;
+      if (id) {
+        target = arr.find((item) => String(item.id) === String(id) || String(item.slug) === String(id));
+      }
+      if (!target) {
+        target = arr.find((item) => Array.isArray(item.pdfs) && item.pdfs.length > 0);
+      }
+      if (target && Array.isArray(target.pdfs)) {
+        drawPdfBox(target.pdfs);
+      }
+    })
+    .catch((e) => console.error('PDF fetch error:', e));
+})();
 </script>
 </body>
 </html>
