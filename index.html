@@ -316,6 +316,49 @@ body.mm-compact .mm-cards-target {
   display: grid !important;
   grid-template-columns: 1fr !important;
 }
+        body.mm-dark {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+body.mm-dark h1,
+body.mm-dark h2,
+body.mm-dark h3,
+body.mm-dark h4,
+body.mm-dark p,
+body.mm-dark span,
+body.mm-dark div:not(.mm-nav):not(.mm-nav-links):not(.mm-nav-tools) {
+  color: #f1f5f9;
+}
+
+body.mm-dark .container > div,
+body.mm-dark .card,
+body.mm-dark .job-card,
+body.mm-dark .sector-card {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+body.mm-dark a:not(.mm-link) {
+  color: #93c5fd;
+}
+
+@media (max-width: 600px) {
+  .mm-nav {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .mm-link {
+    font-size: 12.5px;
+    padding: 5px 8px;
+  }
+  .mm-icon-btn {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+}
     </style>
 </head>
 <body>
