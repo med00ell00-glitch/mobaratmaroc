@@ -236,6 +236,83 @@
         @media (max-width: 600px) {
             .container { width: 94%; }
         }
+        .mm-nav {
+  max-width: 1100px;
+  margin: 14px auto 0;
+  padding: 10px 16px;
+  background: #1565c0;
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mm-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mm-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 7px;
+  transition: background 0.2s ease;
+}
+
+.mm-link:hover,
+.mm-link.active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.mm-nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mm-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 15px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.mm-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+body.mm-dark {
+  background-color: #121820;
+  color: #e6edf3;
+}
+
+body.mm-dark .container > div,
+body.mm-dark .card,
+body.mm-dark .job-card {
+  background-color: #1c2530;
+  color: #e6edf3;
+  border-color: #2c3a4b;
+}
+
+body.mm-compact .mm-cards-target {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+}
     </style>
 </head>
 <body>
@@ -256,7 +333,19 @@
             <button type="button" class="kw-chip" onclick="useKeyword('')">مسح البحث</button>
         </div>
     </header>
+<nav class="mm-nav" aria-label="التنقل الرئيسي">
+  <div class="mm-nav-links">
+    <a href="index.html" class="mm-link active" onclick="mmFilterCategory('', this)">الرئيسية</a>
+    <a href="#gov" class="mm-link" onclick="mmFilterCategory('حكومية', this)">وظائف حكومية</a>
+    <a href="#private" class="mm-link" onclick="mmFilterCategory('خاصة', this)">وظائف خاصة</a>
+  </div>
 
+  <div class="mm-nav-tools" aria-label="أدوات سريعة">
+    <button type="button" class="mm-icon-btn" title="الوضع الليلي / النهاري" onclick="mmToggleTheme()">🌙</button>
+    <button type="button" class="mm-icon-btn" title="تغيير طريقة العرض" onclick="mmToggleLayout()">⊞</button>
+    <button type="button" class="mm-icon-btn" title="الانتقال إلى البحث" onclick="mmFocusSearch()">🔍</button>
+  </div>
+</nav>
     <div class="container">
         <h2 class="section-heading">تصفح حسب الوزارة والقطاع</h2>
 
@@ -1106,6 +1195,47 @@ if (uniEl) { uniEl.style.display = org.indexOf("سيدي محمد بن عبد ا
       messages.scrollTop = messages.scrollHeight;
     }
   }
+    function mmSetActiveLink(el) {
+  document.querySelectorAll('.mm-link').forEach(a => a.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+function mmFilterCategory(term, el) {
+  mmSetActiveLink(el);
+  const box = document.getElementById('searchBox');
+  if (box) {
+    box.value = term;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    box.dispatchEvent(new Event('keyup', { bubbles: true }));
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+}
+
+function mmToggleTheme() {
+  document.body.classList.toggle('mm-dark');
+  localStorage.setItem('mm_theme_dark', document.body.classList.contains('mm-dark') ? '1' : '0');
+}
+
+function mmToggleLayout() {
+  const target =
+    document.querySelector('#jobsContainer, .jobs-grid, .jobs-list, .container');
+  if (target) {
+    target.classList.add('mm-cards-target');
+  }
+  document.body.classList.toggle('mm-compact');
+}
+
+function mmFocusSearch() {
+  const box = document.getElementById('searchBox');
+  if (box) {
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => box.focus(), 250);
+  }
+}
+
+if (localStorage.getItem('mm_theme_dark') === '1') {
+  document.body.classList.add('mm-dark');
+}
 </script>
 </body>
 </html>
