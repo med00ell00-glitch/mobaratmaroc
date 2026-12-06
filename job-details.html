@@ -146,44 +146,54 @@
       if (fullDetails && document.getElementById('jobReq')) {
         document.getElementById('jobReq').textContent = fullDetails;
       }
-if (Array.isArray(job.pdfs) && job.pdfs.length > 0) {
-  let pdfBox = document.getElementById('pdfButtonsBox');
-  let pdfList = document.getElementById('pdfButtonsList');
-  if (!pdfBox) {
-    pdfBox = document.createElement('div');
-    pdfBox.id = 'pdfButtonsBox';
-    pdfBox.style.marginTop = '16px';
+const pdfBox = document.getElementById('pdfButtonsBox');
+const pdfList = document.getElementById('pdfButtonsList');
+const validPdfs = Array.isArray(job.pdfs)
+  ? job.pdfs.filter(item => item && typeof item.url === 'string' && item.url.trim() !== '')
+  : [];
+
+if (validPdfs.length > 0) {
+  let activeBox = pdfBox;
+  let activeList = pdfList;
+
+  if (!activeBox) {
+    activeBox = document.createElement('div');
+    activeBox.id = 'pdfButtonsBox';
+    activeBox.style.marginTop = '16px';
     const titleEl = document.createElement('strong');
     titleEl.textContent = 'ملفات الإعلانات (PDF):';
-    pdfList = document.createElement('div');
-    pdfList.id = 'pdfButtonsList';
-    pdfList.style.display = 'flex';
-    pdfList.style.flexDirection = 'column';
-    pdfList.style.gap = '10px';
-    pdfList.style.marginTop = '10px';
-    pdfBox.appendChild(titleEl);
-    pdfBox.appendChild(pdfList);
+    activeList = document.createElement('div');
+    activeList.id = 'pdfButtonsList';
+    activeList.style.display = 'flex';
+    activeList.style.flexDirection = 'column';
+    activeList.style.gap = '10px';
+    activeList.style.marginTop = '10px';
+    activeBox.appendChild(titleEl);
+    activeBox.appendChild(activeList);
+
     const reqEl = document.getElementById('jobReq');
-    const cardEl = (reqEl && reqEl.closest('.card')) || document.querySelector('.card');
+    const cardEl = document.querySelector('.card') || (reqEl && reqEl.closest('.card'));
     if (cardEl) {
-      cardEl.appendChild(pdfBox);
+      cardEl.appendChild(activeBox);
     }
   }
-  if (pdfBox && pdfList) {
-    pdfList.innerHTML = '';
-    job.pdfs.forEach(function (item) {
-      if (item && item.url) {
-        const link = document.createElement('a');
-        link.href = item.url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        link.textContent = item.label || 'تحميل PDF';
-        link.style.cssText = 'display: inline-block; width: fit-content; background: #e67e22; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;';
-        pdfList.appendChild(link);
-      }
-    });
-    pdfBox.style.display = 'block';
-  }
+
+  activeList.innerHTML = '';
+  validPdfs.forEach(function (item) {
+    const link = document.createElement('a');
+    link.href = item.url.trim();
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = item.label || 'تحميل PDF';
+    link.style.cssText = 'display: inline-block; width: fit-content;';
+    activeList.appendChild(link);
+  });
+
+  activeBox.style.display = 'block';
+} else {
+  if (pdfList) pdfList.innerHTML = '';
+  if (pdfBox) pdfBox.style.display = 'none';
+}
 }
 if (job.description) {
         const reqEl = document.getElementById('jobReq');
