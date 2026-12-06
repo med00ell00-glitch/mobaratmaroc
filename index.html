@@ -1249,11 +1249,37 @@ if (uniEl) { uniEl.style.display = org.indexOf("سيدي محمد بن عبد ا
 function mmFilterCategory(term, el) {
   mmSetActiveLink(el);
   const box = document.getElementById('searchBox');
+  const cleanTerm = (term || '').trim();
+
   if (box) {
-    box.value = term;
+    box.value = cleanTerm;
     box.dispatchEvent(new Event('input', { bubbles: true }));
     box.dispatchEvent(new Event('keyup', { bubbles: true }));
     box.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  const cards = document.querySelectorAll('.job-card, .card, .offer-card, [data-job-id], .jobs-list > div, #jobsContainer > div');
+  let emptyMsg = document.getElementById('mmEmptyCategoryMsg');
+
+  if (!emptyMsg) {
+    emptyMsg = document.createElement('div');
+    emptyMsg.id = 'mmEmptyCategoryMsg';
+    emptyMsg.style.cssText = 'text-align:center;padding:28px 16px;margin:16px auto;max-width:700px;border-radius:10px;background:rgba(30,41,59,0.85);color:#f8fafc;font-size:15px;display:none;';
+    const host = document.querySelector('#jobsContainer, .jobs-list, .jobs-grid, .container');
+    if (host) host.prepend(emptyMsg);
+  }
+
+  if (cleanTerm === 'خاصة') {
+    cards.forEach(c => {
+      if (!c.id || c.id !== 'mmEmptyCategoryMsg') c.style.display = 'none';
+    });
+    emptyMsg.textContent = 'لا توجد عروض وظائف خاصة حالياً.';
+    emptyMsg.style.display = 'block';
+  } else {
+    cards.forEach(c => {
+      if (!c.id || c.id !== 'mmEmptyCategoryMsg') c.style.display = '';
+    });
+    emptyMsg.style.display = 'none';
   }
 }
 
