@@ -146,6 +146,8 @@
       <h2 id="jobTitle">إعلان مباراة توظيف بالقطاع العمومي</h2>
       <p><strong>المؤسسة المصدرة للإعلان:</strong> <span id="jobOrg">الإدارة / الوزارة المعنية</span></p>
       <p><strong>آخر أجل لإيداع الترشيحات:</strong> <span id="jobDeadline">حسب قرار المباراة المعلن</span></p>
+      <p id="jobExamRow" style="display: none;"><strong>تاريخ المباراة:</strong> <span id="jobExam"></span></p>
+      <p id="jobPlaceRow" style="display: none;"><strong>مكان التعيين / المباراة:</strong> <span id="jobPlace"></span></p>
       <p><strong>الشروط الأساسية للترشيح:</strong> <span id="jobReq">استيفاء الشروط النظامية والشهادة المطلوبة للمباراة.</span></p>
 
       <div id="pdfButtonsBox" class="pdf-box" style="display: none;">
@@ -154,7 +156,7 @@
       </div>
 
       <h3>خطوات الترشيح:</h3>
-      <ul>
+      <ul id="stepsList">
         <li>مراجعة شروط المباراة والوثائق المطلوبة بدقة قبل إرسال الملف.</li>
         <li>الترشيح عبر البوابة الرسمية المخصصة للمباراة داخل الآجال المحددة.</li>
       </ul>
@@ -182,7 +184,7 @@
     (function () {
       function isSafeUrl(url, allowRelative) {
         if (!url || typeof url !== 'string') return false;
-        const trimmed = url.trim();
+        var trimmed = url.trim();
         if (!trimmed) return false;
         if (/^https?:\/\//i.test(trimmed)) return true;
         if (allowRelative && !trimmed.startsWith('//') && !/^javascript:/i.test(trimmed)) {
@@ -191,38 +193,50 @@
         return false;
       }
 
+      function toArray(value) {
+        return Array.isArray(value) ? value : [];
+      }
+
+      function normalizeJob(j) {
+        var job = Object.assign({}, j);
+        job.org = j.org || j.organization || j.institution || j.ministry || '';
+        job.specialties = Array.isArray(j.specialties) && j.specialties.length
+          ? j.specialties
+          : toArray(j.specializations);
+        job.applyUrl = j.applyUrl || j.apply_url || j.url || '';
+        return job;
+      }
+
       function collectAllPdfs(job) {
-        const list = [];
+        var list = [];
         if (!job || typeof job !== 'object') return list;
 
-        const pushItem = (rawUrl, rawLabel, fallbackIndex) => {
+        function pushItem(rawUrl, rawLabel, fallbackIndex) {
           if (!rawUrl || typeof rawUrl !== 'string') return;
-          const cleanUrl = rawUrl.trim();
+          var cleanUrl = rawUrl.trim();
           if (!cleanUrl || !isSafeUrl(cleanUrl, true)) return;
-          const exists = list.some((entry) => entry.url === cleanUrl);
+          var exists = list.some(function (entry) { return entry.url === cleanUrl; });
           if (!exists) {
             list.push({
               url: cleanUrl,
               label: rawLabel && String(rawLabel).trim()
                 ? String(rawLabel).trim()
-                : `تحميل ملف PDF ${fallbackIndex}`
+                : 'تحميل ملف PDF ' + fallbackIndex
             });
           }
-        };
-
-        if (Array.isArray(job.pdfs)) {
-          job.pdfs.forEach((item, i) => {
-            if (typeof item === 'string') {
-              pushItem(item, '', i + 1);
-            } else if (item && typeof item === 'object') {
-              pushItem(
-                item.url || item.pdfUrl || item.pdf_url || item.link || item.href,
-                item.label || item.title || item.name,
-                i + 1
-              );
-            }
-          });
         }
+
+        toArray(job.pdfs).forEach(function (item, i) {
+          if (typeof item === 'string') {
+            pushItem(item, '', i + 1);
+          } else if (item && typeof item === 'object') {
+            pushItem(
+              item.url || item.pdfUrl || item.pdf_url || item.link || item.href,
+              item.label || item.title || item.name,
+              i + 1
+            );
+          }
+        });
 
         pushItem(job.pdf, job.pdfLabel, list.length + 1);
         pushItem(job.pdfUrl, job.pdfLabel, list.length + 1);
@@ -233,28 +247,37 @@
 
       function setTextWithLinks(container, rawText) {
         container.textContent = '';
-        const text = String(rawText || '');
-        const urlRegex = /((?:https?:\/\/|www\.)[^\s<]+)/gi;
-        let lastIndex = 0;
-        let match;
+        var text = String(rawText || '');
+        var linkRegex = /((?:https?:\/\/|www\.)[^\s<]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/gi;
+        var lastIndex = 0;
+        var match;
 
-        while ((match = urlRegex.exec(text)) !== null) {
-          const fullMatch = match[0];
-          const matchStart = match.index;
+        while ((match = linkRegex.exec(text)) !== null) {
+          var fullMatch = match[0];
+          var matchStart = match.index;
 
           if (matchStart > lastIndex) {
             container.appendChild(document.createTextNode(text.slice(lastIndex, matchStart)));
           }
 
-          const cleanUrl = fullMatch.replace(/[.,،؛)\]]+$/, '');
-          const trailing = fullMatch.slice(cleanUrl.length);
-          const href = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : 'https://' + cleanUrl;
+          var cleanUrl = fullMatch.replace(/[.,،؛)\]]+$/, '');
+          var trailing = fullMatch.slice(cleanUrl.length);
+          var isEmail = cleanUrl.indexOf('@') !== -1 && !/^(https?:\/\/|www\.)/i.test(cleanUrl);
+          var href;
 
-          if (isSafeUrl(href, false)) {
-            const link = document.createElement('a');
+          if (isEmail) {
+            href = 'mailto:' + cleanUrl;
+          } else {
+            href = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : 'https://' + cleanUrl;
+          }
+
+          if (isEmail || isSafeUrl(href, false)) {
+            var link = document.createElement('a');
             link.href = href;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
+            if (!isEmail) {
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+            }
             link.className = 'req-link';
             link.textContent = cleanUrl;
             container.appendChild(link);
@@ -276,7 +299,7 @@
 
       function getSavedJob() {
         try {
-          const raw = localStorage.getItem('selectedJob');
+          var raw = localStorage.getItem('selectedJob');
           return raw ? JSON.parse(raw) : null;
         } catch (e) {
           return null;
@@ -284,19 +307,19 @@
       }
 
       async function resolveJobData() {
-        const savedJob = getSavedJob();
-        const params = new URLSearchParams(window.location.search);
-        const id = params.get('id');
+        var savedJob = getSavedJob();
+        var params = new URLSearchParams(window.location.search);
+        var id = params.get('id');
 
         try {
-          const res = await fetch('./jobs.json?v=' + Date.now(), { cache: 'no-store' });
+          var res = await fetch('./jobs.json', { cache: 'no-cache' });
           if (res.ok) {
-            const data = await res.json();
-            const list = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
+            var data = await res.json();
+            var list = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
             if (id) {
-              const matched = list.find(
-                (item) => item && (String(item.id) === String(id) || String(item.slug) === String(id))
-              );
+              var matched = list.find(function (item) {
+                return item && (String(item.id) === String(id) || String(item.slug) === String(id));
+              });
               if (matched) return matched;
             }
           }
@@ -304,12 +327,14 @@
           console.error('Error loading jobs.json:', err);
         }
 
-        return savedJob;
+        // رجوع للنسخة المحفوظة فقط إذا كانت تخص نفس الإعلان المطلوب
+        if (savedJob && (!id || String(savedJob.id) === String(id))) return savedJob;
+        return null;
       }
 
       function renderPdfSection(pdfs) {
-        const pdfBox = document.getElementById('pdfButtonsBox');
-        const pdfList = document.getElementById('pdfButtonsList');
+        var pdfBox = document.getElementById('pdfButtonsBox');
+        var pdfList = document.getElementById('pdfButtonsList');
         if (!pdfBox || !pdfList) return;
 
         pdfList.textContent = '';
@@ -318,10 +343,10 @@
           return;
         }
 
-        let countAdded = 0;
-        pdfs.forEach((item) => {
+        var countAdded = 0;
+        pdfs.forEach(function (item) {
           if (!item || !isSafeUrl(item.url, true)) return;
-          const link = document.createElement('a');
+          var link = document.createElement('a');
           link.href = item.url.trim();
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
@@ -335,20 +360,20 @@
       }
 
       function renderPhoto(job) {
-        const photoUrl = job.photo || job.image || '';
+        var photoUrl = job.photo || job.image || '';
         if (!isSafeUrl(photoUrl, true)) return;
 
-        const reqElement = document.getElementById('jobReq');
-        const parentCard = (reqElement && reqElement.closest('.card')) || document.querySelector('.card');
+        var reqElement = document.getElementById('jobReq');
+        var parentCard = (reqElement && reqElement.closest('.card')) || document.querySelector('.card');
         if (!parentCard || document.getElementById('jobPhotoBox')) return;
 
-        const cleanUrl = photoUrl.trim();
-        const photoWrap = document.createElement('div');
+        var cleanUrl = photoUrl.trim();
+        var photoWrap = document.createElement('div');
         photoWrap.id = 'jobPhotoBox';
         photoWrap.style.marginTop = '16px';
         photoWrap.style.textAlign = 'center';
 
-        const img = document.createElement('img');
+        var img = document.createElement('img');
         img.src = cleanUrl;
         img.alt = job.title || 'صورة الإعلان';
         img.style.maxWidth = '100%';
@@ -356,7 +381,7 @@
         img.style.borderRadius = '8px';
         img.style.border = '1px solid #cbd5e1';
         img.style.cursor = 'pointer';
-        img.addEventListener('click', () => {
+        img.addEventListener('click', function () {
           window.open(cleanUrl, '_blank', 'noopener,noreferrer');
         });
 
@@ -371,35 +396,36 @@
       function renderSpecialties(specialties) {
         if (!Array.isArray(specialties) || specialties.length === 0) return;
 
-        const card = document.querySelector('.card');
-        const applyBox = document.querySelector('.apply-box');
+        var card = document.querySelector('.card');
+        var applyBox = document.querySelector('.apply-box');
         if (!card || document.getElementById('specialtiesBox')) return;
 
-        const specBox = document.createElement('div');
+        var specBox = document.createElement('div');
         specBox.id = 'specialtiesBox';
         specBox.className = 'spec-box';
 
-        const heading = document.createElement('h3');
-        heading.textContent = 'التخصصات المطلوبة وملفات الإعلان (PDF):';
+        var heading = document.createElement('h3');
+        heading.textContent = 'التخصصات والتفاصيل الإضافية:';
         heading.style.marginTop = '0';
         heading.style.marginBottom = '12px';
         specBox.appendChild(heading);
 
-        let hasRows = false;
-        specialties.forEach((item) => {
+        var hasRows = false;
+        specialties.forEach(function (item) {
+          if (typeof item === 'string') item = { name: item };
           if (!item || !item.name) return;
           hasRows = true;
 
-          const row = document.createElement('div');
+          var row = document.createElement('div');
           row.className = 'spec-row';
 
-          const info = document.createElement('span');
-          const countText = item.count ? ` (${item.count})` : '';
-          info.textContent = `${item.name}${countText}`;
+          var info = document.createElement('span');
+          var countText = item.count ? ' (' + item.count + ')' : '';
+          info.textContent = item.name + countText;
           row.appendChild(info);
 
           if (isSafeUrl(item.pdfUrl, true)) {
-            const btn = document.createElement('a');
+            var btn = document.createElement('a');
             btn.href = item.pdfUrl.trim();
             btn.target = '_blank';
             btn.rel = 'noopener noreferrer';
@@ -421,25 +447,24 @@
       }
 
       function renderApplyLinks(job) {
-        const applyBtn = document.getElementById('applyBtn') || document.querySelector('.apply-box a.btn-apply');
-        const primaryUrl = job.applyUrl || job.apply_url || '';
-        const hasValidPrimary = isSafeUrl(primaryUrl, false);
+        var applyBtn = document.getElementById('applyBtn') || document.querySelector('.apply-box a.btn-apply');
+        var primaryUrl = job.applyUrl || '';
+        var hasValidPrimary = isSafeUrl(primaryUrl, false);
 
         if (applyBtn) {
           if (hasValidPrimary) {
             applyBtn.href = primaryUrl.trim();
             applyBtn.style.display = 'inline-block';
 
-            const isAppeal =
-              String(job.id || '').includes('reclamation') ||
-              String(job.type || '').includes('الطعون') ||
-              String(job.title || '').includes('الطعون');
+            var isAppeal =
+              String(job.id || '').indexOf('reclamation') !== -1 ||
+              String(job.type || '').indexOf('الطعون') !== -1;
 
             if (isAppeal) {
-              const boxTitle = document.querySelector('.apply-box p strong');
+              var boxTitle = document.querySelector('.apply-box p strong');
               if (boxTitle) boxTitle.textContent = 'رابط تقديم الطعن الرسمي:';
               applyBtn.textContent = '';
-              const icon = document.createElement('i');
+              var icon = document.createElement('i');
               icon.className = 'fa-solid fa-arrow-up-right-from-square';
               applyBtn.appendChild(icon);
               applyBtn.appendChild(document.createTextNode(' تقديم الطعن الآن (اضغط هنا)'));
@@ -449,7 +474,7 @@
           }
         }
 
-        const extraLinks = [];
+        var extraLinks = [];
         if (job.apply_url && job.apply_url !== primaryUrl && isSafeUrl(job.apply_url, false)) {
           extraLinks.push({
             url: job.apply_url.trim(),
@@ -465,17 +490,17 @@
           });
         }
 
-        const applyBox = document.querySelector('.apply-box');
+        var applyBox = document.querySelector('.apply-box');
         if (extraLinks.length > 0 && applyBox && !document.getElementById('extraApplyLinks')) {
-          const extraWrap = document.createElement('div');
+          var extraWrap = document.createElement('div');
           extraWrap.id = 'extraApplyLinks';
           extraWrap.style.marginTop = '12px';
           extraWrap.style.display = 'flex';
           extraWrap.style.flexWrap = 'wrap';
           extraWrap.style.gap = '10px';
 
-          extraLinks.forEach((item) => {
-            const btn = document.createElement('a');
+          extraLinks.forEach(function (item) {
+            var btn = document.createElement('a');
             btn.href = item.url;
             btn.target = '_blank';
             btn.rel = 'noopener noreferrer';
@@ -493,60 +518,73 @@
 
           applyBox.appendChild(extraWrap);
         }
-
-        if (isSafeUrl(job.pdfUrl, true)) {
-          const container = document.querySelector('.container');
-          if (container && !document.getElementById('singlePdfLink')) {
-            const pdfLink = document.createElement('a');
-            pdfLink.id = 'singlePdfLink';
-            pdfLink.href = job.pdfUrl.trim();
-            pdfLink.target = '_blank';
-            pdfLink.rel = 'noopener noreferrer';
-            pdfLink.className = 'btn';
-            pdfLink.style.marginTop = '14px';
-            pdfLink.textContent = job.pdfLabel || 'تحميل ملف PDF';
-            container.appendChild(pdfLink);
-          }
-        }
       }
 
-      document.addEventListener('DOMContentLoaded', async () => {
-        const job = await resolveJobData();
-        const reqEl = document.getElementById('jobReq');
+      function fillList(listEl, items) {
+        if (!listEl) return;
+        var clean = toArray(items).filter(Boolean);
+        if (clean.length === 0) return;
+        listEl.textContent = '';
+        clean.forEach(function (item) {
+          var li = document.createElement('li');
+          li.textContent = String(item).trim();
+          listEl.appendChild(li);
+        });
+      }
 
-        if (!job) {
+      document.addEventListener('DOMContentLoaded', async function () {
+        var rawJob = await resolveJobData();
+        var reqEl = document.getElementById('jobReq');
+
+        if (!rawJob) {
           if (reqEl && reqEl.textContent) {
             setTextWithLinks(reqEl, reqEl.textContent);
           }
           return;
         }
 
-        const titleEl = document.getElementById('jobTitle');
-        const orgEl = document.getElementById('jobOrg');
-        const deadlineEl = document.getElementById('jobDeadline');
+        var job = normalizeJob(rawJob);
 
-        if (job.title && titleEl) titleEl.textContent = job.title;
+        var titleEl = document.getElementById('jobTitle');
+        var orgEl = document.getElementById('jobOrg');
+        var deadlineEl = document.getElementById('jobDeadline');
+
+        if (job.title && titleEl) {
+          titleEl.textContent = job.title;
+          document.title = job.title + ' - Mobaratmaroc.com';
+        }
         if (job.org && orgEl) orgEl.textContent = job.org;
         if (job.deadline && deadlineEl) deadlineEl.textContent = job.deadline;
 
-        const detailsText = job.description || job.req || job.details;
+        if (job.examDate) {
+          document.getElementById('jobExam').textContent = String(job.examDate);
+          document.getElementById('jobExamRow').style.display = 'block';
+        }
+        var place = job.location || job.city || '';
+        if (place) {
+          document.getElementById('jobPlace').textContent = String(place);
+          document.getElementById('jobPlaceRow').style.display = 'block';
+        }
+
+        var detailsText = String(job.description || job.req || job.details || '').trim();
+        if (Array.isArray(job.conditions) && job.conditions.length) {
+          detailsText += '\n\nالشروط:\n- ' + job.conditions.join('\n- ');
+        }
+        if (Array.isArray(job.documents) && job.documents.length) {
+          detailsText += '\n\nالوثائق المطلوبة:\n- ' + job.documents.join('\n- ');
+        }
+
         if (detailsText && reqEl) {
-          setTextWithLinks(reqEl, String(detailsText).trim());
+          setTextWithLinks(reqEl, detailsText.trim());
         } else if (reqEl && reqEl.textContent) {
           setTextWithLinks(reqEl, reqEl.textContent);
         }
 
-        if (Array.isArray(job.requirements) && job.requirements.length > 0) {
-          const stepsList = document.querySelector('.card ul');
-          if (stepsList) {
-            stepsList.textContent = '';
-            job.requirements.forEach((item) => {
-              if (!item) return;
-              const li = document.createElement('li');
-              li.textContent = String(item).trim();
-              stepsList.appendChild(li);
-            });
-          }
+        var stepsEl = document.getElementById('stepsList');
+        if (Array.isArray(job.steps) && job.steps.length > 0) {
+          fillList(stepsEl, job.steps);
+        } else if (Array.isArray(job.requirements) && job.requirements.length > 0) {
+          fillList(stepsEl, job.requirements);
         }
 
         renderPdfSection(collectAllPdfs(job));
