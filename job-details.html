@@ -148,11 +148,12 @@
       }
 const pdfBox = document.getElementById('pdfButtonsBox');
 const pdfList = document.getElementById('pdfButtonsList');
-const validPdfs = Array.isArray(job.pdfs)
-  ? job.pdfs.filter(item => item && typeof item.url === 'string' && item.url.trim() !== '')
-  : [];
 
-if (validPdfs.length > 0) {
+if (pdfList) {
+  pdfList.innerHTML = '';
+}
+
+if (Array.isArray(job.pdfs) && job.pdfs.length > 0) {
   let activeBox = pdfBox;
   let activeList = pdfList;
 
@@ -160,39 +161,43 @@ if (validPdfs.length > 0) {
     activeBox = document.createElement('div');
     activeBox.id = 'pdfButtonsBox';
     activeBox.style.marginTop = '16px';
+
     const titleEl = document.createElement('strong');
     titleEl.textContent = 'ملفات الإعلانات (PDF):';
+
     activeList = document.createElement('div');
     activeList.id = 'pdfButtonsList';
     activeList.style.display = 'flex';
     activeList.style.flexDirection = 'column';
     activeList.style.gap = '10px';
     activeList.style.marginTop = '10px';
+
     activeBox.appendChild(titleEl);
     activeBox.appendChild(activeList);
 
-    const reqEl = document.getElementById('jobReq');
-    const cardEl = document.querySelector('.card') || (reqEl && reqEl.closest('.card'));
+    const cardEl = document.querySelector('.card');
     if (cardEl) {
       cardEl.appendChild(activeBox);
     }
   }
 
-  activeList.innerHTML = '';
-  validPdfs.forEach(function (item) {
-    const link = document.createElement('a');
-    link.href = item.url.trim();
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = item.label || 'تحميل PDF';
-    link.style.cssText = 'display: inline-block; width: fit-content;';
-    activeList.appendChild(link);
+  let hasValidPdf = false;
+  job.pdfs.forEach(function (item) {
+    if (item && item.url) {
+      hasValidPdf = true;
+      const link = document.createElement('a');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = item.label || 'تحميل PDF';
+      link.style.cssText = 'display: inline-block; width: fit-content;';
+      activeList.appendChild(link);
+    }
   });
 
-  activeBox.style.display = 'block';
-} else {
-  if (pdfList) pdfList.innerHTML = '';
-  if (pdfBox) pdfBox.style.display = 'none';
+  activeBox.style.display = hasValidPdf ? 'block' : 'none';
+} else if (pdfBox) {
+  pdfBox.style.display = 'none';
 }
 }
 if (job.description) {
