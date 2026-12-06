@@ -1252,7 +1252,7 @@ function mmFilterCategory(term, el) {
   const cleanTerm = (term || '').trim();
 
   if (box) {
-    box.value = cleanTerm;
+    box.value = '';
     box.dispatchEvent(new Event('input', { bubbles: true }));
     box.dispatchEvent(new Event('keyup', { bubbles: true }));
     box.dispatchEvent(new Event('change', { bubbles: true }));
