@@ -213,6 +213,48 @@
       margin-top: 36px;
     }
     footer a { color: white; text-decoration: none; margin: 0 10px; font-weight: bold; }
+    .mm-nav {
+      max-width: 1100px;
+      margin: 14px auto 0;
+      padding: 10px 16px;
+      background: #1565c0;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 998;
+    }
+    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      transition: background 0.2s ease;
+    }
+    .mm-link:hover, .mm-link.active { background: rgba(255, 255, 255, 0.2); }
+    .mm-nav-tools { display: flex; align-items: center; gap: 8px; }
+    .mm-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease;
+    }
+    .mm-icon-btn:hover { background: rgba(255, 255, 255, 0.28); }
     @media (min-width: 769px) {
       body.mm-compact #jobsList {
         display: grid;
@@ -364,6 +406,9 @@
     }
     @media (max-width: 600px) {
       .container { width: 94%; }
+      .mm-nav { padding: 8px 10px; gap: 8px; }
+      .mm-link { font-size: 12.5px; padding: 5px 8px; }
+      .mm-icon-btn { width: 30px; height: 30px; font-size: 13px; }
       #ai-chat-btn {
         bottom: 14px;
         left: 14px;
@@ -397,6 +442,19 @@
       <button type="button" class="kw-chip" onclick="useKeyword('')">مسح البحث</button>
     </div>
   </header>
+
+  <nav class="mm-nav" aria-label="التنقل الرئيسي">
+    <div class="mm-nav-links">
+      <a href="index.html" class="mm-link active" onclick="mmFilterCategory('', this); return false;">الرئيسية</a>
+      <a href="#gov" class="mm-link" onclick="mmFilterCategory('حكومية', this); return false;">وظائف حكومية</a>
+      <a href="#private" class="mm-link" onclick="mmFilterCategory('خاصة', this); return false;">وظائف خاصة</a>
+    </div>
+    <div class="mm-nav-tools" aria-label="أدوات سريعة">
+      <button type="button" class="mm-icon-btn" title="الوضع الليلي / النهاري" onclick="mmToggleTheme()">🌙</button>
+      <button type="button" class="mm-icon-btn" title="تغيير طريقة العرض" onclick="mmToggleLayout()">⊞</button>
+      <button type="button" class="mm-icon-btn" title="الانتقال إلى البحث" onclick="mmFocusSearch()">🔍</button>
+    </div>
+  </nav>
 
   <div class="container">
     <h2 class="section-heading">تصفح حسب الوزارة والقطاع</h2>
@@ -1006,7 +1064,15 @@
         document.body.classList.add("mm-dark");
       }
     } catch (e) {}
+    (function () {
+      var h = (window.location.hash || "").toLowerCase();
+      if (h === "#private") {
+        var links = document.querySelectorAll(".mm-link");
+        mmFilterCategory("خاصة", links[2]);
+      } else if (h === "#search") {
+        mmFocusSearch();
+      }
+    })();
   </script>
-  <script src="nav.js"></script>
 </body>
 </html>
