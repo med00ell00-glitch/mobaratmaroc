@@ -213,48 +213,6 @@
       margin-top: 36px;
     }
     footer a { color: white; text-decoration: none; margin: 0 10px; font-weight: bold; }
-    .mm-nav {
-      max-width: 1100px;
-      margin: 14px auto 0;
-      padding: 10px 16px;
-      background: #1565c0;
-      border-radius: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 998;
-    }
-    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .mm-link {
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 14px;
-      padding: 6px 12px;
-      border-radius: 7px;
-      transition: background 0.2s ease;
-    }
-    .mm-link:hover, .mm-link.active { background: rgba(255, 255, 255, 0.2); }
-    .mm-nav-tools { display: flex; align-items: center; gap: 8px; }
-    .mm-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 15px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s ease;
-    }
-    .mm-icon-btn:hover { background: rgba(255, 255, 255, 0.28); }
     @media (min-width: 769px) {
       body.mm-compact #jobsList {
         display: grid;
@@ -406,9 +364,6 @@
     }
     @media (max-width: 600px) {
       .container { width: 94%; }
-      .mm-nav { padding: 8px 10px; gap: 8px; }
-      .mm-link { font-size: 12.5px; padding: 5px 8px; }
-      .mm-icon-btn { width: 30px; height: 30px; font-size: 13px; }
       #ai-chat-btn {
         bottom: 14px;
         left: 14px;
@@ -442,19 +397,6 @@
       <button type="button" class="kw-chip" onclick="useKeyword('')">مسح البحث</button>
     </div>
   </header>
-
-  <nav class="mm-nav" aria-label="التنقل الرئيسي">
-    <div class="mm-nav-links">
-      <a href="index.html" class="mm-link active" onclick="mmFilterCategory('', this)">الرئيسية</a>
-      <a href="#gov" class="mm-link" onclick="mmFilterCategory('حكومية', this)">وظائف حكومية</a>
-      <a href="#private" class="mm-link" onclick="mmFilterCategory('خاصة', this)">وظائف خاصة</a>
-    </div>
-    <div class="mm-nav-tools" aria-label="أدوات سريعة">
-      <button type="button" class="mm-icon-btn" title="الوضع الليلي / النهاري" onclick="mmToggleTheme()">🌙</button>
-      <button type="button" class="mm-icon-btn" title="تغيير طريقة العرض" onclick="mmToggleLayout()">⊞</button>
-      <button type="button" class="mm-icon-btn" title="الانتقال إلى البحث" onclick="mmFocusSearch()">🔍</button>
-    </div>
-  </nav>
 
   <div class="container">
     <h2 class="section-heading">تصفح حسب الوزارة والقطاع</h2>
@@ -513,21 +455,6 @@
       <div class="contact-actions">
         <a href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20منصة%20Mobaratmaroc.com" class="btn">مراسلتنا عبر البريد الإلكتروني</a>
         <a href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">نموذج التواصل المباشر (Google Form)</a>
-      </div>
-    </div>
-  </div>
-
-  <div id="jobModal" class="modal-overlay" onclick="if(event.target.id==='jobModal') closeModal()">
-    <div class="modal-box">
-      <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
-      <h3 id="modalTitle" style="color: #1e3d59; margin-top: 0;"></h3>
-      <p id="modalOrgRow"><strong>الوزارة / المؤسسة:</strong> <span id="modalOrg"></span></p>
-      <p id="modalDeadlineRow"><strong>آخر أجل:</strong> <span id="modalDeadline"></span></p>
-      <p id="modalReqRow"><strong>شروط الترشيح:</strong> <span id="modalReq"></span></p>
-      <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">
-        <a id="modalApplyLink" href="job-details.html" class="btn btn-secondary">الذهاب إلى صفحة التفاصيل</a>
-        <a id="modalUniLink" href="https://www.usmba.ac.ma" target="_blank" rel="noopener noreferrer" class="btn" style="display:none;">الموقع الرسمي للجامعة</a>
-        <button type="button" class="btn" onclick="closeModal()">إغلاق</button>
       </div>
     </div>
   </div>
@@ -895,7 +822,7 @@
           '<h3 class="job-title">' + esc(j.title) + '</h3>' +
           (orgName ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(orgName) + '</p>' : '') +
           (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
-          '<button type="button" class="btn" onclick="openModalByIndex(' + r.index + ')">إقرا التفاصيل وسجل</button>' +
+          '<a class="btn" href="job-details.html?id=' + encodeURIComponent(getJobId(j, r.index)) + '" onclick="saveSelectedJob(' + r.index + ')">إقرا التفاصيل وسجل</a>' +
           '</div>';
       }).join("");
     }
@@ -916,52 +843,23 @@
       renderJobs();
     }
 
-    function openModalByIndex(n) {
+    function getJobId(j, n) {
+      return j.id || j.slug || ("job-" + n);
+    }
+
+    function saveSelectedJob(n) {
       var job = jobsData[n];
       if (!job) return;
-
-      var id = job.id || job.slug || ("job-" + n);
-      var title = job.title || "";
-      var org = getOrg(job);
-      var dl = job.deadline || "";
-      var req = getDetails(job);
-
       var payload = Object.assign({}, job, {
-        id: id,
-        org: org,
-        details: req,
+        id: getJobId(job, n),
+        org: getOrg(job),
+        details: getDetails(job),
         applyUrl: job.applyUrl || job.apply_url || job.url || ""
       });
-
       try {
         localStorage.setItem("selectedJob", JSON.stringify(payload));
       } catch (e) {}
-
-      var detailsUrl = "job-details.html?id=" + encodeURIComponent(id);
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalOrg").textContent = org;
-      document.getElementById("modalOrgRow").style.display = org ? "block" : "none";
-      document.getElementById("modalDeadline").textContent = dl;
-      document.getElementById("modalDeadlineRow").style.display = dl ? "block" : "none";
-      document.getElementById("modalReq").textContent = req;
-      document.getElementById("modalReqRow").style.display = req ? "block" : "none";
-      document.getElementById("modalApplyLink").href = detailsUrl;
-
-      var uniEl = document.getElementById("modalUniLink");
-      if (uniEl) {
-        uniEl.style.display = org.indexOf("سيدي محمد بن عبد الله") !== -1 ? "inline-block" : "none";
-      }
-
-      document.getElementById("jobModal").style.display = "flex";
     }
-
-    function closeModal() {
-      document.getElementById("jobModal").style.display = "none";
-    }
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") closeModal();
-    });
 
     function initJobs() {
       updateMinistry();
@@ -1109,5 +1007,6 @@
       }
     } catch (e) {}
   </script>
+  <script src="nav.js"></script>
 </body>
 </html>
