@@ -185,8 +185,50 @@
         const trimmed = url.trim();
         if (!trimmed) return false;
         if (/^https?:\/\//i.test(trimmed)) return true;
-        if (allowRelative && trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+        if (allowRelative && !trimmed.startsWith('//') && !/^javascript:/i.test(trimmed)) {
+          return true;
+        }
         return false;
+      }
+
+      function collectAllPdfs(job) {
+        const list = [];
+        if (!job || typeof job !== 'object') return list;
+
+        const pushItem = (rawUrl, rawLabel, fallbackIndex) => {
+          if (!rawUrl || typeof rawUrl !== 'string') return;
+          const cleanUrl = rawUrl.trim();
+          if (!cleanUrl || !isSafeUrl(cleanUrl, true)) return;
+          const exists = list.some((entry) => entry.url === cleanUrl);
+          if (!exists) {
+            list.push({
+              url: cleanUrl,
+              label: rawLabel && String(rawLabel).trim()
+                ? String(rawLabel).trim()
+                : `تحميل ملف PDF ${fallbackIndex}`
+            });
+          }
+        };
+
+        if (Array.isArray(job.pdfs)) {
+          job.pdfs.forEach((item, i) => {
+            if (typeof item === 'string') {
+              pushItem(item, '', i + 1);
+            } else if (item && typeof item === 'object') {
+              pushItem(
+                item.url || item.pdfUrl || item.pdf_url || item.link || item.href,
+                item.label || item.title || item.name,
+                i + 1
+              );
+            }
+          });
+        }
+
+        pushItem(job.pdf, job.pdfLabel, list.length + 1);
+        pushItem(job.pdfUrl, job.pdfLabel, list.length + 1);
+        pushItem(job.pdf_url, job.pdfLabel, list.length + 1);
+
+        return list;
       }
 
       function setTextWithLinks(container, rawText) {
@@ -507,7 +549,7 @@
           }
         }
 
-        renderPdfSection(job.pdfs);
+        renderPdfSection(collectAllPdfs(job));
         renderPhoto(job);
         renderSpecialties(job.specialties);
         renderApplyLinks(job);
