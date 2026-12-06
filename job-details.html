@@ -1,530 +1,518 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تفاصيل الوظيفة - Mobaratmaroc.com</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        body {
-            font-family: Tahoma, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 0;
-            direction: rtl;
-        }
-        header {
-            background-color: #1e3d59;
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
-        header h1 {
-            margin: 0;
-            font-size: 28px;
-        }
-        .container {
-            width: 88%;
-            max-width: 850px;
-            margin: 30px auto;
-        }
-        .card {
-            background-color: white;
-            padding: 24px;
-            border-radius: 8px;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-        }
-        .card h2 {
-            margin-top: 0;
-            color: #1e3d59;
-            font-size: 21px;
-        }
-        .card p, .card li {
-            color: #444;
-            font-size: 15px;
-            line-height: 1.7;
-        }
-        .apply-box {
-            background-color: #eef4f9;
-            padding: 18px;
-            border-radius: 8px;
-            margin-top: 20px;
-        }
-        .btn {
-            display: inline-block;
-            margin-top: 12px;
-            margin-left: 10px;
-            padding: 10px 18px;
-            background-color: #1e3d59;
-            color: white;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        .btn-apply {
-            background-color: #2e6f40;
-        }
-        footer {
-            background-color: #1e3d59;
-            color: white;
-            text-align: center;
-            padding: 18px;
-            margin-top: 40px;
-        }
-        footer a {
-            color: white;
-            text-decoration: none;
-            margin: 0 10px;
-            font-weight: bold;
-        }
-        #jobReq {
-  white-space: pre-line;
-}
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفاصيل الوظيفة - Mobaratmaroc.com</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body {
+      font-family: Tahoma, sans-serif;
+      background-color: #f4f7f6;
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+    header {
+      background-color: #1e3d59;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+    .container {
+      width: 88%;
+      max-width: 850px;
+      margin: 30px auto;
+    }
+    .card {
+      background-color: white;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .card h2 {
+      margin-top: 0;
+      color: #1e3d59;
+      font-size: 21px;
+    }
+    .card p, .card li {
+      color: #333;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+    .apply-box {
+      background-color: #eef4f9;
+      padding: 18px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .btn {
+      display: inline-block;
+      margin-top: 12px;
+      margin-left: 10px;
+      padding: 10px 18px;
+      background-color: #1e3d59;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .btn-apply {
+      background-color: #2e6f40;
+    }
+    footer {
+      background-color: #1e3d59;
+      color: white;
+      text-align: center;
+      padding: 18px;
+      margin-top: 40px;
+    }
+    footer a {
+      color: white;
+      text-decoration: none;
+      margin: 0 10px;
+      font-weight: bold;
+    }
+    #jobReq {
+      white-space: pre-line;
+    }
+    .req-link {
+      color: #0b5ed7;
+      text-decoration: underline;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .spec-box {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 8px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .spec-row:last-child {
+      border-bottom: none;
+    }
+    .pdf-box {
+      margin-top: 20px;
+      padding: 14px;
+      border-top: 1px solid #e2e8f0;
+      text-align: right;
+    }
+    .pdf-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #1e3d59;
+    }
+    .pdf-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .pdf-btn {
+      display: inline-block;
+      background: #c0392b;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>Mobaratmaroc.com</h1>
-        <p>تفاصيل المباراة وإرشادات الترشيح</p>
-    </header>
+  <header>
+    <h1>Mobaratmaroc.com</h1>
+    <p>تفاصيل المباراة وإرشادات الترشيح</p>
+  </header>
 
-    <div class="container">
-        <div class="card">
-            <h2 id="jobTitle">إعلان مباراة توظيف بالقطاع العمومي</h2>
-            <p><strong>المؤسسة المصدرة للإعلان:</strong> <span id="jobOrg">الإدارة / الوزارة المعنية</span></p>
-            <p><strong>آخر أجل لإيداع الترشيحات:</strong> <span id="jobDeadline">حسب قرار المباراة المعلن</span></p>
-            <p><strong>الشروط الأساسية للترشيح:</strong> <span id="jobReq">استيفاء الشروط النظامية والشهادة المطلوبة للمباراة.</span></p>
-<div id="pdfButtonsBox" style="display: none; margin-top: 16px;">
-  <strong>ملفات الإعلانات (PDF):</strong>
-  <div id="pdfButtonsList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;"></div>
-</div>
-            <h3>خطوات الترشيح:</h3>
-            <ul>
-                <li>مراجعة شروط المباراة والوثائق المطلوبة بدقة قبل إرسال الملف.</li>
-                <li>الترشيح عبر البوابة الرسمية المخصصة للمباراة داخل الآجال المحددة.</li>
-            </ul>
+  <div class="container">
+    <div class="card">
+      <h2 id="jobTitle">إعلان مباراة توظيف بالقطاع العمومي</h2>
+      <p><strong>المؤسسة المصدرة للإعلان:</strong> <span id="jobOrg">الإدارة / الوزارة المعنية</span></p>
+      <p><strong>آخر أجل لإيداع الترشيحات:</strong> <span id="jobDeadline">حسب قرار المباراة المعلن</span></p>
+      <p><strong>الشروط الأساسية للترشيح:</strong> <span id="jobReq">استيفاء الشروط النظامية والشهادة المطلوبة للمباراة.</span></p>
 
-            <div class="apply-box">
-                <p style="margin-top: 0;"><strong>رابط التسجيل الرسمي:</strong></p>
-                <a href="https://www.emploi-public.ma" target="_blank" rel="noopener noreferrer" class="btn btn-apply">
-                    <i class="fa-solid fa-arrow-up-right-from-square"></i> الرابط الرسمي للترشيح (اضغط هنا)
-                </a>
-                <a href="index.html" class="btn">الرجوع إلى الصفحة الرئيسية</a>
-            </div>
-        </div>
+      <div id="pdfButtonsBox" class="pdf-box" style="display: none;">
+        <div class="pdf-title">ملفات الإعلانات (PDF):</div>
+        <div id="pdfButtonsList" class="pdf-list"></div>
+      </div>
+
+      <h3>خطوات الترشيح:</h3>
+      <ul>
+        <li>مراجعة شروط المباراة والوثائق المطلوبة بدقة قبل إرسال الملف.</li>
+        <li>الترشيح عبر البوابة الرسمية المخصصة للمباراة داخل الآجال المحددة.</li>
+      </ul>
+
+      <div class="apply-box">
+        <p style="margin-top: 0;"><strong>رابط التسجيل الرسمي:</strong></p>
+        <a id="applyBtn" href="https://www.emploi-public.ma" target="_blank" rel="noopener noreferrer" class="btn btn-apply">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> الرابط الرسمي للترشيح (اضغط هنا)
+        </a>
+        <a href="index.html" class="btn">الرجوع إلى الصفحة الرئيسية</a>
+      </div>
     </div>
+  </div>
 
-    <footer>
-        <p style="margin: 0 0 8px; font-size: 14px;">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>
-        <div>
-            <a href="index.html">الرئيسية</a>
-            <a href="about.html">من نحن</a>
-            <a href="contact.html">اتصل بنا</a>
-        </div>
-    </footer>
+  <footer>
+    <p style="margin: 0 0 8px; font-size: 14px;">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>
+    <div>
+      <a href="index.html">الرئيسية</a>
+      <a href="about.html">من نحن</a>
+      <a href="contact.html">اتصل بنا</a>
+    </div>
+  </footer>
 
-<script>
-  const savedJob = localStorage.getItem('selectedJob');
-  if (savedJob) {
-    try {
-      const job = JSON.parse(savedJob);
-
-      if (job.title && document.getElementById('jobTitle')) {
-        document.getElementById('jobTitle').textContent = job.title;
+  <script>
+    (function () {
+      function isSafeUrl(url, allowRelative) {
+        if (!url || typeof url !== 'string') return false;
+        const trimmed = url.trim();
+        if (!trimmed) return false;
+        if (/^https?:\/\//i.test(trimmed)) return true;
+        if (allowRelative && trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+        return false;
       }
 
-      if (job.org && document.getElementById('jobOrg')) {
-        document.getElementById('jobOrg').textContent = job.org;
-      }
+      function setTextWithLinks(container, rawText) {
+        container.textContent = '';
+        const text = String(rawText || '');
+        const urlRegex = /((?:https?:\/\/|www\.)[^\s<]+)/gi;
+        let lastIndex = 0;
+        let match;
 
-      if (job.deadline && document.getElementById('jobDeadline')) {
-        document.getElementById('jobDeadline').textContent = job.deadline;
-      }
+        while ((match = urlRegex.exec(text)) !== null) {
+          const fullMatch = match[0];
+          const matchStart = match.index;
 
-      const fullDetails = job.req || job.details;
-      if (fullDetails && document.getElementById('jobReq')) {
-        document.getElementById('jobReq').textContent = fullDetails;
-      }
-const pdfBox = document.getElementById('pdfButtonsBox');
-const pdfList = document.getElementById('pdfButtonsList');
-
-if (pdfList) {
-  pdfList.innerHTML = '';
-}
-
-if (Array.isArray(job.pdfs) && job.pdfs.length > 0) {
-  let activeBox = pdfBox;
-  let activeList = pdfList;
-
-  if (!activeBox) {
-    activeBox = document.createElement('div');
-    activeBox.id = 'pdfButtonsBox';
-    activeBox.style.marginTop = '16px';
-
-    const titleEl = document.createElement('strong');
-    titleEl.textContent = 'ملفات الإعلانات (PDF):';
-
-    activeList = document.createElement('div');
-    activeList.id = 'pdfButtonsList';
-    activeList.style.display = 'flex';
-    activeList.style.flexDirection = 'column';
-    activeList.style.gap = '10px';
-    activeList.style.marginTop = '10px';
-
-    activeBox.appendChild(titleEl);
-    activeBox.appendChild(activeList);
-
-    const cardEl = document.querySelector('.card');
-    if (cardEl) {
-      cardEl.appendChild(activeBox);
-    }
-  }
-
-  let hasValidPdf = false;
-  job.pdfs.forEach(function (item) {
-    if (item && item.url) {
-      hasValidPdf = true;
-      const link = document.createElement('a');
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = item.label || 'تحميل PDF';
-      link.style.cssText = 'display: inline-block; width: fit-content;';
-      activeList.appendChild(link);
-    }
-  });
-
-  activeBox.style.display = hasValidPdf ? 'block' : 'none';
-} else if (pdfBox) {
-  pdfBox.style.display = 'none';
-}
-}
-if (job.description) {
-        const reqEl = document.getElementById('jobReq');
-        if (reqEl) {
-          reqEl.textContent = String(job.description).trim();
-        }
-      }
-
-      if (Array.isArray(job.requirements) && job.requirements.length > 0) {
-        const stepsList = document.querySelector('.card ul');
-        if (stepsList) {
-          stepsList.innerHTML = '';
-          job.requirements.forEach((item) => {
-            const li = document.createElement('li');
-            li.textContent = String(item).trim();
-            stepsList.appendChild(li);
-          });
-        }
-          // تحويل أي رابط (www... أو http...) داخل jobReq إلى رابط قابل للضغط
-      const reqBox = document.getElementById('jobReq');
-      if (reqBox && reqBox.textContent) {
-        const safeText = reqBox.textContent
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-
-        const linkedText = safeText.replace(
-          /((?:https?:\/\/|www\.)[^\s<]+)/gi,
-          (match) => {
-            const cleanUrl = match.replace(/[.,،؛)]+$/, '');
-            const trailing = match.slice(cleanUrl.length);
-            const href = cleanUrl.toLowerCase().startsWith('http')
-              ? cleanUrl
-              : 'https://' + cleanUrl;
-
-            return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:underline;font-weight:600;">${cleanUrl}</a>${trailing}`;
+          if (matchStart > lastIndex) {
+            container.appendChild(document.createTextNode(text.slice(lastIndex, matchStart)));
           }
-        );
 
-        reqBox.innerHTML = linkedText;
+          const cleanUrl = fullMatch.replace(/[.,،؛)\]]+$/, '');
+          const trailing = fullMatch.slice(cleanUrl.length);
+          const href = /^https?:\/\//i.test(cleanUrl) ? cleanUrl : 'https://' + cleanUrl;
+
+          if (isSafeUrl(href, false)) {
+            const link = document.createElement('a');
+            link.href = href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.className = 'req-link';
+            link.textContent = cleanUrl;
+            container.appendChild(link);
+          } else {
+            container.appendChild(document.createTextNode(cleanUrl));
+          }
+
+          if (trailing) {
+            container.appendChild(document.createTextNode(trailing));
+          }
+
+          lastIndex = matchStart + fullMatch.length;
+        }
+
+        if (lastIndex < text.length) {
+          container.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
       }
 
-      // عرض صورة الإعلان إلا كانت متوفرة في الكائن (photo أو image)
-      const photoUrl = job.photo || job.image || '';
-      if (photoUrl) {
+      function getSavedJob() {
+        try {
+          const raw = localStorage.getItem('selectedJob');
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function resolveJobData() {
+        const savedJob = getSavedJob();
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        try {
+          const res = await fetch('./jobs.json?v=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
+            if (id) {
+              const matched = list.find(
+                (item) => item && (String(item.id) === String(id) || String(item.slug) === String(id))
+              );
+              if (matched) return matched;
+            }
+          }
+        } catch (err) {
+          console.error('Error loading jobs.json:', err);
+        }
+
+        return savedJob;
+      }
+
+      function renderPdfSection(pdfs) {
+        const pdfBox = document.getElementById('pdfButtonsBox');
+        const pdfList = document.getElementById('pdfButtonsList');
+        if (!pdfBox || !pdfList) return;
+
+        pdfList.textContent = '';
+        if (!Array.isArray(pdfs) || pdfs.length === 0) {
+          pdfBox.style.display = 'none';
+          return;
+        }
+
+        let countAdded = 0;
+        pdfs.forEach((item) => {
+          if (!item || !isSafeUrl(item.url, true)) return;
+          const link = document.createElement('a');
+          link.href = item.url.trim();
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.className = 'pdf-btn';
+          link.textContent = item.label || 'تحميل ملف PDF';
+          pdfList.appendChild(link);
+          countAdded++;
+        });
+
+        pdfBox.style.display = countAdded > 0 ? 'block' : 'none';
+      }
+
+      function renderPhoto(job) {
+        const photoUrl = job.photo || job.image || '';
+        if (!isSafeUrl(photoUrl, true)) return;
+
         const reqElement = document.getElementById('jobReq');
         const parentCard = (reqElement && reqElement.closest('.card')) || document.querySelector('.card');
-        if (parentCard && !document.getElementById('jobPhotoBox')) {
-          const photoWrap = document.createElement('div');
-          photoWrap.id = 'jobPhotoBox';
-          photoWrap.style.marginTop = '16px';
-          photoWrap.style.textAlign = 'center';
+        if (!parentCard || document.getElementById('jobPhotoBox')) return;
 
-          const img = document.createElement('img');
-          img.src = photoUrl;
-          img.alt = job.title || 'صورة الإعلان';
-          img.style.maxWidth = '100%';
-          img.style.height = 'auto';
-          img.style.borderRadius = '8px';
-          img.style.border = '1px solid rgba(255,255,255,0.12)';
-          img.style.cursor = 'pointer';
-          img.onclick = () => window.open(photoUrl, '_blank', 'noopener,noreferrer');
+        const cleanUrl = photoUrl.trim();
+        const photoWrap = document.createElement('div');
+        photoWrap.id = 'jobPhotoBox';
+        photoWrap.style.marginTop = '16px';
+        photoWrap.style.textAlign = 'center';
 
-          photoWrap.appendChild(img);
-          if (reqElement && reqElement.parentNode) {
-            reqElement.parentNode.insertBefore(photoWrap, reqElement.nextSibling);
-          } else {
-            parentCard.appendChild(photoWrap);
-          }
+        const img = document.createElement('img');
+        img.src = cleanUrl;
+        img.alt = job.title || 'صورة الإعلان';
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+        img.style.borderRadius = '8px';
+        img.style.border = '1px solid #cbd5e1';
+        img.style.cursor = 'pointer';
+        img.addEventListener('click', () => {
+          window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+        });
+
+        photoWrap.appendChild(img);
+        if (reqElement && reqElement.parentNode) {
+          reqElement.parentNode.insertBefore(photoWrap, reqElement.nextSibling);
+        } else {
+          parentCard.appendChild(photoWrap);
         }
       }
-      }
-      if (Array.isArray(job.specialties) && job.specialties.length > 0) {
-        const container = document.querySelector('.container') || document.body;
+
+      function renderSpecialties(specialties) {
+        if (!Array.isArray(specialties) || specialties.length === 0) return;
+
+        const card = document.querySelector('.card');
+        const applyBox = document.querySelector('.apply-box');
+        if (!card || document.getElementById('specialtiesBox')) return;
+
         const specBox = document.createElement('div');
-        specBox.style.marginTop = '18px';
-        specBox.style.padding = '14px';
-        specBox.style.borderRadius = '8px';
-        specBox.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+        specBox.id = 'specialtiesBox';
+        specBox.className = 'spec-box';
 
         const heading = document.createElement('h3');
         heading.textContent = 'التخصصات المطلوبة وملفات الإعلان (PDF):';
+        heading.style.marginTop = '0';
         heading.style.marginBottom = '12px';
         specBox.appendChild(heading);
 
-        job.specialties.forEach((item) => {
+        let hasRows = false;
+        specialties.forEach((item) => {
+          if (!item || !item.name) return;
+          hasRows = true;
+
           const row = document.createElement('div');
-          row.style.display = 'flex';
-          row.style.justifyContent = 'space-between';
-          row.style.alignItems = 'center';
-          row.style.flexWrap = 'wrap';
-          row.style.gap = '10px';
-          row.style.padding = '10px 0';
-          row.style.borderBottom = '1px solid rgba(255, 255, 255, 0.1)';
+          row.className = 'spec-row';
 
           const info = document.createElement('span');
           const countText = item.count ? ` (${item.count})` : '';
           info.textContent = `${item.name}${countText}`;
           row.appendChild(info);
 
-          if (item.pdfUrl) {
-            const safePdf = String(item.pdfUrl).trim();
-            if (/^https?:\/\//i.test(safePdf) || safePdf.startsWith('/')) {
-              const btn = document.createElement('a');
-              btn.href = safePdf;
-              btn.target = '_blank';
-              btn.rel = 'noopener noreferrer';
-              btn.textContent = 'تحميل PDF';
-              btn.style.padding = '6px 14px';
-              btn.style.backgroundColor = '#c0392b';
-              btn.style.color = '#ffffff';
-              btn.style.borderRadius = '6px';
-              btn.style.textDecoration = 'none';
-              btn.style.fontSize = '14px';
-              row.appendChild(btn);
-            }
+          if (isSafeUrl(item.pdfUrl, true)) {
+            const btn = document.createElement('a');
+            btn.href = item.pdfUrl.trim();
+            btn.target = '_blank';
+            btn.rel = 'noopener noreferrer';
+            btn.className = 'pdf-btn';
+            btn.textContent = 'تحميل PDF';
+            row.appendChild(btn);
           }
 
           specBox.appendChild(row);
         });
 
-        const applyBox = document.querySelector('.apply-box');
+        if (!hasRows) return;
+
         if (applyBox && applyBox.parentNode) {
           applyBox.parentNode.insertBefore(specBox, applyBox);
         } else {
-          container.appendChild(specBox);
+          card.appendChild(specBox);
         }
       }
 
-      if (job.applyUrl) {
-        const safeApplyUrl = String(job.applyUrl).trim();
-        if (/^https?:\/\//i.test(safeApplyUrl)) {
-          const applyLink = document.querySelector('.apply-box a[target="_blank"]');
-          if (applyLink) {
-            applyLink.href = safeApplyUrl;
-              const isAppeal =
-              String(job.id || "").includes("reclamation") ||
-              String(job.type || "").includes("الطعون") ||
-              String(job.title || "").includes("الطعون");
+      function renderApplyLinks(job) {
+        const applyBtn = document.getElementById('applyBtn') || document.querySelector('.apply-box a.btn-apply');
+        const primaryUrl = job.applyUrl || job.apply_url || '';
+        const hasValidPrimary = isSafeUrl(primaryUrl, false);
+
+        if (applyBtn) {
+          if (hasValidPrimary) {
+            applyBtn.href = primaryUrl.trim();
+            applyBtn.style.display = 'inline-block';
+
+            const isAppeal =
+              String(job.id || '').includes('reclamation') ||
+              String(job.type || '').includes('الطعون') ||
+              String(job.title || '').includes('الطعون');
 
             if (isAppeal) {
-              const boxTitle = document.querySelector(".apply-box p strong");
-              if (boxTitle) {
-                boxTitle.textContent = "رابط تقديم الطعن الرسمي:";
-              }
-              applyLink.innerHTML =
-                '<i class="fa-solid fa-arrow-up-right-from-square"></i> تقديم الطعن الآن (اضغط هنا)';
+              const boxTitle = document.querySelector('.apply-box p strong');
+              if (boxTitle) boxTitle.textContent = 'رابط تقديم الطعن الرسمي:';
+              applyBtn.textContent = '';
+              const icon = document.createElement('i');
+              icon.className = 'fa-solid fa-arrow-up-right-from-square';
+              applyBtn.appendChild(icon);
+              applyBtn.appendChild(document.createTextNode(' تقديم الطعن الآن (اضغط هنا)'));
             }
+          } else {
+            applyBtn.style.display = 'none';
           }
         }
-      }
-const appealLinks = [];
-      if (job.apply_url) {
-        appealLinks.push({
-          url: String(job.apply_url).trim(),
-          label: "تقديم الطعن عبر بوابة الأكاديمية (areforcre.ma)",
-          bg: "#198754"
-        });
-      }
-      if (job.form_url) {
-        appealLinks.push({
-          url: String(job.form_url).trim(),
-          label: "تقديم الطعن عبر الاستمارة الإلكترونية (Google Form)",
-          bg: "#0d6efd"
-        });
-      }
 
-      if (appealLinks.length > 0) {
-        const appealBox = document.createElement("div");
-        appealBox.style.marginTop = "14px";
-        appealBox.style.display = "flex";
-        appealBox.style.flexWrap = "wrap";
-        appealBox.style.gap = "10px";
+        const extraLinks = [];
+        if (job.apply_url && job.apply_url !== primaryUrl && isSafeUrl(job.apply_url, false)) {
+          extraLinks.push({
+            url: job.apply_url.trim(),
+            label: 'تقديم الطعن عبر بوابة الأكاديمية (areforcre.ma)',
+            bg: '#198754'
+          });
+        }
+        if (job.form_url && isSafeUrl(job.form_url, false)) {
+          extraLinks.push({
+            url: job.form_url.trim(),
+            label: 'تقديم الطعن عبر الاستمارة الإلكترونية (Google Form)',
+            bg: '#0d6efd'
+          });
+        }
 
-        appealLinks.forEach((item) => {
-          if (/^https?:\/\//i.test(item.url)) {
-            const btn = document.createElement("a");
+        const applyBox = document.querySelector('.apply-box');
+        if (extraLinks.length > 0 && applyBox && !document.getElementById('extraApplyLinks')) {
+          const extraWrap = document.createElement('div');
+          extraWrap.id = 'extraApplyLinks';
+          extraWrap.style.marginTop = '12px';
+          extraWrap.style.display = 'flex';
+          extraWrap.style.flexWrap = 'wrap';
+          extraWrap.style.gap = '10px';
+
+          extraLinks.forEach((item) => {
+            const btn = document.createElement('a');
             btn.href = item.url;
-            btn.target = "_blank";
-            btn.rel = "noopener noreferrer";
+            btn.target = '_blank';
+            btn.rel = 'noopener noreferrer';
             btn.textContent = item.label;
-            btn.style.display = "inline-block";
-            btn.style.padding = "10px 16px";
+            btn.style.display = 'inline-block';
+            btn.style.padding = '10px 16px';
             btn.style.backgroundColor = item.bg;
-            btn.style.color = "#ffffff";
-            btn.style.borderRadius = "6px";
-            btn.style.textDecoration = "none";
-            btn.style.fontSize = "14px";
-            appealBox.appendChild(btn);
-          }
-        });
+            btn.style.color = '#ffffff';
+            btn.style.borderRadius = '5px';
+            btn.style.textDecoration = 'none';
+            btn.style.fontWeight = 'bold';
+            btn.style.fontSize = '14px';
+            extraWrap.appendChild(btn);
+          });
 
-        const targetContainer =
-          document.querySelector(".apply-box") ||
-          document.querySelector(".container") ||
-          document.body;
-        if (targetContainer && appealBox.childNodes.length > 0) {
-          targetContainer.appendChild(appealBox);
+          applyBox.appendChild(extraWrap);
+        }
+
+        if (isSafeUrl(job.pdfUrl, true)) {
+          const container = document.querySelector('.container');
+          if (container && !document.getElementById('singlePdfLink')) {
+            const pdfLink = document.createElement('a');
+            pdfLink.id = 'singlePdfLink';
+            pdfLink.href = job.pdfUrl.trim();
+            pdfLink.target = '_blank';
+            pdfLink.rel = 'noopener noreferrer';
+            pdfLink.className = 'btn';
+            pdfLink.style.marginTop = '14px';
+            pdfLink.textContent = job.pdfLabel || 'تحميل ملف PDF';
+            container.appendChild(pdfLink);
+          }
         }
       }
-      if (job.pdfUrl) {
-        const safeUrl = String(job.pdfUrl).trim();
-        if (/^https?:\/\//i.test(safeUrl) || safeUrl.startsWith('/')) {
-          const pdfLink = document.createElement('a');
-          pdfLink.href = safeUrl;
-          pdfLink.target = '_blank';
-          pdfLink.rel = 'noopener noreferrer';
-          pdfLink.textContent = job.pdfLabel || 'تحميل ملف PDF';
-          pdfLink.style.display = 'inline-block';
-          pdfLink.style.marginTop = '14px';
-          pdfLink.style.padding = '10px 18px';
-          pdfLink.style.backgroundColor = '#1e3d59';
-          pdfLink.style.color = '#ffffff';
-          pdfLink.style.borderRadius = '6px';
-          pdfLink.style.textDecoration = 'none';
-          document.querySelector('.container')?.appendChild(pdfLink);
-        }
-      }
-    } catch (e) {}
-  }
-    document.addEventListener('DOMContentLoaded', () => {
-        const reqBox = document.getElementById('jobReq');
-        if (!reqBox || !reqBox.textContent) return;
 
-        const escaped = reqBox.textContent
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
+      document.addEventListener('DOMContentLoaded', async () => {
+        const job = await resolveJobData();
+        const reqEl = document.getElementById('jobReq');
 
-        const withLinks = escaped.replace(
-          /((?:https?:\/\/|www\.)[^\s<]+)/gi,
-          (match) => {
-            const cleanUrl = match.replace(/[.,،؛)]+$/, '');
-            const trailing = match.slice(cleanUrl.length);
-            const href = cleanUrl.toLowerCase().startsWith('http')
-              ? cleanUrl
-              : 'https://' + cleanUrl;
-
-            return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;text-decoration:underline;font-weight:600;cursor:pointer;">${cleanUrl}</a>${trailing}`;
+        if (!job) {
+          if (reqEl && reqEl.textContent) {
+            setTextWithLinks(reqEl, reqEl.textContent);
           }
-        );
-document.addEventListener('DOMContentLoaded', () => {
-        const applyBtn =
-          document.getElementById('applyBtn') ||
-          document.querySelector('a[href*="chuoujda"], a[class*="apply"], .btn-apply, .apply-btn');
-
-        const storedJob = (() => {
-          try {
-            return JSON.parse(localStorage.getItem('selectedJob') || '{}');
-          } catch (e) {
-            return {};
-          }
-        })();
-
-        const hasValidApplyLink =
-          typeof storedJob.applyUrl === 'string' &&
-          /^https?:\/\//i.test(storedJob.applyUrl.trim());
-
-        if (applyBtn && !hasValidApplyLink) {
-          applyBtn.style.display = 'none';
+          return;
         }
+
+        const titleEl = document.getElementById('jobTitle');
+        const orgEl = document.getElementById('jobOrg');
+        const deadlineEl = document.getElementById('jobDeadline');
+
+        if (job.title && titleEl) titleEl.textContent = job.title;
+        if (job.org && orgEl) orgEl.textContent = job.org;
+        if (job.deadline && deadlineEl) deadlineEl.textContent = job.deadline;
+
+        const detailsText = job.description || job.req || job.details;
+        if (detailsText && reqEl) {
+          setTextWithLinks(reqEl, String(detailsText).trim());
+        } else if (reqEl && reqEl.textContent) {
+          setTextWithLinks(reqEl, reqEl.textContent);
+        }
+
+        if (Array.isArray(job.requirements) && job.requirements.length > 0) {
+          const stepsList = document.querySelector('.card ul');
+          if (stepsList) {
+            stepsList.textContent = '';
+            job.requirements.forEach((item) => {
+              if (!item) return;
+              const li = document.createElement('li');
+              li.textContent = String(item).trim();
+              stepsList.appendChild(li);
+            });
+          }
+        }
+
+        renderPdfSection(job.pdfs);
+        renderPhoto(job);
+        renderSpecialties(job.specialties);
+        renderApplyLinks(job);
       });
-        reqBox.innerHTML = withLinks;
-      });
-(function () {
-  function drawPdfBox(pdfs) {
-    if (!Array.isArray(pdfs) || pdfs.length === 0) return;
-
-    const old = document.getElementById('pdfButtonsBox');
-    if (old) old.remove();
-
-    const box = document.createElement('div');
-    box.id = 'pdfButtonsBox';
-    box.dir = 'rtl';
-    box.style.cssText = 'display:block; margin-top:20px; padding:14px; border-top:1px solid rgba(255,255,255,0.2); text-align:right;';
-
-    const title = document.createElement('div');
-    title.textContent = 'ملفات الإعلانات (PDF):';
-    title.style.cssText = 'font-weight:bold; margin-bottom:10px; color:#fff;';
-    box.appendChild(title);
-
-    const list = document.createElement('div');
-    list.id = 'pdfButtonsList';
-    list.style.cssText = 'display:flex; flex-direction:column; align-items:flex-start; gap:8px;';
-
-    pdfs.forEach((p) => {
-      if (!p || !p.url) return;
-      const a = document.createElement('a');
-      a.href = p.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = p.label || 'تحميل PDF';
-      a.style.cssText = 'display:inline-block; background:#e67e22; color:#fff; padding:9px 16px; border-radius:6px; text-decoration:none; font-weight:bold;';
-      list.appendChild(a);
-    });
-
-    box.appendChild(list);
-
-    const card = document.querySelector('.card');
-    if (card) {
-      card.appendChild(box);
-    } else {
-      document.body.appendChild(box);
-    }
-  }
-
-  fetch('./jobs.json?v=' + Date.now(), { cache: 'no-store' })
-    .then((r) => r.json())
-    .then((data) => {
-      const arr = Array.isArray(data) ? data : (Array.isArray(data.jobs) ? data.jobs : []);
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get('id');
-
-      let target = null;
-      if (id) {
-        target = arr.find((item) => String(item.id) === String(id) || String(item.slug) === String(id));
-      }
-      if (!target) {
-        target = arr.find((item) => Array.isArray(item.pdfs) && item.pdfs.length > 0);
-      }
-      if (target && Array.isArray(target.pdfs)) {
-        drawPdfBox(target.pdfs);
-      }
-    })
-    .catch((e) => console.error('PDF fetch error:', e));
-})();
-</script>
+    })();
+  </script>
 </body>
 </html>
