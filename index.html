@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
+    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
   </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="البوابة الأولى لمتابعة مباريات التوظيف بالمغرب: إعلانات المباريات العمومية، الآجال، الشروط والروابط الرسمية.">
   <title>Mobaratmaroc.com - البوابة الأولى لمتابعة مباريات التوظيف بالمغرب</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -83,6 +83,7 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      font-family: inherit;
     }
     .sector-card i { font-size: 22px; }
     .sector-title { font-size: 13.5px; font-weight: bold; }
@@ -125,6 +126,7 @@
       font-weight: bold;
       white-space: nowrap;
     }
+    #jobsList { display: block; }
     .job-card {
       background: white;
       padding: 18px;
@@ -147,6 +149,7 @@
       font-size: 13.5px;
       cursor: pointer;
       text-decoration: none;
+      font-family: inherit;
     }
     .btn-secondary { background: #1b6b3a; }
     .contact-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
@@ -182,6 +185,8 @@
       background: white;
       width: 100%;
       max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
       border-radius: 10px;
       padding: 22px;
       text-align: right;
@@ -199,6 +204,7 @@
       font-size: 18px;
       cursor: pointer;
     }
+    #modalReq { white-space: pre-line; }
     footer {
       background: #1e3d59;
       color: white;
@@ -249,9 +255,13 @@
       transition: background 0.2s ease;
     }
     .mm-icon-btn:hover { background: rgba(255, 255, 255, 0.28); }
-    body.mm-compact #jobsList {
-      display: grid !important;
-      grid-template-columns: 1fr !important;
+    @media (min-width: 769px) {
+      body.mm-compact #jobsList {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      body.mm-compact #jobsList .job-card { margin-bottom: 0; }
     }
     body.mm-dark { background-color: #0f172a; color: #f1f5f9; }
     body.mm-dark h1,
@@ -418,7 +428,7 @@
   <header>
     <h1>Mobaratmaroc.com</h1>
     <p>البوابة الأولى لمتابعة مباريات التوظيف بالمغرب</p>
-    <input type="text" id="searchBox" class="search-box" placeholder="ابحث عن مباراة، وزارة أو تخصص..." onkeyup="renderJobs()" oninput="renderJobs()">
+    <input type="text" id="searchBox" class="search-box" placeholder="ابحث عن مباراة، وزارة أو تخصص..." oninput="renderJobs()">
     <div class="quick-keywords">
       <span class="quick-label">كلمات مفتاحية:</span>
       <button type="button" class="kw-chip" onclick="useKeyword('تقني')">تقني</button>
@@ -560,6 +570,15 @@
         desc: "تشمل الوزارات والقطاعات المالية والاقتصادية والمؤسسات والمقاولات العمومية التي تدبر الموارد العمومية والمشاريع والمرافق الإدارية والتقنية.",
         url: "https://www.finances.gov.ma"
       }
+    };
+
+    // كلمات التصفية لكل قطاع (تُطبق على التصنيف، وعلى المؤسسة أيضا ما عدا "عمومية")
+    var CAT_RULES = {
+      "الداخلية": { words: ["الداخلية", "الجماعات"], useOrg: true },
+      "القضائية": { words: ["القضائية", "العدل"], useOrg: true },
+      "الصحة": { words: ["الصحة"], useOrg: true },
+      "التعليم": { words: ["التعليم", "التربية"], useOrg: true },
+      "عمومية": { words: ["عمومية", "العمومية", "الإدارات"], useOrg: false }
     };
 
     var fallbackJobs = [
@@ -786,6 +805,41 @@
         .replace(/>/g, "&gt;");
     }
 
+    // توحيد الحروف العربية لتحسين البحث (همزات، تشكيل، ة/ه، ى/ي)
+    function norm(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u0652\u0640]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه");
+    }
+
+    function getOrg(j) {
+      return j.org || j.organization || j.institution || j.ministry || "";
+    }
+
+    function getDetails(j) {
+      return j.details || j.req || j.description || "";
+    }
+
+    function getSpecText(j) {
+      var arr = Array.isArray(j.specialties) ? j.specialties
+        : (Array.isArray(j.specializations) ? j.specializations : []);
+      return arr.map(function (s) {
+        if (typeof s === "string") return s;
+        return s && s.name ? s.name : "";
+      }).join(" ");
+    }
+
+    function matchesCategory(j) {
+      if (currentCat === "all") return true;
+      var rule = CAT_RULES[currentCat];
+      if (!rule) return true;
+      var hay = norm(String(j.category || "") + (rule.useOrg ? " " + getOrg(j) : ""));
+      return rule.words.some(function (w) { return hay.indexOf(norm(w)) !== -1; });
+    }
+
     function useKeyword(kw) {
       privateMode = false;
       var box = document.getElementById("searchBox");
@@ -808,7 +862,7 @@
     }
 
     function renderJobs() {
-      var q = (document.getElementById("searchBox").value || "").toLowerCase().trim();
+      var q = norm((document.getElementById("searchBox").value || "").trim());
       var list = document.getElementById("jobsList");
       var noRes = document.getElementById("noResults");
 
@@ -820,89 +874,70 @@
       }
 
       noRes.textContent = "لا توجد مباريات مطابقة حالياً.";
-      var filtered = jobsData.filter(function (j) {
-        var catValue = String(j.category || j.catagory || "").toLowerCase();
-        var txt = ((j.title || "") + " " + catValue + " " + (j.org || "") + " " + (j.deadline || "") + " " + (j.req || "") + " " + (j.details || "")).toLowerCase();
-        var okCat = currentCat === "all" || catValue.indexOf(currentCat.toLowerCase()) !== -1 || txt.indexOf(currentCat.toLowerCase()) !== -1;
-        return okCat && txt.indexOf(q) !== -1;
+
+      var results = [];
+      jobsData.forEach(function (j, index) {
+        if (!j || !j.title) return;
+        if (!matchesCategory(j)) return;
+        var txt = norm([
+          j.title, j.category, getOrg(j), j.deadline, j.req, j.details,
+          j.description, j.city, j.location, getSpecText(j)
+        ].join(" "));
+        if (txt.indexOf(q) === -1) return;
+        results.push({ job: j, index: index });
       });
 
-      noRes.style.display = filtered.length ? "none" : "block";
-      list.innerHTML = filtered.map(function (j, idx) {
-        var jobId = j.id || j.slug || ("job-" + idx);
-        var detailsText = j.details || j.req || "";
+      noRes.style.display = results.length ? "none" : "block";
+      list.innerHTML = results.map(function (r) {
+        var j = r.job;
+        var orgName = getOrg(j);
         return '<div class="job-card">' +
           '<h3 class="job-title">' + esc(j.title) + '</h3>' +
-          (j.org ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(j.org) + '</p>' : '') +
+          (orgName ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(orgName) + '</p>' : '') +
           (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
-          '<button type="button" class="btn" ' +
-          'data-id="' + esc(jobId) + '" ' +
-          'data-title="' + esc(j.title) + '" ' +
-          'data-org="' + esc(j.org) + '" ' +
-          'data-deadline="' + esc(j.deadline) + '" ' +
-          'data-req="' + esc(detailsText) + '" ' +
-          'data-url="' + esc(j.applyUrl || j.apply_url || DEFAULT_URL) + '" ' +
-          'onclick="openModalFromBtn(this)">إقرا التفاصيل وسجل</button>' +
+          '<button type="button" class="btn" onclick="openModalByIndex(' + r.index + ')">إقرا التفاصيل وسجل</button>' +
           '</div>';
       }).join("");
+    }
+
+    function syncSectorCards(activeEl) {
+      var cards = document.querySelectorAll(".sector-card");
+      for (var i = 0; i < cards.length; i++) {
+        cards[i].classList.remove("active");
+      }
+      if (activeEl) activeEl.classList.add("active");
     }
 
     function setCategory(cat, el) {
       privateMode = false;
       currentCat = cat;
-      var cards = document.querySelectorAll(".sector-card");
-      for (var i = 0; i < cards.length; i++) {
-        cards[i].classList.remove("active");
-      }
-      if (el) el.classList.add("active");
+      syncSectorCards(el);
       updateMinistry();
       renderJobs();
     }
 
-    function openModalFromBtn(b) {
-      var id = b.getAttribute("data-id") || "";
-      var title = b.getAttribute("data-title") || "";
-      var org = b.getAttribute("data-org") || "";
-      var dl = b.getAttribute("data-deadline") || "";
-      var req = b.getAttribute("data-req") || "";
-      var externalUrl = b.getAttribute("data-url") || DEFAULT_URL;
+    function openModalByIndex(n) {
+      var job = jobsData[n];
+      if (!job) return;
 
-      var matchedJob = jobsData.find(function (item) {
-        return (id && String(item.id || item.slug || "") === String(id)) || item.title === title;
-      }) || {};
+      var id = job.id || job.slug || ("job-" + n);
+      var title = job.title || "";
+      var org = getOrg(job);
+      var dl = job.deadline || "";
+      var req = getDetails(job);
 
-      var specs = Array.isArray(matchedJob.specialties) ? matchedJob.specialties.slice() : [];
-      if (specs.length === 0 && (/cdg|صندوق الإيداع والتدبير/i.test(title + " " + org))) {
-        specs = [
-          { name: "رئيس مشروع مركز التحليل", count: "01 منصب", pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/f0c4818a-b0b6-4f52-9d6c-f2bcaeb0e48e/0" },
-          { name: "مهندس في تطوير البرمجيات والذكاء الاصطناعي", count: "01 منصب - قبل 10 دجنبر 2026", pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/b01421f9-af17-4620-a6c9-a8d725600478/0" },
-          { name: "مكلف بإدارة المشاريع التقنية – التطوير والذكاء الاصطناعي", count: "01 منصب - قبل 10 دجنبر 2026", pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/cfce9d15-2e4e-4932-b249-2fa4213ab2e3" },
-          { name: "مكلف بقيادة وتتبع مهام التفويض في التسيير", count: "01 منصب - قبل 10 دجنبر 2026", pdfUrl: "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/0408c54b-8315-40d1-9bb2-058785cd9c67" }
-        ];
-      } else if (specs.length === 0 && (/dgapr|المندوبية العامة لإدارة السجون/i.test(title + " " + org))) {
-        specs = [
-          { name: "ملف PDF - PQD (1)", count: "06 دجنبر 2026", pdfUrl: "https://www.dgapr.gov.ma/concour/pdf/20261201165121_32.pdf" },
-          { name: "ملف PDF - PQD (2)", count: "06 دجنبر 2026", pdfUrl: "https://www.dgapr.gov.ma/concour/pdf/20261201161617_40.pdf" },
-          { name: "ملف PDF - PQD (3)", count: "06 دجنبر 2026", pdfUrl: "https://www.dgapr.gov.ma/concour/pdf/20261201162304_23.pdf" }
-        ];
-      }
-
-      var payload = Object.assign({}, matchedJob, {
-        id: id || matchedJob.id || "",
-        title: title,
+      var payload = Object.assign({}, job, {
+        id: id,
         org: org,
-        deadline: dl,
-        req: req,
         details: req,
-        applyUrl: externalUrl,
-        specialties: specs
+        applyUrl: job.applyUrl || job.apply_url || job.url || ""
       });
 
       try {
         localStorage.setItem("selectedJob", JSON.stringify(payload));
       } catch (e) {}
 
-      var detailsUrl = "job-details.html" + (id ? ("?id=" + encodeURIComponent(id)) : "");
+      var detailsUrl = "job-details.html?id=" + encodeURIComponent(id);
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalOrg").textContent = org;
       document.getElementById("modalOrgRow").style.display = org ? "block" : "none";
@@ -924,10 +959,14 @@
       document.getElementById("jobModal").style.display = "none";
     }
 
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeModal();
+    });
+
     function initJobs() {
       updateMinistry();
       renderJobs();
-      fetch("./jobs.json?v=" + Date.now())
+      fetch("./jobs.json", { cache: "no-cache" })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (json) {
           var list = Array.isArray(json) ? json : (json && Array.isArray(json.jobs) ? json.jobs : null);
@@ -1038,13 +1077,18 @@
         privateMode = true;
       } else {
         privateMode = false;
+        currentCat = "all";
+        syncSectorCards(document.querySelector(".sector-card"));
+        updateMinistry();
       }
       renderJobs();
     }
 
     function mmToggleTheme() {
       document.body.classList.toggle("mm-dark");
-      localStorage.setItem("mm_theme_dark", document.body.classList.contains("mm-dark") ? "1" : "0");
+      try {
+        localStorage.setItem("mm_theme_dark", document.body.classList.contains("mm-dark") ? "1" : "0");
+      } catch (e) {}
     }
 
     function mmToggleLayout() {
@@ -1059,9 +1103,11 @@
       }
     }
 
-    if (localStorage.getItem("mm_theme_dark") === "1") {
-      document.body.classList.add("mm-dark");
-    }
+    try {
+      if (localStorage.getItem("mm_theme_dark") === "1") {
+        document.body.classList.add("mm-dark");
+      }
+    } catch (e) {}
   </script>
 </body>
 </html>
