@@ -19,7 +19,7 @@
       --info: #2563eb;
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -175,8 +175,32 @@
       align-items: center;
     }
 
-    @media (max-width: 640px) {
-      .item-box { grid-template-columns: 1fr; }
+    .table-row-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 0.75fr 1.1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .item-box,
+      .table-row-box { grid-template-columns: 1fr; }
+    }
+
+    .table-total-bar {
+      background: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #bfdbfe;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     .btn-row {
@@ -272,13 +296,13 @@
       <div class="topbar">
         <div>
           <h1>لوحة إدارة المباريات — Mobaratmaroc</h1>
-          <p>إضافة وتعديل المباريات وملفات PDF والصور والنشر المباشر إلى jobs.json</p>
+          <p>إضافة وتعديل المباريات وملفات PDF والصور وجداول المناصب والنشر المباشر إلى jobs.json</p>
         </div>
         <div class="btn-row" style="margin-top:0;">
-          <button class="btn-info" onclick="loadJobsFromSite()">جلب الحالي من الموقع</button>
-          <button class="btn-success" onclick="publishToGitHub()">نشر مباشر إلى GitHub</button>
-          <button class="btn-secondary" onclick="downloadJobsJson()">تحميل jobs.json</button>
-          <button class="btn-danger" onclick="lockAdmin()">قفل الصفحة</button>
+          <button type="button" class="btn-info" onclick="loadJobsFromSite()">جلب الحالي من الموقع</button>
+          <button type="button" class="btn-success" onclick="publishToGitHub()">نشر مباشر إلى GitHub</button>
+          <button type="button" class="btn-secondary" onclick="downloadJobsJson()">تحميل jobs.json</button>
+          <button type="button" class="btn-danger" onclick="lockAdmin()">قفل الصفحة</button>
         </div>
       </div>
 
@@ -352,6 +376,14 @@
             <div class="field">
               <label>التخصصات (كل تخصص في سطر)</label>
               <textarea id="specialties" style="min-height:75px;" placeholder="مثال:&#10;RH 183/2026: Standardiste (2 مناصب)&#10;RH 184/2026: Gestionnaire de magasin (6 مناصب)"></textarea>
+            </div>
+
+            <div class="field">
+              <label>جدول توزيع المناصب والتخصصات (اختياري)</label>
+              <div id="positionsTableContainer"></div>
+              <div id="positionsTableTotal" class="table-total-bar">مجموع المناصب في الجدول: 0</div>
+              <button type="button" class="btn-secondary" onclick="addPositionTableRow()">+ إضافة سطر للجدول</button>
+              <div class="hint">إذا أدخلت أرقاماً في "عدد المناصب"، يمكن تحديث خانة "عدد المناصب" أعلاه تلقائياً أو تركها كما هي.</div>
             </div>
 
             <div class="field">
@@ -455,6 +487,7 @@
         isInitialized = true;
         loadGhSettings();
         addPdfRow();
+        updateTableTotal();
         loadJobsFromSite();
       }
     }
@@ -483,6 +516,44 @@
     document.getElementById('id').addEventListener('input', function () {
       this.dataset.manual = this.value.trim() ? '1' : '';
     });
+
+    function addPositionTableRow(grade = '', specialty = '', seats = '', location = '') {
+      const wrap = document.getElementById('positionsTableContainer');
+      const row = document.createElement('div');
+      row.className = 'table-row-box pos-table-row';
+      row.innerHTML = `
+        <input type="text" class="pos-grade" placeholder="الدرجة / الإطار (مثال: السلم 10)" value="${escapeAttr(grade)}" />
+        <input type="text" class="pos-specialty" placeholder="التخصص المطلوب" value="${escapeAttr(specialty)}" />
+        <input type="number" min="0" class="pos-seats" placeholder="عدد المناصب" value="${escapeAttr(seats)}" oninput="updateTableTotal()" />
+        <input type="text" class="pos-location" placeholder="المقر / ملاحظات" value="${escapeAttr(location)}" />
+        <button type="button" class="btn-danger" onclick="this.parentElement.remove(); updateTableTotal();">حذف</button>
+      `;
+      wrap.appendChild(row);
+      updateTableTotal();
+    }
+
+    function collectPositionsTable() {
+      return Array.from(document.querySelectorAll('.pos-table-row'))
+        .map((r) => ({
+          grade: r.querySelector('.pos-grade').value.trim(),
+          specialty: r.querySelector('.pos-specialty').value.trim(),
+          seats: r.querySelector('.pos-seats').value.trim(),
+          location: r.querySelector('.pos-location').value.trim()
+        }))
+        .filter((x) => x.grade || x.specialty || x.seats || x.location);
+    }
+
+    function updateTableTotal() {
+      const totalEl = document.getElementById('positionsTableTotal');
+      if (!totalEl) return;
+      const rows = Array.from(document.querySelectorAll('.pos-seats'));
+      let sum = 0;
+      rows.forEach((inp) => {
+        const n = Number(inp.value);
+        if (Number.isFinite(n) && n > 0) sum += n;
+      });
+      totalEl.textContent = 'مجموع المناصب في الجدول: ' + sum;
+    }
 
     function addPdfRow(label = '', url = '') {
       const wrap = document.getElementById('pdfsContainer');
@@ -547,6 +618,15 @@
         .map((s) => s.trim())
         .filter(Boolean);
 
+      const positionsTable = collectPositionsTable();
+      const tableSum = positionsTable.reduce((acc, row) => {
+        const n = Number(row.seats);
+        return acc + (Number.isFinite(n) && n > 0 ? n : 0);
+      }, 0);
+
+      const manualPositions = document.getElementById('positions').value.trim();
+      const positionsVal = manualPositions || (tableSum > 0 ? String(tableSum) : '');
+
       const jobObj = {
         id: idVal,
         title,
@@ -554,7 +634,7 @@
         ministry: document.getElementById('ministry').value.trim() || org,
         category: document.getElementById('category').value,
         city: document.getElementById('city').value.trim(),
-        positions: document.getElementById('positions').value.trim(),
+        positions: positionsVal,
         deadline: document.getElementById('deadline').value.trim(),
         url: applyUrl,
         applyUrl,
@@ -562,6 +642,7 @@
         req: details,
         details,
         specialties,
+        positionsTable,
         pdfs: collectPdfs(),
         images: collectImages(),
         updatedAt: new Date().toISOString()
@@ -597,6 +678,12 @@
       document.getElementById('details').value = j.details || j.req || '';
       document.getElementById('specialties').value = Array.isArray(j.specialties) ? j.specialties.join('\n') : '';
 
+      document.getElementById('positionsTableContainer').innerHTML = '';
+      if (Array.isArray(j.positionsTable) && j.positionsTable.length) {
+        j.positionsTable.forEach((row) => addPositionTableRow(row.grade, row.specialty, row.seats, row.location));
+      }
+      updateTableTotal();
+
       document.getElementById('pdfsContainer').innerHTML = '';
       if (Array.isArray(j.pdfs) && j.pdfs.length) {
         j.pdfs.forEach((p) => addPdfRow(p.label, p.url));
@@ -628,6 +715,8 @@
           el.value = '';
           delete el.dataset.manual;
         });
+      document.getElementById('positionsTableContainer').innerHTML = '';
+      updateTableTotal();
       document.getElementById('pdfsContainer').innerHTML = '';
       document.getElementById('imagesContainer').innerHTML = '';
       addPdfRow();
@@ -657,11 +746,12 @@
       listEl.innerHTML = filtered.map(({ job, idx }) => {
         const pdfCount = Array.isArray(job.pdfs) ? job.pdfs.length : 0;
         const imgCount = Array.isArray(job.images) ? job.images.length : 0;
+        const rowsCount = Array.isArray(job.positionsTable) ? job.positionsTable.length : 0;
         return `
           <div class="job-list-item">
             <div class="job-list-title">${escapeHtml(job.title || 'بدون عنوان')}</div>
             <div class="job-list-meta">
-              ${escapeHtml(job.org || '')} • PDF: ${pdfCount} • صور: ${imgCount}
+              ${escapeHtml(job.org || '')} • جدول: ${rowsCount} أسطر • PDF: ${pdfCount} • صور: ${imgCount}
             </div>
             <div class="mini-actions">
               <button type="button" class="btn-info" onclick="editJob(${idx})">تعديل</button>
