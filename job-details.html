@@ -87,12 +87,50 @@
       font-weight: 600;
       word-break: break-word;
     }
-    .spec-box {
+    .spec-box,
+    .positions-table-box {
       margin-top: 18px;
       padding: 14px;
       border-radius: 8px;
       background-color: #f8fafc;
       border: 1px solid #e2e8f0;
+    }
+    .positions-table-box h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: #1e3d59;
+      font-size: 17px;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .job-positions-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 14px;
+      background: #ffffff;
+    }
+    .job-positions-table th,
+    .job-positions-table td {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      vertical-align: middle;
+    }
+    .job-positions-table thead th {
+      background-color: #1e3d59;
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .job-positions-table tbody tr:nth-child(even) {
+      background-color: #f8fafc;
+    }
+    .job-positions-table tr.total-row td {
+      background-color: #eef4f9;
+      color: #1e3d59;
+      font-weight: bold;
     }
     .spec-row {
       display: flex;
@@ -262,6 +300,7 @@
         job.specialties = Array.isArray(j.specialties) && j.specialties.length
           ? j.specialties
           : toArray(j.specializations);
+        job.positionsTable = Array.isArray(j.positionsTable) ? j.positionsTable : [];
         job.applyUrl = j.applyUrl || j.apply_url || j.url || '';
         return job;
       }
@@ -386,7 +425,6 @@
           console.error('Error loading jobs.json:', err);
         }
 
-        // رجوع للنسخة المحفوظة فقط إذا كانت تخص نفس الإعلان المطلوب
         if (savedJob && (!id || String(savedJob.id) === String(id))) return savedJob;
         return null;
       }
@@ -449,6 +487,95 @@
           reqElement.parentNode.insertBefore(photoWrap, reqElement.nextSibling);
         } else {
           parentCard.appendChild(photoWrap);
+        }
+      }
+
+      function renderPositionsTable(positionsTable) {
+        if (!Array.isArray(positionsTable) || positionsTable.length === 0) return;
+
+        var card = document.querySelector('.card');
+        var applyBox = document.querySelector('.apply-box');
+        if (!card || document.getElementById('positionsTableBox')) return;
+
+        var validRows = positionsTable.filter(function (row) {
+          return row && (row.grade || row.specialty || row.seats || row.location);
+        });
+        if (validRows.length === 0) return;
+
+        var box = document.createElement('div');
+        box.id = 'positionsTableBox';
+        box.className = 'positions-table-box';
+
+        var heading = document.createElement('h3');
+        heading.textContent = 'جدول توزيع المناصب والتخصصات:';
+        box.appendChild(heading);
+
+        var wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+
+        var table = document.createElement('table');
+        table.className = 'job-positions-table';
+
+        var thead = document.createElement('thead');
+        var headTr = document.createElement('tr');
+        ['الدرجة / الإطار', 'التخصص المطلوب', 'عدد المناصب', 'المقر / ملاحظات'].forEach(function (col) {
+          var th = document.createElement('th');
+          th.textContent = col;
+          headTr.appendChild(th);
+        });
+        thead.appendChild(headTr);
+        table.appendChild(thead);
+
+        var tbody = document.createElement('tbody');
+        var totalSeats = 0;
+
+        validRows.forEach(function (item) {
+          var tr = document.createElement('tr');
+
+          var tdGrade = document.createElement('td');
+          tdGrade.textContent = item.grade || '-';
+
+          var tdSpecialty = document.createElement('td');
+          tdSpecialty.textContent = item.specialty || '-';
+
+          var numSeats = Number(item.seats);
+          var isValidNum = Number.isFinite(numSeats) && numSeats > 0;
+          if (isValidNum) totalSeats += numSeats;
+
+          var tdSeats = document.createElement('td');
+          tdSeats.textContent = isValidNum ? String(numSeats) : (item.seats || '-');
+
+          var tdLocation = document.createElement('td');
+          tdLocation.textContent = item.location || '-';
+
+          tr.append(tdGrade, tdSpecialty, tdSeats, tdLocation);
+          tbody.appendChild(tr);
+        });
+
+        if (totalSeats > 0) {
+          var totalTr = document.createElement('tr');
+          totalTr.className = 'total-row';
+
+          var totalLabelTd = document.createElement('td');
+          totalLabelTd.colSpan = 2;
+          totalLabelTd.textContent = 'المجموع الإجمالي للمناصب';
+
+          var totalValTd = document.createElement('td');
+          totalValTd.colSpan = 2;
+          totalValTd.textContent = totalSeats + ' منصب';
+
+          totalTr.append(totalLabelTd, totalValTd);
+          tbody.appendChild(totalTr);
+        }
+
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        box.appendChild(wrap);
+
+        if (applyBox && applyBox.parentNode) {
+          applyBox.parentNode.insertBefore(box, applyBox);
+        } else {
+          card.appendChild(box);
         }
       }
 
@@ -648,6 +775,7 @@
 
         renderPdfSection(collectAllPdfs(job));
         renderPhoto(job);
+        renderPositionsTable(job.positionsTable);
         renderSpecialties(job.specialties);
         renderApplyLinks(job);
       });
