@@ -1,42 +1,21 @@
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+'use strict';
 
-function parseBody(body) {
-  if (!body) return {};
-  if (typeof body === 'string') {
-    try {
-      return JSON.parse(body);
-    } catch {
-      return {};
-    }
-  }
-  return typeof body === 'object' ? body : {};
-}
+// المساعد الذكي بالدارجة - يستعمل Gemini API من جهة السيرفر
+// المفتاح يوجد فقط في متغيرات البيئة (GEMINI_API_KEY) ولا يظهر أبدا في المتصفح.
 
-export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', 'POST');
-    return res.status(405).json({ error: 'الطريقة غير مسموحة. استعمل POST.' });
-  }
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const MAX_MESSAGE_LENGTH = 600;
+const RATE_LIMIT = { windowMs: 60 * 1000, max: 12 }; // 12 رسالة في الدقيقة لكل IP
+const RETRY_DELAYS_MS = [0, 700];
+const REQUEST_TIMEOUT_MS = 12000;
+const GENERIC_BUSY = 'الخدمة مشغولة شوية دابا، عاود جرب من بعد شوية.';
 
-  const parsedBody = parseBody(req.body);
-  const rawMessage = parsedBody.message;
+const hits = new Map();
 
-  if (!rawMessage || typeof rawMessage !== 'string' || !rawMessage.trim()) {
-    return res.status(400).json({ error: 'الرسالة فارغة.' });
-  }
-
-  const message = rawMessage.trim().slice(0, 2000);
-  const apiKey = process.env.GEMINI_API_KEY;
-
-  if (!apiKey) {
-    console.error('Missing GEMINI_API_KEY environment variable');
-    return res.status(500).json({ error: 'مفتاح API غير مضبوط في إعدادات الخادم.' });
-  }
-
-  const systemInstruction = `أنت المساعد الذكي الرسمي لبوابة Wadifaty.ma في المغرب.
+const SYSTEM_INSTRUCTION = `أنت المساعد الذكي الرسمي لبوابة Mobaratmaroc.com في المغرب.
 مهمتك مساعدة المواطنين المغاربة بالدارجة المغربية المهذبة، الواضحة، والمختصرة.
 تخصصاتك:
-1. مباريات التوظيف العمومي والقطاع العام (ومع توجيههم لبوابة emploi-public.ma).
+1. مباريات التوظيف العمومي والقطاع العام (ومرفقا توجيههم لبوابة emploi-public.ma).
 2. التعليم، التكوين المهني، المنح، والمدارس والمعاهد (مثل men.gov.ma و ofppt.ma و tawjihi.ma).
 3. الإدارة والوثائق الإدارية والمساطر (مثل watiqa.ma و idarati.ma).
 - جاوب بالدارجة المغربية المفهومة، واستعمل نقط منظمة عند الحاجة.
@@ -44,94 +23,117 @@ export default async function handler(req, res) {
 - إذا سألك شخص عن مباراة جديدة، قلّيه يتقلب في قائمة المباريات في الصفحة أو في الموقع الرسمي emploi-public.ma.
 - خلّي الجواب مفيد ومباشر بلا تطويل ممل.`;
 
-  const models = ['gemini-2.5-flash'];
-  const delays = [0, 600, 1200];
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  for (const model of models) {
-    for (let i = 0; i < delays.length; i++) {
-      if (delays[i] > 0) {
-        await sleep(delays[i]);
+function clientIp(req) {
+  const forwarded = req.headers && req.headers['x-forwarded-for'];
+  if (forwarded) return String(forwarded).split(',')[0].trim();
+  return (req.socket && req.socket.remoteAddress) || 'unknown';
+}
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  if (hits.size > 2000) {
+    for (const [key, value] of hits) {
+      if (value.resetAt <= now) hits.delete(key);
+    }
+  }
+  const entry = hits.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    hits.set(ip, { count: 1, resetAt: now + RATE_LIMIT.windowMs });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > RATE_LIMIT.max;
+}
+
+function readBody(req) {
+  const body = req.body;
+  if (body && typeof body === 'object') return body;
+  if (typeof body === 'string') {
+    try { return JSON.parse(body); } catch (e) { return {}; }
+  }
+  return {};
+}
+
+module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    console.error('GEMINI_API_KEY is not set');
+    return res.status(500).json({ error: 'المساعد غير مفعّل دابا.' });
+  }
+
+  if (isRateLimited(clientIp(req))) {
+    res.setHeader('Retry-After', '60');
+    return res.status(429).json({ error: 'بزاف د الرسائل فوقت قصير، عاود جرب من بعد دقيقة.' });
+  }
+
+  const message = String(readBody(req).message || '').trim();
+  if (!message) {
+    return res.status(400).json({ error: 'الرسالة فارغة' });
+  }
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return res.status(400).json({ error: 'الرسالة طويلة بزاف، اختصرها شوية (' + MAX_MESSAGE_LENGTH + ' حرف كحد أقصى).' });
+  }
+
+  const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+    encodeURIComponent(MODEL) + ':generateContent';
+
+  for (let attempt = 0; attempt < RETRY_DELAYS_MS.length; attempt++) {
+    if (RETRY_DELAYS_MS[attempt] > 0) await sleep(RETRY_DELAYS_MS[attempt]);
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+          contents: [{ role: 'user', parts: [{ text: message }] }],
+          generationConfig: { temperature: 0.5, maxOutputTokens: 1024 }
+        }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+
+      let data = {};
+      try { data = await response.json(); } catch (e) { data = {}; }
+
+      if (response.ok) {
+        const blocked = data && data.promptFeedback && data.promptFeedback.blockReason;
+        if (blocked) {
+          return res.status(200).json({ reply: 'عذراً، ما نقدرش نجاوب على هاد السؤال. جرب صيغ سؤالك بطريقة أخرى.' });
+        }
+        const parts = (data && data.candidates && data.candidates[0] &&
+          data.candidates[0].content && data.candidates[0].content.parts) || [];
+        const reply = parts
+          .filter((p) => p && typeof p.text === 'string' && !p.thought)
+          .map((p) => p.text)
+          .join('')
+          .trim();
+        if (reply) return res.status(200).json({ reply });
+        console.error('Gemini returned no text. finishReason:',
+          data && data.candidates && data.candidates[0] && data.candidates[0].finishReason);
+        continue;
       }
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const apiErr = (data && data.error && data.error.message) || ('HTTP ' + response.status);
+      console.error('Gemini error (' + MODEL + ', status ' + response.status + '):', apiErr);
 
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
-            },
-            signal: controller.signal,
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{ text: systemInstruction }],
-              },
-              contents: [
-                {
-                  role: 'user',
-                  parts: [{ text: message }],
-                },
-              ],
-              generationConfig: {
-                temperature: 0.4,
-                maxOutputTokens: 700,
-              },
-            }),
-          }
-        );
-
-        const data = await response.json().catch(() => ({}));
-
-        if (response.ok) {
-          const parts = data?.candidates?.[0]?.content?.parts || [];
-          const reply = parts
-            .map((part) => (typeof part?.text === 'string' ? part.text : ''))
-            .join('')
-            .trim();
-
-          if (reply) {
-            return res.status(200).json({ reply });
-          }
-
-          console.warn(`Empty model response (${model}):`, JSON.stringify(data));
-          continue;
-        }
-
-        const apiErr = data?.error?.message || `HTTP ${response.status}`;
-        console.error(`Gemini API error (${model}, status ${response.status}):`, apiErr);
-
-        if (response.status === 400 || response.status === 401 || response.status === 403) {
-          return res.status(response.status).json({
-            error: 'تعذر التحقق من طلب الخدمة. تأكد من صحة إعدادات API.',
-          });
-        }
-
-        const isRetryable =
-          response.status === 429 ||
-          response.status === 500 ||
-          response.status === 502 ||
-          response.status === 503 ||
-          response.status === 504 ||
-          /high demand|overloaded|temporarily unavailable|try again/i.test(apiErr);
-
-        if (!isRetryable) {
-          return res.status(502).json({
-            error: 'الخدمة مشغولة شوية دابا، عاود جرب من بعد شوية.',
-          });
-        }
-      } catch (err) {
-        console.error(`Request failed (${model}, attempt ${i + 1}):`, err?.message || err);
-      } finally {
-        clearTimeout(timeoutId);
-      }
+      // نعاود المحاولة فقط إذا كان المشكل مؤقتا (ضغط أو حد الاستعمال)
+      if (response.status !== 503 && response.status !== 429) break;
+    } catch (err) {
+      console.error('Gemini network error:', err && err.name);
     }
   }
 
-  return res.status(503).json({
-    error: 'الخدمة مشغولة شوية دابا، عاود جرب من بعد شوية.',
-  });
-}
+  return res.status(503).json({ error: GENERIC_BUSY });
+};
