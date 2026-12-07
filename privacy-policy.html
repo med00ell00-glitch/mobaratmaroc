@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="سياسة الخصوصية لموقع Mobaratmaroc.com: المعلومات التي نجمعها، ملفات تعريف الارتباط، Google AdSense، والمساعد الذكي." />
   <title>سياسة الخصوصية - Mobaratmaroc.com</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: Tahoma, Arial, sans-serif;
       background-color: #f4f6f9;
@@ -19,37 +20,75 @@
       padding: 0;
       line-height: 1.8;
     }
+    header {
+      background-color: #1e3d59;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 6px 0 0; font-size: 14px; }
+    .mm-nav {
+      width: calc(100% - 24px);
+      max-width: 1100px;
+      margin: 14px auto 0;
+      padding: 10px 16px;
+      background: #1565c0;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 998;
+    }
+    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      transition: background 0.2s ease;
+    }
+    .mm-link:hover { background: rgba(255, 255, 255, 0.2); text-decoration: none; }
+    .mm-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 15px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mm-icon-btn:hover { background: rgba(255, 255, 255, 0.28); text-decoration: none; }
     .container {
       max-width: 860px;
-      margin: 30px auto;
+      margin: 24px auto 30px;
+      width: calc(100% - 24px);
       background: #ffffff;
       padding: 28px;
       border-radius: 10px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
     }
-    h1 {
+    h1.page-title {
       color: #0f172a;
       margin-top: 0;
       font-size: 26px;
       border-bottom: 2px solid #e5e7eb;
       padding-bottom: 10px;
     }
-    h2 {
-      color: #1e3a8a;
-      font-size: 19px;
-      margin-top: 24px;
-    }
-    a {
-      color: #2563eb;
-      text-decoration: none;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
-    .top-nav {
-      margin-bottom: 20px;
-      font-size: 14px;
-    }
+    h2 { color: #1e3a8a; font-size: 19px; margin-top: 24px; }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .updated { color: #6b7280; font-size: 13px; margin-top: -4px; }
     .footer-note {
       margin-top: 30px;
       padding-top: 15px;
@@ -57,56 +96,95 @@
       font-size: 14px;
       color: #4b5563;
     }
+    @media (max-width: 600px) {
+      .mm-nav { padding: 8px 10px; gap: 8px; }
+      .mm-link { font-size: 12.5px; padding: 5px 8px; }
+      .container { padding: 20px 16px; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-nav">
-      <a href="index.html">الرئيسية</a> |
-      <a href="about.html">من نحن</a> |
-      <a href="contact.html">اتصل بنا</a>
-    </div>
+  <header>
+    <h1>Mobaratmaroc.com</h1>
+    <p>البوابة الأولى لمتابعة مباريات التوظيف بالمغرب</p>
+  </header>
 
-    <h1>سياسة الخصوصية</h1>
+  <nav class="mm-nav" aria-label="التنقل الرئيسي">
+    <div class="mm-nav-links">
+      <a href="index.html" class="mm-link">الرئيسية</a>
+      <a href="index.html#gov" class="mm-link">وظائف حكومية</a>
+      <a href="index.html#private" class="mm-link">وظائف خاصة</a>
+    </div>
+    <div class="mm-nav-tools">
+      <a href="index.html#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 class="page-title">سياسة الخصوصية</h1>
+    <p class="updated">آخر تحديث: 7 دجنبر 2026</p>
+
     <p>
       مرحباً بك في موقع <strong>Mobaratmaroc.com</strong>. نحن نحترم خصوصية زوارنا ونلتزم بحماية بياناتهم الشخصية عند تصفح الموقع أو استخدام خدماته ومساعده الذكي.
     </p>
 
     <h2>1. المعلومات التي نجمعها</h2>
     <p>
-      لا يُلزمك الموقع بتسجيل حساب أو إدخال معلومات شخصية حساسة لمجرد تصفح المباريات، التكوين المهني، المنح، أو المعلومات الإدارية. في حال تواصلت معنا عبر صفحة الاتصال أو استخدمت المساعد الذكي، فإن الرسائل والأسئلة تُستعمل فقط لتقديم الجواب أو الدعم المطلوب.
+      لا يُلزمك الموقع بتسجيل حساب أو إدخال معلومات شخصية حساسة لمجرد تصفح المباريات، التكوين المهني، المنح، أو المعلومات الإدارية. في حال تواصلت معنا عبر صفحة الاتصال أو عبر البريد الإلكتروني، فإن المعلومات التي ترسلها (مثل اسمك وعنوان بريدك ورسالتك) تُستعمل فقط للرد عليك.
     </p>
 
-    <h2>2. ملفات تعريف الارتباط (Cookies) و Google AdSense</h2>
+    <h2>2. المساعد الذكي</h2>
     <p>
-      يستخدم موقعنا وشركاؤنا الإعلانيون، بما في ذلك <strong>Google</strong> وشبكة <strong>Google AdSense</strong>، ملفات تعريف الارتباط (Cookies) لتقديم إعلانات أكثر ملاءمة لاهتمامات الزوار وتحسين تجربة التصفح وقياس أداء الصفحات.
-    </p>
-    <p>
-      يمكن لـ Google استخدام ملفات تعريف الارتباط لعرض الإعلانات بناءً على زيارات المستخدمين السابقة لموقعنا أو لمواقع أخرى على الإنترنت. كما يمكن للمستخدم إدارة تفضيلات الإعلانات أو إيقاف الإعلانات المخصصة عبر إعدادات إعلانات Google.
+      عند استخدام المساعد الذكي، يتم إرسال الرسالة التي تكتبها إلى خدمة ذكاء اصطناعي تابعة لشركة Google (Gemini API) من أجل توليد الجواب. ننصحك بعدم كتابة معلومات شخصية أو حساسة (مثل رقم البطاقة الوطنية أو الحسابات البنكية) داخل المحادثة. أجوبة المساعد إرشادية فقط، ويجب دائماً التأكد من المعلومات من المصادر الرسمية مثل emploi-public.ma.
     </p>
 
-    <h2>3. الروابط الخارجية</h2>
+    <h2>3. ملفات تعريف الارتباط (Cookies) و Google AdSense</h2>
     <p>
-      قد يحتوي الموقع على روابط تؤدي إلى مواقع رسمية أو خارجية خارج نطاق سيطرتنا. لا نتحمل مسؤولية سياسات الخصوصية أو محتوى تلك المواقع الخارجية، وننصح الزوار بالاطلاع على سياسة الخصوصية الخاصة بكل موقع يزورونه.
+      يستخدم موقعنا وشركاؤنا الإعلانيون، بما في ذلك <strong>Google</strong> وشبكة <strong>Google AdSense</strong>، ملفات تعريف الارتباط (Cookies) وتقنيات مشابهة لتقديم إعلانات أكثر ملاءمة لاهتمامات الزوار وتحسين تجربة التصفح وقياس أداء الصفحات.
+    </p>
+    <p>
+      يمكن لـ Google استخدام ملفات تعريف الارتباط لعرض الإعلانات بناءً على زيارات المستخدمين السابقة لموقعنا أو لمواقع أخرى على الإنترنت. يمكنك إدارة تفضيلات الإعلانات أو إيقاف الإعلانات المخصصة عبر
+      <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">إعدادات إعلانات Google</a>،
+      وللاطلاع على كيفية استخدام Google للبيانات يمكنك زيارة
+      <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">هذه الصفحة</a>.
     </p>
 
-    <h2>4. حماية المعلومات</h2>
+    <h2>4. أدوات القياس والتخزين المحلي</h2>
+    <p>
+      نستخدم <strong>Google Tag Manager</strong> لقياس عدد الزيارات وفهم كيفية استعمال الموقع. كما يحفظ الموقع في متصفحك (التخزين المحلي) بعض الإعدادات البسيطة مثل تفضيل الوضع الليلي، والمباراة التي فتحتها مؤخراً لتسهيل عرض صفحة التفاصيل. هذه المعلومات تبقى في جهازك ويمكنك مسحها في أي وقت من إعدادات المتصفح.
+    </p>
+
+    <h2>5. الروابط الخارجية</h2>
+    <p>
+      قد يحتوي الموقع على روابط تؤدي إلى مواقع رسمية أو خارجية خارج نطاق سيطرتنا. لا نتحمل مسؤولية سياسات الخصوصية أو محتوى تلك المواقع الخارجية، وننصح الزوار بالاطلاع على سياسة الخصوصية الخاصة بكل موقع يزورونه. المعلومات المنشورة في الموقع منقولة عن مصادر رسمية، ويبقى الاعتماد على الإعلان الرسمي لكل مباراة هو المرجع النهائي.
+    </p>
+
+    <h2>6. حماية المعلومات</h2>
     <p>
       نحرص على تطبيق إجراءات تقنية وتنظيمية مناسبة لحماية الموقع واستقراره، مع التنبيه إلى أن أي نقل للبيانات عبر الإنترنت لا يكون آمناً بنسبة 100%.
     </p>
 
-    <h2>5. التعديلات على سياسة الخصوصية</h2>
+    <h2>7. حقوقك</h2>
+    <p>
+      وفقاً للقانون المغربي رقم 09-08 المتعلق بحماية الأشخاص الذاتيين تجاه معالجة المعطيات ذات الطابع الشخصي، يحق لك طلب الاطلاع على معطياتك الشخصية أو تصحيحها أو حذفها، أو الاعتراض على معالجتها، وذلك بمراسلتنا على البريد الإلكتروني المذكور أسفله.
+    </p>
+
+    <h2>8. التعديلات على سياسة الخصوصية</h2>
     <p>
       قد نقوم بتحديث هذه الصفحة من وقت لآخر لتواكب تطوير الموقع أو متطلبات الخدمة. سيتم نشر أي تحديث هنا مع سريان مفعوله فور نشره.
     </p>
 
-    <h2>6. التواصل معنا</h2>
+    <h2>9. التواصل معنا</h2>
     <p>
       إذا كان لديك أي سؤال حول سياسة الخصوصية أو طريقة عمل الموقع، يمكنك التواصل معنا عبر صفحة <a href="contact.html">اتصل بنا</a> أو عبر البريد الإلكتروني: <strong>mobaratmaroc.contact@gmail.com</strong>.
     </p>
 
     <div class="footer-note">
       © 2026 Mobaratmaroc.com — جميع الحقوق محفوظة.
+      <br />
+      <a href="index.html">الرئيسية</a> |
+      <a href="about.html">من نحن</a> |
+      <a href="contact.html">اتصل بنا</a>
     </div>
   </div>
 </body>
