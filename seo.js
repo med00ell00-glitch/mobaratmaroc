@@ -1,0 +1,468 @@
+'use strict';
+
+// صفحات المباريات المولّدة من السيرفر + sitemap + robots + ads.txt
+// الهدف: محركات البحث تشوف كل مباراة كصفحة حقيقية بعنوانها ووصفها.
+
+const fs = require('fs');
+const path = require('path');
+
+const SITE_NAME = 'Mobaratmaroc.com';
+const HIDE_AFTER_DAYS = 30; // المباريات المنتهية كتبقى ظاهرة بعلامة "منتهية" هاد المدة، من بعد كتخرج
+const JOBS_FILE = path.join(__dirname, 'jobs.json');
+
+const MONTHS = {
+  'يناير': 1, 'جانفي': 1, 'فبراير': 2, 'فيفري': 2, 'مارس': 3,
+  'أبريل': 4, 'ابريل': 4, 'أفريل': 4, 'ماي': 5, 'مايو': 5, 'يونيو': 6,
+  'يوليوز': 7, 'يوليو': 7, 'غشت': 8, 'أغسطس': 8, 'اغسطس': 8,
+  'شتنبر': 9, 'سبتمبر': 9, 'أكتوبر': 10, 'اكتوبر': 10,
+  'نونبر': 11, 'نوفمبر': 11, 'دجنبر': 12, 'ديسمبر': 12
+};
+const MONTH_RE_SOURCE = '(\\d{1,2})\\s+(' + Object.keys(MONTHS).join('|') + ')\\s+(\\d{4})';
+
+/* ---------- قراءة المباريات ---------- */
+
+let cache = { at: 0, jobs: [] };
+
+function loadJobs() {
+  const now = Date.now();
+  if (cache.jobs.length && now - cache.at < 60 * 1000) return cache.jobs;
+  try {
+    const raw = JSON.parse(fs.readFileSync(JOBS_FILE, 'utf8'));
+    const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.jobs) ? raw.jobs : []);
+    cache = {
+      at: now,
+      jobs: list.filter((j) => j && typeof j.id === 'string' && j.id && typeof j.title === 'string' && j.title)
+    };
+  } catch (e) {
+    console.error('jobs.json read error:', e && e.message);
+  }
+  return cache.jobs;
+}
+
+function findJob(id) {
+  return loadJobs().find((j) => j.id === id) || null;
+}
+
+/* ---------- أدوات النصوص ---------- */
+
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function oneLine(text) {
+  return String(text || '').replace(/\s+/g, ' ').trim();
+}
+
+function truncate(text, max) {
+  const t = oneLine(text);
+  return t.length > max ? t.slice(0, max - 1).trim() + '…' : t;
+}
+
+function safeHref(url) {
+  const v = String(url || '').trim();
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^\/uploads\/\d{6}\/[A-Za-z0-9._-]+$/.test(v)) return v;
+  return '';
+}
+
+function absoluteUrl(base, url) {
+  const href = safeHref(url);
+  if (!href) return '';
+  return href.startsWith('/') ? base + href : href;
+}
+
+const LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/gi;
+
+// يحول الروابط والإيميلات داخل النص إلى روابط، مع تهريب كل شي
+function linkify(text) {
+  const s = String(text || '');
+  let out = '';
+  let last = 0;
+  let m;
+  LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(s)) !== null) {
+    out += esc(s.slice(last, m.index));
+    const raw = m[0];
+    const clean = raw.replace(/[.,،؛:)\]]+$/, '');
+    const trailing = raw.slice(clean.length);
+    const isEmail = clean.indexOf('@') !== -1 && !/^(https?:\/\/|www\.)/i.test(clean);
+    const href = isEmail ? 'mailto:' + clean : (/^https?:\/\//i.test(clean) ? clean : 'https://' + clean);
+    out += '<a href="' + esc(href) + '"' + (isEmail ? '' : ' target="_blank" rel="noopener noreferrer"') + '>' +
+      esc(clean) + '</a>' + esc(trailing);
+    last = m.index + raw.length;
+  }
+  out += esc(s.slice(last));
+  return out;
+}
+
+/* ---------- الآجال ---------- */
+
+// أقصى تاريخ كيتلقى فخانة آخر أجل (deadlineDate إلا كان، وإلا من النص العربي)
+function getDeadlineTs(job) {
+  if (job.deadlineDate && /^\d{4}-\d{2}-\d{2}$/.test(job.deadlineDate)) {
+    const t = Date.parse(job.deadlineDate + 'T00:00:00Z');
+    if (!isNaN(t)) return t;
+  }
+  const text = String(job.deadline || '');
+  const re = new RegExp(MONTH_RE_SOURCE, 'g');
+  let best = null;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    const t = Date.UTC(Number(m[3]), MONTHS[m[2]] - 1, Number(m[1]));
+    if (best === null || t > best) best = t;
+  }
+  return best;
+}
+
+function expiryInfo(job, nowTs) {
+  const ts = getDeadlineTs(job);
+  if (ts === null) return { expired: false, days: 0 };
+  const now = new Date(nowTs || Date.now());
+  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const days = Math.floor((today - ts) / 86400000);
+  return { expired: days >= 1, days };
+}
+
+function isListed(job, nowTs) {
+  const e = expiryInfo(job, nowTs);
+  return !(e.expired && e.days > HIDE_AFTER_DAYS);
+}
+
+// المباريات المفتوحة أولا، ومن بعد المنتهية (اللي باقة ظاهرة)
+function listedJobs(jobs, nowTs) {
+  return jobs
+    .map((job, index) => ({ job, index, expired: expiryInfo(job, nowTs).expired }))
+    .filter((r) => isListed(r.job, nowTs))
+    .sort((a, b) => (a.expired === b.expired ? a.index - b.index : (a.expired ? 1 : -1)));
+}
+
+/* ---------- حقن الـ SEO فصفحات HTML الثابتة ---------- */
+
+function seoHead(base, pathname, extra) {
+  const url = base + pathname;
+  const e = extra || {};
+  let out = '<link rel="canonical" href="' + esc(url) + '">\n' +
+    '  <meta property="og:site_name" content="' + SITE_NAME + '">\n' +
+    '  <meta property="og:locale" content="ar_MA">\n' +
+    '  <meta property="og:type" content="website">\n' +
+    '  <meta property="og:url" content="' + esc(url) + '">';
+  if (e.title) out += '\n  <meta property="og:title" content="' + esc(e.title) + '">';
+  if (e.description) out += '\n  <meta property="og:description" content="' + esc(e.description) + '">';
+  return out;
+}
+
+function renderIndexCards(jobs, nowTs) {
+  return listedJobs(jobs, nowTs).map((r) => {
+    const j = r.job;
+    const org = j.org || j.organization || j.institution || j.ministry || '';
+    const href = '/job/' + encodeURIComponent(j.id);
+    return '<div class="job-card' + (r.expired ? ' expired' : '') + '">' +
+      '<h3 class="job-title"><a class="title-link" href="' + esc(href) + '">' + esc(j.title) + '</a>' +
+      (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3>' +
+      (org ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(org) + '</p>' : '') +
+      (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
+      '<a class="btn" href="' + esc(href) + '">إقرا التفاصيل وسجل</a></div>';
+  }).join('\n');
+}
+
+/* ---------- صفحة المباراة ---------- */
+
+function collectPdfs(job) {
+  const out = [];
+  const add = (url, label) => {
+    const href = safeHref(url);
+    if (!href || out.some((x) => x.href === href)) return;
+    out.push({ href, label: label && String(label).trim() ? String(label).trim() : 'تحميل ملف PDF ' + (out.length + 1) });
+  };
+  (Array.isArray(job.pdfs) ? job.pdfs : []).forEach((p) => {
+    if (typeof p === 'string') add(p, '');
+    else if (p && typeof p === 'object') add(p.url || p.pdfUrl || p.pdf_url || p.link || p.href, p.label || p.title || p.name);
+  });
+  add(job.pdf, job.pdfLabel);
+  add(job.pdfUrl, job.pdfLabel);
+  add(job.pdf_url, job.pdfLabel);
+  return out;
+}
+
+function collectImages(job) {
+  const out = [];
+  const add = (url, label) => {
+    const href = safeHref(url);
+    if (!href || out.some((x) => x.href === href)) return;
+    out.push({ href, label: label && String(label).trim() ? String(label).trim() : '' });
+  };
+  (Array.isArray(job.images) ? job.images : []).forEach((im) => {
+    if (typeof im === 'string') add(im, '');
+    else if (im && typeof im === 'object') add(im.url, im.label);
+  });
+  add(job.image, '');
+  add(job.photo, '');
+  return out;
+}
+
+function renderTables(job) {
+  return (Array.isArray(job.tables) ? job.tables : []).map((t) => {
+    if (!t || !Array.isArray(t.rows) || !t.rows.length) return '';
+    const head = '<tr>' + (t.rows[0] || []).map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>';
+    const body = t.rows.slice(1).map((r) => '<tr>' + (r || []).map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+    return '<div class="table-block">' +
+      (t.title ? '<h3>' + esc(t.title) + '</h3>' : '') +
+      '<div class="table-wrap"><table class="job-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>';
+  }).join('\n');
+}
+
+function renderSpecialties(job) {
+  const list = Array.isArray(job.specialties) && job.specialties.length ? job.specialties
+    : (Array.isArray(job.specializations) ? job.specializations : []);
+  const rows = list.map((item) => {
+    const s = typeof item === 'string' ? { name: item } : item;
+    if (!s || !s.name) return '';
+    const pdf = safeHref(s.pdfUrl);
+    return '<div class="spec-row"><span>' + esc(s.name) + (s.count ? ' (' + esc(s.count) + ')' : '') + '</span>' +
+      (pdf ? '<a class="pdf-btn" href="' + esc(pdf) + '" target="_blank" rel="noopener noreferrer">تحميل PDF</a>' : '') + '</div>';
+  }).filter(Boolean);
+  if (!rows.length) return '';
+  return '<div class="spec-box"><h2>التخصصات والتفاصيل الإضافية</h2>' + rows.join('') + '</div>';
+}
+
+function listBlock(title, items) {
+  const clean = (Array.isArray(items) ? items : []).map((x) => String(x || '').trim()).filter(Boolean);
+  if (!clean.length) return '';
+  return '<h2>' + esc(title) + '</h2><ul>' + clean.map((x) => '<li>' + linkify(x) + '</li>').join('') + '</ul>';
+}
+
+const PAGE_CSS = `
+    * { box-sizing: border-box; }
+    body { font-family: Tahoma, sans-serif; background: #f4f7f6; margin: 0; direction: rtl; }
+    header { background: #1e3d59; color: #fff; padding: 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 6px 0 0; font-size: 14px; }
+    header a { color: #fff; text-decoration: none; }
+    .mm-nav { width: calc(100% - 24px); max-width: 1100px; margin: 14px auto 0; padding: 10px 16px; background: #1565c0;
+      border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 998; }
+    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-link { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 7px; }
+    .mm-link:hover { background: rgba(255,255,255,.2); }
+    .mm-icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35);
+      background: rgba(255,255,255,.14); color: #fff; font-size: 15px; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; }
+    .container { width: 88%; max-width: 850px; margin: 30px auto; }
+    .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .card h1 { margin-top: 0; color: #1e3d59; font-size: 22px; line-height: 1.6; }
+    .card h2 { color: #1e3d59; font-size: 18px; margin: 22px 0 8px; }
+    .card p, .card li { color: #333; font-size: 15px; line-height: 1.75; }
+    .details { white-space: pre-line; color: #333; font-size: 15px; line-height: 1.8; margin: 8px 0; word-break: break-word; }
+    .details a, .card li a { color: #0b5ed7; font-weight: 600; word-break: break-word; }
+    .expired-banner { background: #fff3cd; border: 1px solid #ffe69c; color: #664d03; padding: 10px 14px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
+    .apply-box { background: #eef4f9; padding: 18px; border-radius: 8px; margin-top: 22px; }
+    .btn { display: inline-block; margin-top: 10px; margin-left: 10px; padding: 10px 18px; background: #1e3d59; color: #fff;
+      text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; }
+    .btn-apply { background: #2e6f40; }
+    .btn-blue { background: #0d6efd; }
+    .pdf-btn { display: inline-block; background: #c0392b; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px; }
+    .pdf-list { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+    .spec-box { margin-top: 18px; padding: 14px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
+    .spec-box h2 { margin-top: 0; }
+    .spec-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .spec-row:last-child { border-bottom: none; }
+    .table-block { margin-top: 20px; }
+    .table-block h3 { margin: 0 0 8px; color: #1e3d59; font-size: 17px; }
+    .table-wrap { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+    table.job-table { border-collapse: collapse; width: 100%; min-width: 320px; font-size: 14px; }
+    table.job-table th, table.job-table td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: right; vertical-align: top; line-height: 1.6; }
+    table.job-table th { background: #1e3d59; color: #fff; }
+    table.job-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .gallery { margin-top: 20px; display: grid; gap: 14px; }
+    .gallery figure { margin: 0; text-align: center; }
+    .gallery img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .gallery figcaption { font-size: 13px; color: #555; margin-top: 6px; }
+    .related { margin-top: 26px; }
+    .related ul { padding-right: 20px; }
+    .related a { color: #1e3d59; font-weight: bold; text-decoration: none; }
+    footer { background: #1e3d59; color: #fff; text-align: center; padding: 18px; margin-top: 40px; }
+    footer a { color: #fff; text-decoration: none; margin: 0 10px; font-weight: bold; }
+    @media (max-width: 600px) { .mm-nav { padding: 8px 10px; } .mm-link { font-size: 12.5px; padding: 5px 8px; } }
+`;
+
+function renderJobPage(job, ctx) {
+  const base = ctx.base;
+  const nowTs = ctx.nowTs;
+  const url = base + '/job/' + encodeURIComponent(job.id);
+  const org = job.org || job.organization || job.institution || job.ministry || '';
+  const details = String(job.description || job.req || job.details || '').trim();
+  const exp = expiryInfo(job, nowTs);
+  const noindex = exp.expired && exp.days > HIDE_AFTER_DAYS;
+
+  const descParts = [];
+  if (org) descParts.push(org);
+  if (job.deadline) descParts.push('آخر أجل: ' + oneLine(job.deadline));
+  if (details) descParts.push(oneLine(details));
+  const description = truncate(descParts.join(' — '), 160);
+  const titleTag = truncate(job.title, 70) + ' - ' + SITE_NAME;
+
+  const images = collectImages(job);
+  const ogImage = images.length ? absoluteUrl(base, images[0].href) : '';
+  const pdfs = collectPdfs(job);
+
+  const primary = safeHref(job.applyUrl || job.apply_url || job.url);
+  const applyLinks = [];
+  if (primary) applyLinks.push({ href: primary, label: 'الرابط الرسمي للترشيح (اضغط هنا)', cls: 'btn btn-apply' });
+  const apply2 = safeHref(job.apply_url);
+  if (apply2 && apply2 !== primary) applyLinks.push({ href: apply2, label: 'رابط التقديم (بوابة ثانية)', cls: 'btn btn-apply' });
+  const form = safeHref(job.form_url);
+  if (form && form !== primary) applyLinks.push({ href: form, label: 'الاستمارة الإلكترونية', cls: 'btn btn-blue' });
+
+  const place = job.location || job.city || '';
+  const positions = job.positions || job.posts || '';
+  const facts = [];
+  if (org) facts.push('<p><strong>المؤسسة المصدرة للإعلان:</strong> ' + esc(org) + '</p>');
+  if (job.deadline) facts.push('<p><strong>آخر أجل لإيداع الترشيحات:</strong> ' + esc(job.deadline) + '</p>');
+  if (job.examDate) facts.push('<p><strong>تاريخ المباراة:</strong> ' + esc(job.examDate) + '</p>');
+  if (place) facts.push('<p><strong>مكان التعيين / المباراة:</strong> ' + esc(place) + '</p>');
+  if (positions) facts.push('<p><strong>عدد المناصب:</strong> ' + esc(positions) + '</p>');
+
+  const related = listedJobs(loadJobs(), nowTs)
+    .filter((r) => r.job.id !== job.id && !r.expired)
+    .sort((a, b) => (b.job.category === job.category ? 1 : 0) - (a.job.category === job.category ? 1 : 0))
+    .slice(0, 5);
+
+  const lines = [];
+  lines.push('<!DOCTYPE html>');
+  lines.push('<html lang="ar" dir="rtl">');
+  lines.push('<head>');
+  lines.push('  <script>window.dataLayer = window.dataLayer || []; dataLayer.push({ \'gtm.start\': new Date().getTime(), event: \'gtm.js\' });</script>');
+  lines.push('  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>');
+  lines.push('  <meta charset="UTF-8">');
+  lines.push('  <meta name="viewport" content="width=device-width, initial-scale=1.0">');
+  lines.push('  <title>' + esc(titleTag) + '</title>');
+  lines.push('  <meta name="description" content="' + esc(description) + '">');
+  lines.push('  <link rel="canonical" href="' + esc(url) + '">');
+  if (noindex) lines.push('  <meta name="robots" content="noindex, follow">');
+  lines.push('  <meta property="og:site_name" content="' + SITE_NAME + '">');
+  lines.push('  <meta property="og:locale" content="ar_MA">');
+  lines.push('  <meta property="og:type" content="article">');
+  lines.push('  <meta property="og:url" content="' + esc(url) + '">');
+  lines.push('  <meta property="og:title" content="' + esc(truncate(job.title, 90)) + '">');
+  lines.push('  <meta property="og:description" content="' + esc(description) + '">');
+  if (ogImage) lines.push('  <meta property="og:image" content="' + esc(ogImage) + '">');
+  lines.push('  <meta name="twitter:card" content="' + (ogImage ? 'summary_large_image' : 'summary') + '">');
+  lines.push('  <link rel="icon" href="data:,">');
+  lines.push('  <style>' + PAGE_CSS + '  </style>');
+  lines.push('</head>');
+  lines.push('<body>');
+  lines.push('  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>تفاصيل المباراة وإرشادات الترشيح</p></header>');
+  lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي">');
+  lines.push('    <div class="mm-nav-links">');
+  lines.push('      <a href="/" class="mm-link">الرئيسية</a>');
+  lines.push('      <a href="/#gov" class="mm-link">وظائف حكومية</a>');
+  lines.push('      <a href="/#private" class="mm-link">وظائف خاصة</a>');
+  lines.push('    </div>');
+  lines.push('    <div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div>');
+  lines.push('  </nav>');
+  lines.push('  <div class="container"><article class="card">');
+  lines.push('    <h1>' + esc(job.title) + '</h1>');
+  if (exp.expired) {
+    lines.push('    <div class="expired-banner">⚠️ هاد المباراة سالات الآجال ديالها' +
+      (job.deadline ? ' (' + esc(oneLine(job.deadline)) + ')' : '') + '. الإعلان معروض للاطلاع فقط.</div>');
+  }
+  facts.forEach((f) => lines.push('    ' + f));
+  if (details) lines.push('    <h2>التفاصيل والشروط</h2><div class="details">' + linkify(details) + '</div>');
+  const cond = listBlock('الشروط', job.conditions);
+  if (cond) lines.push('    ' + cond);
+  const docs = listBlock('الوثائق المطلوبة', job.documents);
+  if (docs) lines.push('    ' + docs);
+  const tables = renderTables(job);
+  if (tables) lines.push('    ' + tables);
+  if (images.length) {
+    lines.push('    <div class="gallery">' + images.map((im) =>
+      '<figure><img src="' + esc(im.href) + '" alt="' + esc(im.label || job.title) + '" loading="lazy">' +
+      (im.label && im.label !== 'صورة الإعلان' ? '<figcaption>' + esc(im.label) + '</figcaption>' : '') + '</figure>'
+    ).join('') + '</div>');
+  }
+  const spec = renderSpecialties(job);
+  if (spec) lines.push('    ' + spec);
+  if (pdfs.length) {
+    lines.push('    <h2>ملفات الإعلانات (PDF)</h2><div class="pdf-list">' + pdfs.map((p) =>
+      '<a class="pdf-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener noreferrer">' + esc(p.label) + '</a>').join('') + '</div>');
+  }
+  const stepsHtml = listBlock('خطوات الترشيح', job.steps);
+  if (stepsHtml) lines.push('    ' + stepsHtml);
+  lines.push('    <div class="apply-box"><p style="margin-top:0"><strong>الترشيح كيتم عبر الرابط الرسمي ديال الجهة المنظمة:</strong></p>' +
+    applyLinks.map((l) => '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('') +
+    '<a class="btn" href="/">الرجوع إلى الصفحة الرئيسية</a></div>');
+  if (related.length) {
+    lines.push('    <div class="related"><h2>مباريات أخرى</h2><ul>' + related.map((r) =>
+      '<li><a href="/job/' + esc(encodeURIComponent(r.job.id)) + '">' + esc(r.job.title) + '</a></li>').join('') + '</ul></div>');
+  }
+  lines.push('  </article></div>');
+  lines.push('  <footer><p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>' +
+    '<div><a href="/">الرئيسية</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
+  lines.push('</body>');
+  lines.push('</html>');
+  return lines.join('\n');
+}
+
+/* ---------- sitemap / robots / ads.txt ---------- */
+
+function xmlEsc(value) {
+  return esc(value);
+}
+
+function renderSitemap(base, nowTs) {
+  const urls = ['/', '/about.html', '/contact.html', '/privacy-policy.html'].map((p) => ({ loc: base + p }));
+  listedJobs(loadJobs(), nowTs).forEach((r) => {
+    const entry = { loc: base + '/job/' + encodeURIComponent(r.job.id) };
+    const d = r.job.updatedAt ? new Date(r.job.updatedAt) : null;
+    if (d && !isNaN(d.getTime())) entry.lastmod = d.toISOString().slice(0, 10);
+    urls.push(entry);
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map((u) => '  <url><loc>' + xmlEsc(u.loc) + '</loc>' + (u.lastmod ? '<lastmod>' + u.lastmod + '</lastmod>' : '') + '</url>').join('\n') +
+    '\n</urlset>\n';
+}
+
+function renderRobots(base) {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /api/',
+    '',
+    'User-agent: Mediapartners-Google',
+    'Allow: /',
+    '',
+    'Sitemap: ' + base + '/sitemap.xml',
+    ''
+  ].join('\n');
+}
+
+// ADSENSE_PUB_ID مثال: pub-1234567890123456 (كيتزاد فـ Vercel من بعد قبول AdSense)
+function renderAdsTxt() {
+  const id = String(process.env.ADSENSE_PUB_ID || '').trim().replace(/^ca-/, '');
+  if (!/^pub-\d{10,20}$/.test(id)) return '';
+  return 'google.com, ' + id + ', DIRECT, f08c47fec0942fa0\n';
+}
+
+module.exports = {
+  SITE_NAME,
+  HIDE_AFTER_DAYS,
+  loadJobs,
+  findJob,
+  esc,
+  getDeadlineTs,
+  expiryInfo,
+  isListed,
+  listedJobs,
+  seoHead,
+  renderIndexCards,
+  renderJobPage,
+  renderSitemap,
+  renderRobots,
+  renderAdsTxt
+};
