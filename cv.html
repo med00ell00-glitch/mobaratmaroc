@@ -8,10 +8,13 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
   <title>أنشئ سيرتك الذاتية (CV) مجانا بالعربية أو الفرنسية - Mobaratmaroc.com</title>
   <meta name="description" content="أداة مجانية لإنشاء سيرة ذاتية (CV) جاهزة لمباريات التوظيف بالمغرب. عمّر معلوماتك، اختار القالب، وحمّل ملف PDF. معلوماتك كتبقى فمتصفحك.">
   <link rel="icon" href="data:,">
   <style>
+    :root { color-scheme: only light; }
     * { box-sizing: border-box; }
     body { font-family: Tahoma, sans-serif; background: #f4f7f6; margin: 0; direction: rtl; color: #333; }
     header { background: #1e3d59; color: #fff; padding: 20px; text-align: center; }
@@ -48,7 +51,7 @@
     .preview-box { position: sticky; top: 70px; }
     @media (max-width: 1000px) { .preview-box { position: static; } }
     .sheet-wrap { background: #cbd5e1; padding: 14px; border-radius: 10px; overflow: auto; }
-    .sheet { background: #fff; width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 10.5pt; line-height: 1.5; color: #222; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet { background: #fff !important; color: #222 !important; width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 10.5pt; line-height: 1.5; color: #222; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .sheet h1, .sheet h2, .sheet h3, .sheet p { margin: 0; }
     .empty { color: #94a3b8; text-align: center; padding: 60px 10px; }
     /* قالب كلاسيكي */
@@ -80,7 +83,9 @@
     .guide h2 { color: #1e3d59; font-size: 18px; margin: 0 0 6px; }
     .guide a { color: #0b5ed7; font-weight: 700; }
     footer { background: #1e3d59; color: #fff; text-align: center; padding: 18px; margin-top: 40px; }
-    footer a { color: #fff; text-decoration: none; margin: 0 10px; font-weight: bold; }
+    footer div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+    footer a { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 2px 4px; }
+    footer a:hover { text-decoration: underline; }
     @media (max-width: 600px) { .mm-nav { padding: 8px 10px; } .mm-link { font-size: 12.5px; padding: 5px 8px; } .row2 { grid-template-columns: 1fr; } .sheet { padding: 6mm; } .m-grid { margin: -6mm; } }
     @page { size: A4; margin: 0; }
     @media print {
