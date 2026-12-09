@@ -1,115 +1,68 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>اتصل بنا - Mobaratmaroc.com</title>
-    <link rel="icon" href="data:,">
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: Tahoma, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 0;
-            direction: rtl;
-        }
-        header {
-            background-color: #1e3d59;
-            color: white;
-            padding: 26px 15px;
-            text-align: center;
-        }
-        header h1 { margin: 0; font-size: 30px; }
-        header p { margin: 8px 0 0; font-size: 15px; }
-        .container {
-            width: 90%;
-            max-width: 780px;
-            margin: 30px auto;
-        }
-        .card {
-            background: white;
-            padding: 24px;
-            border-radius: 10px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-            border-right: 4px solid #1e3d59;
-        }
-        .card h2 {
-            margin-top: 0;
-            color: #1e3d59;
-            font-size: 20px;
-        }
-        .card p {
-            color: #444;
-            line-height: 1.7;
-            font-size: 14.5px;
-            margin: 10px 0;
-        }
-        .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 18px;
-        }
-        .btn {
-            display: inline-block;
-            padding: 10px 16px;
-            background: #1e3d59;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 13.5px;
-        }
-        .btn-secondary {
-            background: #1b6b3a;
-        }
-        .btn-light {
-            background: #eef3f8;
-            color: #1e3d59;
-        }
-        footer {
-            background: #1e3d59;
-            color: white;
-            text-align: center;
-            padding: 18px 15px;
-            margin-top: 40px;
-        }
-        footer a { color: white; text-decoration: none; margin: 0 10px; font-weight: bold; }
-    </style>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اتصل بنا - Mobaratmaroc.com</title>
+  <meta name="description" content="تواصل مع Mobaratmaroc.com لأي سؤال أو اقتراح أو للتبليغ عن خطأ في إعلان مباراة.">
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Tahoma, sans-serif; background: #f4f7f6; margin: 0; direction: rtl; color: #333; }
+    header { background: #1e3d59; color: #fff; padding: 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 6px 0 0; font-size: 14px; }
+    header a { color: #fff; text-decoration: none; }
+    .mm-nav { width: calc(100% - 24px); max-width: 1100px; margin: 14px auto 0; padding: 10px 16px; background: #1565c0; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 998; }
+    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-link { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 7px; }
+    .mm-link:hover { background: rgba(255,255,255,.2); }
+    .mm-icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .container { width: 88%; max-width: 850px; margin: 30px auto; }
+    .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .card h1 { margin-top: 0; color: #1e3d59; font-size: 24px; }
+    .card h2 { color: #1e3d59; font-size: 18px; margin: 24px 0 8px; }
+    .card p, .card li { font-size: 15px; line-height: 1.85; }
+    .card a { color: #0b5ed7; font-weight: 600; }
+    .note { background: #fff8e1; border: 1px solid #ffe082; padding: 12px 14px; border-radius: 8px; font-size: 14px; }
+    .btn { display: inline-block; margin-top: 8px; padding: 10px 18px; background: #1e3d59; color: #fff !important; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; }
+    footer { background: #1e3d59; color: #fff; text-align: center; padding: 18px; margin-top: 40px; }
+    footer a { color: #fff; text-decoration: none; margin: 0 10px; font-weight: bold; }
+    @media (max-width: 600px) { .mm-nav { padding: 8px 10px; } .mm-link { font-size: 12.5px; padding: 5px 8px; } }
+  </style>
 </head>
 <body>
-    <header>
-        <h1>Mobaratmaroc.com</h1>
-        <p>اتصل بنا</p>
-    </header>
-
-    <div class="container">
-        <div class="card">
-            <h2>تواصل معنا</h2>
-            <p>لأي استفسار، اقتراح، أو ملاحظة بخصوص المنصة أو الإعلانات المنشورة، يمكنكم التواصل معنا عبر البريد الإلكتروني الرسمي: <strong>mobaratmaroc.contact@gmail.com</strong> أو عبر نموذج التواصل المباشر.</p>
-
-            <div class="actions">
-                <a href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20منصة%20Mobaratmaroc.com" class="btn">مراسلتنا عبر البريد الإلكتروني</a>
-                <a href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">نموذج التواصل المباشر (Google Form)</a>
-                <a href="index.html" class="btn btn-light">الرجوع إلى الصفحة الرئيسية</a>
-            </div>
-        </div>
+  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>اتصل بنا</p></header>
+  <nav class="mm-nav" aria-label="التنقل الرئيسي">
+    <div class="mm-nav-links">
+      <a href="/" class="mm-link">الرئيسية</a>
+      <a href="/#gov" class="mm-link">وظائف حكومية</a>
+      <a href="/#private" class="mm-link">وظائف خاصة</a>
     </div>
-
-    <footer>
-        <p style="margin: 0 0 8px; font-size: 13.5px;">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>
-        <div>
-            <a href="index.html">الرئيسية</a>
-            <a href="about.html">من نحن</a>
-            <a href="contact.html">اتصل بنا</a>
-        </div>
-    </footer>
+    <div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div>
+  </nav>
+  <div class="container"><main class="card">
+    <h1>اتصل بنا</h1>
+    <p>عندك سؤال، اقتراح، أو لاحظتي خطأ فشي إعلان؟ راسلنا وغادي نجاوبوك فأقرب وقت ممكن.</p>
+    <h2>البريد الإلكتروني</h2>
+    <p><a href="mailto:mobaratmaroc.contact@gmail.com">mobaratmaroc.contact@gmail.com</a></p>
+    <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com">أرسل رسالة</a>
+    <h2>باش نجاوبوك بسرعة</h2>
+    <ul>
+      <li>ذكر عنوان المباراة أو رابط الصفحة فالموقع.</li>
+      <li>وصف الخطأ أو الاقتراح بوضوح.</li>
+    </ul>
+    <h2>تنبيه</h2>
+    <p class="note">ما كنتلقاوش ملفات الترشيح ولا كنجاوبو على نتائج المباريات أو قرارات الإدارة. للاستفسار على ملفك الشخصي، تواصل مع الجهة المنظمة للمباراة مباشرة.</p>
+  </main></div>
+  <footer>
+    <p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>
+    <div><a href="/">الرئيسية</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div>
+  </footer>
 </body>
 </html>
