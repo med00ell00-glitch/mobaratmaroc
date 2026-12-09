@@ -2,6 +2,8 @@
 
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
+const seo = require('./seo');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -70,24 +72,96 @@ app.use('/jobs.json', (req, res, next) => {
   next();
 });
 
+// عنوان الموقع: SITE_URL (بعد شراء الدومين) وإلا من الطلب
+function baseUrl(req) {
+  const env = String(process.env.SITE_URL || '').trim().replace(/\/+$/, '');
+  if (/^https?:\/\/[^\s]+$/i.test(env)) return env;
+  const host = String(req.headers.host || '');
+  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+  if (/^[a-z0-9.-]+(:\d+)?$/i.test(host) && /^https?$/.test(proto)) return proto + '://' + host;
+  return 'https://localhost';
+}
+
+function readHtml(name) {
+  try {
+    return fs.readFileSync(path.join(__dirname, name), 'utf8');
+  } catch (e) {
+    return null;
+  }
+}
+
+// صفحة ثابتة + canonical و og، والرئيسية كتجي فيها المباريات جاهزة (لمحركات البحث)
+function sendPage(req, res, file, pathname, withCards) {
+  let html = readHtml(file);
+  if (html === null) return res.status(404).type('text/plain; charset=utf-8').send('الصفحة غير موجودة');
+  const base = baseUrl(req);
+  const titleMatch = html.match(/<title>([^<]*)<\/title>/i);
+  const descMatch = html.match(/<meta name="description" content="([^"]*)"/i);
+  const head = seo.seoHead(base, pathname, {
+    title: titleMatch ? titleMatch[1] : '',
+    description: descMatch ? descMatch[1] : ''
+  });
+  if (!/rel="canonical"/i.test(html)) html = html.replace('</head>', '  ' + head + '\n</head>');
+  if (withCards) {
+    html = html.replace('<div id="jobsList"></div>',
+      () => '<div id="jobsList">' + seo.renderIndexCards(seo.loadJobs()) + '</div>');
+  }
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('html').send(html);
+}
+
 // الصفحة الرئيسية
-app.get('/', (req, res) => sendFileOr404(res, path.join(__dirname, 'index.html')));
-app.get('/index.html', (req, res) => sendFileOr404(res, path.join(__dirname, 'index.html')));
+app.get('/', (req, res) => sendPage(req, res, 'index.html', '/', true));
+app.get('/index.html', (req, res) => res.redirect(301, '/'));
+
+// صفحة المباراة (مولّدة من السيرفر باش كل مباراة يكون عندها رابط وعنوان ووصف ديالها)
+app.get('/job/:id', (req, res) => {
+  const job = seo.findJob(req.params.id);
+  if (!job) {
+    return res.status(404).type('html').send(
+      '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+      '<meta name="robots" content="noindex"><title>المباراة غير موجودة</title></head>' +
+      '<body style="font-family:Tahoma,sans-serif;text-align:center;padding:60px 20px;color:#1e3d59">' +
+      '<h1>المباراة غير موجودة</h1><p>يمكن تحيدات من الموقع أو الرابط غالط.</p>' +
+      '<p><a href="/" style="color:#1565c0">الرجوع إلى الصفحة الرئيسية</a></p></body></html>'
+    );
+  }
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('html').send(seo.renderJobPage(job, { base: baseUrl(req), nowTs: Date.now() }));
+});
+
+// الروابط القديمة job-details.html?id=... كتمشي للرابط الجديد
+app.get('/job-details.html', (req, res) => {
+  const id = typeof req.query.id === 'string' ? req.query.id : '';
+  if (id && seo.findJob(id)) return res.redirect(301, '/job/' + encodeURIComponent(id));
+  sendFileOr404(res, path.join(__dirname, 'job-details.html'));
+});
+
+// sitemap / robots / ads.txt
+app.get('/sitemap.xml', (req, res) => {
+  res.type('application/xml; charset=utf-8').send(seo.renderSitemap(baseUrl(req), Date.now()));
+});
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain; charset=utf-8').send(seo.renderRobots(baseUrl(req)));
+});
+app.get('/ads.txt', (req, res) => {
+  const body = seo.renderAdsTxt();
+  if (!body) return res.status(404).type('text/plain; charset=utf-8').send('Not found');
+  res.type('text/plain; charset=utf-8').send(body);
+});
 
 // صفحة إدارة المباريات
 app.get('/admin.html', (req, res) => sendFileOr404(res, path.join(__dirname, 'admin.html')));
 
-// صفحة تفاصيل المباراة
-app.get('/job-details.html', (req, res) => sendFileOr404(res, path.join(__dirname, 'job-details.html')));
-
 // صفحة من نحن
-app.get('/about.html', (req, res) => sendFileOr404(res, path.join(__dirname, 'about.html')));
+app.get('/about.html', (req, res) => sendPage(req, res, 'about.html', '/about.html', false));
 
 // صفحة اتصل بنا
-app.get('/contact.html', (req, res) => sendFileOr404(res, path.join(__dirname, 'contact.html')));
+app.get('/contact.html', (req, res) => sendPage(req, res, 'contact.html', '/contact.html', false));
 
 // صفحة سياسة الخصوصية
-app.get('/privacy-policy.html', (req, res) => sendFileOr404(res, path.join(__dirname, 'privacy-policy.html')));
+app.get('/privacy-policy.html', (req, res) => sendPage(req, res, 'privacy-policy.html', '/privacy-policy.html', false));
 
 // ملف المباريات JSON
 app.get('/jobs.json', (req, res) => sendFileOr404(res, path.join(__dirname, 'jobs.json')));
