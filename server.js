@@ -60,7 +60,7 @@ function sendFileOr404(res, filePath) {
 }
 
 // منع أرشفة صفحة الإدارة وعدم تخزينها في الكاش
-app.use('/admin.html', (req, res, next) => {
+app.use(['/admin.html', '/admin-articles.html'], (req, res, next) => {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.setHeader('Cache-Control', 'no-store');
   next();
@@ -90,6 +90,8 @@ const PAGE_FILES = {
   'privacy-policy.html': path.join(__dirname, 'privacy-policy.html'),
   'job-details.html': path.join(__dirname, 'job-details.html'),
   'admin.html': path.join(__dirname, 'admin.html'),
+  'admin-articles.html': path.join(__dirname, 'admin-articles.html'),
+  'articles.json': path.join(__dirname, 'articles.json'),
   'jobs.json': path.join(__dirname, 'jobs.json')
 };
 
@@ -149,6 +151,18 @@ app.get('/job-details.html', (req, res) => {
   sendFileOr404(res, path.join(__dirname, 'job-details.html'));
 });
 
+// المقالات
+app.get('/articles', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('html').send(seo.renderArticlesIndex(baseUrl(req)));
+});
+app.get('/articles/:slug', (req, res) => {
+  const article = seo.findArticle(req.params.slug);
+  if (!article) return res.redirect(302, '/articles');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('html').send(seo.renderArticlePage(article, baseUrl(req)));
+});
+
 // sitemap / robots / ads.txt
 app.get('/sitemap.xml', (req, res) => {
   res.type('application/xml; charset=utf-8').send(seo.renderSitemap(baseUrl(req), Date.now()));
@@ -161,6 +175,9 @@ app.get('/ads.txt', (req, res) => {
   if (!body) return res.status(404).type('text/plain; charset=utf-8').send('Not found');
   res.type('text/plain; charset=utf-8').send(body);
 });
+
+// صفحة إدارة المقالات
+app.get('/admin-articles.html', (req, res) => sendFileOr404(res, PAGE_FILES['admin-articles.html']));
 
 // صفحة إدارة المباريات
 app.get('/admin.html', (req, res) => sendFileOr404(res, path.join(__dirname, 'admin.html')));
