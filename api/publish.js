@@ -1,6 +1,6 @@
 'use strict';
 
-// النشر الآمن لـ jobs.json إلى GitHub من جهة السيرفر.
+// لوحة الإدارة: قراءة / رفع ملفات / نشر jobs.json إلى GitHub من جهة السيرفر.
 // المتغيرات المطلوبة فـ Vercel (Settings > Environment Variables):
 //   ADMIN_PASSWORD  : كلمة سر لوحة الإدارة (طويلة وصعبة)
 //   GITHUB_TOKEN    : Fine-grained token، صلاحية Contents: Read and write على هاد المستودع فقط
@@ -10,8 +10,14 @@
 
 const crypto = require('crypto');
 
-const MAX_BYTES = 2 * 1024 * 1024;
+const MAX_JOBS_BYTES = 2 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+const MAX_UPLOADS_PER_PUBLISH = 40;
 const FAIL_LIMIT = { windowMs: 15 * 60 * 1000, max: 8 };
+const UPLOAD_DIR = 'public/uploads';
+const UPLOAD_PATH_RE = /^public\/uploads\/\d{6}\/[a-z0-9-]{1,40}-[a-f0-9]{8}\.(jpg|png|webp|pdf)$/;
+const LOCAL_UPLOAD_URL_RE = /^\/uploads\/\d{6}\/[A-Za-z0-9._-]+$/;
+const SHA_RE = /^[a-f0-9]{40}$/;
 const failures = new Map();
 
 const URL_FIELDS = ['url', 'applyUrl', 'apply_url', 'form_url', 'pdf', 'pdfUrl', 'pdf_url', 'image', 'photo'];
@@ -77,8 +83,36 @@ function readBody(req) {
   return {};
 }
 
+/* ---------- التحقق من البيانات ---------- */
+
+function isAllowedUrl(value) {
+  if (typeof value !== 'string') return false;
+  const v = value.trim();
+  return /^https?:\/\//i.test(v) || LOCAL_UPLOAD_URL_RE.test(v);
+}
+
 function isBadUrl(value) {
-  return typeof value === 'string' && value.trim() !== '' && !/^https?:\/\//i.test(value.trim());
+  return typeof value === 'string' && value.trim() !== '' && !isAllowedUrl(value);
+}
+
+function validateTables(tables, label) {
+  if (tables === undefined) return '';
+  if (!Array.isArray(tables) || tables.length > 20) return label + ': الجداول غير صالحة (20 جدول كحد أقصى).';
+  for (const t of tables) {
+    if (!t || typeof t !== 'object' || !Array.isArray(t.rows) || t.rows.length === 0 || t.rows.length > 500) {
+      return label + ': بنية جدول غير صالحة.';
+    }
+    if (t.title !== undefined && (typeof t.title !== 'string' || t.title.length > 300)) {
+      return label + ': عنوان جدول غير صالح.';
+    }
+    for (const row of t.rows) {
+      if (!Array.isArray(row) || row.length === 0 || row.length > 20) return label + ': صف جدول غير صالح.';
+      for (const cell of row) {
+        if (typeof cell !== 'string' || cell.length > 1000) return label + ': خلية جدول غير صالحة.';
+      }
+    }
+  }
+  return '';
 }
 
 function validateJobs(jobs) {
@@ -96,7 +130,7 @@ function validateJobs(jobs) {
     if (typeof job.title !== 'string' || !job.title.trim()) return label + ': العنوان ناقص.';
 
     for (const field of URL_FIELDS) {
-      if (isBadUrl(job[field])) return label + ': الرابط فـ "' + field + '" خاصو يبدا بـ https://';
+      if (isBadUrl(job[field])) return label + ': الرابط فـ "' + field + '" غير صالح (خاصو يبدا بـ https:// أو يكون ملف مرفوع).';
     }
     if (Array.isArray(job.pdfs)) {
       for (const p of job.pdfs) {
@@ -114,15 +148,49 @@ function validateJobs(jobs) {
         if (s && typeof s === 'object' && isBadUrl(s.pdfUrl)) return label + ': رابط PDF فالتخصصات غير صالح.';
       }
     }
+    const tableProblem = validateTables(job.tables, label);
+    if (tableProblem) return tableProblem;
   }
   return '';
 }
 
-function contentsUrl(cfg, withRef) {
-  const filePath = cfg.file.split('/').map(encodeURIComponent).join('/');
-  const base = 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' +
-    encodeURIComponent(cfg.repo) + '/contents/' + filePath;
-  return withRef ? base + '?ref=' + encodeURIComponent(cfg.branch) : base;
+function validateUploads(uploads) {
+  if (uploads === undefined) return '';
+  if (!Array.isArray(uploads) || uploads.length > MAX_UPLOADS_PER_PUBLISH) {
+    return 'قائمة الملفات المرفوعة غير صالحة.';
+  }
+  for (const u of uploads) {
+    if (!u || typeof u.path !== 'string' || !UPLOAD_PATH_RE.test(u.path) || typeof u.sha !== 'string' || !SHA_RE.test(u.sha)) {
+      return 'ملف مرفوع غير صالح.';
+    }
+  }
+  return '';
+}
+
+/* ---------- الملفات المرفوعة ---------- */
+
+function detectFileType(buf) {
+  if (buf.length > 12 && buf.slice(0, 4).toString('latin1') === '%PDF') return { ext: 'pdf', kind: 'pdf' };
+  if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { ext: 'jpg', kind: 'image' };
+  if (buf.length > 8 && buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return { ext: 'png', kind: 'image' };
+  }
+  if (buf.length > 12 && buf.slice(0, 4).toString('latin1') === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WEBP') {
+    return { ext: 'webp', kind: 'image' };
+  }
+  return null;
+}
+
+function safeSlug(name) {
+  const base = String(name || '').replace(/\.[^.]*$/, '');
+  const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30);
+  return slug || 'file';
+}
+
+/* ---------- GitHub ---------- */
+
+function repoBase(cfg) {
+  return 'https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo);
 }
 
 function ghHeaders(cfg) {
@@ -135,10 +203,12 @@ function ghHeaders(cfg) {
   };
 }
 
-async function readCurrentFile(cfg) {
-  const response = await fetch(contentsUrl(cfg, true), {
+async function gh(cfg, method, url, body, timeoutMs) {
+  const response = await fetch(url, {
+    method,
     headers: ghHeaders(cfg),
-    signal: AbortSignal.timeout(15000)
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal: AbortSignal.timeout(timeoutMs || 20000)
   });
   const json = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -146,12 +216,66 @@ async function readCurrentFile(cfg) {
     err.githubStatus = response.status;
     throw err;
   }
-  if (!json.content || json.encoding !== 'base64') {
-    throw new Error('الملف كبير بزاف على GitHub API (أكثر من 1MB).');
-  }
-  const text = Buffer.from(json.content.replace(/\n/g, ''), 'base64').toString('utf8');
-  return { sha: json.sha, text };
+  return json;
 }
+
+function encodePath(p) {
+  return p.split('/').map(encodeURIComponent).join('/');
+}
+
+async function readCurrentFile(cfg) {
+  const url = repoBase(cfg) + '/contents/' + encodePath(cfg.file) + '?ref=' + encodeURIComponent(cfg.branch);
+  const json = await gh(cfg, 'GET', url, undefined, 15000);
+  let b64 = json.content && json.encoding === 'base64' ? json.content : '';
+  if (!b64 && json.git_url) {
+    // الملفات الأكبر من 1MB كتتجاب عبر blobs API
+    const blob = await gh(cfg, 'GET', json.git_url, undefined, 20000);
+    b64 = blob.content || '';
+  }
+  if (!b64) throw new Error('تعذر قراءة محتوى الملف من GitHub.');
+  return { sha: json.sha, text: Buffer.from(b64.replace(/\n/g, ''), 'base64').toString('utf8') };
+}
+
+async function uploadBlob(cfg, buf) {
+  const json = await gh(cfg, 'POST', repoBase(cfg) + '/git/blobs', {
+    content: buf.toString('base64'),
+    encoding: 'base64'
+  }, 25000);
+  return json.sha;
+}
+
+async function commitFiles(cfg, jobsText, uploads) {
+  const branchRef = 'heads/' + encodePath(cfg.branch);
+  const ref = await gh(cfg, 'GET', repoBase(cfg) + '/git/ref/' + branchRef, undefined, 15000);
+  const parentSha = ref.object.sha;
+  const parentCommit = await gh(cfg, 'GET', repoBase(cfg) + '/git/commits/' + parentSha, undefined, 15000);
+
+  const entries = [{ path: cfg.file, mode: '100644', type: 'blob', content: jobsText }];
+  for (const u of uploads) {
+    entries.push({ path: u.path, mode: '100644', type: 'blob', sha: u.sha });
+  }
+
+  const tree = await gh(cfg, 'POST', repoBase(cfg) + '/git/trees', {
+    base_tree: parentCommit.tree.sha,
+    tree: entries
+  }, 25000);
+
+  const commit = await gh(cfg, 'POST', repoBase(cfg) + '/git/commits', {
+    message: 'Update jobs.json via Mobaratmaroc Admin',
+    tree: tree.sha,
+    parents: [parentSha]
+  }, 20000);
+
+  await gh(cfg, 'PATCH', repoBase(cfg) + '/git/refs/' + branchRef, { sha: commit.sha, force: false }, 20000);
+
+  const jobsEntry = (tree.tree || []).find((e) => e.path === cfg.file);
+  return {
+    sha: jobsEntry && jobsEntry.sha,
+    commitUrl: commit.html_url || ''
+  };
+}
+
+/* ---------- المعالج ---------- */
 
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -195,11 +319,41 @@ module.exports = async function handler(req, res) {
     }
 
     const body = readBody(req);
-    const problem = validateJobs(body.jobs);
+
+    // ---- رفع ملف (صورة أو PDF) ----
+    if (body.action === 'upload') {
+      if (typeof body.data !== 'string' || !body.data) {
+        return res.status(400).json({ error: 'الملف خاوي.' });
+      }
+      const buf = Buffer.from(body.data, 'base64');
+      if (!buf.length) return res.status(400).json({ error: 'الملف خاوي.' });
+      if (buf.length > MAX_UPLOAD_BYTES) {
+        return res.status(413).json({ error: 'الملف كبير بزاف (3MB كحد أقصى). استعمل رابط خارجي للملفات الكبيرة.' });
+      }
+      const type = detectFileType(buf);
+      if (!type) {
+        return res.status(400).json({ error: 'نوع الملف غير مقبول. المقبول: PDF، JPG، PNG، WEBP.' });
+      }
+      const now = new Date();
+      const folder = String(now.getUTCFullYear()) + String(now.getUTCMonth() + 1).padStart(2, '0');
+      const name = safeSlug(body.name) + '-' + crypto.randomBytes(4).toString('hex') + '.' + type.ext;
+      const path = UPLOAD_DIR + '/' + folder + '/' + name;
+      const sha = await uploadBlob(cfg, buf);
+      return res.status(200).json({
+        ok: true,
+        kind: type.kind,
+        path,
+        sha,
+        url: '/uploads/' + folder + '/' + name
+      });
+    }
+
+    // ---- نشر jobs.json (مع الملفات المرفوعة) ----
+    const problem = validateJobs(body.jobs) || validateUploads(body.uploads);
     if (problem) return res.status(400).json({ error: problem });
 
     const content = JSON.stringify(body.jobs, null, 2) + '\n';
-    if (Buffer.byteLength(content, 'utf8') > MAX_BYTES) {
+    if (Buffer.byteLength(content, 'utf8') > MAX_JOBS_BYTES) {
       return res.status(413).json({ error: 'الملف كبير بزاف.' });
     }
 
@@ -210,34 +364,18 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const putResponse = await fetch(contentsUrl(cfg, false), {
-      method: 'PUT',
-      headers: ghHeaders(cfg),
-      body: JSON.stringify({
-        message: 'Update jobs.json via Mobaratmaroc Admin',
-        content: Buffer.from(content, 'utf8').toString('base64'),
-        sha: current.sha,
-        branch: cfg.branch
-      }),
-      signal: AbortSignal.timeout(20000)
-    });
-    const putJson = await putResponse.json().catch(() => ({}));
-    if (!putResponse.ok) {
-      console.error('GitHub PUT failed:', putResponse.status, putJson && putJson.message);
-      return res.status(502).json({ error: 'فشل النشر على GitHub: ' + ((putJson && putJson.message) || putResponse.status) });
-    }
-
-    return res.status(200).json({
-      ok: true,
-      sha: putJson.content && putJson.content.sha,
-      commitUrl: putJson.commit && putJson.commit.html_url
-    });
+    const result = await commitFiles(cfg, content, body.uploads || []);
+    return res.status(200).json({ ok: true, sha: result.sha, commitUrl: result.commitUrl });
   } catch (err) {
     console.error('Publish handler error:', err && err.message);
-    const status = err && err.githubStatus === 404 ? 404 : 502;
-    const msg = err && err.githubStatus === 404
-      ? 'ما تلقاش الملف أو المستودع على GitHub. تأكد من GITHUB_OWNER و GITHUB_REPO وصلاحيات الـ token.'
-      : 'تعذر الاتصال بـ GitHub: ' + ((err && err.message) || 'خطأ غير معروف');
-    return res.status(status).json({ error: msg });
+    if (err && err.githubStatus === 404) {
+      return res.status(404).json({
+        error: 'ما تلقاش الملف أو المستودع على GitHub. تأكد من GITHUB_OWNER و GITHUB_REPO وصلاحيات الـ token.'
+      });
+    }
+    if (err && err.githubStatus === 422) {
+      return res.status(409).json({ error: 'GitHub رفض العملية (غالبا تبدل المستودع أو ملف مرفوع ضاع). اضغط "جلب من GitHub" وعاود.' });
+    }
+    return res.status(502).json({ error: 'تعذر الاتصال بـ GitHub: ' + ((err && err.message) || 'خطأ غير معروف') });
   }
 };
