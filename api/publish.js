@@ -29,7 +29,8 @@ function getConfig() {
     owner: process.env.GITHUB_OWNER || '',
     repo: process.env.GITHUB_REPO || '',
     branch: process.env.GITHUB_BRANCH || 'main',
-    file: process.env.GITHUB_FILE || 'jobs.json'
+    file: process.env.GITHUB_FILE || 'jobs.json',
+    articlesFile: 'articles.json'
   };
 }
 
@@ -154,6 +155,29 @@ function validateJobs(jobs) {
   return '';
 }
 
+function validateArticles(articles) {
+  if (!Array.isArray(articles) || articles.length > 300) return 'قائمة المقالات غير صالحة (300 كحد أقصى).';
+  const slugs = new Set();
+  for (let i = 0; i < articles.length; i++) {
+    const a = articles[i];
+    const label = 'المقال رقم ' + (i + 1);
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return label + ': بنية غير صالحة.';
+    if (typeof a.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug) || a.slug.length > 80) {
+      return label + ': الرابط (slug) خاصو يكون بحروف لاتينية صغيرة وأرقام وشرطات فقط.';
+    }
+    if (slugs.has(a.slug)) return label + ': الرابط "' + a.slug + '" مكرر.';
+    slugs.add(a.slug);
+    if (typeof a.title !== 'string' || !a.title.trim() || a.title.length > 200) return label + ': العنوان ناقص أو طويل.';
+    if (typeof a.description !== 'string' || !a.description.trim() || a.description.length > 300) return label + ': الوصف ناقص أو طويل (300 حرف كحد أقصى).';
+    if (typeof a.body !== 'string' || !a.body.trim() || a.body.length > 60000) return label + ': نص المقال ناقص أو طويل بزاف.';
+    if (typeof a.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) return label + ': التاريخ غير صالح.';
+    if (a.updated !== undefined && (typeof a.updated !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.updated))) return label + ': تاريخ التحديث غير صالح.';
+    if (a.category !== undefined && (typeof a.category !== 'string' || a.category.length > 40)) return label + ': التصنيف غير صالح.';
+    if (isBadUrl(a.image)) return label + ': رابط الصورة غير صالح.';
+  }
+  return '';
+}
+
 function validateUploads(uploads) {
   if (uploads === undefined) return '';
   if (!Array.isArray(uploads) || uploads.length > MAX_UPLOADS_PER_PUBLISH) {
@@ -223,9 +247,16 @@ function encodePath(p) {
   return p.split('/').map(encodeURIComponent).join('/');
 }
 
-async function readCurrentFile(cfg) {
-  const url = repoBase(cfg) + '/contents/' + encodePath(cfg.file) + '?ref=' + encodeURIComponent(cfg.branch);
-  const json = await gh(cfg, 'GET', url, undefined, 15000);
+async function readCurrentFile(cfg, file, allowMissing) {
+  const target = file || cfg.file;
+  const url = repoBase(cfg) + '/contents/' + encodePath(target) + '?ref=' + encodeURIComponent(cfg.branch);
+  let json;
+  try {
+    json = await gh(cfg, 'GET', url, undefined, 15000);
+  } catch (err) {
+    if (allowMissing && err && err.githubStatus === 404) return { sha: '', text: '[]' };
+    throw err;
+  }
   let b64 = json.content && json.encoding === 'base64' ? json.content : '';
   if (!b64 && json.git_url) {
     // الملفات الأكبر من 1MB كتتجاب عبر blobs API
@@ -244,13 +275,14 @@ async function uploadBlob(cfg, buf) {
   return json.sha;
 }
 
-async function commitFiles(cfg, jobsText, uploads) {
+async function commitFiles(cfg, jobsText, uploads, filePath, message) {
+  const targetFile = filePath || cfg.file;
   const branchRef = 'heads/' + encodePath(cfg.branch);
   const ref = await gh(cfg, 'GET', repoBase(cfg) + '/git/ref/' + branchRef, undefined, 15000);
   const parentSha = ref.object.sha;
   const parentCommit = await gh(cfg, 'GET', repoBase(cfg) + '/git/commits/' + parentSha, undefined, 15000);
 
-  const entries = [{ path: cfg.file, mode: '100644', type: 'blob', content: jobsText }];
+  const entries = [{ path: targetFile, mode: '100644', type: 'blob', content: jobsText }];
   for (const u of uploads) {
     entries.push({ path: u.path, mode: '100644', type: 'blob', sha: u.sha });
   }
@@ -261,14 +293,14 @@ async function commitFiles(cfg, jobsText, uploads) {
   }, 25000);
 
   const commit = await gh(cfg, 'POST', repoBase(cfg) + '/git/commits', {
-    message: 'Update jobs.json via Mobaratmaroc Admin',
+    message: message || 'Update jobs.json via Mobaratmaroc Admin',
     tree: tree.sha,
     parents: [parentSha]
   }, 20000);
 
   await gh(cfg, 'PATCH', repoBase(cfg) + '/git/refs/' + branchRef, { sha: commit.sha, force: false }, 20000);
 
-  const jobsEntry = (tree.tree || []).find((e) => e.path === cfg.file);
+  const jobsEntry = (tree.tree || []).find((e) => e.path === targetFile);
   return {
     sha: jobsEntry && jobsEntry.sha,
     commitUrl: commit.html_url || ''
@@ -309,6 +341,14 @@ module.exports = async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
+      if (req.query && req.query.target === 'articles') {
+        const cur = await readCurrentFile(cfg, cfg.articlesFile, true);
+        let list;
+        try { list = JSON.parse(cur.text); } catch (e) {
+          return res.status(500).json({ error: 'articles.json فـ GitHub ما صالحش (JSON خاطئ).' });
+        }
+        return res.status(200).json({ articles: Array.isArray(list) ? list : [], sha: cur.sha });
+      }
       const current = await readCurrentFile(cfg);
       let parsed;
       try { parsed = JSON.parse(current.text); } catch (e) {
@@ -346,6 +386,24 @@ module.exports = async function handler(req, res) {
         sha,
         url: '/uploads/' + folder + '/' + name
       });
+    }
+
+    // ---- نشر المقالات (articles.json) ----
+    if (body.target === 'articles') {
+      const problemA = validateArticles(body.articles);
+      if (problemA) return res.status(400).json({ error: problemA });
+      const contentA = JSON.stringify(body.articles, null, 2) + '\n';
+      if (Buffer.byteLength(contentA, 'utf8') > MAX_JOBS_BYTES) {
+        return res.status(413).json({ error: 'الملف كبير بزاف.' });
+      }
+      const currentA = await readCurrentFile(cfg, cfg.articlesFile, true);
+      if (typeof body.baseSha === 'string' && body.baseSha !== currentA.sha) {
+        return res.status(409).json({
+          error: 'المقالات على GitHub تبدلات من بعد ما جلبتيها. حل الصفحة من جديد وعاود.'
+        });
+      }
+      const resultA = await commitFiles(cfg, contentA, [], cfg.articlesFile, 'Update articles.json via Mobaratmaroc Admin');
+      return res.status(200).json({ ok: true, sha: resultA.sha, commitUrl: resultA.commitUrl });
     }
 
     // ---- نشر jobs.json (مع الملفات المرفوعة) ----
