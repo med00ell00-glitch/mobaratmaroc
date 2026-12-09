@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+  </script>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أنشئ سيرتك الذاتية (CV) مجانا بالعربية أو الفرنسية - Mobaratmaroc.com</title>
+  <meta name="description" content="أداة مجانية لإنشاء سيرة ذاتية (CV) جاهزة لمباريات التوظيف بالمغرب. عمّر معلوماتك، اختار القالب، وحمّل ملف PDF. معلوماتك كتبقى فمتصفحك.">
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Tahoma, sans-serif; background: #f4f7f6; margin: 0; direction: rtl; color: #333; }
+    header { background: #1e3d59; color: #fff; padding: 20px; text-align: center; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 6px 0 0; font-size: 14px; }
+    header a { color: #fff; text-decoration: none; }
+    .mm-nav { width: calc(100% - 24px); max-width: 1100px; margin: 14px auto 0; padding: 10px 16px; background: #1565c0; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 998; }
+    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-link { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 7px; }
+    .mm-link:hover, .mm-link.active { background: rgba(255,255,255,.2); }
+    .mm-icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .wrap { max-width: 1250px; margin: 24px auto; padding: 0 12px; }
+    .intro { background: #fff; border-radius: 10px; padding: 16px 20px; box-shadow: 0 2px 6px rgba(0,0,0,.08); margin-bottom: 16px; }
+    .intro h2 { margin: 0 0 6px; color: #1e3d59; font-size: 22px; }
+    .intro p { margin: 4px 0; font-size: 14px; line-height: 1.8; }
+    .privacy { background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; padding: 8px 12px; border-radius: 8px; font-size: 13px; margin-top: 8px; }
+    .layout { display: grid; grid-template-columns: 440px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+    .panel { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    .panel h3 { margin: 18px 0 8px; color: #1e3d59; font-size: 16px; border-bottom: 1px solid #e2e8f0; padding-bottom: 5px; }
+    .panel h3:first-child { margin-top: 0; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 8px 0 4px; }
+    input, textarea, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 14px; background: #fff; color: #222; }
+    textarea { min-height: 70px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .item { border: 1px solid #e2e8f0; background: #f8fafc; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .btn { border: none; border-radius: 6px; padding: 9px 14px; font-weight: 700; font-size: 13.5px; cursor: pointer; color: #fff; background: #1e3d59; font-family: inherit; }
+    .btn.green { background: #1b6b3a; } .btn.red { background: #c62828; } .btn.gray { background: #64748b; } .btn.small { padding: 5px 10px; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+    .hint { font-size: 12px; color: #64748b; margin-top: 4px; line-height: 1.6; }
+    .colors { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .colors button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #94a3b8; cursor: pointer; padding: 0; }
+    .colors button.on { box-shadow: 0 0 0 3px #1565c0; }
+    .preview-box { position: sticky; top: 70px; }
+    @media (max-width: 1000px) { .preview-box { position: static; } }
+    .sheet-wrap { background: #cbd5e1; padding: 14px; border-radius: 10px; overflow: auto; }
+    .sheet { background: #fff; width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; padding: 12mm; box-shadow: 0 2px 10px rgba(0,0,0,.2); font-size: 10.5pt; line-height: 1.5; color: #222; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sheet h1, .sheet h2, .sheet h3, .sheet p { margin: 0; }
+    .empty { color: #94a3b8; text-align: center; padding: 60px 10px; }
+    /* قالب كلاسيكي */
+    .c-head { display: flex; align-items: center; gap: 14px; border-bottom: 3px solid var(--ac); padding-bottom: 10px; margin-bottom: 12px; }
+    .c-head .ph { width: 90px; height: 110px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; }
+    .c-name { font-size: 22pt; font-weight: 800; color: var(--ac); line-height: 1.2; }
+    .c-title { font-size: 12pt; color: #444; margin-top: 2px; }
+    .c-contact { font-size: 9.5pt; color: #444; margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .c-sec { margin-top: 12px; }
+    .c-sec h2 { font-size: 11.5pt; color: var(--ac); border-bottom: 1px solid var(--ac); padding-bottom: 2px; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .3px; }
+    .c-row { margin-bottom: 7px; }
+    .c-row .top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+    .c-row .top .per { font-weight: 400; color: #555; white-space: nowrap; font-size: 9.5pt; }
+    .c-row .sub { color: #444; }
+    .c-row .desc { white-space: pre-line; font-size: 10pt; color: #333; margin-top: 2px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tags span { background: #eef2f7; border: 1px solid #d6dde7; border-radius: 4px; padding: 1px 8px; font-size: 9.5pt; }
+    /* قالب عصري */
+    .m-grid { display: grid; grid-template-columns: 34% 1fr; min-height: calc(297mm - 24mm); margin: -12mm; }
+    .m-side { background: var(--ac); color: #fff; padding: 12mm 8mm; }
+    .m-side .ph { width: 100%; max-width: 120px; aspect-ratio: 1; object-fit: cover; border-radius: 50%; display: block; margin: 0 auto 10px; border: 3px solid rgba(255,255,255,.7); }
+    .m-side h2 { font-size: 10.5pt; border-bottom: 1px solid rgba(255,255,255,.5); padding-bottom: 2px; margin: 12px 0 5px; text-transform: uppercase; }
+    .m-side p, .m-side li { font-size: 9.5pt; word-break: break-word; }
+    .m-side ul { padding: 0 14px; margin: 0; }
+    .m-main { padding: 12mm 9mm; }
+    .m-name { font-size: 21pt; font-weight: 800; color: var(--ac); line-height: 1.2; }
+    .m-title { font-size: 12pt; color: #444; margin-bottom: 8px; }
+    .guide { background: #fff; border-radius: 10px; padding: 16px 20px; box-shadow: 0 2px 6px rgba(0,0,0,.08); margin-top: 18px; font-size: 14px; line-height: 1.9; }
+    .guide h2 { color: #1e3d59; font-size: 18px; margin: 0 0 6px; }
+    .guide a { color: #0b5ed7; font-weight: 700; }
+    footer { background: #1e3d59; color: #fff; text-align: center; padding: 18px; margin-top: 40px; }
+    footer a { color: #fff; text-decoration: none; margin: 0 10px; font-weight: bold; }
+    @media (max-width: 600px) { .mm-nav { padding: 8px 10px; } .mm-link { font-size: 12.5px; padding: 5px 8px; } .row2 { grid-template-columns: 1fr; } .sheet { padding: 6mm; } .m-grid { margin: -6mm; } }
+    @page { size: A4; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      body * { visibility: hidden; }
+      #sheet, #sheet * { visibility: visible; }
+      #sheet { position: absolute; top: 0; left: 0; width: 210mm; max-width: none; margin: 0; box-shadow: none; padding: 12mm; }
+      .sheet-wrap { background: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>أنشئ سيرتك الذاتية (CV)</p></header>
+  <nav class="mm-nav" aria-label="التنقل الرئيسي">
+    <div class="mm-nav-links">
+      <a href="/" class="mm-link">الرئيسية</a>
+      <a href="/#gov" class="mm-link">وظائف حكومية</a>
+      <a href="/#private" class="mm-link">وظائف خاصة</a>
+      <a href="/articles" class="mm-link">مقالات</a>
+      <a href="/cv" class="mm-link active">أنشئ CV</a>
+    </div>
+    <div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div>
+  </nav>
+
+  <div class="wrap">
+    <section class="intro">
+      <h2>أنشئ سيرتك الذاتية بنفسك فدقايق</h2>
+      <p>عمّر معلوماتك، اختار القالب واللغة (عربية أو فرنسية)، وحمّل الـ CV بصيغة PDF جاهزة لملف الترشيح.</p>
+      <div class="privacy">🔒 معلوماتك كتبقى فمتصفحك فقط. ما كنرسلوهاش ولا كنخزنوها فالسيرفر. الصورة ما كتتحفظش حتى فالمتصفح.</div>
+    </section>
+
+    <div class="layout">
+      <div class="panel" id="form">
+        <h3>الإعدادات</h3>
+        <div class="row2">
+          <div><label for="lang">لغة الـ CV</label>
+            <select id="lang" data-k="lang"><option value="ar">العربية</option><option value="fr">Français</option></select></div>
+          <div><label for="tpl">القالب</label>
+            <select id="tpl" data-k="tpl"><option value="classic">كلاسيكي</option><option value="modern">عصري (شريط جانبي)</option></select></div>
+        </div>
+        <label>اللون</label>
+        <div class="colors" id="colors"></div>
+
+        <h3>المعلومات الشخصية</h3>
+        <label for="name">الاسم الكامل</label><input id="name" data-k="name" autocomplete="name">
+        <label for="title">المنصب أو التخصص المستهدف</label><input id="title" data-k="title" placeholder="مثال: تقني متخصص فالمعلوميات">
+        <div class="row2">
+          <div><label for="phone">الهاتف</label><input id="phone" data-k="phone" type="tel" dir="ltr" autocomplete="tel"></div>
+          <div><label for="email">البريد الإلكتروني</label><input id="email" data-k="email" type="email" dir="ltr" autocomplete="email"></div>
+        </div>
+        <div class="row2">
+          <div><label for="city">المدينة</label><input id="city" data-k="city"></div>
+          <div><label for="link">رابط (اختياري)</label><input id="link" data-k="link" dir="ltr" placeholder="LinkedIn..."></div>
+        </div>
+        <label for="photo">صورة (اختياري)</label>
+        <input id="photo" type="file" accept="image/*">
+        <div class="hint">استعمل صورة واضحة بخلفية بسيطة، وفقط إلا طلبها الإعلان.</div>
+
+        <h3>نبذة قصيرة</h3>
+        <textarea id="summary" data-k="summary" placeholder="جملتين على تكوينك وشنو كتقلب عليه..."></textarea>
+
+        <h3>التكوين والدبلومات</h3>
+        <div id="eduList"></div>
+        <button type="button" class="btn gray small" onclick="addItem('edu')">+ دبلوم</button>
+
+        <h3>التجربة المهنية والتداريب</h3>
+        <div id="expList"></div>
+        <button type="button" class="btn gray small" onclick="addItem('exp')">+ تجربة</button>
+
+        <h3>المهارات</h3>
+        <textarea id="skills" data-k="skills" placeholder="كل مهارة فسطر أو بفاصلة&#10;Word, Excel&#10;التواصل"></textarea>
+        <h3>اللغات</h3>
+        <textarea id="langs" data-k="langs" placeholder="كل لغة فسطر&#10;العربية: لغة أم&#10;الفرنسية: جيد"></textarea>
+        <h3>اهتمامات (اختياري)</h3>
+        <textarea id="interests" data-k="interests" style="min-height:50px"></textarea>
+
+        <div class="actions">
+          <button type="button" class="btn green" onclick="printCV()">⬇️ تحميل PDF</button>
+          <button type="button" class="btn gray" onclick="fillSample()">مثال جاهز</button>
+          <button type="button" class="btn red" onclick="clearAll()">مسح كل شي</button>
+        </div>
+        <div class="hint">كليكي "تحميل PDF"، وفنافذة الطباعة اختار <b>Save as PDF</b> (حفظ كـ PDF) وحيد "Headers and footers" باش ما يبانوش الروابط والتاريخ.</div>
+      </div>
+
+      <div class="preview-box">
+        <div class="sheet-wrap"><div id="sheet" class="sheet"></div></div>
+      </div>
+    </div>
+
+    <section class="guide">
+      <h2>نصائح قبل ما ترفع الـ CV</h2>
+      <p>خلي الـ CV فصفحة وحدة، رتب الدبلومات من الأحدث للأقدم، وتأكد بلي المعلومات كتطابق الوثائق اللي غادي ترفق. شوف دائما الإعلان الرسمي، لأن بعض الإعلانات كتحدد شكل معين.</p>
+      <p>قرا الدليل الكامل: <a href="/articles/cv-concours-maroc">كيفاش تكتب سيرة ذاتية مناسبة لمباريات التوظيف العمومي</a>، و<a href="/articles/documents-requis-concours-maroc">الوثائق المطلوبة لملف الترشيح</a>.</p>
+    </section>
+  </div>
+
+  <footer>
+    <p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>
+    <div><a href="/">الرئيسية</a><a href="/cv">أنشئ CV</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div>
+  </footer>
+
+  <script>
+    var STORE = 'mm_cv_v1';
+    var COLORS = ['#1e3d59', '#1565c0', '#1b6b3a', '#8e2c48', '#37474f', '#b45309'];
+    var T = {
+      ar: { summary: 'نبذة', edu: 'التكوين والدبلومات', exp: 'التجربة المهنية', skills: 'المهارات', langs: 'اللغات', interests: 'اهتمامات', contact: 'معلومات الاتصال' },
+      fr: { summary: 'Profil', edu: 'Formation', exp: 'Expérience professionnelle', skills: 'Compétences', langs: 'Langues', interests: "Centres d'intérêt", contact: 'Contact' }
+    };
+    var EMPTY = {
+      lang: 'ar', tpl: 'classic', color: COLORS[0], name: '', title: '', phone: '', email: '', city: '', link: '',
+      summary: '', skills: '', langs: '', interests: '',
+      edu: [{ a: '', b: '', c: '', d: '' }], exp: [{ a: '', b: '', c: '', d: '' }]
+    };
+    var state = JSON.parse(JSON.stringify(EMPTY));
+    var photo = '';
+
+    function el(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function lines(s) { return String(s || '').split(/[\n,،;]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+    function rows(s) { return String(s || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+
+    function save() {
+      try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+    }
+    function load() {
+      try {
+        var raw = localStorage.getItem(STORE);
+        if (!raw) return;
+        var s = JSON.parse(raw);
+        if (s && typeof s === 'object') {
+          Object.keys(EMPTY).forEach(function (k) { if (s[k] !== undefined) state[k] = s[k]; });
+          if (!Array.isArray(state.edu) || !state.edu.length) state.edu = [{ a: '', b: '', c: '', d: '' }];
+          if (!Array.isArray(state.exp) || !state.exp.length) state.exp = [{ a: '', b: '', c: '', d: '' }];
+        }
+      } catch (e) {}
+    }
+
+    var LABELS = {
+      edu: ['الدبلوم / الشهادة', 'المؤسسة', 'السنة أو المدة', 'تفاصيل (اختياري)'],
+      exp: ['المنصب', 'المؤسسة', 'المدة (مثال: 2023 - 2024)', 'المهام (كل مهمة فسطر)']
+    };
+
+    function renderList(kind) {
+      var box = el(kind + 'List');
+      box.innerHTML = state[kind].map(function (it, i) {
+        var L = LABELS[kind];
+        return '<div class="item">' +
+          '<label>' + L[0] + '</label><input data-list="' + kind + '" data-i="' + i + '" data-f="a" value="' + esc(it.a) + '">' +
+          '<div class="row2"><div><label>' + L[1] + '</label><input data-list="' + kind + '" data-i="' + i + '" data-f="b" value="' + esc(it.b) + '"></div>' +
+          '<div><label>' + L[2] + '</label><input data-list="' + kind + '" data-i="' + i + '" data-f="c" value="' + esc(it.c) + '"></div></div>' +
+          '<label>' + L[3] + '</label><textarea style="min-height:50px" data-list="' + kind + '" data-i="' + i + '" data-f="d">' + esc(it.d) + '</textarea>' +
+          '<div class="actions"><button type="button" class="btn red small" onclick="removeItem(\'' + kind + '\',' + i + ')">حذف</button></div></div>';
+      }).join('');
+    }
+    function addItem(kind) { state[kind].push({ a: '', b: '', c: '', d: '' }); renderList(kind); save(); }
+    function removeItem(kind, i) {
+      state[kind].splice(i, 1);
+      if (!state[kind].length) state[kind].push({ a: '', b: '', c: '', d: '' });
+      renderList(kind); renderCV(); save();
+    }
+
+    function renderColors() {
+      el('colors').innerHTML = COLORS.map(function (c) {
+        return '<button type="button" style="background:' + c + '" class="' + (state.color === c ? 'on' : '') + '" onclick="setColor(\'' + c + '\')" aria-label="لون"></button>';
+      }).join('');
+    }
+    function setColor(c) { state.color = c; renderColors(); renderCV(); save(); }
+
+    function rowHtml(it) {
+      if (!(it.a || it.b || it.c || it.d)) return '';
+      return '<div class="c-row"><div class="top"><span>' + esc(it.a) + '</span><span class="per">' + esc(it.c) + '</span></div>' +
+        (it.b ? '<div class="sub">' + esc(it.b) + '</div>' : '') +
+        (it.d ? '<div class="desc">' + esc(it.d) + '</div>' : '') + '</div>';
+    }
+
+    function renderCV() {
+      var s = state, t = T[s.lang] || T.ar, sheet = el('sheet');
+      sheet.dir = s.lang === 'fr' ? 'ltr' : 'rtl';
+      sheet.style.setProperty('--ac', s.color);
+      var contacts = [s.phone, s.email, s.city, s.link].filter(Boolean);
+      var edu = s.edu.map(rowHtml).join('');
+      var exp = s.exp.map(rowHtml).join('');
+      var skills = lines(s.skills), langs = rows(s.langs), interests = lines(s.interests);
+      var empty = !(s.name || s.title || contacts.length || s.summary || edu || exp || skills.length || langs.length || interests.length);
+      if (empty) { sheet.innerHTML = '<div class="empty">المعاينة غادي تبان هنا ملي تبدا تعمر المعلومات.<br>جرب زر "مثال جاهز".</div>'; return; }
+
+      var ph = photo ? '<img class="ph" src="' + photo + '" alt="">' : '';
+
+      if (s.tpl === 'modern') {
+        var side = ph;
+        if (contacts.length) side += '<h2>' + t.contact + '</h2>' + contacts.map(function (c) { return '<p>' + esc(c) + '</p>'; }).join('');
+        if (skills.length) side += '<h2>' + t.skills + '</h2><ul>' + skills.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+        if (langs.length) side += '<h2>' + t.langs + '</h2>' + langs.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
+        if (interests.length) side += '<h2>' + t.interests + '</h2><p>' + interests.map(esc).join(' · ') + '</p>';
+        var main = '<div class="m-name">' + esc(s.name) + '</div><div class="m-title">' + esc(s.title) + '</div>';
+        if (s.summary) main += '<div class="c-sec"><h2>' + t.summary + '</h2><p style="white-space:pre-line">' + esc(s.summary) + '</p></div>';
+        if (exp) main += '<div class="c-sec"><h2>' + t.exp + '</h2>' + exp + '</div>';
+        if (edu) main += '<div class="c-sec"><h2>' + t.edu + '</h2>' + edu + '</div>';
+        sheet.innerHTML = '<div class="m-grid"><div class="m-side">' + side + '</div><div class="m-main">' + main + '</div></div>';
+        return;
+      }
+
+      var html = '<div class="c-head">' + ph + '<div><div class="c-name">' + esc(s.name) + '</div><div class="c-title">' + esc(s.title) + '</div>' +
+        (contacts.length ? '<div class="c-contact">' + contacts.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' : '') + '</div></div>';
+      if (s.summary) html += '<div class="c-sec"><h2>' + t.summary + '</h2><p style="white-space:pre-line">' + esc(s.summary) + '</p></div>';
+      if (edu) html += '<div class="c-sec"><h2>' + t.edu + '</h2>' + edu + '</div>';
+      if (exp) html += '<div class="c-sec"><h2>' + t.exp + '</h2>' + exp + '</div>';
+      if (skills.length) html += '<div class="c-sec"><h2>' + t.skills + '</h2><div class="tags">' + skills.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div></div>';
+      if (langs.length) html += '<div class="c-sec"><h2>' + t.langs + '</h2>' + langs.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') + '</div>';
+      if (interests.length) html += '<div class="c-sec"><h2>' + t.interests + '</h2><p>' + interests.map(esc).join(' · ') + '</p></div>';
+      sheet.innerHTML = html;
+    }
+
+    function syncForm() {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (n) { n.value = state[n.dataset.k] || ''; });
+      renderList('edu'); renderList('exp'); renderColors(); renderCV();
+    }
+
+    el('form').addEventListener('input', function (e) {
+      var n = e.target;
+      if (n.dataset && n.dataset.k) { state[n.dataset.k] = n.value; }
+      else if (n.dataset && n.dataset.list) { state[n.dataset.list][Number(n.dataset.i)][n.dataset.f] = n.value; }
+      else return;
+      renderCV(); save();
+    });
+    el('form').addEventListener('change', function (e) {
+      if (e.target.dataset && e.target.dataset.k) { state[e.target.dataset.k] = e.target.value; renderCV(); save(); }
+    });
+
+    // الصورة: كتتصغر وكتبقى فالذاكرة فقط
+    el('photo').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) { photo = ''; renderCV(); return; }
+      if (!/^image\//.test(f.type)) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 400, r = Math.min(1, max / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          photo = c.toDataURL('image/jpeg', 0.85);
+          renderCV();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(f);
+    });
+
+    function printCV() {
+      if (!(state.name || state.title)) { alert('عمّر على الأقل الاسم قبل التحميل.'); return; }
+      var old = document.title;
+      document.title = 'CV-' + (state.name || 'cv').replace(/[^\p{L}\p{N}]+/gu, '-');
+      window.print();
+      setTimeout(function () { document.title = old; }, 500);
+    }
+
+    function fillSample() {
+      var fr = state.lang === 'fr';
+      state.name = fr ? 'Sara El Amrani' : 'سارة العمراني';
+      state.title = fr ? 'Technicienne spécialisée en informatique' : 'تقنية متخصصة فالمعلوميات';
+      state.phone = '06 00 00 00 00'; state.email = 'sara@example.com'; state.city = fr ? 'Rabat' : 'الرباط';
+      state.summary = fr ? "Diplômée en développement informatique, motivée pour intégrer l'administration publique." : 'خريجة تقنية متخصصة فالتنمية المعلوماتية، كتبغي تخدم فالإدارة العمومية.';
+      state.edu = [{ a: fr ? 'Diplôme de technicien spécialisé en développement informatique' : 'دبلوم تقني متخصص فالتنمية المعلوماتية', b: fr ? 'OFPPT - Rabat' : 'مكتب التكوين المهني - الرباط', c: '2022 - 2024', d: '' }];
+      state.exp = [{ a: fr ? 'Stagiaire développeuse' : 'متدربة مطورة', b: fr ? 'Entreprise exemple' : 'شركة مثال', c: '2024', d: fr ? "- Développement d'une application web\n- Maintenance de la base de données" : '- تطوير تطبيق ويب\n- صيانة قاعدة البيانات' }];
+      state.skills = fr ? 'HTML, CSS, JavaScript\nSQL\nMicrosoft Office' : 'HTML, CSS, JavaScript\nSQL\nMicrosoft Office';
+      state.langs = fr ? 'Arabe : langue maternelle\nFrançais : courant' : 'العربية: لغة أم\nالفرنسية: جيد';
+      state.interests = fr ? 'Lecture, Bénévolat' : 'القراءة، العمل التطوعي';
+      syncForm(); save();
+    }
+
+    function clearAll() {
+      if (!confirm('واش متأكد بغيتي تمسح كل المعلومات؟')) return;
+      var lang = state.lang, tpl = state.tpl, color = state.color;
+      state = JSON.parse(JSON.stringify(EMPTY)); state.lang = lang; state.tpl = tpl; state.color = color;
+      photo = ''; el('photo').value = '';
+      syncForm();
+      try { localStorage.removeItem(STORE); } catch (e) {}
+    }
+
+    load(); syncForm();
+  </script>
+</body>
+</html>
