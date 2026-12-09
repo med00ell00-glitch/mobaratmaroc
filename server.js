@@ -91,6 +91,7 @@ const PAGE_FILES = {
   'job-details.html': path.join(__dirname, 'job-details.html'),
   'admin.html': path.join(__dirname, 'admin.html'),
   'admin-articles.html': path.join(__dirname, 'admin-articles.html'),
+  'cv.html': path.join(__dirname, 'cv.html'),
   'articles.json': path.join(__dirname, 'articles.json'),
   'jobs.json': path.join(__dirname, 'jobs.json')
 };
@@ -150,6 +151,10 @@ app.get('/job-details.html', (req, res) => {
   if (id && seo.findJob(id)) return res.redirect(301, '/job/' + encodeURIComponent(id));
   sendFileOr404(res, path.join(__dirname, 'job-details.html'));
 });
+
+// أداة إنشاء السيرة الذاتية
+app.get('/cv', (req, res) => sendPage(req, res, 'cv.html', '/cv', false));
+app.get('/cv.html', (req, res) => res.redirect(301, '/cv'));
 
 // المقالات
 app.get('/articles', (req, res) => {
