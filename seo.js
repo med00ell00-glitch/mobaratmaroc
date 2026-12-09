@@ -426,6 +426,7 @@ function renderJobPage(job, ctx) {
   lines.push('      <a href="/#gov" class="mm-link">وظائف حكومية</a>');
   lines.push('      <a href="/#private" class="mm-link">وظائف خاصة</a>');
   lines.push('      <a href="/articles" class="mm-link">مقالات</a>');
+  lines.push('      <a href="/cv" class="mm-link">أنشئ CV</a>');
   lines.push('    </div>');
   lines.push('    <div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div>');
   lines.push('  </nav>');
@@ -467,7 +468,7 @@ function renderJobPage(job, ctx) {
   }
   lines.push('  </article></div>');
   lines.push('  <footer><p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>' +
-    '<div><a href="/">الرئيسية</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
+    '<div><a href="/">الرئيسية</a><a href="/cv">أنشئ CV</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
   lines.push('</body>');
   lines.push('</html>');
   return lines.join('\n');
@@ -570,13 +571,13 @@ function shell(opts) {
   lines.push('<body>');
   lines.push('  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>' + esc(opts.sub || '') + '</p></header>');
   lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي"><div class="mm-nav-links">' +
-    '<a href="/" class="mm-link">الرئيسية</a><a href="/#gov" class="mm-link">وظائف حكومية</a><a href="/#private" class="mm-link">وظائف خاصة</a><a href="/articles" class="mm-link">مقالات</a>' +
+    '<a href="/" class="mm-link">الرئيسية</a><a href="/#gov" class="mm-link">وظائف حكومية</a><a href="/#private" class="mm-link">وظائف خاصة</a><a href="/articles" class="mm-link">مقالات</a><a href="/cv" class="mm-link">أنشئ CV</a>' +
     '</div><div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div></nav>');
   lines.push('  <div class="container"><main class="card">');
   lines.push(opts.body);
   lines.push('  </main></div>');
   lines.push('  <footer><p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>' +
-    '<div><a href="/">الرئيسية</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
+    '<div><a href="/">الرئيسية</a><a href="/cv">أنشئ CV</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
   lines.push('</body>');
   lines.push('</html>');
   return lines.join('\n');
@@ -644,7 +645,7 @@ function xmlEsc(value) {
 }
 
 function renderSitemap(base, nowTs) {
-  const urls = ['/', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'].map((p) => ({ loc: base + p }));
+  const urls = ['/', '/cv', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'].map((p) => ({ loc: base + p }));
   loadArticles().forEach((a) => {
     const entry = { loc: base + '/articles/' + encodeURIComponent(a.slug) };
     const d = a.updated || a.date;
