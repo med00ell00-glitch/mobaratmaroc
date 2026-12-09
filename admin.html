@@ -82,6 +82,11 @@
     .table-preview table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
     .table-preview th, .table-preview td { border: 1px solid var(--border); padding: 5px 8px; text-align: right; }
     .table-preview th { background: #334155; }
+    .table-preview td { text-align: center; vertical-align: middle; }
+    .table-preview td.dl { color: #f87171; font-weight: 700; }
+    .table-preview a { color: #7dd3fc; font-weight: 700; }
+    .quick-box { background: var(--card-2); border: 1px dashed var(--border); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+    .quick-box textarea { min-height: 110px; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     button, .file-btn {
       border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 700;
@@ -152,6 +157,17 @@
         <div>
           <div class="panel">
             <h2 id="formTitle">إضافة مباراة جديدة</h2>
+
+            <div class="quick-box">
+              <h3 style="margin-top:0;">⚡ إضافة سريعة</h3>
+              <div class="hint" style="margin-bottom:6px;">الصق نص الإعلان، وكنعمرو ليك الخانات اللي كنقدرو نعرفوهم (العنوان، المؤسسة، آخر أجل، عدد المناصب، الروابط). راجع وصحح قبل الحفظ، وكتب الملخص بكلماتك.</div>
+              <textarea id="smartText" dir="rtl" placeholder="الصق هنا نص الإعلان..."></textarea>
+              <div class="btn-row">
+                <button type="button" class="btn-primary" onclick="smartFill()">✨ عمّر الخانات</button>
+                <button type="button" class="btn-secondary" onclick="addTemplateTable('communes')">📊 قالب جدول جماعات وتخصصات</button>
+                <button type="button" class="btn-secondary" onclick="addTemplateTable('simple')">📊 قالب جدول بسيط</button>
+              </div>
+            </div>
 
             <div class="row-2">
               <div class="field">
@@ -235,7 +251,7 @@
             <h3>📊 الجداول</h3>
             <div id="tablesContainer"></div>
             <button type="button" class="btn-secondary" onclick="addTableBlock()">+ إضافة جدول</button>
-            <div class="hint">انسخ الجدول من Excel أو Word والصقو فالخانة (السطر الأول = العناوين). ولا كتب كل صف فسطر وفرّق الخلايا بـ |</div>
+            <div class="hint">انسخ الجدول من Excel والصقو (السطر الأول = العناوين). الخانة الفارغة كتندمج مع اللي فوقها، و[اضغط هنا](رابط) كتولي رابط، والعمود اللي فعنوانو «أجل» كيبان بالأحمر.</div>
 
             <h3>📄 ملفات PDF</h3>
             <div id="pdfsContainer"></div>
@@ -690,29 +706,65 @@
       return (rows || []).map(function (r) { return r.join(' | '); }).join('\n');
     }
 
+    // [نص](رابط) أو رابط عادي = رابط. نفس منطق الموقع.
+    function fillCell(td, text) {
+      var s = String(text == null ? '' : text);
+      var re = /\[([^\]]+)\]\(((?:https?:\/\/|\/uploads\/)[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/g;
+      var last = 0, m;
+      while ((m = re.exec(s)) !== null) {
+        td.appendChild(document.createTextNode(s.slice(last, m.index)));
+        var a = document.createElement('a');
+        a.textContent = m[1] || 'اضغط هنا';
+        a.href = m[2] || m[3];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        td.appendChild(a);
+        last = m.index + m[0].length;
+      }
+      td.appendChild(document.createTextNode(s.slice(last)));
+    }
+
     function renderTablePreview(box) {
       var rows = parseTable(box.querySelector('.table-text').value);
       var preview = box.querySelector('.table-preview');
       preview.textContent = '';
       if (rows.length === 0) return;
+      var width = rows[0].length;
       var table = document.createElement('table');
       var thead = document.createElement('thead');
       var headRow = document.createElement('tr');
-      rows[0].forEach(function (c) {
+      var dl = {};
+      rows[0].forEach(function (c, i) {
         var th = document.createElement('th');
         th.textContent = c;
+        if (/أجل|اجل/.test(c)) dl[i] = true;
         headRow.appendChild(th);
       });
       thead.appendChild(headRow);
       table.appendChild(thead);
       var tbody = document.createElement('tbody');
-      rows.slice(1).forEach(function (r) {
+      var body = rows.slice(1);
+      var anchors = [], spans = [];
+      for (var c0 = 0; c0 < width; c0++) anchors.push(-1);
+      body.forEach(function () { spans.push(new Array(width).fill(1)); });
+      var skip = body.map(function () { return new Array(width).fill(false); });
+      body.forEach(function (r, i) {
+        for (var c = 0; c < width; c++) {
+          var v = String(r[c] == null ? '' : r[c]).trim();
+          if (v === '' && anchors[c] >= 0) { spans[anchors[c]][c] += 1; skip[i][c] = true; }
+          else anchors[c] = v === '' ? -1 : i;
+        }
+      });
+      body.forEach(function (r, i) {
         var tr = document.createElement('tr');
-        r.forEach(function (c) {
+        for (var c = 0; c < width; c++) {
+          if (skip[i][c]) continue;
           var td = document.createElement('td');
-          td.textContent = c;
+          if (spans[i][c] > 1) td.rowSpan = spans[i][c];
+          if (dl[c]) td.className = 'dl';
+          fillCell(td, r[c]);
           tr.appendChild(td);
-        });
+        }
         tbody.appendChild(tr);
       });
       table.appendChild(tbody);
@@ -773,6 +825,108 @@
         tables.push(table);
       }
       return { tables: tables, error: '' };
+    }
+
+    /* ---------- إضافة سريعة ---------- */
+
+    var MONTH_MAP = {
+      'يناير': 1, 'جانفي': 1, 'فبراير': 2, 'فيفري': 2, 'مارس': 3, 'أبريل': 4, 'ابريل': 4, 'أفريل': 4,
+      'ماي': 5, 'مايو': 5, 'يونيو': 6, 'يوليوز': 7, 'يوليو': 7, 'غشت': 8, 'أغسطس': 8, 'اغسطس': 8,
+      'شتنبر': 9, 'سبتمبر': 9, 'أكتوبر': 10, 'اكتوبر': 10, 'نونبر': 11, 'نوفمبر': 11, 'دجنبر': 12, 'ديسمبر': 12
+    };
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    // يرجع التاريخ ISO من سطر فيه تاريخ عربي (15 دجنبر 2026) أو 15/12/2026
+    function findDateInLine(line) {
+      var names = Object.keys(MONTH_MAP).join('|');
+      var m = new RegExp('(\\d{1,2})\\s+(' + names + ')\\s+(\\d{4})').exec(line);
+      if (m) return m[3] + '-' + pad2(MONTH_MAP[m[2]]) + '-' + pad2(Number(m[1]));
+      m = /(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/.exec(line);
+      if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) return m[3] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[1]));
+      return '';
+    }
+
+    function smartFill() {
+      var text = String(el('smartText').value || '').trim();
+      if (!text) { showStatus('الصق نص الإعلان أول.', true); return; }
+      var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+      var filled = [];
+
+      if (!el('title').value.trim() && lines[0]) {
+        el('title').value = lines[0].slice(0, 200);
+        autoIdIfEmpty();
+        filled.push('العنوان');
+      }
+
+      if (!el('org').value.trim()) {
+        var orgLine = lines.find(function (l) {
+          return /^(وزارة|المكتب|مكتب|الوكالة|المجلس|جماعة|المؤسسة|الأكاديمية|المندوبية|جامعة|المديرية|الجهة)/.test(l) && l.length < 120;
+        });
+        if (orgLine) { el('org').value = orgLine; filled.push('المؤسسة'); }
+      }
+
+      // آخر أجل: السطر اللي فيه "أجل/قبل/آخر" وتاريخ، وإلا أبعد تاريخ فالنص
+      if (!el('deadlineDate').value) {
+        var iso = '', timeStr = '';
+        lines.some(function (l) {
+          if (/أجل|اجل|قبل|آخر|اخر/.test(l)) {
+            var d = findDateInLine(l);
+            if (d) {
+              iso = d;
+              var t = /(\d{1,2})\s*[:hH]\s*(\d{2})/.exec(l);
+              if (t) timeStr = pad2(Number(t[1])) + ':' + t[2];
+              return true;
+            }
+          }
+          return false;
+        });
+        if (!iso) {
+          lines.forEach(function (l) {
+            var d = findDateInLine(l);
+            if (d && d > iso) iso = d;
+          });
+        }
+        if (iso) {
+          el('deadlineDate').value = iso;
+          if (timeStr) el('deadlineTime').value = timeStr;
+          onDeadlinePick();
+          filled.push('آخر أجل');
+        }
+      }
+
+      if (!el('positions').value.trim()) {
+        var pm = /(\d{1,4})\s*(?:\(\s*\d+\s*\)\s*)?(?:منصب|مناصب)/.exec(text);
+        if (pm) { el('positions').value = pm[1]; filled.push('عدد المناصب'); }
+      }
+
+      var urls = (text.match(/https?:\/\/[^\s<>"'،)]+/g) || []).map(function (u) { return u.replace(/[.,؛:]+$/, ''); });
+      var added = 0;
+      urls.forEach(function (u, i) {
+        if (urls.indexOf(u) !== i) return;
+        if (/\.pdf(\?|$)/i.test(u)) { addPdfRow('تحميل الإعلان', u); added++; }
+        else if (!el('applyUrl').value.trim()) { el('applyUrl').value = u; filled.push('رابط الترشيح'); }
+      });
+      if (added) filled.push(added + ' PDF');
+
+      if (!el('details').value.trim()) {
+        el('details').value = text.slice(0, 6000);
+        filled.push('التفاصيل (عدّلها بكلماتك)');
+      }
+
+      setDirty(true);
+      showStatus('تعمرو: ' + (filled.length ? filled.join('، ') : 'والو، الخانات عامرة') + '. راجع قبل الحفظ.', false);
+    }
+
+    function addTemplateTable(kind) {
+      if (kind === 'communes') {
+        addTableBlock('توزيع المناصب',
+          'الجماعة | الدرجة أو المنصب | التخصص | عدد المناصب | الإعلان | آخر أجل للترشيح\n' +
+          'جماعة ... | تقني من الدرجة الرابعة | الهندسة المدنية | 1 | [اضغط هنا](https://...) | 08 يناير 2027\n' +
+          ' |  | المعلوميات | 2 |  | ');
+      } else {
+        addTableBlock('', 'التخصص | عدد المناصب\nمهندس دولة | 10\nتقني | 27');
+      }
     }
 
     /* ---------- الاستمارة: التخصصات ---------- */
