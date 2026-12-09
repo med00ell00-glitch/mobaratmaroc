@@ -349,7 +349,9 @@ const PAGE_CSS = `
     .related ul { padding-right: 20px; }
     .related a { color: #1e3d59; font-weight: bold; text-decoration: none; }
     footer { background: #1e3d59; color: #fff; text-align: center; padding: 18px; margin-top: 40px; }
-    footer a { color: #fff; text-decoration: none; margin: 0 10px; font-weight: bold; }
+    footer div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
+    footer a { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 2px 4px; }
+    footer a:hover { text-decoration: underline; }
     @media (max-width: 600px) { .mm-nav { padding: 8px 10px; } .mm-link { font-size: 12.5px; padding: 5px 8px; } }
 `;
 
