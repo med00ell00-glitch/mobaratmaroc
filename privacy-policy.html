@@ -96,6 +96,7 @@
       font-size: 14px;
       color: #4b5563;
     }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
     @media (max-width: 600px) {
       .mm-nav { padding: 8px 10px; gap: 8px; }
       .mm-link { font-size: 12.5px; padding: 5px 8px; }
@@ -181,11 +182,13 @@
 
     <div class="footer-note">
       © 2026 Mobaratmaroc.com — جميع الحقوق محفوظة.
-      <br />
-      <a href="index.html">الرئيسية</a> |
-      <a href="/cv">أنشئ CV</a><a href="/articles">مقالات</a> |
-      <a href="about.html">من نحن</a> |
-      <a href="contact.html">اتصل بنا</a>
+      <div class="footer-links">
+        <a href="/">الرئيسية</a>
+        <a href="/cv">أنشئ CV</a>
+        <a href="/articles">مقالات</a>
+        <a href="/about.html">من نحن</a>
+        <a href="/contact.html">اتصل بنا</a>
+      </div>
     </div>
   </div>
 </body>
