@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>إدارة المقالات - Mobaratmaroc</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --card-2:#162032; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; --accent:#f59e0b; --success:#16a34a; --info:#2563eb; --danger:#dc2626; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .lock { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .lock-card { width:100%; max-width:400px; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; text-align:center; }
+    .lock-card h1 { margin:0 0 14px; font-size:20px; }
+    .err { color:#fca5a5; font-size:13px; margin-top:10px; min-height:20px; }
+    #ws { display:none; }
+    .container { max-width:1200px; margin:0 auto; padding:20px; }
+    .topbar { position:sticky; top:0; z-index:50; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; background:var(--card); border:1px solid var(--border); padding:14px 18px; border-radius:12px; margin-bottom:20px; }
+    .topbar h1 { margin:0; font-size:19px; }
+    .topbar p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    .grid { display:grid; grid-template-columns:1.15fr .85fr; gap:20px; align-items:start; }
+    @media (max-width:900px){ .grid{grid-template-columns:1fr;} }
+    .panel { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:20px; }
+    .panel h2 { margin:0 0 14px; font-size:17px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:640px){ .row2{grid-template-columns:1fr;} }
+    .field { margin-bottom:12px; }
+    label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; }
+    input, select, textarea { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--card-2); color:var(--text); font-size:14px; font-family:inherit; }
+    textarea { min-height:120px; resize:vertical; }
+    #body { min-height:340px; }
+    .hint { font-size:12px; color:var(--muted); margin-top:4px; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    button, a.btn { border:none; border-radius:8px; padding:10px 16px; font-size:14px; font-weight:700; cursor:pointer; color:#fff; font-family:inherit; text-decoration:none; display:inline-block; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    .b-primary { background:var(--accent); } .b-success { background:var(--success); } .b-info { background:var(--info); } .b-danger { background:var(--danger); } .b-sec { background:#334155; }
+    .item { background:var(--card-2); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; }
+    .item b { display:block; font-size:14px; margin-bottom:4px; }
+    .item small { color:var(--muted); display:block; margin-bottom:8px; }
+    .item .acts { display:flex; gap:6px; flex-wrap:wrap; }
+    .item .acts button { padding:6px 10px; font-size:12px; }
+    .dirty { color:#fbbf24; font-size:12px; font-weight:700; }
+    .preview { background:#fff; color:#222; border-radius:10px; padding:14px 18px; margin-top:8px; max-height:420px; overflow:auto; line-height:1.8; }
+    .preview h2 { color:#1e3d59; font-size:18px; } .preview h3 { color:#1e3d59; font-size:16px; } .preview a { color:#0b5ed7; }
+    ol.steps { margin:0; padding-inline-start:20px; font-size:13px; color:var(--muted); }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); max-width:calc(100vw - 32px); min-width:260px; z-index:100; padding:12px 16px; border-radius:10px; font-size:14px; display:none; box-shadow:0 8px 24px rgba(0,0,0,.45); cursor:pointer; }
+    .toast.show { display:block; } .toast.ok { background:#14532d; border:1px solid var(--success); } .toast.bad { background:#7f1d1d; border:1px solid var(--danger); }
+  </style>
+</head>
+<body>
+  <div id="lock" class="lock">
+    <div class="lock-card">
+      <h1>🔒 إدارة المقالات</h1>
+      <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+      <div class="btn-row" style="justify-content:center"><button class="b-primary" style="width:100%" onclick="unlock()">دخول</button></div>
+      <div id="lockErr" class="err"></div>
+    </div>
+  </div>
+
+  <div id="ws">
+    <div class="container">
+      <div class="topbar">
+        <div>
+          <h1>📝 إدارة المقالات — Mobaratmaroc</h1>
+          <p><span id="count">0</span> مقال <span id="dirty" class="dirty" style="display:none">• تغييرات غير منشورة</span></p>
+        </div>
+        <div class="btn-row" style="margin-top:0">
+          <button id="pubBtn" class="b-success" onclick="publish()">🚀 نشر على الموقع</button>
+          <a class="btn b-sec" href="/admin.html">← المباريات</a>
+          <a class="btn b-sec" href="/articles" target="_blank" rel="noopener">عرض المقالات</a>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <div class="panel">
+            <h2 id="formTitle">مقال جديد</h2>
+            <div class="field"><label for="title">العنوان *</label><input id="title" type="text" oninput="autoSlug()"></div>
+            <div class="row2">
+              <div class="field"><label for="slug">الرابط (حروف لاتينية) *</label><input id="slug" type="text" dir="ltr" placeholder="مثال: documents-requis"><div class="hint">كيتولد وحدو إلا خليتيه خاوي. كيبان فالرابط: /articles/الرابط</div></div>
+              <div class="field"><label for="category">التصنيف</label>
+                <select id="category"><option>دليل الترشيح</option><option>نصائح</option><option>تحضير الاختبارات</option><option>أخبار</option><option>أخرى</option></select></div>
+            </div>
+            <div class="row2">
+              <div class="field"><label for="date">تاريخ النشر *</label><input id="date" type="date"></div>
+              <div class="field"><label for="image">رابط صورة (اختياري)</label><input id="image" type="url" dir="ltr" placeholder="https://..."></div>
+            </div>
+            <div class="field"><label for="description">الوصف المختصر (كيبان فـ Google) *</label><textarea id="description" style="min-height:70px" maxlength="300" oninput="descCount()"></textarea><div class="hint"><span id="dc">0</span>/160 مستحسن، 300 كحد أقصى</div></div>
+            <div class="field">
+              <label for="body">نص المقال *</label>
+              <textarea id="body" oninput="renderPreview()" placeholder="اكتب المقال هنا..."></textarea>
+              <div class="hint">## عنوان كبير · ### عنوان صغير · - نقطة · 1. نقطة مرقمة · **غليظ** · [نص](رابط) · سطر خاوي = فقرة جديدة</div>
+            </div>
+            <label>معاينة</label>
+            <div id="preview" class="preview"></div>
+            <div class="btn-row">
+              <button class="b-primary" onclick="saveArticle()">💾 حفظ المقال فالقائمة</button>
+              <button class="b-sec" onclick="resetForm()">مقال جديد / تفريغ</button>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <h2>كيفاش كننشر مقال؟</h2>
+            <ol class="steps">
+              <li>اكتب العنوان والوصف والنص.</li>
+              <li>كليكي "حفظ المقال فالقائمة".</li>
+              <li>كليكي "🚀 نشر على الموقع" وانتظر دقيقة أو جوج.</li>
+            </ol>
+          </div>
+          <div class="panel">
+            <h2>المقالات (<span id="count2">0</span>)</h2>
+            <div id="list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" onclick="this.className='toast'"></div>
+
+  <script>
+    var KEY = 'mm_admin_pw_v2';
+    var pwd = '', articles = [], baseSha = '', editing = -1, isDirty = false;
+    function el(id) { return document.getElementById(id); }
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    function toast(msg, bad) { var t = el('toast'); t.textContent = msg; t.className = 'toast show ' + (bad ? 'bad' : 'ok'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.className = 'toast'; }, 6000); }
+    function setDirty(v) { isDirty = v; el('dirty').style.display = v ? 'inline' : 'none'; }
+    window.addEventListener('beforeunload', function (e) { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
+
+    async function api(method, body, query) {
+      var opt = { method: method, headers: { 'Authorization': 'Bearer ' + pwd, 'Content-Type': 'application/json' } };
+      if (body !== undefined) opt.body = JSON.stringify(body);
+      var res = await fetch('/api/publish' + (query || ''), opt);
+      var data = {}; try { data = await res.json(); } catch (e) {}
+      return { ok: res.ok, status: res.status, data: data };
+    }
+
+    async function load() {
+      var r = await api('GET', undefined, '?target=articles');
+      if (!r.ok) return r;
+      articles = Array.isArray(r.data.articles) ? r.data.articles : [];
+      baseSha = r.data.sha || '';
+      return r;
+    }
+
+    function show() {
+      el('lock').style.display = 'none'; el('ws').style.display = 'block';
+      resetForm(); renderList();
+    }
+
+    async function unlock() {
+      var v = el('pw').value; if (!v) { el('lockErr').textContent = 'دخل كلمة السر.'; return; }
+      pwd = v; el('lockErr').textContent = 'جاري التحقق...';
+      try {
+        var r = await load();
+        if (r.ok) { try { sessionStorage.setItem(KEY, v); } catch (e) {} show(); }
+        else { pwd = ''; el('lockErr').textContent = r.data.error || 'تعذر الدخول.'; }
+      } catch (e) { pwd = ''; el('lockErr').textContent = 'تعذر الاتصال بالسيرفر.'; }
+    }
+
+    (async function restore() {
+      var s = ''; try { s = sessionStorage.getItem(KEY) || ''; } catch (e) {}
+      if (!s) return;
+      pwd = s;
+      try { var r = await load(); if (r.ok) { show(); return; } } catch (e) {}
+      pwd = '';
+    })();
+
+    function today() { return new Date().toISOString().slice(0, 10); }
+
+    function autoSlug() {
+      if (editing >= 0) return;
+      // ما كنولدوش من العربية، كنتركو الخانة للمستعمل
+    }
+    function genSlug() { return 'article-' + Date.now().toString(36); }
+    function descCount() { el('dc').textContent = el('description').value.length; }
+
+    function inline(s) {
+      var re = /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)|\*\*([^*]+)\*\*/g, out = '', last = 0, m;
+      s = String(s || '');
+      while ((m = re.exec(s)) !== null) {
+        out += esc(s.slice(last, m.index));
+        out += m[3] !== undefined ? '<strong>' + esc(m[3]) + '</strong>' : '<a href="' + esc(m[2]) + '" target="_blank" rel="noopener">' + esc(m[1]) + '</a>';
+        last = m.index + m[0].length;
+      }
+      return out + esc(s.slice(last));
+    }
+    function renderBody(text) {
+      return String(text || '').replace(/\r/g, '').split(/\n{2,}/).map(function (b) {
+        var l = b.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (!l.length) return '';
+        var rest = l.length > 1 ? '<p>' + inline(l.slice(1).join(' ')) + '</p>' : '';
+        if (/^###\s+/.test(l[0])) return '<h3>' + inline(l[0].replace(/^###\s+/, '')) + '</h3>' + rest;
+        if (/^##\s+/.test(l[0])) return '<h2>' + inline(l[0].replace(/^##\s+/, '')) + '</h2>' + rest;
+        if (l.every(function (x) { return /^[-*•]\s+/.test(x); })) return '<ul>' + l.map(function (x) { return '<li>' + inline(x.replace(/^[-*•]\s+/, '')) + '</li>'; }).join('') + '</ul>';
+        if (l.every(function (x) { return /^\d+[.)]\s+/.test(x); })) return '<ol>' + l.map(function (x) { return '<li>' + inline(x.replace(/^\d+[.)]\s+/, '')) + '</li>'; }).join('') + '</ol>';
+        return '<p>' + inline(l.join(' ')) + '</p>';
+      }).join('');
+    }
+    function renderPreview() { el('preview').innerHTML = renderBody(el('body').value); }
+
+    function resetForm() {
+      editing = -1; el('formTitle').textContent = 'مقال جديد';
+      ['title', 'slug', 'description', 'body', 'image'].forEach(function (i) { el(i).value = ''; });
+      el('date').value = today(); el('category').selectedIndex = 0;
+      descCount(); renderPreview();
+    }
+
+    function saveArticle() {
+      var a = {
+        slug: el('slug').value.trim().toLowerCase() || genSlug(),
+        title: el('title').value.trim(),
+        description: el('description').value.trim(),
+        category: el('category').value,
+        date: el('date').value,
+        body: el('body').value.trim()
+      };
+      var img = el('image').value.trim();
+      if (img) a.image = img;
+      if (!a.title || !a.description || !a.body || !a.date) return toast('العنوان والوصف والتاريخ والنص ضروريين.', true);
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug)) return toast('الرابط خاصو يكون بحروف لاتينية صغيرة وأرقام وشرطات فقط (مثال: documents-requis).', true);
+      if (img && !/^https?:\/\//i.test(img)) return toast('رابط الصورة خاصو يبدا بـ https://', true);
+      var dup = articles.some(function (x, i) { return i !== editing && x.slug === a.slug; });
+      if (dup) return toast('هاد الرابط مستعمل فمقال آخر.', true);
+      if (editing >= 0) { a.updated = today(); articles[editing] = a; } else { articles.unshift(a); }
+      setDirty(true); resetForm(); renderList();
+      toast('تحفظ المقال. ما نسيش تكليكي "نشر على الموقع".', false);
+    }
+
+    function editArticle(i) {
+      var a = articles[i]; if (!a) return;
+      editing = i; el('formTitle').textContent = 'تعديل مقال';
+      el('title').value = a.title || ''; el('slug').value = a.slug || ''; el('description').value = a.description || '';
+      el('body').value = a.body || ''; el('date').value = a.date || today(); el('image').value = a.image || '';
+      var c = el('category'); var has = Array.prototype.some.call(c.options, function (o) { return o.value === a.category; });
+      if (a.category && !has) { var o = document.createElement('option'); o.textContent = a.category; c.appendChild(o); }
+      c.value = a.category || c.options[0].value;
+      descCount(); renderPreview(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function deleteArticle(i) {
+      if (!confirm('واش متأكد بغيتي تمسح هاد المقال؟')) return;
+      articles.splice(i, 1); setDirty(true); resetForm(); renderList();
+    }
+
+    function renderList() {
+      el('count').textContent = articles.length; el('count2').textContent = articles.length;
+      el('list').innerHTML = articles.length ? articles.map(function (a, i) {
+        return '<div class="item"><b>' + esc(a.title) + '</b><small>' + esc(a.category || '') + ' · ' + esc(a.date || '') + ' · /articles/' + esc(a.slug) + '</small>' +
+          '<div class="acts"><button class="b-info" onclick="editArticle(' + i + ')">تعديل</button><button class="b-danger" onclick="deleteArticle(' + i + ')">حذف</button></div></div>';
+      }).join('') : '<p class="hint">ما كاين حتى مقال.</p>';
+    }
+
+    async function publish() {
+      var btn = el('pubBtn'); btn.disabled = true; btn.textContent = 'جاري النشر...';
+      try {
+        var r = await api('POST', { target: 'articles', articles: articles, baseSha: baseSha });
+        if (r.ok) { baseSha = r.data.sha || baseSha; setDirty(false); toast('تنشر! غادي يبان فالموقع من بعد دقيقة أو جوج.', false); }
+        else toast(r.data.error || 'فشل النشر.', true);
+      } catch (e) { toast('تعذر الاتصال بالسيرفر.', true); }
+      btn.disabled = false; btn.textContent = '🚀 نشر على الموقع';
+    }
+  </script>
+</body>
+</html>
