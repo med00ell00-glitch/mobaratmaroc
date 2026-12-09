@@ -27,21 +27,10 @@
       color: var(--text);
       line-height: 1.6;
     }
-    .lock-screen {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+    .lock-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .lock-card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 24px;
-      text-align: center;
+      width: 100%; max-width: 400px; background: var(--card);
+      border: 1px solid var(--border); border-radius: 14px; padding: 24px; text-align: center;
     }
     .lock-card h1 { margin: 0 0 8px; font-size: 20px; }
     .lock-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
@@ -49,71 +38,54 @@
     #adminWorkspace { display: none; }
     .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 16px 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
+      position: sticky; top: 0; z-index: 50;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card); border: 1px solid var(--border);
+      padding: 14px 18px; border-radius: 12px; margin-bottom: 20px;
     }
-    .topbar h1 { margin: 0; font-size: 20px; }
+    .topbar h1 { margin: 0; font-size: 19px; }
     .topbar p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
     .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
     @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
     .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 20px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 20px;
     }
     .panel h2 {
-      margin: 0 0 14px;
-      font-size: 17px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
+      margin: 0 0 14px; font-size: 17px;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px;
     }
+    .panel h3 { margin: 20px 0 10px; font-size: 15px; color: #fbbf24; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 640px) { .row-2 { grid-template-columns: 1fr; } }
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #e2e8f0; }
     input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-size: 14px; font-family: inherit;
     }
     textarea { min-height: 120px; resize: vertical; }
     .item-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 10px;
-      display: grid;
-      grid-template-columns: 1fr 1.4fr auto;
-      gap: 8px;
-      align-items: center;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px; margin-bottom: 10px;
+      display: grid; grid-template-columns: 1fr 1.4fr auto auto; gap: 8px; align-items: center;
     }
     @media (max-width: 640px) { .item-box { grid-template-columns: 1fr; } }
+    .item-box .row-note { grid-column: 1 / -1; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .item-box .thumb { max-height: 70px; max-width: 120px; border-radius: 6px; border: 1px solid var(--border); }
+    .table-box {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .table-preview { overflow-x: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; }
+    .table-preview table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+    .table-preview th, .table-preview td { border: 1px solid var(--border); padding: 5px 8px; text-align: right; }
+    .table-preview th { background: #334155; }
     .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      color: #fff;
-      font-family: inherit;
+    button, .file-btn {
+      border: none; border-radius: 8px; padding: 10px 16px; font-size: 14px; font-weight: 700;
+      cursor: pointer; color: #fff; font-family: inherit; display: inline-block; text-align: center;
     }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--accent); }
@@ -122,29 +94,30 @@
     .btn-info { background: var(--info); }
     .btn-danger { background: var(--danger); }
     .btn-secondary { background: #334155; }
-    .status {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      display: none;
+    .file-btn { background: #0e7490; font-size: 13px; padding: 9px 12px; }
+    .file-btn input { display: none; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      max-width: calc(100vw - 32px); min-width: 260px; z-index: 100;
+      padding: 12px 16px; border-radius: 10px; font-size: 14px; display: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); cursor: pointer;
     }
-    .status.show { display: block; }
-    .status.ok { background: rgba(22, 163, 74, 0.2); border: 1px solid var(--success); }
-    .status.err { background: rgba(220, 38, 38, 0.2); border: 1px solid var(--danger); }
+    .toast.show { display: block; }
+    .toast.ok { background: #14532d; border: 1px solid var(--success); }
+    .toast.err { background: #7f1d1d; border: 1px solid var(--danger); }
     .job-list-item {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px;
     }
     .job-list-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
     .job-list-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: #334155; margin-inline-start: 4px; }
+    .badge.expired { background: #7f1d1d; }
     .mini-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .mini-actions button { padding: 6px 10px; font-size: 12px; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .dirty-badge { color: #fbbf24; font-size: 12px; font-weight: 700; }
+    ol.steps { margin: 0; padding-inline-start: 20px; font-size: 13px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -165,17 +138,15 @@
       <div class="topbar">
         <div>
           <h1>لوحة إدارة المباريات — Mobaratmaroc</h1>
-          <p>إضافة وتعديل المباريات والنشر المباشر إلى jobs.json <span id="dirtyBadge" class="dirty-badge" style="display:none;">• تغييرات غير منشورة</span></p>
+          <p><span id="jobsTotal">0</span> مباراة <span id="dirtyBadge" class="dirty-badge" style="display:none;">• تغييرات غير منشورة</span></p>
         </div>
         <div class="btn-row" style="margin-top:0;">
+          <button type="button" id="publishBtn" class="btn-success" onclick="publishToGitHub()">🚀 نشر على الموقع</button>
           <button type="button" class="btn-info" onclick="loadFromGitHub()">جلب من GitHub</button>
-          <button type="button" id="publishBtn" class="btn-success" onclick="publishToGitHub()">نشر مباشر</button>
-          <button type="button" class="btn-secondary" onclick="downloadJobsJson()">تحميل jobs.json</button>
-          <button type="button" class="btn-danger" onclick="lockAdmin()">قفل الصفحة</button>
+          <button type="button" class="btn-secondary" onclick="downloadJobsJson()">نسخة احتياطية</button>
+          <button type="button" class="btn-danger" onclick="lockAdmin()">قفل</button>
         </div>
       </div>
-
-      <div id="globalStatus" class="status"></div>
 
       <div class="grid">
         <div>
@@ -188,7 +159,7 @@
                 <input id="title" type="text" placeholder="مثال: مباراة توظيف..." oninput="autoIdIfEmpty()" />
               </div>
               <div class="field">
-                <label for="id">المعرف (ID)</label>
+                <label for="id">المعرف (ID) - كيتولد وحدو</label>
                 <input id="id" type="text" dir="ltr" placeholder="يتولد تلقائياً" />
               </div>
             </div>
@@ -230,7 +201,18 @@
               </div>
               <div class="field">
                 <label for="deadline">آخر أجل للترشيح</label>
-                <input id="deadline" type="text" placeholder="مثال: 21 دجنبر 2026" />
+                <input id="deadline" type="text" placeholder="مثال: 21 دجنبر 2026 على الساعة 16:30" />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="deadlineDate">اختار التاريخ (كيعمر الخانة اللي فوق وحدو)</label>
+                <input id="deadlineDate" type="date" onchange="onDeadlinePick()" />
+              </div>
+              <div class="field">
+                <label for="deadlineTime">الساعة (اختياري)</label>
+                <input id="deadlineTime" type="time" onchange="onDeadlinePick()" />
               </div>
             </div>
 
@@ -241,29 +223,32 @@
 
             <div class="field">
               <label for="details">التفاصيل والشروط الكاملة *</label>
-              <textarea id="details" placeholder="اكتب تفاصيل المباراة، الشروط، الوثائق المطلوبة، وطريقة الترشيح..."></textarea>
+              <textarea id="details" placeholder="اكتب تفاصيل المباراة، الشروط، الوثائق المطلوبة، وطريقة الترشيح... (الجداول كتزاد من القسم اللي تحت)"></textarea>
             </div>
 
             <div class="field">
               <label for="specialties">التخصصات (كل تخصص في سطر)</label>
               <textarea id="specialties" style="min-height:75px;" placeholder="مثال:&#10;RH 183/2026: Standardiste (2 مناصب)&#10;تقني صيانة المسابح — مراكش (03 مناصب)"></textarea>
-              <div class="hint">لإضافة زر PDF لتخصص معين: الاسم || العدد || رابط PDF (مثال: مهندس دولة || 10 منصب || https://...)</div>
+              <div class="hint">لإضافة زر PDF لتخصص معين: الاسم || العدد || رابط PDF</div>
             </div>
 
-            <div class="field">
-              <label>ملفات PDF المرفقة</label>
-              <div id="pdfsContainer"></div>
-              <button type="button" class="btn-secondary" onclick="addPdfRow()">+ إضافة ملف PDF</button>
-            </div>
+            <h3>📊 الجداول</h3>
+            <div id="tablesContainer"></div>
+            <button type="button" class="btn-secondary" onclick="addTableBlock()">+ إضافة جدول</button>
+            <div class="hint">انسخ الجدول من Excel أو Word والصقو فالخانة (السطر الأول = العناوين). ولا كتب كل صف فسطر وفرّق الخلايا بـ |</div>
 
-            <div class="field">
-              <label>صور الإعلان (اختياري، الأولى هي اللي كتبان فصفحة التفاصيل)</label>
-              <div id="imagesContainer"></div>
-              <button type="button" class="btn-secondary" onclick="addImageRow()">+ إضافة صورة</button>
-            </div>
+            <h3>📄 ملفات PDF</h3>
+            <div id="pdfsContainer"></div>
+            <button type="button" class="btn-secondary" onclick="addPdfRow()">+ إضافة ملف PDF</button>
+            <div class="hint">كليكي "رفع من الجهاز" (حتى 3MB) ولا دخل رابط خارجي (https://...)</div>
+
+            <h3>🖼️ الصور</h3>
+            <div id="imagesContainer"></div>
+            <button type="button" class="btn-secondary" onclick="addImageRow()">+ إضافة صورة</button>
+            <div class="hint">الصور كتنقص حجمها أوتوماتيكيا. JPG أو PNG أو WEBP.</div>
 
             <div class="btn-row">
-              <button type="button" class="btn-primary" onclick="saveJob()">حفظ المباراة في القائمة</button>
+              <button type="button" class="btn-primary" onclick="saveJob()">💾 حفظ المباراة فالقائمة</button>
               <button type="button" class="btn-secondary" onclick="resetForm()">تفريغ النموذج</button>
             </div>
           </div>
@@ -271,12 +256,13 @@
 
         <div>
           <div class="panel">
-            <h2>كيفاش كيخدم النشر</h2>
-            <p class="hint" style="margin:0;">
-              التغييرات كتبقى فهاد الصفحة حتى تضغط "نشر مباشر". السيرفر هو اللي كيبعث الملف لـ GitHub،
-              وVercel كيحدّث الموقع تلقائيا من بعد دقيقة تقريبا. مفتاح GitHub وكلمة السر محفوظين فـ Vercel،
-              ما كاينينش فهاد الصفحة.
-            </p>
+            <h2>كيفاش كنزيد مباراة؟</h2>
+            <ol class="steps">
+              <li>عمّر الاستمارة (العنوان والمؤسسة والتفاصيل على الأقل).</li>
+              <li>زيد الجداول وPDF والصور إلا كانو.</li>
+              <li>كليكي "حفظ المباراة فالقائمة".</li>
+              <li>كليكي "🚀 نشر على الموقع" وانتظر دقيقة تقريبا.</li>
+            </ol>
           </div>
 
           <div class="panel">
@@ -291,8 +277,12 @@
     </div>
   </div>
 
+  <div id="toast" class="toast" onclick="hideToast()"></div>
+
   <script>
     var SESSION_KEY = 'mm_admin_pw_v2';
+    var MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
+    var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
 
     var adminPassword = '';
     var jobsData = [];
@@ -300,6 +290,8 @@
     var editingIndex = -1;
     var isInitialized = false;
     var dirty = false;
+    var pendingUploads = {};
+    var toastTimer = null;
 
     /* ---------- أدوات عامة ---------- */
 
@@ -315,9 +307,15 @@
     }
 
     function showStatus(msg, isError) {
-      var box = el('globalStatus');
+      var box = el('toast');
       box.textContent = msg;
-      box.className = 'status show ' + (isError ? 'err' : 'ok');
+      box.className = 'toast show ' + (isError ? 'err' : 'ok');
+      if (toastTimer) clearTimeout(toastTimer);
+      if (!isError) toastTimer = setTimeout(hideToast, 7000);
+    }
+
+    function hideToast() {
+      el('toast').className = 'toast';
     }
 
     function setDirty(value) {
@@ -352,8 +350,25 @@
       this.dataset.manual = this.value.trim() ? '1' : '';
     });
 
-    function isHttpUrl(value) {
-      return /^https?:\/\//i.test(String(value || '').trim());
+    // رابط مقبول: https://... أو ملف مرفوع /uploads/...
+    function isValidUrl(value) {
+      var v = String(value || '').trim();
+      return /^https?:\/\//i.test(v) || /^\/uploads\/\d{6}\/[A-Za-z0-9._-]+$/.test(v);
+    }
+
+    function formatArabicDate(isoDate) {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
+      if (!m) return '';
+      return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+    }
+
+    function onDeadlinePick() {
+      var date = el('deadlineDate').value;
+      var time = el('deadlineTime').value;
+      if (!date) return;
+      var text = formatArabicDate(date);
+      if (time) text += ' على الساعة ' + time;
+      el('deadline').value = text;
     }
 
     /* ---------- الدخول والخروج ---------- */
@@ -411,6 +426,7 @@
       adminPassword = '';
       jobsData = [];
       baseSha = '';
+      pendingUploads = {};
       isInitialized = false;
       setDirty(false);
       el('adminWorkspace').style.display = 'none';
@@ -433,31 +449,196 @@
       jobsData = Array.isArray(data.jobs) ? data.jobs : [];
       baseSha = data.sha || '';
       editingIndex = -1;
+      pendingUploads = {};
       setDirty(false);
     }
 
-    /* ---------- الاستمارة ---------- */
+    /* ---------- رفع الملفات ---------- */
+
+    function blobToBase64(blob) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var result = String(reader.result || '');
+          resolve(result.slice(result.indexOf(',') + 1));
+        };
+        reader.onerror = function () { reject(new Error('read')); };
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // تصغير الصورة (أقصى 1600px) وتحويلها JPEG باش تبقى خفيفة
+    function compressImage(file) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        var objectUrl = URL.createObjectURL(file);
+        img.onload = function () {
+          URL.revokeObjectURL(objectUrl);
+          try {
+            var max = 1600;
+            var scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+            var w = Math.max(1, Math.round(img.naturalWidth * scale));
+            var h = Math.max(1, Math.round(img.naturalHeight * scale));
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            var quality = 0.85;
+            (function attempt() {
+              canvas.toBlob(function (blob) {
+                if (!blob) return reject(new Error('canvas'));
+                if (blob.size <= MAX_UPLOAD_BYTES * 0.9 || quality < 0.4) return resolve(blob);
+                quality -= 0.15;
+                attempt();
+              }, 'image/jpeg', quality);
+            })();
+          } catch (e) {
+            reject(e);
+          }
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('img'));
+        };
+        img.src = objectUrl;
+      });
+    }
+
+    async function handleFileChosen(input, kind) {
+      var file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      var row = input.closest('.item-box');
+      var urlInput = row.querySelector(kind === 'pdf' ? '.pdf-url' : '.img-url');
+      var note = row.querySelector('.row-note');
+      var labelInput = row.querySelector(kind === 'pdf' ? '.pdf-label' : '.img-label');
+
+      var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      var isImage = /^image\/(jpeg|png|webp)$/.test(file.type);
+
+      if (kind === 'pdf' && !isPdf) { showStatus('خاصو يكون ملف PDF.', true); return; }
+      if (kind === 'image' && !isImage) { showStatus('الصورة خاصها تكون JPG أو PNG أو WEBP.', true); return; }
+      if (kind === 'pdf' && file.size > MAX_UPLOAD_BYTES) {
+        showStatus('ملف PDF كبير بزاف (3MB كحد أقصى). استعمل رابط خارجي.', true);
+        return;
+      }
+
+      note.textContent = '⏳ جاري الرفع...';
+      try {
+        var blob = file;
+        if (kind === 'image') {
+          try {
+            blob = await compressImage(file);
+          } catch (e) {
+            if (file.size > MAX_UPLOAD_BYTES) throw new Error('الصورة كبيرة بزاف وما قدرناش نصغروها.');
+          }
+        }
+        var data = await blobToBase64(blob);
+        var result = await callApi('POST', { action: 'upload', name: file.name, data: data });
+        if (!result.ok) throw new Error(result.data.error || 'فشل الرفع.');
+
+        var preview = '';
+        if (kind === 'image') {
+          try { preview = URL.createObjectURL(blob); } catch (e) { preview = ''; }
+        }
+        pendingUploads[result.data.url] = { path: result.data.path, sha: result.data.sha, preview: preview };
+        urlInput.value = result.data.url;
+        if (labelInput && !labelInput.value.trim() && kind === 'pdf') {
+          labelInput.value = file.name.replace(/\.pdf$/i, '');
+        }
+        note.textContent = '';
+        renderRowPreview(row, kind, result.data.url);
+        setDirty(true);
+        showStatus('تم رفع الملف. غادي يتنشر ملي تضغط "نشر على الموقع".');
+      } catch (e) {
+        note.textContent = '';
+        showStatus(e.message || 'فشل الرفع.', true);
+      }
+    }
+
+    function renderRowPreview(row, kind, url) {
+      var note = row.querySelector('.row-note');
+      note.textContent = '';
+      if (!url) return;
+      var pending = pendingUploads[url];
+      if (kind === 'image') {
+        var img = document.createElement('img');
+        img.className = 'thumb';
+        img.alt = '';
+        img.src = (pending && pending.preview) || url;
+        note.appendChild(img);
+      }
+      if (pending) {
+        var tag = document.createElement('span');
+        tag.textContent = '✓ مرفوع (باقي ما تنشرش)';
+        note.appendChild(tag);
+      }
+    }
+
+    /* ---------- الاستمارة: PDF والصور ---------- */
+
+    function buildFileRow(kind, label, url) {
+      var isPdf = kind === 'pdf';
+      var row = document.createElement('div');
+      row.className = 'item-box ' + (isPdf ? 'pdf-row' : 'img-row');
+
+      var labelInput = document.createElement('input');
+      labelInput.type = 'text';
+      labelInput.className = isPdf ? 'pdf-label' : 'img-label';
+      labelInput.placeholder = isPdf ? 'اسم الزر (مثال: قرار المباراة PDF)' : 'وصف الصورة (اختياري)';
+      labelInput.value = label || '';
+
+      var urlInput = document.createElement('input');
+      urlInput.type = 'url';
+      urlInput.dir = 'ltr';
+      urlInput.className = isPdf ? 'pdf-url' : 'img-url';
+      urlInput.placeholder = isPdf ? 'رابط PDF (https://...) ولا ارفع ملف' : 'رابط الصورة (https://...) ولا ارفع صورة';
+      urlInput.value = url || '';
+
+      var fileLabel = document.createElement('label');
+      fileLabel.className = 'file-btn';
+      fileLabel.style.margin = '0';
+      fileLabel.textContent = isPdf ? '📎 رفع PDF' : '📷 رفع صورة';
+      var fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = isPdf ? 'application/pdf,.pdf' : 'image/jpeg,image/png,image/webp';
+      fileInput.addEventListener('change', function () { handleFileChosen(fileInput, kind); });
+      fileLabel.appendChild(fileInput);
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-danger';
+      del.textContent = 'حذف';
+      del.addEventListener('click', function () { row.remove(); });
+
+      var note = document.createElement('div');
+      note.className = 'row-note';
+
+      row.appendChild(labelInput);
+      row.appendChild(urlInput);
+      row.appendChild(fileLabel);
+      row.appendChild(del);
+      row.appendChild(note);
+
+      if (!isPdf && url) {
+        var img = document.createElement('img');
+        img.className = 'thumb';
+        img.alt = '';
+        img.src = (pendingUploads[url] && pendingUploads[url].preview) || url;
+        note.appendChild(img);
+      }
+      return row;
+    }
 
     function addPdfRow(label, url) {
-      var wrap = el('pdfsContainer');
-      var row = document.createElement('div');
-      row.className = 'item-box pdf-row';
-      row.innerHTML =
-        '<input type="text" class="pdf-label" placeholder="اسم الزر (مثال: قرار المباراة PDF)" value="' + escapeHtml(label || '') + '" />' +
-        '<input type="url" dir="ltr" class="pdf-url" placeholder="رابط PDF (https://...)" value="' + escapeHtml(url || '') + '" />' +
-        '<button type="button" class="btn-danger" onclick="this.parentElement.remove()">حذف</button>';
-      wrap.appendChild(row);
+      el('pdfsContainer').appendChild(buildFileRow('pdf', label, url));
     }
 
     function addImageRow(label, url) {
-      var wrap = el('imagesContainer');
-      var row = document.createElement('div');
-      row.className = 'item-box img-row';
-      row.innerHTML =
-        '<input type="text" class="img-label" placeholder="وصف الصورة (اختياري)" value="' + escapeHtml(label || '') + '" />' +
-        '<input type="url" dir="ltr" class="img-url" placeholder="رابط الصورة (https://...)" value="' + escapeHtml(url || '') + '" />' +
-        '<button type="button" class="btn-danger" onclick="this.parentElement.remove()">حذف</button>';
-      wrap.appendChild(row);
+      el('imagesContainer').appendChild(buildFileRow('image', label, url));
     }
 
     function collectPdfs() {
@@ -482,7 +663,121 @@
         .filter(function (x) { return x.url; });
     }
 
-    // تحويل التخصصات إلى أسطر: النصوص كما هي، والكائنات بصيغة "الاسم || العدد || رابط PDF"
+    /* ---------- الاستمارة: الجداول ---------- */
+
+    // يقبل لصق من Excel/Word (فواصل Tab) أو كتابة يدوية بـ |
+    function parseTable(text) {
+      var lines = String(text || '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
+      var rows = [];
+      lines.forEach(function (line) {
+        if (/^[\s|:\-]+$/.test(line) && line.indexOf('-') !== -1) return; // سطر فاصل بحال |---|---|
+        var cells;
+        if (line.indexOf('\t') !== -1) {
+          cells = line.split('\t');
+        } else {
+          cells = line.split('|');
+          if (cells.length > 1 && cells[0].trim() === '') cells.shift();
+          if (cells.length > 1 && cells[cells.length - 1].trim() === '') cells.pop();
+        }
+        rows.push(cells.map(function (c) { return c.trim(); }));
+      });
+      var width = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0);
+      rows.forEach(function (r) { while (r.length < width) r.push(''); });
+      return rows;
+    }
+
+    function tableToText(rows) {
+      return (rows || []).map(function (r) { return r.join(' | '); }).join('\n');
+    }
+
+    function renderTablePreview(box) {
+      var rows = parseTable(box.querySelector('.table-text').value);
+      var preview = box.querySelector('.table-preview');
+      preview.textContent = '';
+      if (rows.length === 0) return;
+      var table = document.createElement('table');
+      var thead = document.createElement('thead');
+      var headRow = document.createElement('tr');
+      rows[0].forEach(function (c) {
+        var th = document.createElement('th');
+        th.textContent = c;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      rows.slice(1).forEach(function (r) {
+        var tr = document.createElement('tr');
+        r.forEach(function (c) {
+          var td = document.createElement('td');
+          td.textContent = c;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      preview.appendChild(table);
+    }
+
+    function addTableBlock(title, text) {
+      var box = document.createElement('div');
+      box.className = 'table-box';
+
+      var titleInput = document.createElement('input');
+      titleInput.type = 'text';
+      titleInput.className = 'table-title';
+      titleInput.placeholder = 'عنوان الجدول (اختياري) مثال: توزيع المناصب';
+      titleInput.value = title || '';
+      titleInput.style.marginBottom = '8px';
+
+      var area = document.createElement('textarea');
+      area.className = 'table-text';
+      area.style.minHeight = '110px';
+      area.dir = 'rtl';
+      area.placeholder = 'الصق الجدول هنا...\nمثال:\nالتخصص | عدد المناصب\nمهندس دولة | 10\nتقني | 27';
+      area.value = text || '';
+      area.addEventListener('input', function () { renderTablePreview(box); });
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'btn-danger';
+      del.style.marginTop = '8px';
+      del.textContent = 'حذف الجدول';
+      del.addEventListener('click', function () { box.remove(); });
+
+      var preview = document.createElement('div');
+      preview.className = 'table-preview';
+
+      box.appendChild(titleInput);
+      box.appendChild(area);
+      box.appendChild(preview);
+      box.appendChild(del);
+      el('tablesContainer').appendChild(box);
+      renderTablePreview(box);
+    }
+
+    // يرجع {tables, error}
+    function collectTables() {
+      var tables = [];
+      var boxes = Array.from(document.querySelectorAll('.table-box'));
+      for (var i = 0; i < boxes.length; i++) {
+        var text = boxes[i].querySelector('.table-text').value;
+        if (!text.trim()) continue;
+        var rows = parseTable(text);
+        if (rows.length < 2) {
+          return { tables: [], error: 'الجدول رقم ' + (i + 1) + ' خاصو على الأقل سطرين (العناوين + صف).' };
+        }
+        var table = { rows: rows };
+        var title = boxes[i].querySelector('.table-title').value.trim();
+        if (title) table.title = title;
+        tables.push(table);
+      }
+      return { tables: tables, error: '' };
+    }
+
+    /* ---------- الاستمارة: التخصصات ---------- */
+
+    // النصوص كما هي، والكائنات بصيغة "الاسم || العدد || رابط PDF"
     function specialtiesToLines(list) {
       if (!Array.isArray(list)) return '';
       return list.map(function (s) {
@@ -530,6 +825,8 @@
       }
     }
 
+    /* ---------- حفظ / تعديل / حذف ---------- */
+
     function saveJob() {
       var title = el('title').value.trim();
       var org = el('org').value.trim();
@@ -541,17 +838,22 @@
       }
 
       var applyUrl = el('applyUrl').value.trim();
-      if (applyUrl && !isHttpUrl(applyUrl)) {
+      if (applyUrl && !/^https?:\/\//i.test(applyUrl)) {
         showStatus('رابط التقديم خاصو يبدا بـ https://', true);
         return;
       }
 
       var pdfs = collectPdfs();
       var images = collectImages();
-      var badPdf = pdfs.find(function (p) { return !isHttpUrl(p.url); });
-      var badImg = images.find(function (p) { return !isHttpUrl(p.url); });
-      if (badPdf || badImg) {
-        showStatus('روابط PDF والصور خاصها تبدا بـ https://', true);
+      if (pdfs.some(function (p) { return !isValidUrl(p.url); }) ||
+          images.some(function (p) { return !isValidUrl(p.url); })) {
+        showStatus('روابط PDF والصور خاصها تبدا بـ https:// ولا تكون ملفات مرفوعة من الجهاز.', true);
+        return;
+      }
+
+      var tableResult = collectTables();
+      if (tableResult.error) {
+        showStatus(tableResult.error, true);
         return;
       }
 
@@ -579,6 +881,7 @@
       setOrDelete(base, 'city', el('city').value.trim());
       setOrDelete(base, 'positions', positions);
       setOrDelete(base, 'deadline', el('deadline').value.trim());
+      setOrDelete(base, 'deadlineDate', el('deadlineDate').value);
 
       ['applyUrl', 'apply_url', 'url'].forEach(function (k) {
         if (k === 'applyUrl' || !(k in base) || base[k] === oldApply) base[k] = applyUrl;
@@ -589,6 +892,7 @@
       if ('description' in base) base.description = details;
 
       setOrDelete(base, 'specialties', specialties);
+      setOrDelete(base, 'tables', tableResult.tables);
       setOrDelete(base, 'pdfs', pdfs);
       setOrDelete(base, 'images', images);
       if (images.length) { base.image = images[0].url; } else { delete base.image; }
@@ -596,10 +900,10 @@
 
       if (editingIndex >= 0) {
         jobsData[editingIndex] = base;
-        showStatus('تم تحديث المباراة فهاد الصفحة. ما نسايش تضغط "نشر مباشر".');
+        showStatus('تم تحديث المباراة. دابا كليكي "🚀 نشر على الموقع".');
       } else {
         jobsData.unshift(base);
-        showStatus('تمت إضافة المباراة لأعلى القائمة. ما نسايش تضغط "نشر مباشر".');
+        showStatus('تمت إضافة المباراة لأعلى القائمة. دابا كليكي "🚀 نشر على الموقع".');
       }
 
       setDirty(true);
@@ -622,9 +926,18 @@
       el('city').value = j.city || '';
       el('positions').value = j.positions == null ? '' : j.positions;
       el('deadline').value = j.deadline || '';
+      el('deadlineDate').value = j.deadlineDate || '';
+      el('deadlineTime').value = '';
       el('applyUrl').value = j.applyUrl || j.apply_url || j.url || '';
       el('details').value = longestText(j);
       el('specialties').value = specialtiesToLines(j.specialties);
+
+      el('tablesContainer').innerHTML = '';
+      if (Array.isArray(j.tables)) {
+        j.tables.forEach(function (t) {
+          if (t && Array.isArray(t.rows)) addTableBlock(t.title, tableToText(t.rows));
+        });
+      }
 
       el('pdfsContainer').innerHTML = '';
       if (Array.isArray(j.pdfs) && j.pdfs.length) {
@@ -643,6 +956,20 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function duplicateJob(index) {
+      var j = jobsData[index];
+      if (!j) return;
+      var copy = JSON.parse(JSON.stringify(j));
+      copy.id = makeId();
+      copy.title = (j.title || '') + ' (نسخة)';
+      delete copy.updatedAt;
+      jobsData.unshift(copy);
+      setDirty(true);
+      renderJobsList();
+      editJob(0);
+      showStatus('تم نسخ المباراة. عدّل المعلومات وكليكي "حفظ".');
+    }
+
     function deleteJob(index) {
       if (!confirm('واش متأكد بغيتي تحذف هاد المباراة من القائمة؟')) return;
       jobsData.splice(index, 1);
@@ -650,28 +977,37 @@
       else if (editingIndex > index) editingIndex -= 1;
       setDirty(true);
       renderJobsList();
-      showStatus('تم حذف المباراة من القائمة. ما نسايش تضغط "نشر مباشر".');
+      showStatus('تم حذف المباراة من القائمة. ما نسايش تضغط "🚀 نشر على الموقع".');
     }
 
     function resetForm() {
       editingIndex = -1;
       el('formTitle').textContent = 'إضافة مباراة جديدة';
-      ['id', 'title', 'org', 'ministry', 'city', 'positions', 'deadline', 'applyUrl', 'details', 'specialties']
+      ['id', 'title', 'org', 'ministry', 'city', 'positions', 'deadline', 'deadlineDate', 'deadlineTime',
+        'applyUrl', 'details', 'specialties']
         .forEach(function (id) {
           var node = el(id);
           node.value = '';
           delete node.dataset.manual;
         });
       el('category').selectedIndex = 0;
+      el('tablesContainer').innerHTML = '';
       el('pdfsContainer').innerHTML = '';
       el('imagesContainer').innerHTML = '';
       addPdfRow();
+    }
+
+    function isExpired(job) {
+      if (!job.deadlineDate) return false;
+      var end = new Date(job.deadlineDate + 'T23:59:59');
+      return !isNaN(end.getTime()) && end.getTime() < Date.now();
     }
 
     function renderJobsList() {
       var q = el('searchJobs').value.trim().toLowerCase();
       var listEl = el('jobsList');
       el('jobsCount').textContent = jobsData.length;
+      el('jobsTotal').textContent = jobsData.length;
 
       var filtered = jobsData
         .map(function (job, idx) { return { job: job, idx: idx }; })
@@ -694,12 +1030,15 @@
         var job = item.job;
         var pdfCount = Array.isArray(job.pdfs) ? job.pdfs.length : 0;
         var imgCount = Array.isArray(job.images) ? job.images.length : 0;
+        var tblCount = Array.isArray(job.tables) ? job.tables.length : 0;
         return '<div class="job-list-item">' +
-          '<div class="job-list-title">' + escapeHtml(job.title || 'بدون عنوان') + '</div>' +
+          '<div class="job-list-title">' + escapeHtml(job.title || 'بدون عنوان') +
+          (isExpired(job) ? '<span class="badge expired">منتهية</span>' : '') + '</div>' +
           '<div class="job-list-meta">' + escapeHtml(job.org || job.organization || '') +
-          ' • PDF: ' + pdfCount + ' • صور: ' + imgCount + '</div>' +
+          ' • PDF: ' + pdfCount + ' • صور: ' + imgCount + ' • جداول: ' + tblCount + '</div>' +
           '<div class="mini-actions">' +
           '<button type="button" class="btn-info" onclick="editJob(' + item.idx + ')">تعديل</button>' +
+          '<button type="button" class="btn-secondary" onclick="duplicateJob(' + item.idx + ')">نسخ</button>' +
           '<button type="button" class="btn-danger" onclick="deleteJob(' + item.idx + ')">حذف</button>' +
           '</div></div>';
       }).join('');
@@ -715,7 +1054,7 @@
       a.download = 'jobs.json';
       a.click();
       URL.revokeObjectURL(url);
-      showStatus('تم تحميل ملف jobs.json بنجاح.');
+      showStatus('تم تحميل نسخة احتياطية من jobs.json.');
     }
 
     async function loadFromGitHub() {
@@ -735,6 +1074,14 @@
       }
     }
 
+    // الملفات المرفوعة اللي مستعملة فعلا فالمباريات (باش ما ننشروش ملفات ما مستعملة)
+    function usedUploads() {
+      var json = JSON.stringify(jobsData);
+      return Object.keys(pendingUploads)
+        .filter(function (url) { return json.indexOf(url) !== -1; })
+        .map(function (url) { return { path: pendingUploads[url].path, sha: pendingUploads[url].sha }; });
+    }
+
     async function publishToGitHub() {
       if (!jobsData.length) {
         showStatus('القائمة فارغة، ما غاديش ننشرو والو.', true);
@@ -743,19 +1090,22 @@
       if (!confirm('واش متأكد بغيتي تنشر ' + jobsData.length + ' مباراة على الموقع؟')) return;
       var btn = el('publishBtn');
       btn.disabled = true;
+      btn.textContent = '⏳ جاري النشر...';
       try {
-        var result = await callApi('POST', { jobs: jobsData, baseSha: baseSha });
+        var result = await callApi('POST', { jobs: jobsData, baseSha: baseSha, uploads: usedUploads() });
         if (!result.ok) {
           showStatus(result.data.error || 'فشل النشر.', true);
           return;
         }
         baseSha = result.data.sha || baseSha;
+        pendingUploads = {};
         setDirty(false);
-        showStatus('تم النشر بنجاح! Vercel غادي يحدّث الموقع من بعد دقيقة تقريبا.');
+        showStatus('✅ تم النشر! الموقع غادي يتحدث من بعد دقيقة تقريبا.');
       } catch (e) {
         showStatus('تعذر الاتصال بالسيرفر.', true);
       } finally {
         btn.disabled = false;
+        btn.textContent = '🚀 نشر على الموقع';
       }
     }
 
