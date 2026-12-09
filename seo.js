@@ -9,6 +9,7 @@ const path = require('path');
 const SITE_NAME = 'Mobaratmaroc.com';
 const HIDE_AFTER_DAYS = 30; // المباريات المنتهية كتبقى ظاهرة بعلامة "منتهية" هاد المدة، من بعد كتخرج
 const JOBS_FILE = path.join(__dirname, 'jobs.json');
+const ARTICLES_FILE = path.join(__dirname, 'articles.json');
 
 const MONTHS = {
   'يناير': 1, 'جانفي': 1, 'فبراير': 2, 'فيفري': 2, 'مارس': 3,
@@ -313,6 +314,18 @@ const PAGE_CSS = `
       text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; }
     .btn-apply { background: #2e6f40; }
     .btn-blue { background: #0d6efd; }
+    .btn-wa { background: #1fa855; }
+    .share-row { margin: 14px 0 4px; }
+    .article-body h2 { margin-top: 26px; }
+    .article-body h3 { color: #1e3d59; font-size: 16px; margin: 18px 0 6px; }
+    .article-body p { margin: 10px 0; }
+    .article-body ul, .article-body ol { padding-right: 22px; }
+    .article-meta { color: #666; font-size: 13px; margin-bottom: 8px; }
+    .article-card { background: #f8fafc; border: 1px solid #e2e8f0; border-right: 4px solid #1e3d59; border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
+    .article-card h2 { margin: 0 0 6px; font-size: 17px; }
+    .article-card h2 a { color: #1e3d59; text-decoration: none; }
+    .article-card p { margin: 4px 0; font-size: 14px; }
+    .tag { display: inline-block; background: #e8f0fe; color: #1e3d59; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
     .pdf-btn { display: inline-block; background: #c0392b; color: #fff; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px; }
     .pdf-list { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
     .spec-box { margin-top: 18px; padding: 14px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0; }
@@ -412,11 +425,13 @@ function renderJobPage(job, ctx) {
   lines.push('      <a href="/" class="mm-link">الرئيسية</a>');
   lines.push('      <a href="/#gov" class="mm-link">وظائف حكومية</a>');
   lines.push('      <a href="/#private" class="mm-link">وظائف خاصة</a>');
+  lines.push('      <a href="/articles" class="mm-link">مقالات</a>');
   lines.push('    </div>');
   lines.push('    <div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div>');
   lines.push('  </nav>');
   lines.push('  <div class="container"><article class="card">');
   lines.push('    <h1>' + esc(job.title) + '</h1>');
+  lines.push('    ' + shareButton(job.title, url));
   if (exp.expired) {
     lines.push('    <div class="expired-banner">⚠️ هاد المباراة سالات الآجال ديالها' +
       (job.deadline ? ' (' + esc(oneLine(job.deadline)) + ')' : '') + '. الإعلان معروض للاطلاع فقط.</div>');
@@ -445,17 +460,181 @@ function renderJobPage(job, ctx) {
   if (stepsHtml) lines.push('    ' + stepsHtml);
   lines.push('    <div class="apply-box"><p style="margin-top:0"><strong>الترشيح كيتم عبر الرابط الرسمي ديال الجهة المنظمة:</strong></p>' +
     applyLinks.map((l) => '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('') +
-    '<a class="btn" href="/">الرجوع إلى الصفحة الرئيسية</a></div>');
+    '<a class="btn" href="/">الرجوع إلى الصفحة الرئيسية</a>' + shareButton(job.title, url) + '</div>');
   if (related.length) {
     lines.push('    <div class="related"><h2>مباريات أخرى</h2><ul>' + related.map((r) =>
       '<li><a href="/job/' + esc(encodeURIComponent(r.job.id)) + '">' + esc(r.job.title) + '</a></li>').join('') + '</ul></div>');
   }
   lines.push('  </article></div>');
   lines.push('  <footer><p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>' +
-    '<div><a href="/">الرئيسية</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
+    '<div><a href="/">الرئيسية</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
   lines.push('</body>');
   lines.push('</html>');
   return lines.join('\n');
+}
+
+
+/* ---------- زر واتساب ---------- */
+
+function shareButton(title, url) {
+  const text = oneLine(title) + '\n' + url;
+  return '<div class="share-row"><a class="btn btn-wa" href="https://wa.me/?text=' + encodeURIComponent(text) +
+    '" target="_blank" rel="noopener noreferrer">📲 شارك على واتساب</a></div>';
+}
+
+/* ---------- المقالات ---------- */
+
+let articlesCache = { at: 0, list: [] };
+
+function loadArticles() {
+  const now = Date.now();
+  if (articlesCache.at && now - articlesCache.at < 60 * 1000) return articlesCache.list;
+  let list = [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(ARTICLES_FILE, 'utf8'));
+    list = (Array.isArray(raw) ? raw : []).filter((a) => a && typeof a.slug === 'string' && typeof a.title === 'string' && typeof a.body === 'string');
+  } catch (e) {
+    list = [];
+  }
+  list.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  articlesCache = { at: now, list };
+  return list;
+}
+
+function findArticle(slug) {
+  return loadArticles().find((a) => a.slug === slug) || null;
+}
+
+// تنسيق داخل السطر: **غليظ** و [نص](رابط) ، وكل شي كيتهرّب
+function inlineFmt(text) {
+  const s = String(text || '');
+  const re = /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)|\*\*([^*]+)\*\*/g;
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    out += esc(s.slice(last, m.index));
+    if (m[3] !== undefined) {
+      out += '<strong>' + esc(m[3]) + '</strong>';
+    } else {
+      const ext = /^https?:/i.test(m[2]);
+      out += '<a href="' + esc(m[2]) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(m[1]) + '</a>';
+    }
+    last = m.index + m[0].length;
+  }
+  return out + esc(s.slice(last));
+}
+
+// صيغة بسيطة: ## عنوان ، ### عنوان صغير ، - نقطة ، 1. نقطة مرقمة ، سطر فارغ = فقرة جديدة
+function renderArticleBody(text) {
+  const blocks = String(text || '').replace(/\r/g, '').split(/\n{2,}/);
+  return blocks.map((block) => {
+    const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return '';
+    if (/^###\s+/.test(lines[0])) return '<h3>' + inlineFmt(lines[0].replace(/^###\s+/, '')) + '</h3>' + (lines.length > 1 ? '<p>' + inlineFmt(lines.slice(1).join(' ')) + '</p>' : '');
+    if (/^##\s+/.test(lines[0])) return '<h2>' + inlineFmt(lines[0].replace(/^##\s+/, '')) + '</h2>' + (lines.length > 1 ? '<p>' + inlineFmt(lines.slice(1).join(' ')) + '</p>' : '');
+    if (lines.every((l) => /^[-*•]\s+/.test(l))) return '<ul>' + lines.map((l) => '<li>' + inlineFmt(l.replace(/^[-*•]\s+/, '')) + '</li>').join('') + '</ul>';
+    if (lines.every((l) => /^\d+[.)]\s+/.test(l))) return '<ol>' + lines.map((l) => '<li>' + inlineFmt(l.replace(/^\d+[.)]\s+/, '')) + '</li>').join('') + '</ol>';
+    return '<p>' + inlineFmt(lines.join(' ')) + '</p>';
+  }).join('\n');
+}
+
+function jsonLd(obj) {
+  return '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, '\\u003c') + '</script>';
+}
+
+function shell(opts) {
+  const lines = [];
+  lines.push('<!DOCTYPE html>');
+  lines.push('<html lang="ar" dir="rtl">');
+  lines.push('<head>');
+  lines.push('  <script>window.dataLayer = window.dataLayer || []; dataLayer.push({ \'gtm.start\': new Date().getTime(), event: \'gtm.js\' });</script>');
+  lines.push('  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>');
+  lines.push('  <meta charset="UTF-8">');
+  lines.push('  <meta name="viewport" content="width=device-width, initial-scale=1.0">');
+  lines.push('  <title>' + esc(opts.title) + '</title>');
+  lines.push('  <meta name="description" content="' + esc(opts.description) + '">');
+  lines.push('  <link rel="canonical" href="' + esc(opts.url) + '">');
+  lines.push('  <meta property="og:site_name" content="' + SITE_NAME + '">');
+  lines.push('  <meta property="og:locale" content="ar_MA">');
+  lines.push('  <meta property="og:type" content="' + (opts.ogType || 'website') + '">');
+  lines.push('  <meta property="og:url" content="' + esc(opts.url) + '">');
+  lines.push('  <meta property="og:title" content="' + esc(opts.ogTitle || opts.title) + '">');
+  lines.push('  <meta property="og:description" content="' + esc(opts.description) + '">');
+  if (opts.ogImage) lines.push('  <meta property="og:image" content="' + esc(opts.ogImage) + '">');
+  lines.push('  <meta name="twitter:card" content="' + (opts.ogImage ? 'summary_large_image' : 'summary') + '">');
+  lines.push('  <link rel="icon" href="data:,">');
+  if (opts.jsonld) lines.push('  ' + jsonLd(opts.jsonld));
+  lines.push('  <style>' + PAGE_CSS + '  </style>');
+  lines.push('</head>');
+  lines.push('<body>');
+  lines.push('  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>' + esc(opts.sub || '') + '</p></header>');
+  lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي"><div class="mm-nav-links">' +
+    '<a href="/" class="mm-link">الرئيسية</a><a href="/#gov" class="mm-link">وظائف حكومية</a><a href="/#private" class="mm-link">وظائف خاصة</a><a href="/articles" class="mm-link">مقالات</a>' +
+    '</div><div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div></nav>');
+  lines.push('  <div class="container"><main class="card">');
+  lines.push(opts.body);
+  lines.push('  </main></div>');
+  lines.push('  <footer><p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>' +
+    '<div><a href="/">الرئيسية</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div></footer>');
+  lines.push('</body>');
+  lines.push('</html>');
+  return lines.join('\n');
+}
+
+function renderArticlesIndex(base) {
+  const list = loadArticles();
+  const cards = list.map((a) =>
+    '<div class="article-card"><h2><a href="/articles/' + esc(encodeURIComponent(a.slug)) + '">' + esc(a.title) + '</a></h2>' +
+    '<p class="article-meta">' + (a.category ? '<span class="tag">' + esc(a.category) + '</span> ' : '') + esc(a.date || '') + '</p>' +
+    '<p>' + esc(a.description || '') + '</p></div>').join('\n');
+  const body = '    <h1>مقالات ونصائح للمترشحين</h1>\n    <p>أدلة عملية حول الوثائق، الترشيح، والتحضير لمباريات التوظيف بالمغرب.</p>\n' +
+    (cards || '    <p>غادي نزيدو مقالات قريبا.</p>');
+  return shell({
+    title: 'مقالات ونصائح لمباريات التوظيف بالمغرب - ' + SITE_NAME,
+    description: 'أدلة ونصائح عملية للمترشحين لمباريات التوظيف بالمغرب: الوثائق المطلوبة، طريقة الترشيح، والتحضير للاختبارات.',
+    url: base + '/articles',
+    sub: 'مقالات ونصائح',
+    body
+  });
+}
+
+function renderArticlePage(a, base) {
+  const url = base + '/articles/' + encodeURIComponent(a.slug);
+  const ogImage = a.image ? absoluteUrl(base, a.image) : '';
+  const related = loadArticles().filter((x) => x.slug !== a.slug).slice(0, 4);
+  const body = '    <article>\n' +
+    '    <h1>' + esc(a.title) + '</h1>\n' +
+    '    <p class="article-meta">' + (a.category ? '<span class="tag">' + esc(a.category) + '</span> ' : '') +
+    'نُشر في ' + esc(a.date) + (a.updated && a.updated !== a.date ? ' · حُدّث في ' + esc(a.updated) : '') + '</p>\n' +
+    '    ' + shareButton(a.title, url) + '\n' +
+    (safeHref(a.image) ? '    <p><img src="' + esc(safeHref(a.image)) + '" alt="' + esc(a.title) + '" style="max-width:100%;height:auto;border-radius:8px"></p>\n' : '') +
+    '    <div class="article-body">' + renderArticleBody(a.body) + '</div>\n' +
+    '    <p class="article-meta" style="margin-top:22px">المرجع الوحيد هو الإعلان الرسمي للجهة المنظمة للمباراة. تأكد منو قبل أي ترشيح.</p>\n' +
+    '    </article>' +
+    (related.length ? '\n    <div class="related"><h2>مقالات أخرى</h2><ul>' + related.map((r) =>
+      '<li><a href="/articles/' + esc(encodeURIComponent(r.slug)) + '">' + esc(r.title) + '</a></li>').join('') + '</ul></div>' : '');
+  return shell({
+    title: truncate(a.title, 70) + ' - ' + SITE_NAME,
+    description: truncate(a.description, 160),
+    url,
+    ogType: 'article',
+    ogTitle: truncate(a.title, 90),
+    ogImage,
+    sub: 'مقالات ونصائح',
+    body,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: truncate(a.title, 110),
+      description: truncate(a.description, 200),
+      inLanguage: 'ar',
+      datePublished: a.date,
+      dateModified: a.updated || a.date,
+      mainEntityOfPage: url,
+      publisher: { '@type': 'Organization', name: SITE_NAME }
+    }
+  });
 }
 
 /* ---------- sitemap / robots / ads.txt ---------- */
@@ -465,7 +644,13 @@ function xmlEsc(value) {
 }
 
 function renderSitemap(base, nowTs) {
-  const urls = ['/', '/about.html', '/contact.html', '/privacy-policy.html'].map((p) => ({ loc: base + p }));
+  const urls = ['/', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'].map((p) => ({ loc: base + p }));
+  loadArticles().forEach((a) => {
+    const entry = { loc: base + '/articles/' + encodeURIComponent(a.slug) };
+    const d = a.updated || a.date;
+    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) entry.lastmod = d;
+    urls.push(entry);
+  });
   listedJobs(loadJobs(), nowTs).forEach((r) => {
     const entry = { loc: base + '/job/' + encodeURIComponent(r.job.id) };
     const d = r.job.updatedAt ? new Date(r.job.updatedAt) : null;
@@ -511,6 +696,12 @@ module.exports = {
   listedJobs,
   seoHead,
   renderIndexCards,
+  loadArticles,
+  findArticle,
+  renderArticlesIndex,
+  renderArticlePage,
+  renderArticleBody,
+  shareButton,
   renderJobPage,
   renderSitemap,
   renderRobots,
