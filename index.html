@@ -152,6 +152,9 @@
       font-family: inherit;
     }
     .btn-secondary { background: #1b6b3a; }
+    .job-title a.title-link { color: inherit; text-decoration: none; }
+    .job-card.expired { opacity: .72; border-right-color: #9aa5b1; }
+    .expired-tag { display: inline-block; background: #fde8e8; color: #b42318; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 10px; vertical-align: middle; }
     .contact-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .no-results {
       display: none;
@@ -296,111 +299,6 @@
     }
     body.mm-dark a:not(.mm-link):not(.btn):not(.ministry-link) { color: #93c5fd; }
 
-    /* زر ونافذة المساعد الذكي */
-    #ai-chat-btn {
-      position: fixed;
-      bottom: 18px;
-      left: 18px;
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 11px 18px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.38);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-family: inherit;
-    }
-    #ai-chat-box {
-      position: fixed;
-      bottom: 76px;
-      left: 18px;
-      width: 340px;
-      max-width: calc(100vw - 36px);
-      height: 440px;
-      max-height: calc(100vh - 105px);
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-      z-index: 9999;
-      direction: rtl;
-    }
-    #ai-chat-header {
-      background: #0f172a;
-      padding: 11px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #334155;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    #ai-chat-close {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      font-size: 20px;
-      line-height: 1;
-      cursor: pointer;
-    }
-    #ai-chat-messages {
-      flex: 1;
-      padding: 12px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 14px;
-      line-height: 1.55;
-    }
-    .ai-msg {
-      padding: 9px 12px;
-      border-radius: 12px;
-      max-width: 86%;
-      white-space: pre-line;
-      word-break: break-word;
-    }
-    .ai-msg.bot { background: #334155; color: #f1f5f9; align-self: flex-start; }
-    .ai-msg.user { background: #2563eb; color: #fff; align-self: flex-end; }
-    #ai-chat-form {
-      display: flex;
-      padding: 9px;
-      gap: 6px;
-      background: #0f172a;
-      border-top: 1px solid #334155;
-    }
-    #ai-chat-input {
-      flex: 1;
-      min-width: 0;
-      background: #1e293b;
-      border: 1px solid #475569;
-      border-radius: 8px;
-      padding: 8px 10px;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-      font-family: inherit;
-    }
-    #ai-chat-send {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-weight: bold;
-      cursor: pointer;
-      font-family: inherit;
-    }
     @media (max-width: 768px) {
       .filter-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -409,18 +307,6 @@
       .mm-nav { padding: 8px 10px; gap: 8px; }
       .mm-link { font-size: 12.5px; padding: 5px 8px; }
       .mm-icon-btn { width: 30px; height: 30px; font-size: 13px; }
-      #ai-chat-btn {
-        bottom: 14px;
-        left: 14px;
-        width: 46px;
-        height: 46px;
-        padding: 0;
-        border-radius: 50%;
-        justify-content: center;
-        font-size: 19px;
-      }
-      #ai-chat-btn .ai-btn-label { display: none; }
-      #ai-chat-box { bottom: 68px; left: 14px; height: 68vh; }
     }
   </style>
 </head>
@@ -846,6 +732,33 @@
       }
     }
 
+    var AR_MONTHS = {
+      "يناير": 1, "جانفي": 1, "فبراير": 2, "فيفري": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "أفريل": 4,
+      "ماي": 5, "مايو": 5, "يونيو": 6, "يوليوز": 7, "يوليو": 7, "غشت": 8, "أغسطس": 8, "اغسطس": 8,
+      "شتنبر": 9, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نونبر": 11, "نوفمبر": 11, "دجنبر": 12, "ديسمبر": 12
+    };
+    var HIDE_AFTER_DAYS = 30;
+    var jobsFromServer = false;
+
+    // عدد الأيام منذ انتهاء الأجل (null إلا ما كاين تاريخ، 0 أو أقل إلا مازال مفتوح)
+    function daysSinceDeadline(j) {
+      var ts = null, m;
+      if (j.deadlineDate && /^\d{4}-\d{2}-\d{2}$/.test(j.deadlineDate)) {
+        ts = Date.parse(j.deadlineDate + "T00:00:00Z");
+      } else {
+        var re = new RegExp("(\\d{1,2})\\s+(" + Object.keys(AR_MONTHS).join("|") + ")\\s+(\\d{4})", "g");
+        var text = String(j.deadline || "");
+        while ((m = re.exec(text)) !== null) {
+          var t = Date.UTC(+m[3], AR_MONTHS[m[2]] - 1, +m[1]);
+          if (ts === null || t > ts) ts = t;
+        }
+      }
+      if (ts === null || isNaN(ts)) return null;
+      var n = new Date();
+      var today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+      return Math.floor((today - ts) / 86400000);
+    }
+
     function renderJobs() {
       var q = norm((document.getElementById("searchBox").value || "").trim());
       var list = document.getElementById("jobsList");
@@ -869,18 +782,27 @@
           j.description, j.city, j.location, getSpecText(j)
         ].join(" "));
         if (txt.indexOf(q) === -1) return;
-        results.push({ job: j, index: index });
+        var ds = daysSinceDeadline(j);
+        var expired = ds !== null && ds >= 1;
+        if (expired && ds > HIDE_AFTER_DAYS) return;
+        results.push({ job: j, index: index, expired: expired });
+      });
+      results.sort(function (a, b) {
+        return a.expired === b.expired ? a.index - b.index : (a.expired ? 1 : -1);
       });
 
       noRes.style.display = results.length ? "none" : "block";
       list.innerHTML = results.map(function (r) {
         var j = r.job;
         var orgName = getOrg(j);
-        return '<div class="job-card">' +
-          '<h3 class="job-title">' + esc(j.title) + '</h3>' +
+        var jid = getJobId(j, r.index);
+        var href = jobsFromServer ? "/job/" + encodeURIComponent(jid) : "job-details.html?id=" + encodeURIComponent(jid);
+        return '<div class="job-card' + (r.expired ? ' expired' : '') + '">' +
+          '<h3 class="job-title"><a class="title-link" href="' + href + '" onclick="saveSelectedJob(' + r.index + ')">' + esc(j.title) + '</a>' +
+          (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3>' +
           (orgName ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(orgName) + '</p>' : '') +
           (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
-          '<a class="btn" href="job-details.html?id=' + encodeURIComponent(getJobId(j, r.index)) + '" onclick="saveSelectedJob(' + r.index + ')">إقرا التفاصيل وسجل</a>' +
+          '<a class="btn" href="' + href + '" onclick="saveSelectedJob(' + r.index + ')">إقرا التفاصيل وسجل</a>' +
           '</div>';
       }).join("");
     }
@@ -928,6 +850,7 @@
           var list = Array.isArray(json) ? json : (json && Array.isArray(json.jobs) ? json.jobs : null);
           if (list && list.length > 0) {
             jobsData = list;
+            jobsFromServer = true;
             renderJobs();
           }
         })
@@ -937,83 +860,7 @@
     initJobs();
   </script>
 
-  <button id="ai-chat-btn" type="button" onclick="toggleAiChat()" aria-label="سول المساعد الذكي">
-    <span>🧠</span>
-    <span class="ai-btn-label">سول المساعد الذكي</span>
-  </button>
-
-  <div id="ai-chat-box">
-    <div id="ai-chat-header">
-      <span>مساعد Mobaratmaroc الذكي بالدارجة</span>
-      <button id="ai-chat-close" type="button" onclick="toggleAiChat()">×</button>
-    </div>
-    <div id="ai-chat-messages">
-      <div class="ai-msg bot">مرحبا بيك في Mobaratmaroc.com! 👋 سولني بالدارجة على أي مباراة، تكوين مهني، منحة، دعم اجتماعي، أو وثيقة إدارية.</div>
-    </div>
-    <form id="ai-chat-form" onsubmit="sendAiMessage(event)">
-      <input id="ai-chat-input" type="text" placeholder="اكتب سؤالك بالدارجة هنا..." required />
-      <button id="ai-chat-send" type="submit">إرسال</button>
-    </form>
-  </div>
-
   <script>
-    function toggleAiChat() {
-      var box = document.getElementById("ai-chat-box");
-      var btn = document.getElementById("ai-chat-btn");
-      var willOpen = box.style.display !== "flex";
-      box.style.display = willOpen ? "flex" : "none";
-      if (btn) {
-        btn.style.display = willOpen ? "none" : "flex";
-      }
-    }
-
-    function escapeAiHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
-
-    async function sendAiMessage(e) {
-      e.preventDefault();
-      var input = document.getElementById("ai-chat-input");
-      var messages = document.getElementById("ai-chat-messages");
-      var sendBtn = document.getElementById("ai-chat-send");
-      var text = input.value.trim();
-      if (!text) return;
-
-      messages.innerHTML += '<div class="ai-msg user">' + escapeAiHtml(text) + '</div>';
-      input.value = "";
-      sendBtn.disabled = true;
-
-      var loadingId = "ai-loading-" + Date.now();
-      messages.innerHTML += '<div id="' + loadingId + '" class="ai-msg bot">جاري التفكير...</div>';
-      messages.scrollTop = messages.scrollHeight;
-
-      try {
-        var res = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text })
-        });
-        var data = await res.json();
-        var el = document.getElementById(loadingId);
-        if (res.ok && data.reply) {
-          el.textContent = data.reply;
-        } else {
-          el.textContent = data.error || "الخدمة مشغولة شوية دابا، عاود جرب من بعد شوية.";
-        }
-      } catch (err) {
-        var elErr = document.getElementById(loadingId);
-        if (elErr) {
-          elErr.textContent = "تعذر الاتصال بالمساعد دابا، عاود جرب من بعد شوية.";
-        }
-      } finally {
-        sendBtn.disabled = false;
-        messages.scrollTop = messages.scrollHeight;
-      }
-    }
-
     function mmSetActiveLink(el) {
       document.querySelectorAll(".mm-link").forEach(function (a) {
         a.classList.remove("active");
@@ -1066,7 +913,10 @@
     } catch (e) {}
     (function () {
       var h = (window.location.hash || "").toLowerCase();
-      if (h === "#private") {
+      if (h === "#gov") {
+        var gl = document.querySelectorAll(".mm-link");
+        mmFilterCategory("حكومية", gl[1]);
+      } else if (h === "#private") {
         var links = document.querySelectorAll(".mm-link");
         mmFilterCategory("خاصة", links[2]);
       } else if (h === "#search") {
