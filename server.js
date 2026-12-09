@@ -82,9 +82,20 @@ function baseUrl(req) {
   return 'https://localhost';
 }
 
+// مسارات مكتوبة صراحة باش Vercel يضمّ هاد الملفات للحزمة تلقائيا
+const PAGE_FILES = {
+  'index.html': path.join(__dirname, 'index.html'),
+  'about.html': path.join(__dirname, 'about.html'),
+  'contact.html': path.join(__dirname, 'contact.html'),
+  'privacy-policy.html': path.join(__dirname, 'privacy-policy.html'),
+  'job-details.html': path.join(__dirname, 'job-details.html'),
+  'admin.html': path.join(__dirname, 'admin.html'),
+  'jobs.json': path.join(__dirname, 'jobs.json')
+};
+
 function readHtml(name) {
   try {
-    return fs.readFileSync(path.join(__dirname, name), 'utf8');
+    return fs.readFileSync(PAGE_FILES[name], 'utf8');
   } catch (e) {
     return null;
   }
