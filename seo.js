@@ -205,14 +205,62 @@ function collectImages(job) {
   return out;
 }
 
+// محتوى الخلية: [نص](رابط) أو رابط عادي كيولي رابط، وكل شي كيتهرّب
+const CELL_LINK_RE = /\[([^\]]+)\]\(((?:https?:\/\/|\/uploads\/)[^\s)]+)\)|(https?:\/\/[^\s<>"']+)/g;
+
+function renderCell(text) {
+  const s = String(text == null ? '' : text);
+  let out = '';
+  let last = 0;
+  let m;
+  CELL_LINK_RE.lastIndex = 0;
+  while ((m = CELL_LINK_RE.exec(s)) !== null) {
+    out += esc(s.slice(last, m.index));
+    const label = m[1] || 'اضغط هنا';
+    const href = m[2] || m[3];
+    const ext = /^https?:/i.test(href);
+    out += '<a class="cell-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(label) + '</a>';
+    last = m.index + m[0].length;
+  }
+  return out + esc(s.slice(last));
+}
+
+// الخانة الفارغة تحت خانة عامرة كتندمج معاها (بحال Excel merged cells)
+function tableBody(rows, deadlineCols) {
+  const body = rows.slice(1);
+  const width = rows[0].length;
+  const anchors = new Array(width).fill(-1);
+  const span = body.map(() => new Array(width).fill(1));
+  const skip = body.map(() => new Array(width).fill(false));
+  body.forEach((row, i) => {
+    for (let c = 0; c < width; c++) {
+      const v = String((row && row[c]) == null ? '' : row[c]).trim();
+      if (v === '' && anchors[c] >= 0) {
+        span[anchors[c]][c] += 1;
+        skip[i][c] = true;
+      } else {
+        anchors[c] = v === '' ? -1 : i;
+      }
+    }
+  });
+  return body.map((row, i) => '<tr>' + rows[0].map((_, c) => {
+    if (skip[i][c]) return '';
+    const v = (row && row[c]) == null ? '' : row[c];
+    const cls = deadlineCols.has(c) ? ' class="dl"' : '';
+    const rs = span[i][c] > 1 ? ' rowspan="' + span[i][c] + '"' : '';
+    return '<td' + cls + rs + '>' + renderCell(v) + '</td>';
+  }).join('') + '</tr>').join('');
+}
+
 function renderTables(job) {
   return (Array.isArray(job.tables) ? job.tables : []).map((t) => {
-    if (!t || !Array.isArray(t.rows) || !t.rows.length) return '';
-    const head = '<tr>' + (t.rows[0] || []).map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>';
-    const body = t.rows.slice(1).map((r) => '<tr>' + (r || []).map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('');
+    if (!t || !Array.isArray(t.rows) || t.rows.length < 1 || !Array.isArray(t.rows[0])) return '';
+    const deadlineCols = new Set();
+    t.rows[0].forEach((h, c) => { if (/أجل|اجل/.test(String(h))) deadlineCols.add(c); });
+    const head = '<tr>' + t.rows[0].map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>';
     return '<div class="table-block">' +
       (t.title ? '<h3>' + esc(t.title) + '</h3>' : '') +
-      '<div class="table-wrap"><table class="job-table"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>';
+      '<div class="table-wrap"><table class="job-table"><thead>' + head + '</thead><tbody>' + tableBody(t.rows, deadlineCols) + '</tbody></table></div></div>';
   }).join('\n');
 }
 
@@ -277,7 +325,9 @@ const PAGE_CSS = `
     table.job-table { border-collapse: collapse; width: 100%; min-width: 320px; font-size: 14px; }
     table.job-table th, table.job-table td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: right; vertical-align: top; line-height: 1.6; }
     table.job-table th { background: #1e3d59; color: #fff; }
-    table.job-table tbody tr:nth-child(even) { background: #f8fafc; }
+    table.job-table td { vertical-align: middle; text-align: center; background: #fff; }
+    table.job-table td.dl { color: #d10000; font-weight: bold; }
+    table.job-table a.cell-link { color: #0b5ed7; font-weight: bold; }
     .gallery { margin-top: 20px; display: grid; gap: 14px; }
     .gallery figure { margin: 0; text-align: center; }
     .gallery img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #cbd5e1; }
