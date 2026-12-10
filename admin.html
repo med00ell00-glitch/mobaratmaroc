@@ -177,6 +177,7 @@
               <div class="btn-row">
                 <button type="button" class="btn-primary" onclick="smartFill()">✨ عمّر الخانات</button>
                 <button type="button" class="btn-primary" onclick="pasteAndFill()">📋 لصق من الحافظة وعمّر</button>
+                <button type="button" class="btn-secondary" onclick="insertDetailsTemplate()">📄 قالب التفاصيل</button>
                 <button type="button" class="btn-secondary" onclick="addTemplateTable('communes')">📊 قالب جدول جماعات وتخصصات</button>
                 <button type="button" class="btn-secondary" onclick="addTemplateTable('simple')">📊 قالب جدول بسيط</button>
               </div>
@@ -1197,6 +1198,41 @@
       renderJobsList();
       resetForm();
       return true;
+    }
+
+    // قالب ثابت للتفاصيل: كيتزاد فالأول ويبقى لي كتبتي
+    function insertDetailsTemplate() {
+      var tpl = [
+        '📌 ملخص',
+        '[مؤسسة] تعلن عن مباراة لتوظيف [عدد] منصب فـ [الدرجات / التخصصات].',
+        '',
+        '📅 التواريخ المهمة',
+        '- آخر أجل لإيداع الملفات: [التاريخ والساعة].',
+        '- تاريخ الاختبار الكتابي: [التاريخ]. الشفوي: [التاريخ].',
+        '',
+        '✅ الشروط',
+        '- الجنسية المغربية.',
+        '- السن: من 18 إلى [..] سنة.',
+        '- الشهادة المطلوبة: [..].',
+        '',
+        '📁 الوثائق المطلوبة',
+        '- طلب الترشيح.',
+        '- نسخة من البطاقة الوطنية.',
+        '- نسخة من الدبلوم أو الشهادة.',
+        '- سيرة ذاتية بصورة حديثة.',
+        '- ترخيص الإدارة المشغلة (للموظفين).',
+        '',
+        '📝 الاختبارات',
+        '- كتابي: [..]. شفوي: [..].',
+        '',
+        '📍 كيفية الترشيح',
+        '[إيداع الملف بـ.. / التسجيل الإلكتروني على ..]',
+        '',
+        '⚠️ المرجع الرسمي هو الإعلان المنشور على الموقع الرسمي للجهة المنظمة. تأكد منه قبل الترشح.'
+      ].join('\n');
+      var cur = el('details').value.trim();
+      el('details').value = cur ? cur + '\n\n' + tpl : tpl;
+      showStatus('تمت إضافة القالب. بدل كل ما بين [ ] بالمعلومات الحقيقية.');
     }
 
     // حفظ ونشر فضغطة وحدة
