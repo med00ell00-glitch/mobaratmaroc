@@ -320,6 +320,14 @@ const PAGE_CSS = `
     .article-body h3 { color: #1e3d59; font-size: 16px; margin: 18px 0 6px; }
     .article-body p { margin: 10px 0; }
     .article-body ul, .article-body ol { padding-right: 22px; }
+    .article-fig { margin: 18px 0; text-align: center; }
+    .article-fig img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .article-fig figcaption { font-size: 13px; color: #666; margin-top: 6px; }
+    .pdf-card { display: flex; align-items: center; gap: 12px; background: #fff7f6; border: 1px solid #f3c9c4; border-radius: 10px; padding: 12px 14px; margin: 16px 0; }
+    .pdf-card .pdf-ico { font-size: 28px; }
+    .pdf-card .pdf-info { flex: 1; min-width: 0; }
+    .pdf-card .pdf-info strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
+    .pdf-card .pdf-info small { color: #666; }
     .article-meta { color: #666; font-size: 13px; margin-bottom: 8px; }
     .article-card { background: #f8fafc; border: 1px solid #e2e8f0; border-right: 4px solid #1e3d59; border-radius: 8px; padding: 14px 16px; margin: 14px 0; }
     .article-card h2 { margin: 0 0 6px; font-size: 17px; }
@@ -529,11 +537,35 @@ function inlineFmt(text) {
 }
 
 // صيغة بسيطة: ## عنوان ، ### عنوان صغير ، - نقطة ، 1. نقطة مرقمة ، سطر فارغ = فقرة جديدة
+// وسائط: ![وصف](رابط-صورة)  و  !pdf[عنوان](رابط-pdf)  كل واحد فسطر لوحدو
+const MEDIA_IMG_RE = /^!\[([^\]]*)\]\(([^\s)]+)\)$/;
+const MEDIA_PDF_RE = /^!pdf\[([^\]]+)\]\(([^\s)]+)\)$/i;
+
+function renderMedia(line) {
+  let m = MEDIA_PDF_RE.exec(line);
+  if (m) {
+    const href = safeHref(m[2]);
+    if (!href) return '';
+    return '<div class="pdf-card"><span class="pdf-ico">📄</span><div class="pdf-info"><strong>' + esc(m[1]) + '</strong><small>ملف PDF</small></div>' +
+      '<a class="pdf-btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" download>تحميل</a></div>';
+  }
+  m = MEDIA_IMG_RE.exec(line);
+  if (m) {
+    const src = safeHref(m[2]);
+    if (!src) return '';
+    const alt = m[1].trim();
+    return '<figure class="article-fig"><img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy">' +
+      (alt ? '<figcaption>' + esc(alt) + '</figcaption>' : '') + '</figure>';
+  }
+  return null;
+}
+
 function renderArticleBody(text) {
   const blocks = String(text || '').replace(/\r/g, '').split(/\n{2,}/);
   return blocks.map((block) => {
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
     if (!lines.length) return '';
+    if (lines.every((l) => renderMedia(l) !== null)) return lines.map(renderMedia).join('');
     if (/^###\s+/.test(lines[0])) return '<h3>' + inlineFmt(lines[0].replace(/^###\s+/, '')) + '</h3>' + (lines.length > 1 ? '<p>' + inlineFmt(lines.slice(1).join(' ')) + '</p>' : '');
     if (/^##\s+/.test(lines[0])) return '<h2>' + inlineFmt(lines[0].replace(/^##\s+/, '')) + '</h2>' + (lines.length > 1 ? '<p>' + inlineFmt(lines.slice(1).join(' ')) + '</p>' : '');
     if (lines.every((l) => /^[-*•]\s+/.test(l))) return '<ul>' + lines.map((l) => '<li>' + inlineFmt(l.replace(/^[-*•]\s+/, '')) + '</li>').join('') + '</ul>';
@@ -604,7 +636,9 @@ function renderArticlesIndex(base) {
 
 function renderArticlePage(a, base) {
   const url = base + '/articles/' + encodeURIComponent(a.slug);
-  const ogImage = a.image ? absoluteUrl(base, a.image) : '';
+  let ogSrc = a.image;
+  if (!ogSrc) { const mm = /!\[[^\]]*\]\(([^\s)]+)\)/.exec(String(a.body || '')); if (mm) ogSrc = mm[1]; }
+  const ogImage = ogSrc ? absoluteUrl(base, ogSrc) : '';
   const related = loadArticles().filter((x) => x.slug !== a.slug).slice(0, 4);
   const body = '    <article>\n' +
     '    <h1>' + esc(a.title) + '</h1>\n' +
