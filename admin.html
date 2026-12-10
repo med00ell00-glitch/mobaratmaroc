@@ -830,6 +830,7 @@
         table.appendChild(tr);
       });
       table.addEventListener('input', function () { gridSync(box); });
+      table.addEventListener('focusin', function (e) { if (e.target && e.target.dataset && e.target.dataset.r !== undefined) box._lastCell = e.target; });
       table.addEventListener('keydown', function (e) {
         if (e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
         var t = e.target; if (!t.dataset || t.dataset.r === undefined) return;
@@ -870,6 +871,31 @@
       gridSync(box);
     }
 
+    // رفع PDF وإدراجو كرابط [تحميل PDF](...) فالخانة المختارة
+    async function gridUploadPdf(box, input) {
+      var file = input.files && input.files[0];
+      input.value = '';
+      var cell = box._lastCell;
+      if (!file || !cell) return;
+      if (!(file.type === 'application/pdf' || /\.pdf$/i.test(file.name))) { showStatus('خاصو يكون ملف PDF.', true); return; }
+      if (file.size > MAX_UPLOAD_BYTES) { showStatus('ملف PDF كبير بزاف (3MB كحد أقصى). استعمل رابط خارجي.', true); return; }
+      showStatus('⏳ جاري رفع PDF...');
+      try {
+        var data = await blobToBase64(file);
+        var result = await callApi('POST', { action: 'upload', name: file.name, data: data });
+        if (!result.ok) throw new Error(result.data.error || 'فشل الرفع.');
+        pendingUploads[result.data.url] = { path: result.data.path, sha: result.data.sha, preview: '' };
+        var cur = cell.value.trim();
+        var label = cur && !/^\[/.test(cur) ? cur : 'تحميل PDF';
+        cell.value = '[' + label.replace(/[\[\]()]/g, ' ') + '](' + result.data.url + ')';
+        gridSync(box);
+        setDirty(true);
+        showStatus('تم رفع PDF وتحط فالخانة. غادي يتنشر ملي تضغط "نشر على الموقع".');
+      } catch (e) {
+        showStatus(e.message || 'فشل الرفع.', true);
+      }
+    }
+
     function addTableBlock(title, text) {
       var box = document.createElement('div');
       box.className = 'table-box';
@@ -898,6 +924,22 @@
         btn.addEventListener('click', function () { gridTool(box, b[0]); });
         tools.appendChild(btn);
       });
+
+      var pdfBtn = document.createElement('button');
+      pdfBtn.type = 'button';
+      pdfBtn.className = 'btn-success';
+      pdfBtn.textContent = '📎 رفع PDF فالخانة';
+      var pdfIn = document.createElement('input');
+      pdfIn.type = 'file';
+      pdfIn.accept = 'application/pdf,.pdf';
+      pdfIn.style.display = 'none';
+      pdfBtn.addEventListener('click', function () {
+        if (!box._lastCell) { showStatus('كليكي أولا على الخانة اللي بغيتي يتحط فيها زر PDF، ومن بعد كليكي هاد الزر.', true); return; }
+        pdfIn.click();
+      });
+      pdfIn.addEventListener('change', function () { gridUploadPdf(box, pdfIn); });
+      tools.appendChild(pdfBtn);
+      tools.appendChild(pdfIn);
 
       var details = document.createElement('details');
       details.className = 'txt-mode';
@@ -1122,8 +1164,14 @@
       var details = el('details').value.trim();
 
       var hasImage = collectImages().length > 0;
-      if (!title || (!hasImage && (!org || !details))) {
-        showStatus('المرجو تعبئة العنوان، المؤسسة، والتفاصيل. أو غير العنوان + صورة الإعلان للنشر السريع.', true);
+      var tablesCheck = collectTables();
+      var hasTable = !tablesCheck.error && tablesCheck.tables.length > 0;
+      if (!title) {
+        showStatus('العنوان ضروري.', true);
+        return false;
+      }
+      if (!details && !hasImage && !hasTable) {
+        showStatus('زيد على الأقل واحد من هادو: التفاصيل، جدول، أو صورة الإعلان.', true);
         return false;
       }
       if (!org) org = 'الجهة المنظمة';
