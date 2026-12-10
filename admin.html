@@ -176,6 +176,7 @@
               <textarea id="smartText" dir="rtl" placeholder="الصق هنا نص الإعلان..."></textarea>
               <div class="btn-row">
                 <button type="button" class="btn-primary" onclick="smartFill()">✨ عمّر الخانات</button>
+                <button type="button" class="btn-primary" onclick="pasteAndFill()">📋 لصق من الحافظة وعمّر</button>
                 <button type="button" class="btn-secondary" onclick="addTemplateTable('communes')">📊 قالب جدول جماعات وتخصصات</button>
                 <button type="button" class="btn-secondary" onclick="addTemplateTable('simple')">📊 قالب جدول بسيط</button>
               </div>
@@ -277,12 +278,23 @@
 
             <div class="btn-row">
               <button type="button" class="btn-primary" onclick="saveJob()">💾 حفظ المباراة فالقائمة</button>
+              <button type="button" class="btn-success" onclick="saveAndPublish()">⚡ حفظ ونشر فورا</button>
               <button type="button" class="btn-secondary" onclick="resetForm()">تفريغ النموذج</button>
             </div>
           </div>
         </div>
 
         <div>
+          <div class="panel">
+            <h2>⚡ نشر سريع</h2>
+            <ol class="steps">
+              <li>جر هاد الزر لشريط المفضلات: <a id="bmLink" href="#" style="font-weight:700;color:#7dd3fc;">📥 التقط الإعلان</a></li>
+              <li>فصفحة الإعلان (مثلا emploi-public.ma) كليكي عليه: كينسخ النص.</li>
+              <li>فالأدمين كليكي "📋 لصق من الحافظة وعمّر".</li>
+              <li>راجع الأرقام والتواريخ، ومن بعد "⚡ حفظ ونشر فورا".</li>
+            </ol>
+          </div>
+
           <div class="panel">
             <h2>كيفاش كنزيد مباراة؟</h2>
             <ol class="steps">
@@ -1109,13 +1121,13 @@
 
       if (!title || !org || !details) {
         showStatus('المرجو تعبئة العنوان، المؤسسة، والتفاصيل على الأقل.', true);
-        return;
+        return false;
       }
 
       var applyUrl = el('applyUrl').value.trim();
       if (applyUrl && !/^https?:\/\//i.test(applyUrl)) {
         showStatus('رابط التقديم خاصو يبدا بـ https://', true);
-        return;
+        return false;
       }
 
       var pdfs = collectPdfs();
@@ -1123,20 +1135,20 @@
       if (pdfs.some(function (p) { return !isValidUrl(p.url); }) ||
           images.some(function (p) { return !isValidUrl(p.url); })) {
         showStatus('روابط PDF والصور خاصها تبدا بـ https:// ولا تكون ملفات مرفوعة من الجهاز.', true);
-        return;
+        return false;
       }
 
       var tableResult = collectTables();
       if (tableResult.error) {
         showStatus(tableResult.error, true);
-        return;
+        return false;
       }
 
       var idVal = el('id').value.trim() || makeId();
       var duplicate = jobsData.some(function (j, i) { return i !== editingIndex && j.id === idVal; });
       if (duplicate) {
         showStatus('هاد المعرف (ID) مستعمل ديجا فمباراة أخرى. بدّلو.', true);
-        return;
+        return false;
       }
 
       var specialties = linesToSpecialties(el('specialties').value);
@@ -1184,6 +1196,25 @@
       setDirty(true);
       renderJobsList();
       resetForm();
+      return true;
+    }
+
+    // حفظ ونشر فضغطة وحدة
+    async function saveAndPublish() {
+      if (!saveJob()) return;
+      await publishToGitHub(true);
+    }
+
+    // لصق الإعلان من الحافظة وتعمير الخانات مباشرة
+    async function pasteAndFill() {
+      try {
+        var t = await navigator.clipboard.readText();
+        if (!t || t.trim().length < 20) { showStatus('الحافظة خاوية. كوبي نص الإعلان أولا.', true); return; }
+        el('smartText').value = t;
+        smartFill();
+      } catch (e) {
+        showStatus('المتصفح ما سمحش بقراءة الحافظة. لصق النص يدويا فالخانة وكليكي "عمّر الخانات".', true);
+      }
     }
 
     function editJob(index) {
@@ -1357,12 +1388,12 @@
         .map(function (url) { return { path: pendingUploads[url].path, sha: pendingUploads[url].sha }; });
     }
 
-    async function publishToGitHub() {
+    async function publishToGitHub(skipConfirm) {
       if (!jobsData.length) {
         showStatus('القائمة فارغة، ما غاديش ننشرو والو.', true);
         return;
       }
-      if (!confirm('واش متأكد بغيتي تنشر ' + jobsData.length + ' مباراة على الموقع؟')) return;
+      if (skipConfirm !== true && !confirm('واش متأكد بغيتي تنشر ' + jobsData.length + ' مباراة على الموقع؟')) return;
       var btn = el('publishBtn');
       btn.disabled = true;
       btn.textContent = '⏳ جاري النشر...';
@@ -1401,6 +1432,7 @@
       adminPassword = '';
       sessionStorage.removeItem(SESSION_KEY);
     })();
+      (function(){ var a=document.getElementById('bmLink'); if(a) a.setAttribute('href', "javascript:(function(){var t=(document.querySelector('article,.entry-content,main')||document.body).innerText;navigator.clipboard.writeText(location.href+'\\n\\n'+t).then(function(){alert('تم نسخ الإعلان، سير للأدمين وكليكي لصق من الحافظة')},function(){prompt('انسخ النص:',t.slice(0,3000))})})();"); })();
   </script>
 </body>
 </html>
