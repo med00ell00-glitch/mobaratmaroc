@@ -10,7 +10,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>من نحن - Mobaratmaroc.com</title>
   <meta name="description" content="Mobaratmaroc.com موقع مغربي مجاني لتبسيط إعلانات مباريات التوظيف العمومية: الشروط، الوثائق، الآجال والروابط الرسمية.">
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <style>
     * { box-sizing: border-box; }
     body { font-family: Tahoma, sans-serif; background: #f4f7f6; margin: 0; direction: rtl; color: #333; }
@@ -20,6 +23,9 @@
     header a { color: #fff; text-decoration: none; }
     .mm-nav { width: calc(100% - 24px); max-width: 1100px; margin: 14px auto 0; padding: 10px 16px; background: #1565c0; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 998; }
     .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-brand { display: flex; align-items: center; gap: 8px; color: #fff !important; font-weight: 800; font-size: 15px; text-decoration: none; padding-inline-end: 12px; margin-inline-end: 2px; border-inline-end: 1px solid rgba(255,255,255,.35); white-space: nowrap; }
+    .mm-brand img { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; background: #1565c0; }
+    @media (max-width: 600px) { .mm-brand { font-size: 13px; padding-inline-end: 8px; } .mm-brand img { width: 24px; height: 24px; } }
     .mm-link { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 7px; }
     .mm-link:hover { background: rgba(255,255,255,.2); }
     .mm-icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
@@ -42,6 +48,7 @@
   <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>من نحن</p></header>
   <nav class="mm-nav" aria-label="التنقل الرئيسي">
     <div class="mm-nav-links">
+      <a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="28" height="28"><span>مباريات المغرب</span></a>
       <a href="/" class="mm-link">الرئيسية</a>
       <a href="/#gov" class="mm-link">وظائف حكومية</a>
       <a href="/#private" class="mm-link">وظائف خاصة</a>
