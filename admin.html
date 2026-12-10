@@ -176,6 +176,7 @@
               <textarea id="smartText" dir="rtl" placeholder="الصق هنا نص الإعلان..."></textarea>
               <div class="btn-row">
                 <button type="button" class="btn-primary" onclick="smartFill()">✨ عمّر الخانات</button>
+                <button type="button" class="btn-success" onclick="quickImage()">📸 نشر بالصورة أولا</button>
                 <button type="button" class="btn-primary" onclick="pasteAndFill()">📋 لصق من الحافظة وعمّر</button>
                 <button type="button" class="btn-secondary" onclick="insertDetailsTemplate()">📄 قالب التفاصيل</button>
                 <button type="button" class="btn-secondary" onclick="addTemplateTable('communes')">📊 قالب جدول جماعات وتخصصات</button>
@@ -1120,10 +1121,12 @@
       var org = el('org').value.trim();
       var details = el('details').value.trim();
 
-      if (!title || !org || !details) {
-        showStatus('المرجو تعبئة العنوان، المؤسسة، والتفاصيل على الأقل.', true);
+      var hasImage = collectImages().length > 0;
+      if (!title || (!hasImage && (!org || !details))) {
+        showStatus('المرجو تعبئة العنوان، المؤسسة، والتفاصيل. أو غير العنوان + صورة الإعلان للنشر السريع.', true);
         return false;
       }
+      if (!org) org = 'الجهة المنظمة';
 
       var applyUrl = el('applyUrl').value.trim();
       if (applyUrl && !/^https?:\/\//i.test(applyUrl)) {
@@ -1233,6 +1236,16 @@
       var cur = el('details').value.trim();
       el('details').value = cur ? cur + '\n\n' + tpl : tpl;
       showStatus('تمت إضافة القالب. بدل كل ما بين [ ] بالمعلومات الحقيقية.');
+    }
+
+    // نشر سريع: صورة الإعلان أولا، والتفاصيل من بعد
+    function quickImage() {
+      var row = buildFileRow('image', 'صورة الإعلان', '');
+      el('imagesContainer').appendChild(row);
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      var inp = row.querySelector('input[type=file]');
+      if (inp) inp.click();
+      showStatus('اختار صورة الإعلان، كتب العنوان، ومن بعد "⚡ حفظ ونشر فورا". من بعد رجع عدل المباراة وزيد التفاصيل والجداول.');
     }
 
     // حفظ ونشر فضغطة وحدة
@@ -1375,7 +1388,8 @@
         var tblCount = Array.isArray(job.tables) ? job.tables.length : 0;
         return '<div class="job-list-item">' +
           '<div class="job-list-title">' + escapeHtml(job.title || 'بدون عنوان') +
-          (isExpired(job) ? '<span class="badge expired">منتهية</span>' : '') + '</div>' +
+          (isExpired(job) ? '<span class="badge expired">منتهية</span>' : '') +
+          ((!(job.details || job.req) && !(Array.isArray(job.tables) && job.tables.length)) ? '<span class="badge expired" style="background:#92400e">⏳ ناقصة</span>' : '') + '</div>' +
           '<div class="job-list-meta">' + escapeHtml(job.org || job.organization || '') +
           ' • PDF: ' + pdfCount + ' • صور: ' + imgCount + ' • جداول: ' + tblCount + '</div>' +
           '<div class="mini-actions">' +
