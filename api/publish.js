@@ -390,7 +390,7 @@ module.exports = async function handler(req, res) {
 
     // ---- نشر المقالات (articles.json) ----
     if (body.target === 'articles') {
-      const problemA = validateArticles(body.articles);
+      const problemA = validateArticles(body.articles) || validateUploads(body.uploads);
       if (problemA) return res.status(400).json({ error: problemA });
       const contentA = JSON.stringify(body.articles, null, 2) + '\n';
       if (Buffer.byteLength(contentA, 'utf8') > MAX_JOBS_BYTES) {
@@ -402,7 +402,7 @@ module.exports = async function handler(req, res) {
           error: 'المقالات على GitHub تبدلات من بعد ما جلبتيها. حل الصفحة من جديد وعاود.'
         });
       }
-      const resultA = await commitFiles(cfg, contentA, [], cfg.articlesFile, 'Update articles.json via Mobaratmaroc Admin');
+      const resultA = await commitFiles(cfg, contentA, body.uploads || [], cfg.articlesFile, 'Update articles.json via Mobaratmaroc Admin');
       return res.status(200).json({ ok: true, sha: resultA.sha, commitUrl: resultA.commitUrl });
     }
 
