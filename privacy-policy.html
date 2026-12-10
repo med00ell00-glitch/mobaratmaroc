@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <script>
     window.dataLayer = window.dataLayer || [];
     dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
@@ -45,6 +49,9 @@
       z-index: 998;
     }
     .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-brand { display: flex; align-items: center; gap: 8px; color: #fff !important; font-weight: 800; font-size: 15px; text-decoration: none; padding-inline-end: 12px; margin-inline-end: 2px; border-inline-end: 1px solid rgba(255,255,255,.35); white-space: nowrap; }
+    .mm-brand img { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; background: #1565c0; }
+    @media (max-width: 600px) { .mm-brand { font-size: 13px; padding-inline-end: 8px; } .mm-brand img { width: 24px; height: 24px; } }
     .mm-link {
       color: #ffffff;
       text-decoration: none;
@@ -112,6 +119,7 @@
 
   <nav class="mm-nav" aria-label="التنقل الرئيسي">
     <div class="mm-nav-links">
+      <a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="28" height="28"><span>مباريات المغرب</span></a>
       <a href="index.html" class="mm-link">الرئيسية</a>
       <a href="index.html#gov" class="mm-link">وظائف حكومية</a>
       <a href="index.html#private" class="mm-link">وظائف خاصة</a>
