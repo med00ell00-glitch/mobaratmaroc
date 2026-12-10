@@ -78,6 +78,17 @@
       background: var(--card-2); border: 1px solid var(--border); border-radius: 8px;
       padding: 12px; margin-bottom: 12px;
     }
+
+    .grid-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; }
+    .grid-table { border-collapse: collapse; min-width: 100%; }
+    .grid-table td { border: 1px solid var(--border); padding: 0; }
+    .grid-table input { width: 100%; min-width: 120px; border: 0; border-radius: 0; margin: 0; padding: 8px; background: transparent; text-align: center; font-size: 13px; box-sizing: border-box; }
+    .grid-table input:focus { outline: 2px solid #38bdf8; outline-offset: -2px; background: rgba(56,189,248,.08); }
+    .grid-table tr:first-child input { font-weight: 700; background: #334155; }
+    .grid-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+    .grid-tools button { padding: 6px 10px; font-size: 12.5px; }
+    details.txt-mode { margin: 6px 0; }
+    details.txt-mode summary { cursor: pointer; font-size: 13px; opacity: .85; }
     .table-preview { overflow-x: auto; margin-top: 8px; border: 1px solid var(--border); border-radius: 6px; }
     .table-preview table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
     .table-preview th, .table-preview td { border: 1px solid var(--border); padding: 5px 8px; text-align: right; }
@@ -252,7 +263,7 @@
             <h3>📊 الجداول</h3>
             <div id="tablesContainer"></div>
             <button type="button" class="btn-secondary" onclick="addTableBlock()">+ إضافة جدول</button>
-            <div class="hint">انسخ الجدول من Excel والصقو (السطر الأول = العناوين). الخانة الفارغة كتندمج مع اللي فوقها، و[اضغط هنا](رابط) كتولي رابط، والعمود اللي فعنوانو «أجل» كيبان بالأحمر.</div>
+            <div class="hint">كيطلع ليك جدول بحال Excel تعمرو بيدك، ولا تلصق جدول كامل فأي خانة. (السطر الأول = العناوين). الخانة الفارغة كتندمج مع اللي فوقها، و[اضغط هنا](رابط) كتولي رابط، والعمود اللي فعنوانو «أجل» كيبان بالأحمر.</div>
 
             <h3>📄 ملفات PDF</h3>
             <div id="pdfsContainer"></div>
@@ -704,7 +715,7 @@
     }
 
     function tableToText(rows) {
-      return (rows || []).map(function (r) { return r.join(' | '); }).join('\n');
+      return (rows || []).map(function (r) { return r.join('\t'); }).join('\n');
     }
 
     // [نص](رابط) أو رابط عادي = رابط. نفس منطق الموقع.
@@ -772,6 +783,79 @@
       preview.appendChild(table);
     }
 
+    /* ---------- شبكة تعديل بحال Excel ---------- */
+    function gridRead(box) {
+      return Array.from(box.querySelectorAll('.grid-table tr')).map(function (tr) {
+        return Array.from(tr.querySelectorAll('input')).map(function (i) { return i.value; });
+      });
+    }
+    function gridSync(box) {
+      var rows = gridRead(box).map(function (r) {
+        return r.map(function (c) { return String(c).replace(/[\t\r\n]+/g, ' ').trim(); });
+      });
+      box.querySelector('.table-text').value = rows.map(function (r) { return r.join('\t'); }).join('\n');
+      renderTablePreview(box);
+    }
+    function gridBuild(box, rows, focus) {
+      var wrap = box.querySelector('.grid-wrap');
+      wrap.textContent = '';
+      var width = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 0) || 1;
+      var table = document.createElement('table');
+      table.className = 'grid-table';
+      rows.forEach(function (r, ri) {
+        var tr = document.createElement('tr');
+        for (var c = 0; c < width; c++) {
+          var td = document.createElement('td');
+          var inp = document.createElement('input');
+          inp.type = 'text';
+          inp.value = r[c] == null ? '' : r[c];
+          inp.dataset.r = ri; inp.dataset.c = c;
+          td.appendChild(inp);
+          tr.appendChild(td);
+        }
+        table.appendChild(tr);
+      });
+      table.addEventListener('input', function () { gridSync(box); });
+      table.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        var t = e.target; if (!t.dataset || t.dataset.r === undefined) return;
+        e.preventDefault();
+        var r = Number(t.dataset.r) + (e.key === 'ArrowUp' ? -1 : 1);
+        var next = table.querySelector('input[data-r="' + r + '"][data-c="' + t.dataset.c + '"]');
+        if (next) { next.focus(); next.select(); }
+      });
+      table.addEventListener('paste', function (e) {
+        var t = e.target; if (!t.dataset || t.dataset.r === undefined) return;
+        var data = (e.clipboardData || window.clipboardData).getData('text');
+        if (!/[\t\n]/.test(data.replace(/\r?\n$/, ''))) return; // لصق عادي لخانة وحدة
+        e.preventDefault();
+        var pasted = data.replace(/\r/g, '').replace(/\n+$/, '').split('\n').map(function (l) { return l.split('\t'); });
+        var cur = gridRead(box);
+        var r0 = Number(t.dataset.r), c0 = Number(t.dataset.c);
+        pasted.forEach(function (pr, i) {
+          while (cur.length <= r0 + i) cur.push(new Array(cur[0].length).fill(''));
+          pr.forEach(function (v, j) {
+            while (cur[0].length <= c0 + j) cur.forEach(function (row) { row.push(''); });
+            cur[r0 + i][c0 + j] = v.trim();
+          });
+        });
+        gridBuild(box, cur);
+        gridSync(box);
+      });
+      wrap.appendChild(table);
+      if (focus) { var f = table.querySelector('input'); if (f) f.focus(); }
+    }
+    function gridTool(box, act) {
+      var rows = gridRead(box);
+      var w = rows[0].length;
+      if (act === 'addRow') rows.push(new Array(w).fill(''));
+      else if (act === 'addCol') rows.forEach(function (r) { r.push(''); });
+      else if (act === 'delRow' && rows.length > 2) rows.pop();
+      else if (act === 'delCol' && w > 1) rows.forEach(function (r) { r.pop(); });
+      gridBuild(box, rows);
+      gridSync(box);
+    }
+
     function addTableBlock(title, text) {
       var box = document.createElement('div');
       box.className = 'table-box';
@@ -783,13 +867,42 @@
       titleInput.value = title || '';
       titleInput.style.marginBottom = '8px';
 
+      var hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.textContent = 'عمّر الخانات بحال Excel: السطر الأول = العناوين. Tab للخانة اللي بعدها، Enter للسطر اللي تحت، ويمكن تلصق جدول كامل من Excel فأي خانة.';
+
+      var wrap = document.createElement('div');
+      wrap.className = 'grid-wrap';
+
+      var tools = document.createElement('div');
+      tools.className = 'grid-tools';
+      [['addRow', '+ سطر'], ['addCol', '+ عمود'], ['delRow', '− سطر'], ['delCol', '− عمود']].forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-secondary';
+        btn.textContent = b[1];
+        btn.addEventListener('click', function () { gridTool(box, b[0]); });
+        tools.appendChild(btn);
+      });
+
+      var details = document.createElement('details');
+      details.className = 'txt-mode';
+      var sum = document.createElement('summary');
+      sum.textContent = '📋 وضع النص (لصق نص أو كتابة بـ |)';
       var area = document.createElement('textarea');
       area.className = 'table-text';
       area.style.minHeight = '110px';
       area.dir = 'rtl';
       area.placeholder = 'الصق الجدول هنا...\nمثال:\nالتخصص | عدد المناصب\nمهندس دولة | 10\nتقني | 27';
       area.value = text || '';
-      area.addEventListener('input', function () { renderTablePreview(box); });
+      area.addEventListener('input', function () {
+        var rows = parseTable(area.value);
+        if (rows.length === 0) rows = [['', '', ''], ['', '', ''], ['', '', '']];
+        gridBuild(box, rows);
+        renderTablePreview(box);
+      });
+      details.appendChild(sum);
+      details.appendChild(area);
 
       var del = document.createElement('button');
       del.type = 'button';
@@ -802,10 +915,17 @@
       preview.className = 'table-preview';
 
       box.appendChild(titleInput);
-      box.appendChild(area);
+      box.appendChild(hint);
+      box.appendChild(wrap);
+      box.appendChild(tools);
+      box.appendChild(details);
       box.appendChild(preview);
       box.appendChild(del);
       el('tablesContainer').appendChild(box);
+
+      var initRows = parseTable(text || '');
+      if (initRows.length === 0) initRows = [['', '', ''], ['', '', ''], ['', '', '']];
+      gridBuild(box, initRows);
       renderTablePreview(box);
     }
 
