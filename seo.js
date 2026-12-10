@@ -349,7 +349,7 @@ const PAGE_CSS = `
     table.job-table td { vertical-align: middle; text-align: center; background: #fff; }
     table.job-table td.dl { color: #d10000; font-weight: bold; }
     table.job-table a.cell-link { color: #0b5ed7; font-weight: bold; }
-    .gallery { margin-top: 20px; display: grid; gap: 14px; }
+    .gallery { margin-top: 14px; margin-bottom: 18px; display: grid; gap: 14px; }
     .gallery figure { margin: 0; text-align: center; }
     .gallery img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #cbd5e1; }
     .gallery figcaption { font-size: 13px; color: #555; margin-top: 6px; }
@@ -448,6 +448,16 @@ function renderJobPage(job, ctx) {
       (job.deadline ? ' (' + esc(oneLine(job.deadline)) + ')' : '') + '. الإعلان معروض للاطلاع فقط.</div>');
   }
   facts.forEach((f) => lines.push('    ' + f));
+  // الصورة (الإعلان الأصلي) كتبان أولا، وتحتها التفاصيل والجداول
+  if (images.length) {
+    lines.push('    <div class="gallery">' + images.map((im) =>
+      '<figure><img src="' + esc(im.href) + '" alt="' + esc(im.label || job.title) + '" loading="lazy">' +
+      (im.label && im.label !== 'صورة الإعلان' ? '<figcaption>' + esc(im.label) + '</figcaption>' : '') + '</figure>'
+    ).join('') + '</div>');
+    if (!details && !(Array.isArray(job.tables) && job.tables.length)) {
+      lines.push('    <p class="expired-banner" style="background:#eef6ff;border-color:#bcd6f5;color:#1e3d59">📝 الإعلان الرسمي معروض فالصورة أعلاه. غادي نزيدو التفاصيل والجداول قريبا.</p>');
+    }
+  }
   if (details) lines.push('    <h2>التفاصيل والشروط</h2><div class="details">' + linkify(details) + '</div>');
   const cond = listBlock('الشروط', job.conditions);
   if (cond) lines.push('    ' + cond);
@@ -455,12 +465,6 @@ function renderJobPage(job, ctx) {
   if (docs) lines.push('    ' + docs);
   const tables = renderTables(job);
   if (tables) lines.push('    ' + tables);
-  if (images.length) {
-    lines.push('    <div class="gallery">' + images.map((im) =>
-      '<figure><img src="' + esc(im.href) + '" alt="' + esc(im.label || job.title) + '" loading="lazy">' +
-      (im.label && im.label !== 'صورة الإعلان' ? '<figcaption>' + esc(im.label) + '</figcaption>' : '') + '</figure>'
-    ).join('') + '</div>');
-  }
   const spec = renderSpecialties(job);
   if (spec) lines.push('    ' + spec);
   if (pdfs.length) {
