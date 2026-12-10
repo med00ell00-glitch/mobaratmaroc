@@ -10,7 +10,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="البوابة الأولى لمتابعة مباريات التوظيف بالمغرب: إعلانات المباريات العمومية، الآجال، الشروط والروابط الرسمية.">
   <title>Mobaratmaroc.com - البوابة الأولى لمتابعة مباريات التوظيف بالمغرب</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     * { box-sizing: border-box; }
@@ -234,6 +237,9 @@
       z-index: 998;
     }
     .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-brand { display: flex; align-items: center; gap: 8px; color: #fff !important; font-weight: 800; font-size: 15px; text-decoration: none; padding-inline-end: 12px; margin-inline-end: 2px; border-inline-end: 1px solid rgba(255,255,255,.35); white-space: nowrap; }
+    .mm-brand img { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; background: #1565c0; }
+    @media (max-width: 600px) { .mm-brand { font-size: 13px; padding-inline-end: 8px; } .mm-brand img { width: 24px; height: 24px; } }
     .mm-link {
       color: #ffffff;
       text-decoration: none;
@@ -333,6 +339,7 @@
 
   <nav class="mm-nav" aria-label="التنقل الرئيسي">
     <div class="mm-nav-links">
+      <a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="28" height="28"><span>مباريات المغرب</span></a>
       <a href="index.html" class="mm-link active" onclick="mmFilterCategory('', this); return false;">الرئيسية</a>
       <a href="#gov" class="mm-link" onclick="mmFilterCategory('حكومية', this); return false;">وظائف حكومية</a>
       <a href="#private" class="mm-link" onclick="mmFilterCategory('خاصة', this); return false;">وظائف خاصة</a>
