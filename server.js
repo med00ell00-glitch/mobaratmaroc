@@ -34,6 +34,26 @@ app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
+// ---------- أيقونة الموقع (favicon) ----------
+// مسارات حرفية باش Vercel يضم الملفات للـ function
+const ICON_FILES = {
+  // بعض المتصفحات كتطلب /favicon.ico دائما: كنعطيوها نفس صورة PNG
+  '/favicon.ico': [path.join(__dirname, 'public', 'favicon-48.png'), 'image/png'],
+  '/favicon-48.png': [path.join(__dirname, 'public', 'favicon-48.png'), 'image/png'],
+  '/favicon-96.png': [path.join(__dirname, 'public', 'favicon-96.png'), 'image/png'],
+  '/favicon-192.png': [path.join(__dirname, 'public', 'favicon-192.png'), 'image/png'],
+  '/apple-touch-icon.png': [path.join(__dirname, 'public', 'apple-touch-icon.png'), 'image/png']
+};
+Object.keys(ICON_FILES).forEach((route) => {
+  app.get(route, (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.type(ICON_FILES[route][1]);
+    res.sendFile(ICON_FILES[route][0], (err) => {
+      if (err && !res.headersSent) res.status(404).end();
+    });
+  });
+});
+
 // ---------- الملفات الثابتة ----------
 // ملاحظة: على Vercel يتم تجاهل express.static، والملفات الإضافية
 // (robots.txt و ads.txt و sitemap.xml والصور...) يجب وضعها في مجلد public/
