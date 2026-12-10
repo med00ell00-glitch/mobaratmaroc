@@ -296,6 +296,9 @@ const PAGE_CSS = `
       border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
       position: sticky; top: 0; z-index: 998; }
     .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .mm-brand { display: flex; align-items: center; gap: 8px; color: #fff !important; font-weight: 800; font-size: 15px; text-decoration: none; padding-inline-end: 12px; margin-inline-end: 2px; border-inline-end: 1px solid rgba(255,255,255,.35); white-space: nowrap; }
+    .mm-brand img { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; background: #1565c0; }
+    @media (max-width: 600px) { .mm-brand { font-size: 13px; padding-inline-end: 8px; } .mm-brand img { width: 24px; height: 24px; } }
     .mm-link { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 7px; }
     .mm-link:hover { background: rgba(255,255,255,.2); }
     .mm-icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35);
@@ -425,13 +428,17 @@ function renderJobPage(job, ctx) {
   lines.push('  <meta property="og:description" content="' + esc(description) + '">');
   if (ogImage) lines.push('  <meta property="og:image" content="' + esc(ogImage) + '">');
   lines.push('  <meta name="twitter:card" content="' + (ogImage ? 'summary_large_image' : 'summary') + '">');
-  lines.push('  <link rel="icon" href="data:,">');
+  lines.push('  <link rel="icon" href="/favicon.ico" sizes="48x48">');
+  lines.push('  <link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+  lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
+  lines.push('  <link rel="apple-touch-icon" href="/apple-touch-icon.png">');
   lines.push('  <style>' + PAGE_CSS + '  </style>');
   lines.push('</head>');
   lines.push('<body>');
   lines.push('  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>تفاصيل المباراة وإرشادات الترشيح</p></header>');
   lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي">');
   lines.push('    <div class="mm-nav-links">');
+  lines.push('      <a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon.svg" alt="" width="28" height="28"><span>مباريات المغرب</span></a>');
   lines.push('      <a href="/" class="mm-link">الرئيسية</a>');
   lines.push('      <a href="/#gov" class="mm-link">وظائف حكومية</a>');
   lines.push('      <a href="/#private" class="mm-link">وظائف خاصة</a>');
@@ -602,13 +609,16 @@ function shell(opts) {
   lines.push('  <meta property="og:description" content="' + esc(opts.description) + '">');
   if (opts.ogImage) lines.push('  <meta property="og:image" content="' + esc(opts.ogImage) + '">');
   lines.push('  <meta name="twitter:card" content="' + (opts.ogImage ? 'summary_large_image' : 'summary') + '">');
-  lines.push('  <link rel="icon" href="data:,">');
+  lines.push('  <link rel="icon" href="/favicon.ico" sizes="48x48">');
+  lines.push('  <link rel="icon" href="/favicon.svg" type="image/svg+xml">');
+  lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
+  lines.push('  <link rel="apple-touch-icon" href="/apple-touch-icon.png">');
   if (opts.jsonld) lines.push('  ' + jsonLd(opts.jsonld));
   lines.push('  <style>' + PAGE_CSS + '  </style>');
   lines.push('</head>');
   lines.push('<body>');
   lines.push('  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>' + esc(opts.sub || '') + '</p></header>');
-  lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي"><div class="mm-nav-links">' +
+  lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي"><div class="mm-nav-links"><a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon.svg" alt="" width="28" height="28"><span>مباريات المغرب</span></a>' +
     '<a href="/" class="mm-link">الرئيسية</a><a href="/#gov" class="mm-link">وظائف حكومية</a><a href="/#private" class="mm-link">وظائف خاصة</a><a href="/articles" class="mm-link">مقالات</a><a href="/cv" class="mm-link">أنشئ CV</a>' +
     '</div><div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div></nav>');
   lines.push('  <div class="container"><main class="card">');
