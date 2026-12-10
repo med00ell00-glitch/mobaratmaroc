@@ -42,6 +42,12 @@
     .dirty { color:#fbbf24; font-size:12px; font-weight:700; }
     .preview { background:#fff; color:#222; border-radius:10px; padding:14px 18px; margin-top:8px; max-height:420px; overflow:auto; line-height:1.8; }
     .preview h2 { color:#1e3d59; font-size:18px; } .preview h3 { color:#1e3d59; font-size:16px; } .preview a { color:#0b5ed7; }
+    .media-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:6px 0; padding:10px; border:1px dashed var(--border); border-radius:8px; background:var(--card-2); }
+    .media-bar input[type=text] { flex:1; min-width:180px; width:auto; }
+    .media-bar button { padding:8px 12px; font-size:13px; }
+    .preview figure { margin:12px 0; text-align:center; } .preview img { max-width:100%; border-radius:8px; } .preview figcaption { font-size:12px; color:#666; }
+    .pdfc { display:flex; align-items:center; gap:10px; background:#fff7f6; border:1px solid #f3c9c4; border-radius:8px; padding:8px 12px; margin:10px 0; }
+    .pdfc b { flex:1; font-size:14px; } .pdfc span.btn { background:#c0392b; color:#fff; border-radius:6px; padding:4px 10px; font-size:12px; }
     ol.steps { margin:0; padding-inline-start:20px; font-size:13px; color:var(--muted); }
     .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); max-width:calc(100vw - 32px); min-width:260px; z-index:100; padding:12px 16px; border-radius:10px; font-size:14px; display:none; box-shadow:0 8px 24px rgba(0,0,0,.45); cursor:pointer; }
     .toast.show { display:block; } .toast.ok { background:#14532d; border:1px solid var(--success); } .toast.bad { background:#7f1d1d; border:1px solid var(--danger); }
@@ -83,13 +89,21 @@
             </div>
             <div class="row2">
               <div class="field"><label for="date">تاريخ النشر *</label><input id="date" type="date"></div>
-              <div class="field"><label for="image">رابط صورة (اختياري)</label><input id="image" type="url" dir="ltr" placeholder="https://..."></div>
+              <div class="field"><label for="image">صورة الغلاف (اختياري)</label><div style="display:flex;gap:6px"><input id="image" type="text" dir="ltr" placeholder="https://... ولا ارفع من الجهاز"><button type="button" class="b-sec" onclick="el('coverFile').click()">رفع</button></div><input id="coverFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadChosen(this,'cover')"></div>
             </div>
             <div class="field"><label for="description">الوصف المختصر (كيبان فـ Google) *</label><textarea id="description" style="min-height:70px" maxlength="300" oninput="descCount()"></textarea><div class="hint"><span id="dc">0</span>/160 مستحسن، 300 كحد أقصى</div></div>
             <div class="field">
               <label for="body">نص المقال *</label>
+              <div class="media-bar">
+                <input id="mediaLabel" type="text" placeholder="وصف الصورة أو عنوان الـ PDF (اختياري)">
+                <button type="button" class="b-info" onclick="el('imgFile').click()">🖼️ إدراج صورة</button>
+                <button type="button" class="b-info" onclick="el('pdfFile').click()">📄 إدراج PDF</button>
+                <input id="imgFile" type="file" accept="image/jpeg,image/png,image/webp" hidden onchange="uploadChosen(this,'image')">
+                <input id="pdfFile" type="file" accept="application/pdf,.pdf" hidden onchange="uploadChosen(this,'pdf')">
+              </div>
+              <div class="hint">كيتحط الملف فمكان المؤشر داخل النص. الحد الأقصى 3MB. انشر غير ملفات تملكها أو امتحانات رسمية منشورة، وذكر المصدر.</div>
               <textarea id="body" oninput="renderPreview()" placeholder="اكتب المقال هنا..."></textarea>
-              <div class="hint">## عنوان كبير · ### عنوان صغير · - نقطة · 1. نقطة مرقمة · **غليظ** · [نص](رابط) · سطر خاوي = فقرة جديدة</div>
+              <div class="hint">## عنوان كبير · ### عنوان صغير · - نقطة · 1. نقطة مرقمة · **غليظ** · [نص](رابط) · ![وصف](رابط-صورة) · !pdf[عنوان](رابط-pdf) · سطر خاوي = فقرة جديدة</div>
             </div>
             <label>معاينة</label>
             <div id="preview" class="preview"></div>
@@ -120,7 +134,8 @@
 
   <script>
     var KEY = 'mm_admin_pw_v2';
-    var pwd = '', articles = [], baseSha = '', editing = -1, isDirty = false;
+    var pwd = '', articles = [], baseSha = '', editing = -1, isDirty = false, pendingUploads = {};
+    var MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
     function el(id) { return document.getElementById(id); }
     function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
     function toast(msg, bad) { var t = el('toast'); t.textContent = msg; t.className = 'toast show ' + (bad ? 'bad' : 'ok'); clearTimeout(toast.h); toast.h = setTimeout(function(){ t.className = 'toast'; }, 6000); }
@@ -185,10 +200,22 @@
       }
       return out + esc(s.slice(last));
     }
+    function mediaHtml(line) {
+      var m = /^!pdf\[([^\]]+)\]\(([^\s)]+)\)$/i.exec(line);
+      if (m) return '<div class="pdfc"><span>📄</span><b>' + esc(m[1]) + '</b><span class="btn">تحميل</span></div>';
+      m = /^!\[([^\]]*)\]\(([^\s)]+)\)$/.exec(line);
+      if (m) {
+        var p = pendingUploads[m[2]];
+        var src = (p && p.preview) || m[2];
+        return '<figure><img src="' + esc(src) + '" alt="">' + (m[1] ? '<figcaption>' + esc(m[1]) + '</figcaption>' : '') + '</figure>';
+      }
+      return null;
+    }
     function renderBody(text) {
       return String(text || '').replace(/\r/g, '').split(/\n{2,}/).map(function (b) {
         var l = b.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
         if (!l.length) return '';
+        if (l.every(function (x) { return mediaHtml(x) !== null; })) return l.map(mediaHtml).join('');
         var rest = l.length > 1 ? '<p>' + inline(l.slice(1).join(' ')) + '</p>' : '';
         if (/^###\s+/.test(l[0])) return '<h3>' + inline(l[0].replace(/^###\s+/, '')) + '</h3>' + rest;
         if (/^##\s+/.test(l[0])) return '<h2>' + inline(l[0].replace(/^##\s+/, '')) + '</h2>' + rest;
@@ -219,7 +246,7 @@
       if (img) a.image = img;
       if (!a.title || !a.description || !a.body || !a.date) return toast('العنوان والوصف والتاريخ والنص ضروريين.', true);
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(a.slug)) return toast('الرابط خاصو يكون بحروف لاتينية صغيرة وأرقام وشرطات فقط (مثال: documents-requis).', true);
-      if (img && !/^https?:\/\//i.test(img)) return toast('رابط الصورة خاصو يبدا بـ https://', true);
+      if (img && !/^(https?:\/\/|\/uploads\/)/i.test(img)) return toast('رابط الصورة خاصو يبدا بـ https:// ولا ترفعها بزر "رفع".', true);
       var dup = articles.some(function (x, i) { return i !== editing && x.slug === a.slug; });
       if (dup) return toast('هاد الرابط مستعمل فمقال آخر.', true);
       if (editing >= 0) { a.updated = today(); articles[editing] = a; } else { articles.unshift(a); }
@@ -250,11 +277,82 @@
       }).join('') : '<p class="hint">ما كاين حتى مقال.</p>';
     }
 
+    /* ---------- رفع الصور وPDF ---------- */
+    function blobToBase64(blob) {
+      return new Promise(function (resolve, reject) {
+        var r = new FileReader();
+        r.onload = function () { var x = String(r.result || ''); resolve(x.slice(x.indexOf(',') + 1)); };
+        r.onerror = function () { reject(new Error('read')); };
+        r.readAsDataURL(blob);
+      });
+    }
+    function compressImage(file) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image(), u = URL.createObjectURL(file);
+        img.onload = function () {
+          URL.revokeObjectURL(u);
+          try {
+            var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+            var w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+            var c = document.createElement('canvas'); c.width = w; c.height = h;
+            var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+            var q = 0.85;
+            (function attempt() {
+              c.toBlob(function (b) {
+                if (!b) return reject(new Error('canvas'));
+                if (b.size <= MAX_UPLOAD_BYTES * 0.9 || q < 0.4) return resolve(b);
+                q -= 0.15; attempt();
+              }, 'image/jpeg', q);
+            })();
+          } catch (e) { reject(e); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(u); reject(new Error('img')); };
+        img.src = u;
+      });
+    }
+    function insertAtCursor(text) {
+      var t = el('body'), a = t.selectionStart == null ? t.value.length : t.selectionStart, b = t.selectionEnd == null ? a : t.selectionEnd;
+      var before = t.value.slice(0, a), after = t.value.slice(b);
+      var ins = (before && !/\n\n$/.test(before) ? (/\n$/.test(before) ? '\n' : '\n\n') : '') + text + '\n\n';
+      t.value = before + ins + after;
+      var pos = (before + ins).length; t.focus(); t.setSelectionRange(pos, pos);
+      renderPreview();
+    }
+    async function uploadChosen(input, kind) {
+      var file = input.files && input.files[0]; input.value = '';
+      if (!file) return;
+      var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      if (kind === 'pdf' && !isPdf) return toast('خاصو يكون ملف PDF.', true);
+      if (kind !== 'pdf' && !/^image\/(jpeg|png|webp)$/.test(file.type)) return toast('الصورة خاصها تكون JPG أو PNG أو WEBP.', true);
+      if (kind === 'pdf' && file.size > MAX_UPLOAD_BYTES) return toast('ملف PDF كبير بزاف (3MB كحد أقصى). ضغطو ولا استعمل رابط خارجي.', true);
+      toast('⏳ جاري الرفع...', false);
+      try {
+        var blob = file;
+        if (kind !== 'pdf') { try { blob = await compressImage(file); } catch (e) { if (file.size > MAX_UPLOAD_BYTES) throw new Error('الصورة كبيرة بزاف.'); } }
+        var data = await blobToBase64(blob);
+        var r = await api('POST', { action: 'upload', name: file.name, data: data });
+        if (!r.ok) throw new Error(r.data.error || 'فشل الرفع.');
+        var preview = ''; if (kind !== 'pdf') { try { preview = URL.createObjectURL(blob); } catch (e) {} }
+        pendingUploads[r.data.url] = { path: r.data.path, sha: r.data.sha, preview: preview };
+        var label = el('mediaLabel').value.trim().replace(/[\[\]()]/g, ' ') || file.name.replace(/\.[^.]+$/, '').replace(/[\[\]()]/g, ' ');
+        if (kind === 'cover') { el('image').value = r.data.url; }
+        else if (kind === 'pdf') { insertAtCursor('!pdf[' + label + '](' + r.data.url + ')'); el('mediaLabel').value = ''; }
+        else { insertAtCursor('![' + (el('mediaLabel').value.trim().replace(/[\[\]()]/g, ' ')) + '](' + r.data.url + ')'); el('mediaLabel').value = ''; }
+        setDirty(true);
+        toast('تم رفع الملف. غادي يتنشر ملي تكليكي "نشر على الموقع".', false);
+      } catch (e) { toast(e.message || 'فشل الرفع.', true); }
+    }
+    function usedUploads() {
+      var json = JSON.stringify(articles);
+      return Object.keys(pendingUploads).filter(function (u) { return json.indexOf(u) !== -1; })
+        .map(function (u) { return { path: pendingUploads[u].path, sha: pendingUploads[u].sha }; });
+    }
+
     async function publish() {
       var btn = el('pubBtn'); btn.disabled = true; btn.textContent = 'جاري النشر...';
       try {
-        var r = await api('POST', { target: 'articles', articles: articles, baseSha: baseSha });
-        if (r.ok) { baseSha = r.data.sha || baseSha; setDirty(false); toast('تنشر! غادي يبان فالموقع من بعد دقيقة أو جوج.', false); }
+        var r = await api('POST', { target: 'articles', articles: articles, baseSha: baseSha, uploads: usedUploads() });
+        if (r.ok) { baseSha = r.data.sha || baseSha; pendingUploads = {}; setDirty(false); toast('تنشر! غادي يبان فالموقع من بعد دقيقة أو جوج.', false); }
         else toast(r.data.error || 'فشل النشر.', true);
       } catch (e) { toast('تعذر الاتصال بالسيرفر.', true); }
       btn.disabled = false; btn.textContent = '🚀 نشر على الموقع';
