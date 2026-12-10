@@ -143,6 +143,17 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
       border-right: 4px solid #1e3d59;
     }
+    .job-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+    .job-head .job-title { margin: 0; flex: 1; min-width: 0; }
+    .job-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; background: #e8eef5; color: #1e3d59; }
+    .job-card .job-ico.ic-justice { background: #ede9fe; color: #6d28d9; }
+    .job-card .job-ico.ic-health { background: #ffe4e6; color: #be123c; }
+    .job-card .job-ico.ic-edu { background: #ccfbf1; color: #0f766e; }
+    .job-card .job-ico.ic-interior { background: #dbeafe; color: #1d4ed8; }
+    .job-card .job-ico.ic-security { background: #e5e7eb; color: #374151; }
+    .job-card .job-ico.ic-finance { background: #fef3c7; color: #b45309; }
+    .job-card .job-ico.ic-enterprise { background: #ecfccb; color: #4d7c0f; }
+    .job-card .job-ico.ic-public { background: #e8eef5; color: #1e3d59; }
     .job-title { margin: 0 0 8px; color: #1e3d59; font-size: 18px; }
     .job-card p { margin: 5px 0; color: #444; font-size: 14px; }
     .btn {
@@ -782,6 +793,28 @@
       return Math.floor((today - ts) / 86400000);
     }
 
+    // أيقونة القطاع (حسب المؤسسة أولا، ثم التصنيف)
+    var ICON_RULES = [
+      ["justice", "fa-scale-balanced", /العدل|القضائي/],
+      ["health", "fa-heart-pulse", /الصحة|الاستشفائي|المستشفى|مستشفى/],
+      ["edu", "fa-graduation-cap", /التعليم|التربية|جامعة|الجامعة|الأكاديمية|التكوين المهني/],
+      ["security", "fa-shield-halved", /السجون|الأمن|الدرك|الوقاية المدنية/],
+      ["finance", "fa-coins", /المالية|الاقتصاد|الضرائب|الجمارك|صندوق الإيداع/],
+      ["interior", "fa-landmark-flag", /الداخلية|الجماعات|جماعة|الإقليمي|عمالة|إقليم|جهة|ولاية|المجالس/],
+      ["enterprise", "fa-industry", /الشركة|المقاولات|المكتب الوطني|الوكالة|مؤسسة|غرفة/],
+      ["public", "fa-building-columns", /وزارة|المندوبية|الإدارة|الأمانة|التخطيط/]
+    ];
+    function jobIconHtml(j) {
+      var found = null, texts = [String(getOrg(j) || ""), String(j.category || "")];
+      for (var t = 0; t < texts.length && !found; t++) {
+        for (var i = 0; i < ICON_RULES.length; i++) {
+          if (ICON_RULES[i][2].test(texts[t])) { found = ICON_RULES[i]; break; }
+        }
+      }
+      if (!found) found = ["public", "fa-building-columns"];
+      return '<span class="job-ico ic-' + found[0] + '" aria-hidden="true"><i class="fa-solid ' + found[1] + '"></i></span>';
+    }
+
     function renderJobs() {
       var q = norm((document.getElementById("searchBox").value || "").trim());
       var list = document.getElementById("jobsList");
@@ -838,8 +871,9 @@
         var jid = getJobId(j, r.index);
         var href = jobsFromServer ? "/job/" + encodeURIComponent(jid) : "job-details.html?id=" + encodeURIComponent(jid);
         return '<div class="job-card' + (r.expired ? ' expired' : '') + '">' +
+          '<div class="job-head">' + jobIconHtml(j) +
           '<h3 class="job-title"><a class="title-link" href="' + href + '" onclick="saveSelectedJob(' + r.index + ')">' + esc(j.title) + '</a>' +
-          (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3>' +
+          (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3></div>' +
           (orgName ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(orgName) + '</p>' : '') +
           (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
           '<a class="btn" href="' + href + '" onclick="saveSelectedJob(' + r.index + ')">إقرا التفاصيل وسجل</a>' +
