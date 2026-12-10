@@ -130,6 +130,11 @@
       white-space: nowrap;
     }
     #jobsList { display: block; }
+    #moreWrap { text-align: center; margin: 22px 0 8px; }
+    #moreWrap .more-info { font-size: 14px; opacity: .8; margin-bottom: 10px; }
+    #moreBtn { display: inline-block; background: #1565c0; color: #fff; border: 0; border-radius: 10px; padding: 12px 28px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; min-width: 220px; }
+    #moreBtn:hover { background: #0d47a1; }
+
     .job-card {
       background: white;
       padding: 18px;
@@ -398,6 +403,7 @@
 
     <div id="noResults" class="no-results">لا توجد مباريات مطابقة حالياً.</div>
     <div id="jobsList"></div>
+    <div id="moreWrap" style="display:none"><div class="more-info" id="moreInfo"></div><button type="button" id="moreBtn" onclick="showMore()">عرض المزيد</button></div>
 
     <div id="about" class="info-box">
       <h3>من نحن</h3>
@@ -752,6 +758,9 @@
       "شتنبر": 9, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نونبر": 11, "نوفمبر": 11, "دجنبر": 12, "ديسمبر": 12
     };
     var HIDE_AFTER_DAYS = 30;
+    var PAGE_SIZE = 12;
+    var visibleCount = PAGE_SIZE;
+    var lastViewKey = "";
     var jobsFromServer = false;
 
     // عدد الأيام منذ انتهاء الأجل (null إلا ما كاين تاريخ، 0 أو أقل إلا مازال مفتوح)
@@ -779,6 +788,7 @@
       var noRes = document.getElementById("noResults");
 
       if (privateMode) {
+        var mw = document.getElementById("moreWrap"); if (mw) mw.style.display = "none";
         list.innerHTML = "";
         noRes.textContent = "لا توجد عروض وظائف خاصة حالياً.";
         noRes.style.display = "block";
@@ -806,7 +816,23 @@
       });
 
       noRes.style.display = results.length ? "none" : "block";
-      list.innerHTML = results.map(function (r) {
+
+      // عرض المزيد: كنرجعو لأول 12 ملي كيتبدل البحث أو القطاع
+      var viewKey = q + "|" + currentCat;
+      if (viewKey !== lastViewKey) { lastViewKey = viewKey; visibleCount = PAGE_SIZE; }
+      var total = results.length;
+      var shown = results.slice(0, visibleCount);
+      var moreWrap = document.getElementById("moreWrap");
+      if (moreWrap) {
+        if (total > shown.length) {
+          document.getElementById("moreInfo").textContent = "كيتعرض " + shown.length + " من " + total + " مباراة";
+          document.getElementById("moreBtn").textContent = "عرض المزيد (" + Math.min(PAGE_SIZE, total - shown.length) + " مباراة)";
+          moreWrap.style.display = "block";
+        } else {
+          moreWrap.style.display = "none";
+        }
+      }
+      list.innerHTML = shown.map(function (r) {
         var j = r.job;
         var orgName = getOrg(j);
         var jid = getJobId(j, r.index);
@@ -819,6 +845,11 @@
           '<a class="btn" href="' + href + '" onclick="saveSelectedJob(' + r.index + ')">إقرا التفاصيل وسجل</a>' +
           '</div>';
       }).join("");
+    }
+
+    function showMore() {
+      visibleCount += PAGE_SIZE;
+      renderJobs();
     }
 
     function syncSectorCards(activeEl) {
