@@ -157,14 +157,37 @@ function seoHead(base, pathname, extra) {
   return out;
 }
 
+const ICON_RULES = [
+  ['justice', 'fa-scale-balanced', /العدل|القضائي/],
+  ['health', 'fa-heart-pulse', /الصحة|الاستشفائي|المستشفى|مستشفى/],
+  ['edu', 'fa-graduation-cap', /التعليم|التربية|جامعة|الجامعة|الأكاديمية|التكوين المهني/],
+  ['security', 'fa-shield-halved', /السجون|الأمن|الدرك|الوقاية المدنية/],
+  ['finance', 'fa-coins', /المالية|الاقتصاد|الضرائب|الجمارك|صندوق الإيداع/],
+  ['interior', 'fa-landmark-flag', /الداخلية|الجماعات|جماعة|الإقليمي|عمالة|إقليم|جهة|ولاية|المجالس/],
+  ['enterprise', 'fa-industry', /الشركة|المقاولات|المكتب الوطني|الوكالة|مؤسسة|غرفة/],
+  ['public', 'fa-building-columns', /وزارة|المندوبية|الإدارة|الأمانة|التخطيط/]
+];
+
+function jobIconHtml(j) {
+  const org = String(j.org || j.organization || j.institution || j.ministry || '');
+  const texts = [org, String(j.category || '')];
+  let found = null;
+  for (let t = 0; t < texts.length && !found; t++) {
+    found = ICON_RULES.find((r) => r[2].test(texts[t])) || null;
+  }
+  if (!found) found = ['public', 'fa-building-columns'];
+  return '<span class="job-ico ic-' + found[0] + '" aria-hidden="true"><i class="fa-solid ' + found[1] + '"></i></span>';
+}
+
 function renderIndexCards(jobs, nowTs) {
   return listedJobs(jobs, nowTs).map((r) => {
     const j = r.job;
     const org = j.org || j.organization || j.institution || j.ministry || '';
     const href = '/job/' + encodeURIComponent(j.id);
     return '<div class="job-card' + (r.expired ? ' expired' : '') + '">' +
+      '<div class="job-head">' + jobIconHtml(j) +
       '<h3 class="job-title"><a class="title-link" href="' + esc(href) + '">' + esc(j.title) + '</a>' +
-      (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3>' +
+      (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3></div>' +
       (org ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(org) + '</p>' : '') +
       (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
       '<a class="btn" href="' + esc(href) + '">إقرا التفاصيل وسجل</a></div>';
