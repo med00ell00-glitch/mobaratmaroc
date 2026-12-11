@@ -179,6 +179,16 @@ function jobIconHtml(j) {
   return '<span class="job-ico ic-' + found[0] + '" aria-hidden="true"><i class="fa-solid ' + found[1] + '"></i></span>';
 }
 
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
+function publishedDate(j) {
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((j && j.date) || ''));
+  if (!m) m = /^job-(\d{4})(\d{2})(\d{2})-/.exec(String((j && j.id) || ''));
+  if (!m) return '';
+  const mo = +m[2], d = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
+  return d + ' ' + AR_MONTHS[mo - 1] + ' ' + m[1];
+}
+
 function renderIndexCards(jobs, nowTs) {
   return listedJobs(jobs, nowTs).map((r) => {
     const j = r.job;
@@ -190,6 +200,7 @@ function renderIndexCards(jobs, nowTs) {
       (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3></div>' +
       (org ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(org) + '</p>' : '') +
       (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
+      (publishedDate(j) ? '<p class="pub-date">🕒 نُشرت: ' + esc(publishedDate(j)) + '</p>' : '') +
       '<a class="btn" href="' + esc(href) + '">إقرا التفاصيل وسجل</a></div>';
   }).join('\n');
 }
@@ -423,6 +434,7 @@ function renderJobPage(job, ctx) {
   if (org) facts.push('<p><strong>المؤسسة المصدرة للإعلان:</strong> ' + esc(org) + '</p>');
   if (job.deadline) facts.push('<p><strong>آخر أجل لإيداع الترشيحات:</strong> ' + esc(job.deadline) + '</p>');
   if (job.examDate) facts.push('<p><strong>تاريخ المباراة:</strong> ' + esc(job.examDate) + '</p>');
+  if (publishedDate(job)) facts.push('<p><strong>تاريخ النشر على الموقع:</strong> ' + esc(publishedDate(job)) + '</p>');
   if (place) facts.push('<p><strong>مكان التعيين / المباراة:</strong> ' + esc(place) + '</p>');
   if (positions) facts.push('<p><strong>عدد المناصب:</strong> ' + esc(positions) + '</p>');
 
