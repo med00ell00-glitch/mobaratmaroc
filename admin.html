@@ -1240,6 +1240,10 @@
       setOrDelete(base, 'images', images);
       if (images.length) { base.image = images[0].url; } else { delete base.image; }
       base.updatedAt = new Date().toISOString();
+      if (editingIndex < 0 && !base.date) {
+        var dn = new Date();
+        base.date = dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0');
+      }
 
       if (editingIndex >= 0) {
         jobsData[editingIndex] = base;
