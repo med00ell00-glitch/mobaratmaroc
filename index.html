@@ -719,7 +719,8 @@
     }
 
     function getOrg(j) {
-      return j.org || j.organization || j.institution || j.ministry || "";
+      var o = String(j.org || j.organization || j.institution || j.ministry || "").trim();
+      return o === "الجهة المنظمة" ? "" : o;
     }
 
     function getDetails(j) {
