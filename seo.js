@@ -168,6 +168,12 @@ const ICON_RULES = [
   ['public', 'fa-building-columns', /وزارة|المندوبية|الإدارة|الأمانة|التخطيط/]
 ];
 
+const PLACEHOLDER_ORG = 'الجهة المنظمة';
+function orgOf(j) {
+  const o = String(j.org || j.organization || j.institution || j.ministry || '').trim();
+  return o === PLACEHOLDER_ORG ? '' : o;
+}
+
 function jobIconHtml(j) {
   const org = String(j.org || j.organization || j.institution || j.ministry || '');
   const texts = [org, String(j.category || '')];
@@ -192,7 +198,7 @@ function publishedDate(j) {
 function renderIndexCards(jobs, nowTs) {
   return listedJobs(jobs, nowTs).map((r) => {
     const j = r.job;
-    const org = j.org || j.organization || j.institution || j.ministry || '';
+    const org = orgOf(j);
     const href = '/job/' + encodeURIComponent(j.id);
     return '<div class="job-card' + (r.expired ? ' expired' : '') + '">' +
       '<div class="job-head">' + jobIconHtml(j) +
@@ -323,7 +329,7 @@ const PAGE_CSS = `
     * { box-sizing: border-box; }
     body { font-family: Tahoma, sans-serif; background: #f4f7f6; margin: 0; direction: rtl; }
     header { background: #1e3d59; color: #fff; padding: 20px; text-align: center; }
-    header h1 { margin: 0; font-size: 28px; }
+    header .site-title { margin: 0; font-size: 28px; font-weight: 700; }
     header p { margin: 6px 0 0; font-size: 14px; }
     header a { color: #fff; text-decoration: none; }
     .mm-nav { width: calc(100% - 24px); max-width: 1100px; margin: 14px auto 0; padding: 10px 16px; background: #1565c0;
@@ -404,7 +410,7 @@ function renderJobPage(job, ctx) {
   const base = ctx.base;
   const nowTs = ctx.nowTs;
   const url = base + '/job/' + encodeURIComponent(job.id);
-  const org = job.org || job.organization || job.institution || job.ministry || '';
+  const org = orgOf(job);
   const details = String(job.description || job.req || job.details || '').trim();
   const exp = expiryInfo(job, nowTs);
   const noindex = exp.expired && exp.days > HIDE_AFTER_DAYS;
@@ -470,7 +476,7 @@ function renderJobPage(job, ctx) {
   lines.push('  <style>' + PAGE_CSS + '  </style>');
   lines.push('</head>');
   lines.push('<body>');
-  lines.push('  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>تفاصيل المباراة وإرشادات الترشيح</p></header>');
+  lines.push('  <header><div class="site-title"><a href="/">Mobaratmaroc.com</a></div><p>تفاصيل المباراة وإرشادات الترشيح</p></header>');
   lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي">');
   lines.push('    <div class="mm-nav-links">');
   lines.push('      <a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="28" height="28"><span>مباريات المغرب</span></a>');
@@ -652,7 +658,7 @@ function shell(opts) {
   lines.push('  <style>' + PAGE_CSS + '  </style>');
   lines.push('</head>');
   lines.push('<body>');
-  lines.push('  <header><h1><a href="/">Mobaratmaroc.com</a></h1><p>' + esc(opts.sub || '') + '</p></header>');
+  lines.push('  <header><div class="site-title"><a href="/">Mobaratmaroc.com</a></div><p>' + esc(opts.sub || '') + '</p></header>');
   lines.push('  <nav class="mm-nav" aria-label="التنقل الرئيسي"><div class="mm-nav-links"><a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="28" height="28"><span>مباريات المغرب</span></a>' +
     '<a href="/" class="mm-link">الرئيسية</a><a href="/#gov" class="mm-link">وظائف حكومية</a><a href="/#private" class="mm-link">وظائف خاصة</a><a href="/articles" class="mm-link">مقالات</a><a href="/cv" class="mm-link">أنشئ CV</a>' +
     '</div><div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div></nav>');
