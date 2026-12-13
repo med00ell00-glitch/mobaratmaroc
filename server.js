@@ -7,6 +7,7 @@ const seo = require('./seo');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
+const importHandler = require('./api/import');
 
 const app = express();
 
@@ -65,6 +66,7 @@ const bigJson = express.json({ limit: '5mb' });
 // ---------- واجهات API ----------
 app.all('/api/chat', smallJson, chatHandler);
 app.all('/api/publish', bigJson, publishHandler);
+app.all('/api/import', bigJson, (req, res) => importHandler(req, res));
 
 // أي مسار آخر تحت /api غير موجود
 app.use('/api', (req, res) => {
@@ -257,7 +259,10 @@ app.get('/contact.html', (req, res) => sendPage(req, res, 'contact.html', '/cont
 app.get('/privacy-policy.html', (req, res) => sendPage(req, res, 'privacy-policy.html', '/privacy-policy.html', false));
 
 // ملف المباريات JSON
-app.get('/jobs.json', (req, res) => sendFileOr404(res, path.join(__dirname, 'jobs.json')));
+// المسودات (draft) ما كتبانش للزوار
+app.get('/jobs.json', (req, res) => {
+  res.type('application/json; charset=utf-8').send(JSON.stringify(seo.loadJobs()));
+});
 
 // صفحة 404
 app.use((req, res) => {

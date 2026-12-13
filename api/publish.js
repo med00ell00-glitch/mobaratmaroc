@@ -456,3 +456,15 @@ module.exports = async function handler(req, res) {
   }
 };
 module.exports.validateJobs = validateJobs;
+// كيتخدمو حتى فـ api/import.js (الاستيراد التلقائي)
+module.exports.helpers = {
+  getConfig,
+  missingConfig,
+  clientIp,
+  failKey,
+  tooManyFailures,
+  registerFailure,
+  readCurrentFile,
+  commitFiles,
+  MAX_JOBS_BYTES
+};

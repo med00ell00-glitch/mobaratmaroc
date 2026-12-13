@@ -133,6 +133,9 @@
     .job-list-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
     .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; background: #334155; margin-inline-start: 4px; }
     .badge.expired { background: #7f1d1d; }
+    .badge.draft { background: #1d4ed8; }
+    .ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+    .ai-row label { font-size: 13px; color: var(--muted); }
     .mini-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .mini-actions button { padding: 6px 10px; font-size: 12px; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
@@ -182,6 +185,12 @@
               <h3 style="margin-top:0;">⚡ إضافة سريعة</h3>
               <div class="hint" style="margin-bottom:6px;">الصق نص الإعلان، وكنعمرو ليك الخانات اللي كنقدرو نعرفوهم (العنوان، المؤسسة، آخر أجل، عدد المناصب، الروابط). راجع وصحح قبل الحفظ، وكتب الملخص بكلماتك.</div>
               <textarea id="smartText" dir="rtl" placeholder="الصق هنا نص الإعلان..."></textarea>
+              <div class="ai-row">
+                <label for="aiPdf">PDF ديال الإعلان (اختياري، حتى 3MB):</label>
+                <input id="aiPdf" type="file" accept="application/pdf,.pdf" />
+                <button type="button" class="btn-success" id="aiBtn" onclick="aiFill()">🤖 عمّر كلشي بالذكاء الاصطناعي</button>
+              </div>
+              <div class="hint" style="margin-bottom:6px;">🤖 كيقرا النص و/أو PDF وكيعمر كلشي: الشروط، الوثائق، التخصصات، الأجل، رابط PDF الرسمي. راجع قبل النشر.</div>
               <div class="btn-row">
                 <button type="button" class="btn-primary" onclick="smartFill()">✨ عمّر الخانات</button>
                 <button type="button" class="btn-success" onclick="quickImage()">📸 نشر بالصورة أولا</button>
@@ -344,6 +353,7 @@
     var dirty = false;
     var pendingUploads = {};
     var toastTimer = null;
+    var aiSourceUrl = ''; // رابط الإعلان الأصلي (كيتحفظ مع المباراة باش الروبو ما يعاودش يزيدها)
 
     /* ---------- أدوات عامة ---------- */
 
@@ -420,7 +430,7 @@
 
     /* ---------- الدخول والخروج ---------- */
 
-    async function callApi(method, body, code) {
+    async function callApi(method, body, code, endpoint) {
       var options = {
         method: method,
         headers: {
@@ -430,7 +440,7 @@
       };
       if (code) options.headers['X-Admin-Code'] = code;
       if (body !== undefined) options.body = JSON.stringify(body);
-      var res = await fetch('/api/publish', options);
+      var res = await fetch(endpoint || '/api/publish', options);
       // السيرفر كيعطي جلسة مؤقتة: كنخدمو بيها بلاصة كلمة السر
       var session = res.headers.get('X-Admin-Session');
       if (session) {
@@ -1128,6 +1138,72 @@
     /* ---------- الاستمارة: التخصصات ---------- */
 
     // النصوص كما هي، والكائنات بصيغة "الاسم || العدد || رابط PDF"
+    // 🤖 Gemini كيقرا الإعلان (نص و/أو PDF) وكيعمر الاستمارة كاملة
+    async function aiFill() {
+      var text = String(el('smartText').value || '').trim();
+      var fileInput = el('aiPdf');
+      var file = fileInput.files && fileInput.files[0];
+      if (!text && !file) { showStatus('الصق نص الإعلان ولا اختار PDF ديالو.', true); return; }
+      if (file && file.size > MAX_UPLOAD_BYTES) { showStatus('PDF كبير بزاف (3MB كحد أقصى).', true); return; }
+
+      var urls = (text.match(/https?:\/\/[^\s<>"'،)]+/g) || []).map(function (u) { return u.replace(/[.,؛:]+$/, ''); });
+      var pdfUrl = urls.find(function (u) { return /\.pdf(\?|$)/i.test(u); }) || '';
+      var sourceUrl = urls.find(function (u) { return !/\.pdf(\?|$)/i.test(u); }) || '';
+
+      var btn = el('aiBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ كنقرا الإعلان... (حتى دقيقة)';
+      try {
+        var body = { action: 'extract', text: text, sourceUrl: sourceUrl, pdfUrl: pdfUrl };
+        if (file) body.pdf = await blobToBase64(file);
+        var result = await callApi('POST', body, undefined, '/api/import');
+        if (!result.ok) throw new Error(result.data.error || 'ما قدرناش نقراو الإعلان.');
+        fillFromAi(result.data.job || {});
+        aiSourceUrl = sourceUrl;
+        var notes = ['✅ تعمرات الاستمارة. راجعها وصحح قبل الحفظ.'];
+        if (!result.data.isConcours) notes.push('⚠️ الذكاء الاصطناعي شاك واش هادي مباراة.');
+        if (result.data.pdfUnreachable) notes.push('PDF ما تحلش من السيرفر، اختارو من الجهاز باش نقراو الشروط منو.');
+        showStatus(notes.join(' '), !result.data.isConcours);
+      } catch (e) {
+        showStatus(e.message || 'تعذر الاتصال بالسيرفر.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🤖 عمّر كلشي بالذكاء الاصطناعي';
+      }
+    }
+
+    function fillFromAi(j) {
+      if (j.title) { el('title').value = j.title; autoIdIfEmpty(); }
+      ['org', 'ministry', 'city', 'deadlineNote', 'applyUrl', 'details'].forEach(function (k) {
+        if (j[k]) el(k).value = j[k];
+      });
+      if (j.category) { ensureCategoryOption(j.category); el('category').value = j.category; }
+      if (j.positions != null) el('positions').value = j.positions;
+      if (j.deadline) el('deadlineDate').value = j.deadline;
+      if (j.deadlineTime) el('deadlineTime').value = j.deadlineTime;
+      updateDeadlinePreview();
+      if (Array.isArray(j.specialties) && j.specialties.length) el('specialties').value = specialtiesToLines(j.specialties);
+      if (Array.isArray(j.pdfs) && j.pdfs.length) {
+        // كنحيدو السطر الخاوي ديال PDF قبل ما نزيدو الرابط الرسمي
+        Array.from(el('pdfsContainer').querySelectorAll('.item-box')).forEach(function (row) {
+          var u = row.querySelector('.pdf-url');
+          if (u && !u.value.trim()) row.remove();
+        });
+        j.pdfs.forEach(function (p) { if (p && p.url) addPdfRow(p.label, p.url); });
+      }
+      setDirty(true);
+    }
+
+    // موافقة على مسودة زادها الروبو: كتبان فالموقع ديريكت
+    async function approveJob(index) {
+      var j = jobsData[index];
+      if (!j) return;
+      delete j.draft;
+      setDirty(true);
+      renderJobsList();
+      await publishToGitHub(true);
+    }
+
     function specialtiesToLines(list) {
       if (!Array.isArray(list)) return '';
       return list.map(function (s) {
@@ -1241,6 +1317,7 @@
       setOrDelete(base, 'pdfs', pdfs);
       setOrDelete(base, 'images', images);
       base.updatedAt = new Date().toISOString();
+      if (editingIndex < 0 && aiSourceUrl && !base.sourceUrl) base.sourceUrl = aiSourceUrl;
       if (editingIndex < 0 && !base.date) {
         var dn = new Date();
         base.date = dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0');
@@ -1397,6 +1474,8 @@
 
     function resetForm() {
       editingIndex = -1;
+      aiSourceUrl = '';
+      if (el('aiPdf')) el('aiPdf').value = '';
       el('formTitle').textContent = 'إضافة مباراة جديدة';
       ['id', 'title', 'org', 'ministry', 'city', 'positions', 'deadlineDate', 'deadlineTime', 'deadlineNote',
         'applyUrl', 'details', 'specialties']
@@ -1450,10 +1529,12 @@
         return '<div class="job-list-item">' +
           '<div class="job-list-title">' + escapeHtml(job.title || 'بدون عنوان') +
           (isExpired(job) ? '<span class="badge expired">منتهية</span>' : '') +
+          (job.draft ? '<span class="badge draft">📝 مسودة (ما باناش فالموقع)</span>' : '') +
           ((!job.details && !(Array.isArray(job.tables) && job.tables.length)) ? '<span class="badge expired" style="background:#92400e">⏳ ناقصة</span>' : '') + '</div>' +
           '<div class="job-list-meta">' + escapeHtml(job.org || '') +
           ' • PDF: ' + pdfCount + ' • صور: ' + imgCount + ' • جداول: ' + tblCount + '</div>' +
           '<div class="mini-actions">' +
+          (job.draft ? '<button type="button" class="btn-success" onclick="approveJob(' + item.idx + ')">✅ وافق ونشر</button>' : '') +
           '<button type="button" class="btn-info" onclick="editJob(' + item.idx + ')">تعديل</button>' +
           '<button type="button" class="btn-secondary" onclick="duplicateJob(' + item.idx + ')">نسخ</button>' +
           '<button type="button" class="btn-danger" onclick="deleteJob(' + item.idx + ')">حذف</button>' +
