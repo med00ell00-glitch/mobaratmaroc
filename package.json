@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "test": "node --test test/*.test.js",
+    "normalize-jobs": "node scripts/normalize-jobs.js"
   },
   "keywords": [],
   "author": "",

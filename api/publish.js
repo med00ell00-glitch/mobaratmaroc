@@ -9,6 +9,7 @@
 // اختيارية: GITHUB_BRANCH (main) و GITHUB_FILE (jobs.json)
 
 const crypto = require('crypto');
+const JobFormat = require('../public/job-format');
 
 const MAX_JOBS_BYTES = 2 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
@@ -20,7 +21,8 @@ const LOCAL_UPLOAD_URL_RE = /^\/uploads\/\d{6}\/[A-Za-z0-9._-]+$/;
 const SHA_RE = /^[a-f0-9]{40}$/;
 const failures = new Map();
 
-const URL_FIELDS = ['url', 'applyUrl', 'apply_url', 'form_url', 'pdf', 'pdfUrl', 'pdf_url', 'image', 'photo'];
+const URL_FIELDS = ['applyUrl', 'formUrl'];
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 function getConfig() {
   return {
@@ -130,13 +132,20 @@ function validateJobs(jobs) {
     ids.add(job.id);
     if (typeof job.title !== 'string' || !job.title.trim()) return label + ': العنوان ناقص.';
 
+    if (job.deadline !== undefined && !JobFormat.isValidIso(job.deadline)) {
+      return label + ': آخر أجل خاصو يكون تاريخ بصيغة YYYY-MM-DD.';
+    }
+    if (job.deadlineTime !== undefined && !TIME_RE.test(job.deadlineTime)) return label + ': ساعة آخر أجل غير صالحة.';
+    if (job.deadlineNote !== undefined && (typeof job.deadlineNote !== 'string' || job.deadlineNote.length > 300)) {
+      return label + ': ملاحظة آخر أجل طويلة بزاف (300 حرف كحد أقصى).';
+    }
+
     for (const field of URL_FIELDS) {
       if (isBadUrl(job[field])) return label + ': الرابط فـ "' + field + '" غير صالح (خاصو يبدا بـ https:// أو يكون ملف مرفوع).';
     }
     if (Array.isArray(job.pdfs)) {
       for (const p of job.pdfs) {
-        const u = typeof p === 'string' ? p : (p && p.url);
-        if (isBadUrl(u)) return label + ': رابط PDF غير صالح.';
+        if (isBadUrl(p && p.url)) return label + ': رابط PDF غير صالح.';
       }
     }
     if (Array.isArray(job.images)) {
@@ -407,10 +416,12 @@ module.exports = async function handler(req, res) {
     }
 
     // ---- نشر jobs.json (مع الملفات المرفوعة) ----
-    const problem = validateJobs(body.jobs) || validateUploads(body.uploads);
+    // كل مباراة كتتحفظ بالشكل الموحد (حتى إلا جات من نسخة قديمة ديال لوحة الإدارة)
+    const jobs = Array.isArray(body.jobs) ? JobFormat.normalizeJobs(body.jobs) : body.jobs;
+    const problem = validateJobs(jobs) || validateUploads(body.uploads);
     if (problem) return res.status(400).json({ error: problem });
 
-    const content = JSON.stringify(body.jobs, null, 2) + '\n';
+    const content = JSON.stringify(jobs, null, 2) + '\n';
     if (Buffer.byteLength(content, 'utf8') > MAX_JOBS_BYTES) {
       return res.status(413).json({ error: 'الملف كبير بزاف.' });
     }
@@ -437,3 +448,4 @@ module.exports = async function handler(req, res) {
     return res.status(502).json({ error: 'تعذر الاتصال بـ GitHub: ' + ((err && err.message) || 'خطأ غير معروف') });
   }
 };
+module.exports.validateJobs = validateJobs;
