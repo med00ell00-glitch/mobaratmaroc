@@ -1,0 +1,38 @@
+# Temporary: check whether GitHub's servers can reach emploi-public.ma (robots.txt, page structure).
+name: probe emploi-public
+on:
+  push:
+    branches: [claude/project-thread-qsnp04]
+    paths: [.github/workflows/probe-emploi-public.yml]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pages
+        run: |
+          mkdir -p probe
+          UA="Mozilla/5.0 (compatible; mobaratmaroc-probe/1.0)"
+          i=0
+          for u in \
+            https://www.emploi-public.ma/robots.txt \
+            https://www.emploi-public.ma/ \
+            https://www.emploi-public.ma/fr/ \
+            https://www.emploi-public.ma/ar/ \
+            https://www.emploi-public.ma/fr/concours-liste \
+            https://www.emploi-public.ma/ar/concours-liste \
+            https://www.emploi-public.ma/sitemap.xml ; do
+            i=$((i+1))
+            curl -sS -L -m 30 -A "$UA" -D "probe/$i.headers" -o "probe/$i.body" \
+              -w "$u -> %{http_code} %{content_type} %{url_effective}\n" "$u" >> probe/summary.txt 2>&1 || echo "$u -> FAILED" >> probe/summary.txt
+          done
+          cat probe/summary.txt
+      - name: Save results to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add probe
+          git commit -m "probe: emploi-public.ma results [skip ci]" || exit 0
+          git push
