@@ -8,6 +8,13 @@ const rateLimit = require('./_rate-limit');
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const MAX_MESSAGE_LENGTH = 600;
 const RATE_LIMIT = { windowMs: 60 * 1000, max: 12 }; // 12 رسالة في الدقيقة لكل IP
+// حد يومي لجميع الزوار مجموعين، باش حتى واحد ما يقدر يخسّر عليك فاتورة Gemini
+// (حتى إلا استعمل بزاف ديال IP). كيتبدل بـ CHAT_DAILY_LIMIT فـ Vercel.
+const DAY_MS = 24 * 60 * 60 * 1000;
+function dailyLimit() {
+  const n = parseInt(process.env.CHAT_DAILY_LIMIT, 10);
+  return Number.isFinite(n) && n > 0 ? n : 500;
+}
 const RETRY_DELAYS_MS = [0, 700];
 const REQUEST_TIMEOUT_MS = 12000;
 const GENERIC_BUSY = 'الخدمة مشغولة شوية دابا، عاود جرب من بعد شوية.';
@@ -36,6 +43,23 @@ async function isRateLimited(ip) {
   return count > RATE_LIMIT.max;
 }
 
+async function overDailyLimit() {
+  const day = new Date().toISOString().slice(0, 10);
+  const count = await rateLimit.increment('rl:chat:day:' + day, DAY_MS);
+  return count > dailyLimit();
+}
+
+// الطلب خاصو يجي من الموقع نفسو (ماشي من موقع آخر كيستغل المساعد ديالك)
+function isForeignOrigin(req) {
+  const origin = req.headers && req.headers.origin;
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== String(req.headers.host || '');
+  } catch (e) {
+    return true;
+  }
+}
+
 function readBody(req) {
   const body = req.body;
   if (body && typeof body === 'object') return body;
@@ -48,6 +72,12 @@ function readBody(req) {
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
+  // المساعد مطفي حتى تزيد CHAT_ENABLED=1 فـ Vercel.
+  // (الواجهة ديالو تحيدات من الصفحة، وبقا غير الباب مفتوح كيصرف من حساب Gemini)
+  if (process.env.CHAT_ENABLED !== '1') {
+    return res.status(404).json({ error: 'Not found' });
+  }
+
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Method not allowed' });
@@ -57,6 +87,10 @@ module.exports = async function handler(req, res) {
   if (!apiKey) {
     console.error('GEMINI_API_KEY is not set');
     return res.status(500).json({ error: 'المساعد غير مفعّل دابا.' });
+  }
+
+  if (isForeignOrigin(req)) {
+    return res.status(403).json({ error: 'Forbidden' });
   }
 
   if (await isRateLimited(clientIp(req))) {
@@ -70,6 +104,10 @@ module.exports = async function handler(req, res) {
   }
   if (message.length > MAX_MESSAGE_LENGTH) {
     return res.status(400).json({ error: 'الرسالة طويلة بزاف، اختصرها شوية (' + MAX_MESSAGE_LENGTH + ' حرف كحد أقصى).' });
+  }
+
+  if (await overDailyLimit()) {
+    return res.status(429).json({ error: 'المساعد وصل للحد ديال اليوم. عاود غدا إن شاء الله.' });
   }
 
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
