@@ -1,5 +1,7 @@
 'use strict';
 
+const rateLimit = require('./_rate-limit');
+
 // المساعد الذكي بالدارجة - يستعمل Gemini API من جهة السيرفر
 // المفتاح يوجد فقط في متغيرات البيئة (GEMINI_API_KEY) ولا يظهر أبدا في المتصفح.
 
@@ -9,8 +11,6 @@ const RATE_LIMIT = { windowMs: 60 * 1000, max: 12 }; // 12 رسالة في ال�
 const RETRY_DELAYS_MS = [0, 700];
 const REQUEST_TIMEOUT_MS = 12000;
 const GENERIC_BUSY = 'الخدمة مشغولة شوية دابا، عاود جرب من بعد شوية.';
-
-const hits = new Map();
 
 const SYSTEM_INSTRUCTION = `أنت المساعد الذكي الرسمي لبوابة Mobaratmaroc.com في المغرب.
 مهمتك مساعدة المواطنين المغاربة بالدارجة المغربية المهذبة، الواضحة، والمختصرة.
@@ -31,20 +31,9 @@ function clientIp(req) {
   return (req.socket && req.socket.remoteAddress) || 'unknown';
 }
 
-function isRateLimited(ip) {
-  const now = Date.now();
-  if (hits.size > 2000) {
-    for (const [key, value] of hits) {
-      if (value.resetAt <= now) hits.delete(key);
-    }
-  }
-  const entry = hits.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    hits.set(ip, { count: 1, resetAt: now + RATE_LIMIT.windowMs });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > RATE_LIMIT.max;
+async function isRateLimited(ip) {
+  const count = await rateLimit.increment('rl:chat:' + ip, RATE_LIMIT.windowMs);
+  return count > RATE_LIMIT.max;
 }
 
 function readBody(req) {
@@ -70,7 +59,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'المساعد غير مفعّل دابا.' });
   }
 
-  if (isRateLimited(clientIp(req))) {
+  if (await isRateLimited(clientIp(req))) {
     res.setHeader('Retry-After', '60');
     return res.status(429).json({ error: 'بزاف د الرسائل فوقت قصير، عاود جرب من بعد دقيقة.' });
   }

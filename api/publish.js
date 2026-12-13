@@ -10,6 +10,7 @@
 
 const crypto = require('crypto');
 const JobFormat = require('../public/job-format');
+const rateLimit = require('./_rate-limit');
 
 const MAX_JOBS_BYTES = 2 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
@@ -19,7 +20,6 @@ const UPLOAD_DIR = 'public/uploads';
 const UPLOAD_PATH_RE = /^public\/uploads\/\d{6}\/[a-z0-9-]{1,40}-[a-f0-9]{8}\.(jpg|png|webp|pdf)$/;
 const LOCAL_UPLOAD_URL_RE = /^\/uploads\/\d{6}\/[A-Za-z0-9._-]+$/;
 const SHA_RE = /^[a-f0-9]{40}$/;
-const failures = new Map();
 
 const URL_FIELDS = ['applyUrl', 'formUrl'];
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -51,24 +51,16 @@ function clientIp(req) {
   return (req.socket && req.socket.remoteAddress) || 'unknown';
 }
 
-function tooManyFailures(ip) {
-  const entry = failures.get(ip);
-  if (!entry) return false;
-  if (entry.resetAt <= Date.now()) {
-    failures.delete(ip);
-    return false;
-  }
-  return entry.count >= FAIL_LIMIT.max;
+function failKey(ip) {
+  return 'rl:admin-fail:' + ip;
 }
 
-function registerFailure(ip) {
-  const now = Date.now();
-  const entry = failures.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    failures.set(ip, { count: 1, resetAt: now + FAIL_LIMIT.windowMs });
-  } else {
-    entry.count += 1;
-  }
+async function tooManyFailures(ip) {
+  return (await rateLimit.get(failKey(ip))) >= FAIL_LIMIT.max;
+}
+
+async function registerFailure(ip) {
+  await rateLimit.increment(failKey(ip), FAIL_LIMIT.windowMs);
 }
 
 function safeEqual(a, b) {
@@ -335,7 +327,7 @@ module.exports = async function handler(req, res) {
   }
 
   const ip = clientIp(req);
-  if (tooManyFailures(ip)) {
+  if (await tooManyFailures(ip)) {
     res.setHeader('Retry-After', '900');
     return res.status(429).json({ error: 'محاولات كثيرة غالطة. عاود من بعد 15 دقيقة.' });
   }
@@ -343,10 +335,10 @@ module.exports = async function handler(req, res) {
   const authHeader = String(req.headers.authorization || '');
   const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
   if (!provided || !safeEqual(provided, cfg.password)) {
-    registerFailure(ip);
+    await registerFailure(ip);
     return res.status(401).json({ error: 'كلمة السر غير صحيحة.' });
   }
-  failures.delete(ip);
+  await rateLimit.reset(failKey(ip));
 
   try {
     if (req.method === 'GET') {
