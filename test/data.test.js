@@ -37,9 +37,12 @@ test('every job has an id and a title, and ids are unique', () => {
 test('job dates are well formed when present', () => {
   const jobs = readJson('jobs.json');
   jobs.forEach((j) => {
-    if (j.deadlineDate) {
-      assert.match(j.deadlineDate, /^\d{4}-\d{2}-\d{2}$/, `job ${j.id} deadlineDate`);
-      assert.ok(!isNaN(Date.parse(j.deadlineDate)), `job ${j.id} deadlineDate is not a real date`);
+    if (j.deadline !== undefined) {
+      assert.match(j.deadline, /^\d{4}-\d{2}-\d{2}$/, `job ${j.id} deadline`);
+      assert.ok(!isNaN(Date.parse(j.deadline)), `job ${j.id} deadline is not a real date`);
+    }
+    if (j.deadlineTime !== undefined) {
+      assert.match(j.deadlineTime, /^([01]\d|2[0-3]):[0-5]\d$/, `job ${j.id} deadlineTime`);
     }
     if (j.updatedAt) {
       assert.ok(!isNaN(new Date(j.updatedAt).getTime()), `job ${j.id} updatedAt is not a date`);

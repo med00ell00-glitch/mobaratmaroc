@@ -235,19 +235,20 @@
                 <input id="positions" type="text" placeholder="مثال: 14" />
               </div>
               <div class="field">
-                <label for="deadline">آخر أجل للترشيح</label>
-                <input id="deadline" type="text" placeholder="مثال: 21 دجنبر 2026 على الساعة 16:30" />
+                <label for="deadlineDate">آخر أجل للترشيح (آخر نهار)</label>
+                <input id="deadlineDate" type="date" onchange="updateDeadlinePreview()" />
               </div>
             </div>
 
             <div class="row-2">
               <div class="field">
-                <label for="deadlineDate">اختار التاريخ (كيعمر الخانة اللي فوق وحدو)</label>
-                <input id="deadlineDate" type="date" onchange="onDeadlinePick()" />
+                <label for="deadlineTime">ساعة آخر أجل (اختياري)</label>
+                <input id="deadlineTime" type="time" onchange="updateDeadlinePreview()" />
               </div>
               <div class="field">
-                <label for="deadlineTime">الساعة (اختياري)</label>
-                <input id="deadlineTime" type="time" onchange="onDeadlinePick()" />
+                <label for="deadlineNote">ملاحظة على الأجل (اختياري)</label>
+                <input id="deadlineNote" type="text" oninput="updateDeadlinePreview()" placeholder="غير إلا كانو عدة آجال، مثال: 17، 19 و21 دجنبر 2026" />
+                <div class="hint" id="deadlinePreview"></div>
               </div>
             </div>
 
@@ -325,10 +326,10 @@
 
   <div id="toast" class="toast" onclick="hideToast()"></div>
 
+  <script src="/job-format.js"></script>
   <script>
     var SESSION_KEY = 'mm_admin_pw_v2';
     var MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
-    var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
 
     var adminPassword = '';
     var jobsData = [];
@@ -402,19 +403,14 @@
       return /^https?:\/\//i.test(v) || /^\/uploads\/\d{6}\/[A-Za-z0-9._-]+$/.test(v);
     }
 
-    function formatArabicDate(isoDate) {
-      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || '');
-      if (!m) return '';
-      return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1];
-    }
-
-    function onDeadlinePick() {
-      var date = el('deadlineDate').value;
-      var time = el('deadlineTime').value;
-      if (!date) return;
-      var text = formatArabicDate(date);
-      if (time) text += ' على الساعة ' + time;
-      el('deadline').value = text;
+    // كيبين كيفاش غادي يتعرض آخر أجل فالموقع
+    function updateDeadlinePreview() {
+      var text = JobFormat.formatDeadline({
+        deadline: el('deadlineDate').value,
+        deadlineTime: el('deadlineTime').value,
+        deadlineNote: el('deadlineNote').value.trim()
+      });
+      el('deadlinePreview').textContent = text ? 'كيبان فالموقع: ' + text : '';
     }
 
     /* ---------- الدخول والخروج ---------- */
@@ -492,7 +488,8 @@
     }
 
     function applyLoadedJobs(data) {
-      jobsData = Array.isArray(data.jobs) ? data.jobs : [];
+      // الأسماء القديمة كتتوحد ملي كتجلب المباريات، وكتتنشر بالشكل الجديد
+      jobsData = JobFormat.normalizeJobs(Array.isArray(data.jobs) ? data.jobs : []);
       baseSha = data.sha || '';
       editingIndex = -1;
       pendingUploads = {};
@@ -1071,7 +1068,7 @@
         if (iso) {
           el('deadlineDate').value = iso;
           if (timeStr) el('deadlineTime').value = timeStr;
-          onDeadlinePick();
+          updateDeadlinePreview();
           filled.push('آخر أجل');
         }
       }
@@ -1144,11 +1141,6 @@
       if (empty) { delete obj[key]; } else { obj[key] = value; }
     }
 
-    function longestText(j) {
-      var candidates = [j.req, j.details, j.description].filter(function (t) { return typeof t === 'string'; });
-      return candidates.sort(function (a, b) { return b.length - a.length; })[0] || '';
-    }
-
     function ensureCategoryOption(value) {
       var select = el('category');
       var exists = Array.from(select.options).some(function (o) { return o.value === value; });
@@ -1178,7 +1170,6 @@
         showStatus('زيد على الأقل واحد من هادو: التفاصيل، جدول، أو صورة الإعلان.', true);
         return false;
       }
-      if (!org) org = 'الجهة المنظمة';
 
       var applyUrl = el('applyUrl').value.trim();
       if (applyUrl && !/^https?:\/\//i.test(applyUrl)) {
@@ -1212,38 +1203,32 @@
       var positions = /^\d+$/.test(positionsRaw) ? Number(positionsRaw) : positionsRaw;
 
       // نبدأ من المباراة القديمة باش ما نضيعوش الحقول اللي ماشي فالاستمارة
-      var base = editingIndex >= 0 ? Object.assign({}, jobsData[editingIndex]) : {};
-      var oldApply = base.applyUrl || base.apply_url || base.url || '';
+      var base = editingIndex >= 0 ? JobFormat.normalizeJob(jobsData[editingIndex]) : {};
 
       base.id = idVal;
       base.title = title;
-      base.org = org;
-      if ('organization' in base) base.organization = org;
+      setOrDelete(base, 'org', org);
       setOrDelete(base, 'ministry', el('ministry').value.trim());
       base.category = el('category').value;
       setOrDelete(base, 'city', el('city').value.trim());
       setOrDelete(base, 'positions', positions);
-      setOrDelete(base, 'deadline', el('deadline').value.trim());
-      setOrDelete(base, 'deadlineDate', el('deadlineDate').value);
-
-      ['applyUrl', 'apply_url', 'url'].forEach(function (k) {
-        if (k === 'applyUrl' || !(k in base) || base[k] === oldApply) base[k] = applyUrl;
-      });
-
-      base.req = details;
-      base.details = details;
-      if ('description' in base) base.description = details;
+      setOrDelete(base, 'deadline', el('deadlineDate').value);
+      setOrDelete(base, 'deadlineTime', el('deadlineDate').value ? el('deadlineTime').value : '');
+      setOrDelete(base, 'deadlineNote', el('deadlineNote').value.trim());
+      setOrDelete(base, 'applyUrl', applyUrl);
+      setOrDelete(base, 'details', details);
 
       setOrDelete(base, 'specialties', specialties);
       setOrDelete(base, 'tables', tableResult.tables);
       setOrDelete(base, 'pdfs', pdfs);
       setOrDelete(base, 'images', images);
-      if (images.length) { base.image = images[0].url; } else { delete base.image; }
       base.updatedAt = new Date().toISOString();
       if (editingIndex < 0 && !base.date) {
         var dn = new Date();
         base.date = dn.getFullYear() + '-' + String(dn.getMonth() + 1).padStart(2, '0') + '-' + String(dn.getDate()).padStart(2, '0');
       }
+
+      base = JobFormat.normalizeJob(base);
 
       if (editingIndex >= 0) {
         jobsData[editingIndex] = base;
@@ -1330,17 +1315,18 @@
       el('id').value = j.id || '';
       el('id').dataset.manual = '1';
       el('title').value = j.title || '';
-      el('org').value = j.org || j.organization || j.institution || j.ministry || '';
+      el('org').value = j.org || '';
       el('ministry').value = j.ministry || '';
       ensureCategoryOption(j.category);
       el('category').value = j.category || 'أخرى';
       el('city').value = j.city || '';
       el('positions').value = j.positions == null ? '' : j.positions;
-      el('deadline').value = j.deadline || '';
-      el('deadlineDate').value = j.deadlineDate || '';
-      el('deadlineTime').value = '';
-      el('applyUrl').value = j.applyUrl || j.apply_url || j.url || '';
-      el('details').value = longestText(j);
+      el('deadlineDate').value = j.deadline || '';
+      el('deadlineTime').value = j.deadlineTime || '';
+      el('deadlineNote').value = j.deadlineNote || '';
+      updateDeadlinePreview();
+      el('applyUrl').value = j.applyUrl || '';
+      el('details').value = j.details || '';
       el('specialties').value = specialtiesToLines(j.specialties);
 
       el('tablesContainer').innerHTML = '';
@@ -1394,7 +1380,7 @@
     function resetForm() {
       editingIndex = -1;
       el('formTitle').textContent = 'إضافة مباراة جديدة';
-      ['id', 'title', 'org', 'ministry', 'city', 'positions', 'deadline', 'deadlineDate', 'deadlineTime',
+      ['id', 'title', 'org', 'ministry', 'city', 'positions', 'deadlineDate', 'deadlineTime', 'deadlineNote',
         'applyUrl', 'details', 'specialties']
         .forEach(function (id) {
           var node = el(id);
@@ -1402,6 +1388,7 @@
           delete node.dataset.manual;
         });
       el('category').selectedIndex = 0;
+      updateDeadlinePreview();
       el('tablesContainer').innerHTML = '';
       el('pdfsContainer').innerHTML = '';
       el('imagesContainer').innerHTML = '';
@@ -1409,8 +1396,8 @@
     }
 
     function isExpired(job) {
-      if (!job.deadlineDate) return false;
-      var end = new Date(job.deadlineDate + 'T23:59:59');
+      if (!job.deadline) return false;
+      var end = new Date(job.deadline + 'T23:59:59');
       return !isNaN(end.getTime()) && end.getTime() < Date.now();
     }
 
@@ -1427,7 +1414,7 @@
           var j = item.job;
           return (
             String(j.title || '').toLowerCase().indexOf(q) !== -1 ||
-            String(j.org || j.organization || '').toLowerCase().indexOf(q) !== -1 ||
+            String(j.org || '').toLowerCase().indexOf(q) !== -1 ||
             String(j.city || '').toLowerCase().indexOf(q) !== -1
           );
         });
@@ -1445,8 +1432,8 @@
         return '<div class="job-list-item">' +
           '<div class="job-list-title">' + escapeHtml(job.title || 'بدون عنوان') +
           (isExpired(job) ? '<span class="badge expired">منتهية</span>' : '') +
-          ((!(job.details || job.req) && !(Array.isArray(job.tables) && job.tables.length)) ? '<span class="badge expired" style="background:#92400e">⏳ ناقصة</span>' : '') + '</div>' +
-          '<div class="job-list-meta">' + escapeHtml(job.org || job.organization || '') +
+          ((!job.details && !(Array.isArray(job.tables) && job.tables.length)) ? '<span class="badge expired" style="background:#92400e">⏳ ناقصة</span>' : '') + '</div>' +
+          '<div class="job-list-meta">' + escapeHtml(job.org || '') +
           ' • PDF: ' + pdfCount + ' • صور: ' + imgCount + ' • جداول: ' + tblCount + '</div>' +
           '<div class="mini-actions">' +
           '<button type="button" class="btn-info" onclick="editJob(' + item.idx + ')">تعديل</button>' +

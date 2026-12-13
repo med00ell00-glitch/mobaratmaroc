@@ -5,20 +5,12 @@
 
 const fs = require('fs');
 const path = require('path');
+const JobFormat = require('./public/job-format');
 
 const SITE_NAME = 'Mobaratmaroc.com';
 const HIDE_AFTER_DAYS = 30; // المباريات المنتهية كتبقى ظاهرة بعلامة "منتهية" هاد المدة، من بعد كتخرج
 const JOBS_FILE = path.join(__dirname, 'jobs.json');
 const ARTICLES_FILE = path.join(__dirname, 'articles.json');
-
-const MONTHS = {
-  'يناير': 1, 'جانفي': 1, 'فبراير': 2, 'فيفري': 2, 'مارس': 3,
-  'أبريل': 4, 'ابريل': 4, 'أفريل': 4, 'ماي': 5, 'مايو': 5, 'يونيو': 6,
-  'يوليوز': 7, 'يوليو': 7, 'غشت': 8, 'أغسطس': 8, 'اغسطس': 8,
-  'شتنبر': 9, 'سبتمبر': 9, 'أكتوبر': 10, 'اكتوبر': 10,
-  'نونبر': 11, 'نوفمبر': 11, 'دجنبر': 12, 'ديسمبر': 12
-};
-const MONTH_RE_SOURCE = '(\\d{1,2})\\s+(' + Object.keys(MONTHS).join('|') + ')\\s+(\\d{4})';
 
 /* ---------- قراءة المباريات ---------- */
 
@@ -32,7 +24,9 @@ function loadJobs() {
     const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.jobs) ? raw.jobs : []);
     cache = {
       at: now,
-      jobs: list.filter((j) => j && typeof j.id === 'string' && j.id && typeof j.title === 'string' && j.title)
+      // normalizeJob: حتى إلا تزاد شي حقل بسمية قديمة فـ jobs.json، الصفحات كتقرا غير الأسماء الرسمية
+      jobs: JobFormat.normalizeJobs(list)
+        .filter((j) => j && typeof j.id === 'string' && j.id && typeof j.title === 'string' && j.title)
     };
   } catch (e) {
     console.error('jobs.json read error:', e && e.message);
@@ -103,22 +97,9 @@ function linkify(text) {
 
 /* ---------- الآجال ---------- */
 
-// أقصى تاريخ كيتلقى فخانة آخر أجل (deadlineDate إلا كان، وإلا من النص العربي)
-function getDeadlineTs(job) {
-  if (job.deadlineDate && /^\d{4}-\d{2}-\d{2}$/.test(job.deadlineDate)) {
-    const t = Date.parse(job.deadlineDate + 'T00:00:00Z');
-    if (!isNaN(t)) return t;
-  }
-  const text = String(job.deadline || '');
-  const re = new RegExp(MONTH_RE_SOURCE, 'g');
-  let best = null;
-  let m;
-  while ((m = re.exec(text)) !== null) {
-    const t = Date.UTC(Number(m[3]), MONTHS[m[2]] - 1, Number(m[1]));
-    if (best === null || t > best) best = t;
-  }
-  return best;
-}
+// بداية نهار آخر أجل (deadline بصيغة YYYY-MM-DD)، أو null
+const getDeadlineTs = JobFormat.deadlineTs;
+const deadlineText = JobFormat.formatDeadline;
 
 function expiryInfo(job, nowTs) {
   const ts = getDeadlineTs(job);
@@ -168,15 +149,12 @@ const ICON_RULES = [
   ['public', 'fa-building-columns', /وزارة|المندوبية|الإدارة|الأمانة|التخطيط/]
 ];
 
-const PLACEHOLDER_ORG = 'الجهة المنظمة';
 function orgOf(j) {
-  const o = String(j.org || j.organization || j.institution || j.ministry || '').trim();
-  return o === PLACEHOLDER_ORG ? '' : o;
+  return String(j.org || '').trim();
 }
 
 function jobIconHtml(j) {
-  const org = String(j.org || j.organization || j.institution || j.ministry || '');
-  const texts = [org, String(j.category || '')];
+  const texts = [orgOf(j), String(j.category || '')];
   let found = null;
   for (let t = 0; t < texts.length && !found; t++) {
     found = ICON_RULES.find((r) => r[2].test(texts[t])) || null;
@@ -205,7 +183,7 @@ function renderIndexCards(jobs, nowTs) {
       '<h3 class="job-title"><a class="title-link" href="' + esc(href) + '">' + esc(j.title) + '</a>' +
       (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3></div>' +
       (org ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(org) + '</p>' : '') +
-      (j.deadline ? '<p><strong>آخر أجل:</strong> ' + esc(j.deadline) + '</p>' : '') +
+      (deadlineText(j) ? '<p><strong>آخر أجل:</strong> ' + esc(deadlineText(j)) + '</p>' : '') +
       (publishedDate(j) ? '<p class="pub-date">🕒 نُشرت: ' + esc(publishedDate(j)) + '</p>' : '') +
       '<a class="btn" href="' + esc(href) + '">إقرا التفاصيل وسجل</a></div>';
   }).join('\n');
@@ -220,13 +198,7 @@ function collectPdfs(job) {
     if (!href || out.some((x) => x.href === href)) return;
     out.push({ href, label: label && String(label).trim() ? String(label).trim() : 'تحميل ملف PDF ' + (out.length + 1) });
   };
-  (Array.isArray(job.pdfs) ? job.pdfs : []).forEach((p) => {
-    if (typeof p === 'string') add(p, '');
-    else if (p && typeof p === 'object') add(p.url || p.pdfUrl || p.pdf_url || p.link || p.href, p.label || p.title || p.name);
-  });
-  add(job.pdf, job.pdfLabel);
-  add(job.pdfUrl, job.pdfLabel);
-  add(job.pdf_url, job.pdfLabel);
+  (Array.isArray(job.pdfs) ? job.pdfs : []).forEach((p) => { if (p) add(p.url, p.label); });
   return out;
 }
 
@@ -237,12 +209,7 @@ function collectImages(job) {
     if (!href || out.some((x) => x.href === href)) return;
     out.push({ href, label: label && String(label).trim() ? String(label).trim() : '' });
   };
-  (Array.isArray(job.images) ? job.images : []).forEach((im) => {
-    if (typeof im === 'string') add(im, '');
-    else if (im && typeof im === 'object') add(im.url, im.label);
-  });
-  add(job.image, '');
-  add(job.photo, '');
+  (Array.isArray(job.images) ? job.images : []).forEach((im) => { if (im) add(im.url, im.label); });
   return out;
 }
 
@@ -306,8 +273,7 @@ function renderTables(job) {
 }
 
 function renderSpecialties(job) {
-  const list = Array.isArray(job.specialties) && job.specialties.length ? job.specialties
-    : (Array.isArray(job.specializations) ? job.specializations : []);
+  const list = Array.isArray(job.specialties) ? job.specialties : [];
   const rows = list.map((item) => {
     const s = typeof item === 'string' ? { name: item } : item;
     if (!s || !s.name) return '';
@@ -411,13 +377,14 @@ function renderJobPage(job, ctx) {
   const nowTs = ctx.nowTs;
   const url = base + '/job/' + encodeURIComponent(job.id);
   const org = orgOf(job);
-  const details = String(job.description || job.req || job.details || '').trim();
+  const details = String(job.details || '').trim();
+  const deadline = deadlineText(job);
   const exp = expiryInfo(job, nowTs);
   const noindex = exp.expired && exp.days > HIDE_AFTER_DAYS;
 
   const descParts = [];
   if (org) descParts.push(org);
-  if (job.deadline) descParts.push('آخر أجل: ' + oneLine(job.deadline));
+  if (deadline) descParts.push('آخر أجل: ' + oneLine(deadline));
   if (details) descParts.push(oneLine(details));
   const description = truncate(descParts.join(' — '), 160);
   const titleTag = truncate(job.title, 70) + ' - ' + SITE_NAME;
@@ -426,19 +393,17 @@ function renderJobPage(job, ctx) {
   const ogImage = images.length ? absoluteUrl(base, images[0].href) : '';
   const pdfs = collectPdfs(job);
 
-  const primary = safeHref(job.applyUrl || job.apply_url || job.url);
+  const primary = safeHref(job.applyUrl);
   const applyLinks = [];
   if (primary) applyLinks.push({ href: primary, label: 'الرابط الرسمي للترشيح (اضغط هنا)', cls: 'btn btn-apply' });
-  const apply2 = safeHref(job.apply_url);
-  if (apply2 && apply2 !== primary) applyLinks.push({ href: apply2, label: 'رابط التقديم (بوابة ثانية)', cls: 'btn btn-apply' });
-  const form = safeHref(job.form_url);
+  const form = safeHref(job.formUrl);
   if (form && form !== primary) applyLinks.push({ href: form, label: 'الاستمارة الإلكترونية', cls: 'btn btn-blue' });
 
-  const place = job.location || job.city || '';
-  const positions = job.positions || job.posts || '';
+  const place = job.city || '';
+  const positions = job.positions || '';
   const facts = [];
   if (org) facts.push('<p><strong>المؤسسة المصدرة للإعلان:</strong> ' + esc(org) + '</p>');
-  if (job.deadline) facts.push('<p><strong>آخر أجل لإيداع الترشيحات:</strong> ' + esc(job.deadline) + '</p>');
+  if (deadline) facts.push('<p><strong>آخر أجل لإيداع الترشيحات:</strong> ' + esc(deadline) + '</p>');
   if (job.examDate) facts.push('<p><strong>تاريخ المباراة:</strong> ' + esc(job.examDate) + '</p>');
   if (publishedDate(job)) facts.push('<p><strong>تاريخ النشر على الموقع:</strong> ' + esc(publishedDate(job)) + '</p>');
   if (place) facts.push('<p><strong>مكان التعيين / المباراة:</strong> ' + esc(place) + '</p>');
@@ -493,7 +458,7 @@ function renderJobPage(job, ctx) {
   lines.push('    ' + shareButton(job.title, url));
   if (exp.expired) {
     lines.push('    <div class="expired-banner">⚠️ هاد المباراة سالات الآجال ديالها' +
-      (job.deadline ? ' (' + esc(oneLine(job.deadline)) + ')' : '') + '. الإعلان معروض للاطلاع فقط.</div>');
+      (deadline ? ' (' + esc(oneLine(deadline)) + ')' : '') + '. الإعلان معروض للاطلاع فقط.</div>');
   }
   facts.forEach((f) => lines.push('    ' + f));
   // الصورة (الإعلان الأصلي) كتبان أولا، وتحتها التفاصيل والجداول

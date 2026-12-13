@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "normalize-jobs": "node scripts/normalize-jobs.js"
   },
   "keywords": [],
   "author": "",
