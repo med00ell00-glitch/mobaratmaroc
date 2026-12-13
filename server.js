@@ -10,6 +10,27 @@ const publishHandler = require('./api/publish');
 
 const app = express();
 
+const PUBLIC_CSP = [
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'self'",
+  'upgrade-insecure-requests'
+].join('; ');
+
+const ADMIN_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "frame-src 'none'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'"
+].join('; ');
+
 // إخفاء هوية Express لتقليل كشف معلومات السيرفر
 app.disable('x-powered-by');
 
@@ -19,15 +40,31 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  // المتصفح يخدم ديما بـ HTTPS مع هاد الموقع (سنة كاملة)
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  // CSP خفيفة ما كتكسرش Google Analytics / AdSense
+  res.setHeader('Content-Security-Policy', PUBLIC_CSP);
   next();
 });
 
-// قراءة JSON (5MB لأن رفع الملفات كيمر بـ base64)
-app.use(express.json({ limit: '5mb' }));
+// لوحة الإدارة: CSP صارمة. حتى إلا دخل شي كود خبيث للصفحة،
+// ما يقدرش يصيفط كلمة السر لشي سيرفر آخر (connect-src 'self')
+// ولا يتحط الصفحة وسط موقع آخر (frame-ancestors 'none').
+app.use(['/admin.html', '/admin-articles.html'], (req, res, next) => {
+  res.setHeader('Content-Security-Policy', ADMIN_CSP);
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+
+// قراءة JSON: المساعد كياخد غير رسائل قصيرة، والنشر 5MB لأن رفع الملفات كيمر بـ base64
+const smallJson = express.json({ limit: '16kb' });
+const bigJson = express.json({ limit: '5mb' });
 
 // ---------- واجهات API ----------
-app.all('/api/chat', chatHandler);
-app.all('/api/publish', publishHandler);
+app.all('/api/chat', smallJson, chatHandler);
+app.all('/api/publish', bigJson, publishHandler);
 
 // أي مسار آخر تحت /api غير موجود
 app.use('/api', (req, res) => {
@@ -63,7 +100,8 @@ app.use(express.static(path.join(__dirname, 'public'), {
   index: false,
   setHeaders: (res, filePath) => {
     // الملفات المرفوعة من لوحة الإدارة أسماؤها فريدة، يمكن تخزينها طويلا
-    if (filePath.split(path.sep).includes('uploads')) {
+    const parts = filePath.split(path.sep);
+    if (parts.includes('uploads') || parts.includes('fonts')) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     }
   }
@@ -136,6 +174,8 @@ function sendPage(req, res, file, pathname, withCards) {
     description: descMatch ? descMatch[1] : ''
   });
   if (!/rel="canonical"/i.test(html)) html = html.replace('</head>', '  ' + head + '\n</head>');
+  // الشريط الفوقاني والفوتر المشتركين (العلامات <!--mm:...--> فالصفحة)
+  html = seo.applyChrome(html);
   if (withCards) {
     html = html.replace('<div id="jobsList"></div>',
       () => '<div id="jobsList">' + seo.renderIndexCards(seo.loadJobs()) + '</div>');

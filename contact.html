@@ -14,56 +14,29 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <!--mm:head-->
   <style>
-    * { box-sizing: border-box; }
-    body { font-family: Tahoma, sans-serif; background: #f4f7f6; margin: 0; direction: rtl; color: #333; }
-    header { background: #1e3d59; color: #fff; padding: 20px; text-align: center; }
-    header .site-title { margin: 0; font-size: 28px; font-weight: 700; }
-    header p { margin: 6px 0 0; font-size: 14px; }
-    header a { color: #fff; text-decoration: none; }
-    .mm-nav { width: calc(100% - 24px); max-width: 1100px; margin: 14px auto 0; padding: 10px 16px; background: #1565c0; border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 998; }
-    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .mm-brand { display: flex; align-items: center; gap: 8px; color: #fff !important; font-weight: 800; font-size: 15px; text-decoration: none; padding-inline-end: 12px; margin-inline-end: 2px; border-inline-end: 1px solid rgba(255,255,255,.35); white-space: nowrap; }
-    .mm-brand img { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; background: #1565c0; }
-    @media (max-width: 600px) { .mm-brand { font-size: 13px; padding-inline-end: 8px; } .mm-brand img { width: 24px; height: 24px; } }
-    .mm-link { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 6px 12px; border-radius: 7px; }
-    .mm-link:hover { background: rgba(255,255,255,.2); }
-    .mm-icon-btn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.35); background: rgba(255,255,255,.14); color: #fff; font-size: 15px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-    .container { width: 88%; max-width: 850px; margin: 30px auto; }
-    .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
-    .card h1 { margin-top: 0; color: #1e3d59; font-size: 24px; }
-    .card h2 { color: #1e3d59; font-size: 18px; margin: 24px 0 8px; }
-    .card p, .card li { font-size: 15px; line-height: 1.85; }
-    .card a { color: #0b5ed7; font-weight: 600; }
-    .note { background: #fff8e1; border: 1px solid #ffe082; padding: 12px 14px; border-radius: 8px; font-size: 14px; }
-    .btn { display: inline-block; margin-top: 8px; padding: 10px 18px; background: #1e3d59; color: #fff !important; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px; }
-    footer { background: #1e3d59; color: #fff; text-align: center; padding: 18px; margin-top: 40px; }
-    footer div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
-    footer a { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 2px 4px; }
-    footer a:hover { text-decoration: underline; }
-    @media (max-width: 600px) { .mm-nav { padding: 8px 10px; } .mm-link { font-size: 12.5px; padding: 5px 8px; } }
+    .page { padding-top: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+    .card h1 { margin-top: 0; font-size: 24px; line-height: 1.5; }
+    .card h2 { font-size: 18.5px; margin: 24px 0 8px; }
+    .card p, .card li { font-size: 16px; line-height: 1.85; }
+    .card a { color: var(--link); font-weight: 600; }
+    .card a.btn { color: #fff; margin: 6px 0 0 6px; }
+    .note { background: var(--warn-soft); border: 1px solid var(--line); padding: 12px 14px; border-radius: 12px; font-size: 15px; }
+    .updated { color: var(--muted); font-size: 13.5px; margin-top: -4px; }
+    @media (max-width: 760px) { .card { padding: 16px; border-radius: 12px; } .card h1 { font-size: 21px; } }
   </style>
 </head>
 <body>
-  <header><div class="site-title"><a href="/">Mobaratmaroc.com</a></div><p>اتصل بنا</p></header>
-  <nav class="mm-nav" aria-label="التنقل الرئيسي">
-    <div class="mm-nav-links">
-      <a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="28" height="28"><span>مباريات المغرب</span></a>
-      <a href="/" class="mm-link">الرئيسية</a>
-      <a href="/#gov" class="mm-link">وظائف حكومية</a>
-      <a href="/#private" class="mm-link">وظائف خاصة</a>
-      <a href="/articles" class="mm-link">مقالات</a>
-      <a href="/cv" class="mm-link">أنشئ CV</a>
-    </div>
-    <div><a href="/#search" class="mm-icon-btn" title="البحث عن مباراة">🔍</a></div>
-  </nav>
-  <div class="container"><main class="card">
+  <!--mm:topbar:contact-->
+  <main class="wrap-narrow page"><div class="card">
     <h1>اتصل بنا</h1>
     <p>عندك سؤال، اقتراح، أو لاحظتي خطأ فشي إعلان؟ راسلنا وغادي نجاوبوك فأقرب وقت ممكن.</p>
     <h2>البريد الإلكتروني</h2>
     <p><a href="mailto:mobaratmaroc.contact@gmail.com">mobaratmaroc.contact@gmail.com</a></p>
     <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20منصة%20Mobaratmaroc.com">أرسل رسالة</a>
-    <a class="btn" style="background:#1b6b3a" href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">نموذج التواصل المباشر (Google Form)</a>
+    <a class="btn" style="background:#1fa855" href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">نموذج التواصل المباشر (Google Form)</a>
     <h2>باش نجاوبوك بسرعة</h2>
     <ul>
       <li>ذكر عنوان المباراة أو رابط الصفحة فالموقع.</li>
@@ -71,10 +44,7 @@
     </ul>
     <h2>تنبيه</h2>
     <p class="note">ما كنتلقاوش ملفات الترشيح ولا كنجاوبو على نتائج المباريات أو قرارات الإدارة. للاستفسار على ملفك الشخصي، تواصل مع الجهة المنظمة للمباراة مباشرة.</p>
-  </main></div>
-  <footer>
-    <p style="margin:0 0 8px;font-size:14px">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>
-    <div><a href="/">الرئيسية</a><a href="/cv">أنشئ CV</a><a href="/articles">مقالات</a><a href="/about.html">من نحن</a><a href="/contact.html">اتصل بنا</a><a href="/privacy-policy.html">سياسة الخصوصية</a></div>
-  </footer>
+  </div></main>
+  <!--mm:footer:contact-->
 </body>
 </html>

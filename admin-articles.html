@@ -62,8 +62,10 @@
     <div class="lock-card">
       <h1>🔒 إدارة المقالات</h1>
       <input id="pw" type="password" placeholder="كلمة السر" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+      <input id="code" data-2fa-code hidden type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="الكود ديال 6 أرقام من التطبيق" onkeydown="if(event.key==='Enter')unlock()">
       <div class="btn-row" style="justify-content:center"><button class="b-primary" style="width:100%" onclick="unlock()">دخول</button></div>
       <div id="lockErr" class="err"></div>
+      <div data-2fa-setup></div>
     </div>
   </div>
 
@@ -136,8 +138,9 @@
   </div>
   <div id="toast" class="toast" onclick="this.className='toast'"></div>
 
+  <script src="/admin-login.js"></script>
   <script>
-    var KEY = 'mm_admin_pw_v2';
+    var KEY = AdminLogin.SESSION_KEY;
     var pwd = '', articles = [], baseSha = '', editing = -1, isDirty = false, pendingUploads = {};
     var MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
     function el(id) { return document.getElementById(id); }
@@ -146,10 +149,15 @@
     function setDirty(v) { isDirty = v; el('dirty').style.display = v ? 'inline' : 'none'; }
     window.addEventListener('beforeunload', function (e) { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
 
+    var loginCode = '';
     async function api(method, body, query) {
       var opt = { method: method, headers: { 'Authorization': 'Bearer ' + pwd, 'Content-Type': 'application/json' } };
+      if (loginCode) { opt.headers['X-Admin-Code'] = loginCode; loginCode = ''; }
       if (body !== undefined) opt.body = JSON.stringify(body);
       var res = await fetch('/api/publish' + (query || ''), opt);
+      // السيرفر كيعطي جلسة مؤقتة: كنخدمو بيها بلاصة كلمة السر
+      var session = res.headers.get('X-Admin-Session');
+      if (session) { pwd = session; try { sessionStorage.setItem(KEY, session); } catch (e) {} }
       var data = {}; try { data = await res.json(); } catch (e) {}
       return { ok: res.ok, status: res.status, data: data };
     }
@@ -169,10 +177,12 @@
 
     async function unlock() {
       var v = el('pw').value; if (!v) { el('lockErr').textContent = 'دخل كلمة السر.'; return; }
-      pwd = v; el('lockErr').textContent = 'جاري التحقق...';
+      var c = el('code').value.replace(/\s/g, '');
+      if (AdminLogin.twoFactor && !/^\d{6}$/.test(c)) { el('lockErr').textContent = 'دخل الكود ديال 6 أرقام من تطبيق Google Authenticator.'; return; }
+      pwd = v; loginCode = c; el('code').value = ''; el('lockErr').textContent = 'جاري التحقق...';
       try {
         var r = await load();
-        if (r.ok) { try { sessionStorage.setItem(KEY, v); } catch (e) {} show(); }
+        if (r.ok) { el('pw').value = ''; show(); }
         else { pwd = ''; el('lockErr').textContent = r.data.error || 'تعذر الدخول.'; }
       } catch (e) { pwd = ''; el('lockErr').textContent = 'تعذر الاتصال بالسيرفر.'; }
     }
