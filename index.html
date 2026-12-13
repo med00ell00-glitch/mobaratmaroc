@@ -17,123 +17,195 @@
   <!--mm:head-->
   <style>
     /* ---------- الواجهة ---------- */
-    .hero { background: linear-gradient(160deg, var(--brand) 0%, #0a5a43 100%); color: #fff; padding: 22px 0 26px; }
-    :root[data-theme="dark"] .hero { background: linear-gradient(160deg, #10201a 0%, #0d1418 100%); }
-    .hero h1 { margin: 0; font-size: 24px; line-height: 1.45; }
-    .hero-sub { margin: 6px 0 14px; font-size: 15px; opacity: .92; }
-    .search { position: relative; max-width: 680px; }
+    .hero { padding: 34px 0 30px; }
+    .hero-grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 28px; align-items: center; }
+    .hero-grid > * { min-width: 0; }
+    #jobsList > *, .scroller > * { min-width: 0; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+    .eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); animation: live 2s infinite; }
+    @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, .6); } 70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+    .hero h1 { margin: 0; font-size: 38px; line-height: 1.35; font-weight: 700; letter-spacing: -.3px; }
+    .hero h1 em { white-space: nowrap; font-style: normal; color: #f3cf74; background: linear-gradient(transparent 70%, rgba(201, 154, 46, .35) 70%); }
+    .hero-sub { margin: 10px 0 20px; font-size: 17px; opacity: .9; max-width: 560px; }
+    .search { position: relative; max-width: 640px; display: flex; gap: 8px; background: #fff; padding: 7px; border-radius: 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, .22); }
     .search input {
-      width: 100%; height: 54px; border: 0; border-radius: 14px; padding: 0 48px 0 46px;
-      font-size: 17px; font-family: inherit; color: #17212b; background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
-      -webkit-appearance: none; appearance: none;
+      flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 12px; padding: 0 40px 0 36px; outline: none;
+      font-size: 17px; font-family: inherit; color: #13201b; background: transparent; -webkit-appearance: none; appearance: none;
     }
     .search input::-webkit-search-cancel-button { display: none; }
-    .search-ico { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 19px; pointer-events: none; }
-    .search-clear {
-      position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px;
-      border: 0; border-radius: 10px; background: #eef1f4; color: #333; font-size: 16px; cursor: pointer;
-    }
-    .quick { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .search-ico { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; opacity: .7; }
+    .search-clear { position: absolute; left: 120px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 10px; background: #eef1ef; color: #333; font-size: 14px; cursor: pointer; }
+    .search .btn { flex: none; min-height: 50px; padding: 0 22px; border-radius: 12px; }
+    .quick { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .quick::-webkit-scrollbar { display: none; }
+    .quick span { flex: none; font-size: 13.5px; opacity: .8; align-self: center; margin-inline-end: 2px; }
     .quick button {
-      flex: none; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .12); color: #fff;
-      border-radius: 999px; padding: 6px 13px; font-size: 14px; font-family: inherit; cursor: pointer; white-space: nowrap;
+      flex: none; border: 1px solid rgba(255, 255, 255, .28); background: rgba(255, 255, 255, .08); color: #fff;
+      border-radius: 999px; padding: 6px 14px; font-size: 14px; font-family: inherit; cursor: pointer; white-space: nowrap; transition: background .2s, transform .15s;
     }
-    .quick button:hover { background: rgba(255, 255, 255, .24); }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 14px; opacity: .95; }
-    .stats b { font-size: 17px; }
+    .quick button:hover { background: rgba(255, 255, 255, .2); transform: translateY(-1px); }
+    .stat-cards { display: grid; gap: 10px; }
+    .stat {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px;
+      background: rgba(255, 255, 255, .09); border: 1px solid rgba(255, 255, 255, .16);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: rise .6s both;
+    }
+    .stat:nth-child(2) { animation-delay: .08s; } .stat:nth-child(3) { animation-delay: .16s; }
+    .stat .ico { width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, .14); display: grid; place-items: center; font-size: 22px; flex: none; }
+    .stat b { display: block; font-size: 26px; line-height: 1.1; font-weight: 700; }
+    .stat small { font-size: 14px; opacity: .85; }
+    .stat.gold { background: linear-gradient(135deg, rgba(243, 207, 116, .25), rgba(201, 154, 46, .12)); border-color: rgba(243, 207, 116, .4); }
+
+    /* ---------- أقسام ---------- */
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 30px 0 12px; }
+    .sec-head h2 { margin: 0; font-size: 21px; font-weight: 700; }
+    .sec-head h2 small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
+    .scroller { display: grid; grid-auto-flow: column; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; scrollbar-width: thin; }
+    .sectors { grid-auto-columns: minmax(150px, 1fr); }
+    .sector {
+      scroll-snap-align: start; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; text-align: start;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; cursor: pointer;
+      font-family: inherit; color: var(--text); box-shadow: var(--shadow); transition: transform .2s, border-color .2s, box-shadow .2s;
+    }
+    .sector:hover { transform: translateY(-3px); border-color: var(--sc); box-shadow: var(--shadow-lg); }
+    .sector .ico { width: 46px; height: 46px; border-radius: 14px; background: var(--sc-soft); display: grid; place-items: center; font-size: 23px; }
+    .sector b { font-size: 15px; line-height: 1.4; }
+    .sector small { color: var(--sc); font-weight: 700; font-size: 13px; }
+    .sector[aria-pressed="true"] { border-color: var(--sc); box-shadow: 0 0 0 2px var(--sc) inset; }
+    .soon { grid-auto-columns: minmax(270px, 320px); }
+    .soon-card {
+      scroll-snap-align: start; position: relative; display: flex; flex-direction: column; gap: 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+      border-top: 4px solid var(--danger); transition: transform .2s, box-shadow .2s;
+    }
+    .soon-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .soon-card .count { display: flex; align-items: baseline; gap: 6px; color: var(--danger); font-weight: 700; }
+    .soon-card .count b { font-size: 30px; line-height: 1; }
+    .soon-card a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 15px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .soon-card a::after { content: ""; position: absolute; inset: 0; }
+    .soon-card small { color: var(--muted); font-size: 13px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .soon-card.mid { border-top-color: var(--warn); }
+    .soon-card.mid .count { color: var(--warn); }
+    #soonSec[hidden] { display: none; }
+    #listTop, .panel { scroll-margin-top: 72px; }
 
     /* ---------- التبويبات والفلاتر ---------- */
-    .panel { padding: 12px 0 8px; }
+    .panel { padding: 6px 0 8px; }
     .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
-      flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px;
+      flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 6px 15px;
       border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text);
-      font-size: 14.5px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap;
+      font-size: 14.5px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; transition: background .2s, border-color .2s, transform .15s;
     }
+    .tab:hover { border-color: var(--brand); }
+    .tab:active { transform: scale(.97); }
     .tab .n { font-size: 12.5px; background: var(--gray-soft); color: var(--muted); border-radius: 999px; padding: 0 7px; min-width: 22px; text-align: center; }
-    .tab[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
-    :root[data-theme="dark"] .tab[aria-selected="true"] { color: #0d1418; }
+    .tab[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 6px 14px rgba(10, 92, 69, .25); }
+    :root[data-theme="dark"] .tab[aria-selected="true"] { color: #06231a; }
     .tab[aria-selected="true"] .n { background: rgba(255, 255, 255, .25); color: inherit; }
     .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
     .fsel { position: relative; display: block; }
     .fsel select {
-      width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text);
-      font-family: inherit; font-size: 14.5px; padding: 0 12px 0 28px; -webkit-appearance: none; appearance: none; cursor: pointer;
+      width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text);
+      font-family: inherit; font-size: 14.5px; padding: 0 14px 0 30px; -webkit-appearance: none; appearance: none; cursor: pointer; transition: border-color .2s;
     }
-    .fsel::after { content: "▾"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .fsel select:hover { border-color: var(--brand); }
+    .fsel::after { content: "▾"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
     .fsel select.on { border-color: var(--brand); background: var(--brand-soft); font-weight: 700; }
     .results-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px; min-height: 32px; }
     .results-bar .count { color: var(--muted); font-size: 14.5px; }
     .link-btn { border: 0; background: none; color: var(--link); font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; padding: 6px 4px; }
 
     /* ---------- بطاقات المباريات ---------- */
-    #jobsList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    #jobsList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .jc {
-      position: relative; display: flex; flex-direction: column; gap: 8px;
-      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
-      transition: border-color .15s;
+      position: relative; display: flex; flex-direction: column; gap: 9px; overflow: hidden;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 14px; box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s, border-color .2s;
     }
-    .jc:hover { border-color: var(--brand); }
-    .jc.expired { opacity: .72; }
+    .jc::before { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 4px; background: var(--sc, var(--brand)); }
+    .jc.anim { animation: rise .45s both; }
+    .jc:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--sc, var(--brand)) 45%, var(--line)); }
+    .jc.expired { opacity: .7; }
+    .jc.expired::before { background: var(--line); }
     .jc.expired .jc-title a { color: var(--muted); }
     .jc[hidden] { display: none; }
     .jc-head { display: flex; align-items: center; gap: 10px; }
-    .jc-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--brand-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+    .jc-ico { flex: none; width: 42px; height: 42px; border-radius: 13px; background: var(--sc-soft, var(--brand-soft)); display: inline-flex; align-items: center; justify-content: center; font-size: 21px; }
     .jc-org { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .jc-org small { display: none; }
     .jc-fav {
       position: relative; z-index: 2; flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--card); color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1;
+      background: var(--card); color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; transition: transform .15s;
     }
-    .jc-fav[aria-pressed="true"] { color: #e0a400; border-color: #e0a400; background: #fff8e1; }
-    :root[data-theme="dark"] .jc-fav[aria-pressed="true"] { background: #3a2f0b; }
-    .jc-title { margin: 0; font-size: 16.5px; line-height: 1.6; font-weight: 700; }
+    .jc-fav:active { transform: scale(.85); }
+    .jc-fav[aria-pressed="true"] { color: #d39b00; border-color: #e6b52a; background: var(--gold-soft); animation: pop .3s; }
+    @keyframes pop { 50% { transform: scale(1.2); } }
+    .jc-title { margin: 0; font-size: 17px; line-height: 1.65; font-weight: 700; }
     .jc-title a { color: var(--text); text-decoration: none; }
     .jc-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
     .jc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .jc-foot { margin-top: auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
-    .jc .chip-new { order: -1; }
+    .jc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 9px; }
+    .jc-foot::after { content: "التفاصيل ←"; color: var(--sc, var(--brand)); font-weight: 700; font-size: 13.5px; }
+    .jc-foot span:nth-child(2) { display: none; }
 
     .new-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      background: var(--danger-soft); border: 1px solid var(--accent); color: var(--text); border-radius: var(--radius);
-      padding: 10px 14px; margin-top: 12px; font-weight: 600;
+      background: linear-gradient(90deg, var(--danger-soft), var(--gold-soft)); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line)); color: var(--text); border-radius: var(--radius);
+      padding: 12px 16px; margin-top: 18px; font-weight: 600; animation: rise .5s both;
     }
     .new-banner[hidden] { display: none; }
-    .empty { text-align: center; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px 16px; color: var(--muted); }
+    .empty { text-align: center; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 34px 16px; color: var(--muted); }
     .empty[hidden] { display: none; }
+    .empty .big { font-size: 40px; display: block; margin-bottom: 6px; }
     .empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
-    .more { text-align: center; margin: 16px 0 6px; }
+    .more { text-align: center; margin: 18px 0 6px; }
     .more [hidden] { display: none; }
 
     /* ---------- معلومات تحت ---------- */
-    .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
-    .info { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; font-size: 15px; }
+    .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
+    .info { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; font-size: 15px; box-shadow: var(--shadow); }
+    .info .ico { width: 44px; height: 44px; border-radius: 14px; background: var(--gold-soft); display: grid; place-items: center; font-size: 22px; margin-bottom: 8px; }
     .info h2 { margin: 0 0 6px; font-size: 17px; }
-    .info p { margin: 0 0 8px; color: var(--muted); line-height: 1.75; }
+    .info p { margin: 0 0 8px; color: var(--muted); line-height: 1.8; }
     .info .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .info .btn { min-height: 40px; font-size: 14px; padding: 8px 14px; }
+    .info .btn { min-height: 42px; font-size: 14px; padding: 8px 16px; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #jobsList { grid-template-columns: 1fr; }
       .info-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 760px) {
-      .hero { padding: 12px 0 14px; }
-      .hero h1 { font-size: 18px; }
+      .hero { padding: 18px 0 18px; }
+      .eyebrow { font-size: 12.5px; margin-bottom: 8px; }
+      .hero h1 { font-size: 24px; }
       .hero-sub { display: none; }
-      .hero h1 { margin-bottom: 10px; }
-      .search input { height: 50px; font-size: 16px; }
+      .hero h1 { margin-bottom: 14px; }
+      .search { padding: 5px; border-radius: 16px; }
+      .search input { height: 46px; font-size: 16px; padding: 0 34px 0 30px; }
+      .search-ico { right: 14px; }
+      .search .btn { min-height: 46px; padding: 0 14px; }
+      .search-clear { left: 86px; }
       .quick { margin-top: 10px; }
-      .stats { margin-top: 10px; font-size: 13px; gap: 4px 12px; }
-      .stats b { font-size: 15px; }
+      .quick span { display: none; }
+      .stat-cards { gap: 8px; }
+      .stat { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 14px; }
+      .stat .ico { display: none; }
+      .stat b { font-size: 21px; }
+      .stat small { font-size: 12px; line-height: 1.4; }
+      .sec-head { margin: 22px 0 8px; }
+      .sec-head h2 { font-size: 18px; }
+      .sectors { grid-auto-columns: 132px; }
+      .sector { padding: 12px; }
+      .sector b { font-size: 14px; }
+      .soon { grid-auto-columns: 82%; }
       .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .panel { padding-top: 10px; }
-      .tab { min-height: 38px; font-size: 14px; padding: 5px 12px; }
-      .fsel select { height: 42px; font-size: 14px; }
-      .jc { padding: 13px 14px; }
+      .tab { min-height: 40px; font-size: 14px; padding: 5px 13px; }
+      .fsel select { height: 44px; font-size: 14px; }
+      .jc { padding: 14px 15px 12px; }
       .jc-title { font-size: 16px; }
     }
   </style>
@@ -141,36 +213,53 @@
 <body>
   <!--mm:topbar:jobs-->
 
-  <section class="hero">
-    <div class="wrap">
-      <h1>كل مباريات التوظيف فالمغرب، فبلاصة وحدة</h1>
-      <p class="hero-sub">قلّب على المباراة ديالك حسب المدينة، القطاع والدبلوم، وشوف شحال باقي فآخر أجل.</p>
-      <form class="search" role="search" action="/" method="get" onsubmit="return false">
-        <label for="q" class="sr-only">قلّب على مباراة</label>
-        <span class="search-ico" aria-hidden="true">🔍</span>
-        <input id="q" name="q" type="search" placeholder="مثلا: متصرف، تقني، ممرض، فاس..." autocomplete="off" enterkeyhint="search">
-        <button type="button" id="qClear" class="search-clear" aria-label="مسح البحث" hidden>✕</button>
-      </form>
-      <div class="quick" aria-label="بحث سريع">
-        <button type="button" data-q="متصرف">متصرف</button>
-        <button type="button" data-q="تقني">تقني</button>
-        <button type="button" data-q="ممرض">ممرض</button>
-        <button type="button" data-q="مهندس">مهندس</button>
-        <button type="button" data-q="أستاذ">أستاذ</button>
-        <button type="button" data-q="محرر">محرر</button>
-        <button type="button" data-q="سلم 9">سلم 9</button>
-        <button type="button" data-q="سلم 10">سلم 10</button>
-        <button type="button" data-q="سلم 11">سلم 11</button>
+  <section class="hero pattern-band">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> كتتحدث كل نهار</span>
+        <h1>كل مباريات التوظيف فالمغرب، <em>فبلاصة وحدة</em></h1>
+        <p class="hero-sub">قلّب على المباراة ديالك حسب المدينة، القطاع والدبلوم، وشوف شحال باقي فآخر أجل، مع الرابط الرسمي للترشيح.</p>
+        <form class="search" role="search" action="/" method="get" onsubmit="return false">
+          <label for="q" class="sr-only">قلّب على مباراة</label>
+          <span class="search-ico" aria-hidden="true">🔍</span>
+          <input id="q" name="q" type="search" placeholder="متصرف، تقني، ممرض، فاس..." autocomplete="off" enterkeyhint="search">
+          <button type="button" id="qClear" class="search-clear" aria-label="مسح البحث" hidden>✕</button>
+          <button type="button" id="qGo" class="btn btn-gold">قلّب</button>
+        </form>
+        <div class="quick" aria-label="بحث سريع">
+          <span>الأكثر بحثا:</span>
+          <button type="button" data-q="متصرف">متصرف</button>
+          <button type="button" data-q="تقني">تقني</button>
+          <button type="button" data-q="ممرض">ممرض</button>
+          <button type="button" data-q="مهندس">مهندس</button>
+          <button type="button" data-q="أستاذ">أستاذ</button>
+          <button type="button" data-q="محرر">محرر</button>
+          <button type="button" data-q="سلم 9">سلم 9</button>
+          <button type="button" data-q="سلم 10">سلم 10</button>
+          <button type="button" data-q="سلم 11">سلم 11</button>
+        </div>
       </div>
-      <div class="stats" id="stats" aria-live="polite"></div>
+      <div class="stat-cards" id="stats" aria-live="polite"></div>
     </div>
   </section>
 
   <main class="wrap">
     <div id="newBanner" class="new-banner" hidden>
       <span id="newBannerText"></span>
-      <button type="button" class="btn btn-red" style="min-height:38px;padding:6px 14px;font-size:14px" data-goto-tab="new">شوفهم</button>
+      <button type="button" class="btn btn-red" style="min-height:38px;padding:6px 16px;font-size:14px" data-goto-tab="new">شوفهم</button>
     </div>
+
+    <section id="soonSec" hidden aria-labelledby="soonTitle">
+      <div class="sec-head"><h2 id="soonTitle">⏳ ما تفوتهاش <small>مباريات كتسالي هاد الأيام</small></h2></div>
+      <div class="scroller soon" id="soonList"></div>
+    </section>
+
+    <section aria-labelledby="secTitle">
+      <div class="sec-head"><h2 id="secTitle">تصفّح حسب القطاع</h2></div>
+      <div class="scroller sectors" id="sectorTiles"></div>
+    </section>
+
+    <div class="sec-head" id="listTop"><h2>جميع المباريات</h2></div>
 
     <div class="panel">
       <div class="tabs" role="tablist" aria-label="نوع المباريات">
@@ -201,6 +290,7 @@
     <div id="jobsList"></div>
 
     <div id="empty" class="empty" hidden>
+      <span class="big" aria-hidden="true">🔎</span>
       <b id="emptyTitle">ما لقينا حتى مباراة بهاد الفلاتر</b>
       <span id="emptyText">جرّب كلمة أخرى ولا مسح الفلاتر.</span>
       <div style="margin-top:12px"><button type="button" class="btn btn-ghost" data-reset>مسح الفلاتر</button></div>
@@ -210,17 +300,17 @@
 
     <section class="info-grid" aria-label="معلومات">
       <div class="info">
-        <h2>📲 رجع كل نهار</h2>
+        <span class="ico" aria-hidden="true">📲</span><h2>رجع كل نهار</h2>
         <p>كنزيدو مباريات جديدة كل نهار. المباريات اللي تزادو من آخر مرة دخلتي كيبانو بعلامة <b>جديدة</b>.</p>
         <p>باش تلقى الموقع ديما: من المتصفح ديال التليفون ضغط على ⋮ ولا ⬆️ واختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
       </div>
       <div class="info">
-        <h2>ℹ️ شكون حنا</h2>
+        <span class="ico" aria-hidden="true">🇲🇦</span><h2>شكون حنا</h2>
         <p>Mobaratmaroc.com موقع مغربي مجاني كيجمع إعلانات مباريات التوظيف، وكيلخص الشروط والوثائق وآخر أجل، مع الرابط الرسمي.</p>
         <p>الموقع مستقل وماشي تابع لحتى إدارة. الترشيح كيكون غير فالمواقع الرسمية. <a href="/about.html">عرف كثر</a></p>
       </div>
       <div class="info">
-        <h2>✉️ تواصل معانا</h2>
+        <span class="ico" aria-hidden="true">✉️</span><h2>تواصل معانا</h2>
         <p>عندك سؤال ولا بغيتي تزيد شي مباراة؟ كتب لينا.</p>
         <div class="actions">
           <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20Mobaratmaroc.com">الإيميل</a>
@@ -456,24 +546,77 @@
       }
 
       [selSector, selCity, selLevel, selSort].forEach(function (s) { s.classList.toggle('on', !!s.value); });
+      [].forEach.call(document.querySelectorAll('.sector'), function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-sector') === state.sector ? 'true' : 'false');
+      });
+      // دخول البطاقات بأنيميشن خفيف
+      shown.forEach(function (j, i) {
+        j.el.classList.remove('anim');
+        if (i < 12) { void j.el.offsetWidth; j.el.style.animationDelay = (i * 0.035) + 's'; j.el.classList.add('anim'); }
+      });
       $('qClear').hidden = !qEl.value;
       writeUrl();
     }
 
+    function esc(t) {
+      return String(t || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+    }
+
+    // الأرقام كتعد من 0 (أنيميشن خفيف)
+    function countUp(el, to) {
+      if (!to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
+      var t0 = null;
+      function step(t) {
+        if (!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / 900);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
     function stats() {
       var open = jobs.filter(function (j) { return !j.expired; });
-      var soon = open.filter(function (j) { return j.days !== null && j.days <= 7; }).length;
-      var fresh = jobs.filter(function (j) { return j.isNew; }).length;
-      var html = '<span><b>' + open.length + '</b> مباراة مفتوحة</span>';
-      if (soon) html += '<span>⏳ <b>' + soon + '</b> كتسالي هاد السيمانة</span>';
-      if (fresh) html += '<span>🆕 <b>' + fresh + '</b> جديدة</span>';
-      $('stats').innerHTML = html;
+      var soon = open.filter(function (j) { return j.days !== null && j.days <= 7; });
+      var posts = open.reduce(function (n, j) { return n + j.pos; }, 0);
+      var cards = [
+        ['📢', open.length, 'مباراة مفتوحة', ''],
+        ['👥', posts, 'منصب للترشيح', 'gold'],
+        ['⏳', soon.length, 'كتسالي قريب', '']
+      ];
+      $('stats').innerHTML = cards.map(function (c) {
+        return '<div class="stat ' + c[3] + '"><span class="ico" aria-hidden="true">' + c[0] + '</span><div><b data-n="' + c[1] + '">0</b><small>' + c[2] + '</small></div></div>';
+      }).join('');
+      [].forEach.call($('stats').querySelectorAll('[data-n]'), function (el) { countUp(el, +el.getAttribute('data-n')); });
 
       var sinceVisit = jobs.filter(function (j) { return j.sinceVisit && !j.expired; }).length;
       if (sinceVisit) {
         $('newBannerText').textContent = '🆕 تزادو ' + sinceVisit + ' ' + (sinceVisit <= 10 && sinceVisit > 1 ? 'مباريات' : 'مباراة') + ' جديدة من آخر مرة دخلتي';
         $('newBanner').hidden = false;
       }
+
+      // ما تفوتهاش: اللي كتسالي ف 7 أيام
+      soon.sort(function (a, b) { return a.days - b.days; });
+      if (soon.length) {
+        $('soonList').innerHTML = soon.slice(0, 10).map(function (j) {
+          var a = j.el.querySelector('.jc-title a');
+          var org = j.el.querySelector('.jc-org');
+          var label = j.days === 0 ? '<b>اليوم</b> آخر نهار' : j.days === 1 ? '<b>1</b> نهار باقي' : '<b>' + j.days + '</b> ' + (j.days <= 10 ? 'أيام باقية' : 'يوم باقي');
+          return '<article class="soon-card ' + (j.days > 3 ? 'mid' : '') + '"><span class="count">⏳ ' + label + '</span>' +
+            '<a href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a>' +
+            '<small>' + esc(org ? org.firstChild.textContent : '') + '</small></article>';
+        }).join('');
+        $('soonSec').hidden = false;
+      }
+    }
+
+    function sectorTiles() {
+      var open = jobs.filter(function (j) { return !j.expired; });
+      var c = countBy(open, function (j) { return [j.sector]; });
+      $('sectorTiles').innerHTML = F.SECTORS.filter(function (s) { return c[s.key]; }).map(function (s) {
+        return '<button type="button" class="sector s-' + s.key + '" data-sector="' + s.key + '" aria-pressed="false">' +
+          '<span class="ico" aria-hidden="true">' + s.icon + '</span><b>' + esc(s.label) + '</b><small>' + c[s.key] + ' مباراة</small></button>';
+      }).join('');
     }
 
     function resetFilters() {
@@ -489,12 +632,12 @@
       clearTimeout(typing);
       typing = setTimeout(function () { state.q = qEl.value; visible = PAGE_SIZE; render(); }, 120);
     });
-    qEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { qEl.blur(); } });
+    qEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { $('qGo').click(); } });
     $('qClear').addEventListener('click', function () { qEl.value = ''; state.q = ''; render(); qEl.focus(); });
     document.querySelectorAll('.quick [data-q]').forEach(function (b) {
       b.addEventListener('click', function () {
         qEl.value = b.getAttribute('data-q'); state.q = qEl.value; visible = PAGE_SIZE; render();
-        $('count').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        $('listTop').scrollIntoView({ behavior: 'smooth' });
       });
     });
     document.querySelectorAll('.tab').forEach(function (b) {
@@ -504,6 +647,19 @@
       pair[1].addEventListener('change', function () { state[pair[0]] = pair[1].value; visible = PAGE_SIZE; render(); });
     });
     $('reset').addEventListener('click', resetFilters);
+    $('qGo').addEventListener('click', function () {
+      state.q = qEl.value; visible = PAGE_SIZE; render(); qEl.blur();
+      $('listTop').scrollIntoView({ behavior: 'smooth' });
+    });
+    $('sectorTiles').addEventListener('click', function (e) {
+      var b = e.target.closest('.sector');
+      if (!b) return;
+      var k = b.getAttribute('data-sector');
+      state.sector = state.sector === k ? '' : k;
+      selSector.value = state.sector;
+      visible = PAGE_SIZE; render();
+      $('listTop').scrollIntoView({ behavior: 'smooth' });
+    });
     document.querySelector('[data-reset]').addEventListener('click', resetFilters);
     $('moreBtn').addEventListener('click', function () { visible += PAGE_SIZE; render(); });
     document.querySelector('[data-goto-tab]').addEventListener('click', function () {
@@ -555,6 +711,7 @@
     selSector.value = state.sector; selCity.value = state.city; selLevel.value = state.level; selSort.value = state.sort;
     state.sector = selSector.value; state.city = selCity.value; state.level = selLevel.value; state.sort = selSort.value;
     stats();
+    sectorTiles();
     render();
     focusSearchFromHash();
   })();
