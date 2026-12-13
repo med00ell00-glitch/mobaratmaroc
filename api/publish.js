@@ -11,6 +11,7 @@
 const crypto = require('crypto');
 const JobFormat = require('../public/job-format');
 const rateLimit = require('./_rate-limit');
+const adminAuth = require('./_admin-auth');
 
 const MAX_JOBS_BYTES = 2 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
@@ -319,6 +320,11 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  // واش 2FA مفعّل؟ (باش صفحة الدخول تبين خانة الكود)
+  if (req.method === 'GET' && req.query && req.query.target === 'status') {
+    return res.status(200).json({ twoFactor: adminAuth.twoFactorEnabled() || adminAuth.totpConfigBroken() });
+  }
+
   const cfg = getConfig();
   const missing = missingConfig(cfg);
   if (missing.length) {
@@ -332,13 +338,22 @@ module.exports = async function handler(req, res) {
     return res.status(429).json({ error: 'محاولات كثيرة غالطة. عاود من بعد 15 دقيقة.' });
   }
 
-  const authHeader = String(req.headers.authorization || '');
-  const provided = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
-  if (!provided || !safeEqual(provided, cfg.password)) {
-    await registerFailure(ip);
-    return res.status(401).json({ error: 'كلمة السر غير صحيحة.' });
+  const auth = await adminAuth.authenticate(req, cfg.password);
+  if (auth.config) {
+    console.error('ADMIN_TOTP_SECRET is not valid Base32');
+    return res.status(500).json({ error: 'ADMIN_TOTP_SECRET فـ Vercel غالط. نسخو من جديد بلا زيادة ولا نقصان.' });
   }
-  await rateLimit.reset(failKey(ip));
+  if (!auth.ok) {
+    await registerFailure(ip);
+    return res.status(401).json({
+      error: adminAuth.twoFactorEnabled() ? 'كلمة السر أو كود التطبيق غالط.' : 'كلمة السر غير صحيحة.'
+    });
+  }
+  if (auth.session) {
+    // دخول جديد بكلمة السر: كنعطيو جلسة وكنمسحو المحاولات الغالطة
+    res.setHeader('X-Admin-Session', auth.session);
+    await rateLimit.reset(failKey(ip));
+  }
 
   try {
     if (req.method === 'GET') {
