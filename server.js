@@ -136,6 +136,8 @@ function sendPage(req, res, file, pathname, withCards) {
     description: descMatch ? descMatch[1] : ''
   });
   if (!/rel="canonical"/i.test(html)) html = html.replace('</head>', '  ' + head + '\n</head>');
+  // الشريط الفوقاني والفوتر المشتركين (العلامات <!--mm:...--> فالصفحة)
+  html = seo.applyChrome(html);
   if (withCards) {
     html = html.replace('<div id="jobsList"></div>',
       () => '<div id="jobsList">' + seo.renderIndexCards(seo.loadJobs()) + '</div>');

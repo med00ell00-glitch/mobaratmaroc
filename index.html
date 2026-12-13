@@ -7,1007 +7,557 @@
   </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="البوابة الأولى لمتابعة مباريات التوظيف بالمغرب: إعلانات المباريات العمومية، الآجال، الشروط والروابط الرسمية.">
-  <title>Mobaratmaroc.com - البوابة الأولى لمتابعة مباريات التوظيف بالمغرب</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="جميع مباريات التوظيف بالمغرب فبلاصة وحدة: قلّب حسب المدينة، القطاع والدبلوم، وشوف شحال باقي فآخر أجل والرابط الرسمي للترشيح.">
+  <title>Mobaratmaroc.com - مباريات التوظيف بالمغرب 2026: آخر الإعلانات والآجال</title>
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!--mm:head-->
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: Tahoma, sans-serif;
-      background-color: #f4f7f6;
-      margin: 0;
-      padding: 0;
-      padding-bottom: 70px;
-      direction: rtl;
+    /* ---------- الواجهة ---------- */
+    .hero { background: linear-gradient(160deg, var(--brand) 0%, #0a5a43 100%); color: #fff; padding: 22px 0 26px; }
+    :root[data-theme="dark"] .hero { background: linear-gradient(160deg, #10201a 0%, #0d1418 100%); }
+    .hero h1 { margin: 0; font-size: 24px; line-height: 1.45; }
+    .hero-sub { margin: 6px 0 14px; font-size: 15px; opacity: .92; }
+    .search { position: relative; max-width: 680px; }
+    .search input {
+      width: 100%; height: 54px; border: 0; border-radius: 14px; padding: 0 48px 0 46px;
+      font-size: 17px; font-family: inherit; color: #17212b; background: #fff; box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+      -webkit-appearance: none; appearance: none;
     }
-    header {
-      background-color: #1e3d59;
-      color: white;
-      padding: 26px 15px;
-      text-align: center;
+    .search input::-webkit-search-cancel-button { display: none; }
+    .search-ico { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); font-size: 19px; pointer-events: none; }
+    .search-clear {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px;
+      border: 0; border-radius: 10px; background: #eef1f4; color: #333; font-size: 16px; cursor: pointer;
     }
-    header h1 { margin: 0; font-size: 30px; }
-    header p { margin: 8px 0 0; font-size: 15px; }
-    .search-box {
-      width: 100%;
-      max-width: 520px;
-      padding: 11px 16px;
-      font-size: 14px;
-      border: none;
-      border-radius: 25px;
-      outline: none;
-      text-align: right;
-      margin-top: 14px;
-      color: #1e293b;
+    .quick { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .quick::-webkit-scrollbar { display: none; }
+    .quick button {
+      flex: none; border: 1px solid rgba(255, 255, 255, .35); background: rgba(255, 255, 255, .12); color: #fff;
+      border-radius: 999px; padding: 6px 13px; font-size: 14px; font-family: inherit; cursor: pointer; white-space: nowrap;
     }
-    .quick-keywords {
-      max-width: 720px;
-      margin: 12px auto 0;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 7px;
-    }
-    .quick-label { font-size: 12px; color: #dce8f3; }
-    .kw-chip {
-      background: rgba(255, 255, 255, 0.14);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 20px;
-      padding: 4px 11px;
-      font-size: 12px;
-      cursor: pointer;
-      font-family: Tahoma, sans-serif;
-    }
-    .kw-chip:hover { background: rgba(255, 255, 255, 0.26); }
-    .container { width: 90%; max-width: 920px; margin: 26px auto; }
-    .section-heading { margin: 0 0 14px; color: #1e3d59; font-size: 20px; }
-    .filter-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .sector-card {
-      background: white;
-      color: #1e3d59;
-      border: 2px solid #dce5ee;
-      border-radius: 10px;
-      padding: 16px 12px;
-      cursor: pointer;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      font-family: inherit;
-    }
-    .sector-card i { font-size: 22px; }
-    .sector-title { font-size: 13.5px; font-weight: bold; }
-    .sector-sub { font-size: 11px; color: #5a6b7c; }
-    .sector-card.active {
-      background: #1e3d59;
-      border-color: #1e3d59;
-      color: white;
-    }
-    .sector-card.active .sector-sub { color: #e8f0f8; }
-    .ministry-bar {
-      display: none;
-      background: white;
-      border: 1px solid #dce5ee;
-      border-right: 4px solid #1b6b3a;
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 20px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .ministry-info { flex: 1 1 320px; }
-    .ministry-name {
-      display: block;
-      color: #1e3d59;
-      font-weight: bold;
-      font-size: 14px;
-      margin-bottom: 4px;
-    }
-    .ministry-desc { margin: 0; color: #555; font-size: 12.5px; line-height: 1.55; }
-    .ministry-link {
-      background: #1b6b3a;
-      color: white;
-      text-decoration: none;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: bold;
-      white-space: nowrap;
-    }
-    #jobsList { display: block; }
-    #moreWrap { text-align: center; margin: 22px 0 8px; }
-    #moreWrap .more-info { font-size: 14px; opacity: .8; margin-bottom: 10px; }
-    #moreBtn { display: inline-block; background: #1565c0; color: #fff; border: 0; border-radius: 10px; padding: 12px 28px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; min-width: 220px; }
-    #moreBtn:hover { background: #0d47a1; }
+    .quick button:hover { background: rgba(255, 255, 255, .24); }
+    .stats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: 14px; opacity: .95; }
+    .stats b { font-size: 17px; }
 
-    .job-card {
-      background: white;
-      padding: 18px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-      border-right: 4px solid #1e3d59;
+    /* ---------- التبويبات والفلاتر ---------- */
+    .panel { padding: 12px 0 8px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px;
+      border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text);
+      font-size: 14.5px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap;
     }
-    .pub-date { color: #78909c; font-size: 0.85rem; margin: 4px 0 8px; }
-    .job-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
-    .job-head .job-title { margin: 0; flex: 1; min-width: 0; }
-    .job-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; background: #e8eef5; color: #1e3d59; }
-    .job-card .job-ico.ic-justice { background: #ede9fe; color: #6d28d9; }
-    .job-card .job-ico.ic-health { background: #ffe4e6; color: #be123c; }
-    .job-card .job-ico.ic-edu { background: #ccfbf1; color: #0f766e; }
-    .job-card .job-ico.ic-interior { background: #dbeafe; color: #1d4ed8; }
-    .job-card .job-ico.ic-security { background: #e5e7eb; color: #374151; }
-    .job-card .job-ico.ic-finance { background: #fef3c7; color: #b45309; }
-    .job-card .job-ico.ic-enterprise { background: #ecfccb; color: #4d7c0f; }
-    .job-card .job-ico.ic-public { background: #e8eef5; color: #1e3d59; }
-    .job-title { margin: 0 0 8px; color: #1e3d59; font-size: 18px; }
-    .job-card p { margin: 5px 0; color: #444; font-size: 14px; }
-    .btn {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 9px 16px;
-      background: #1e3d59;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      font-weight: bold;
-      font-size: 13.5px;
-      cursor: pointer;
-      text-decoration: none;
-      font-family: inherit;
+    .tab .n { font-size: 12.5px; background: var(--gray-soft); color: var(--muted); border-radius: 999px; padding: 0 7px; min-width: 22px; text-align: center; }
+    .tab[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+    :root[data-theme="dark"] .tab[aria-selected="true"] { color: #0d1418; }
+    .tab[aria-selected="true"] .n { background: rgba(255, 255, 255, .25); color: inherit; }
+    .filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .fsel { position: relative; display: block; }
+    .fsel select {
+      width: 100%; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text);
+      font-family: inherit; font-size: 14.5px; padding: 0 12px 0 28px; -webkit-appearance: none; appearance: none; cursor: pointer;
     }
-    .btn-secondary { background: #1b6b3a; }
-    .job-title a.title-link { color: inherit; text-decoration: none; }
-    .job-card.expired { opacity: .72; border-right-color: #9aa5b1; }
-    .expired-tag { display: inline-block; background: #fde8e8; color: #b42318; font-size: 12px; font-weight: bold; padding: 2px 8px; border-radius: 10px; vertical-align: middle; }
-    .contact-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-    .no-results {
-      display: none;
-      background: white;
-      padding: 18px;
-      border-radius: 8px;
-      text-align: center;
-      color: #555;
-      margin-bottom: 18px;
-    }
-    .info-box {
-      background: white;
-      padding: 18px;
-      border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-      margin-top: 18px;
-    }
-    .info-box h3 { color: #1e3d59; margin-top: 0; }
-    .info-box p { color: #555; margin: 0; line-height: 1.6; }
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 999;
-      justify-content: center;
-      align-items: center;
-      padding: 15px;
-    }
-    .modal-box {
-      background: white;
-      width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 10px;
-      padding: 22px;
-      text-align: right;
-      position: relative;
-    }
-    .modal-close {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      border: none;
-      background: #eee;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 18px;
-      cursor: pointer;
-    }
-    #modalReq { white-space: pre-line; }
-    footer {
-      background: #1e3d59;
-      color: white;
-      text-align: center;
-      padding: 18px 15px;
-      margin-top: 36px;
-    }
-    footer div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; }
-    footer a { color: #fff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 2px 4px; }
-    footer a:hover { text-decoration: underline; }
-    .mm-nav {
-      max-width: 1100px;
-      margin: 14px auto 0;
-      padding: 10px 16px;
-      background: #1565c0;
-      border-radius: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 998;
-    }
-    .mm-nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    .mm-brand { display: flex; align-items: center; gap: 8px; color: #fff !important; font-weight: 800; font-size: 15px; text-decoration: none; padding-inline-end: 12px; margin-inline-end: 2px; border-inline-end: 1px solid rgba(255,255,255,.35); white-space: nowrap; }
-    .mm-brand img { width: 28px; height: 28px; border-radius: 7px; border: 2px solid #fff; background: #1565c0; }
-    @media (max-width: 600px) { .mm-brand { font-size: 13px; padding-inline-end: 8px; } .mm-brand img { width: 24px; height: 24px; } }
-    .mm-link {
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 14px;
-      padding: 6px 12px;
-      border-radius: 7px;
-      transition: background 0.2s ease;
-    }
-    .mm-link:hover, .mm-link.active { background: rgba(255, 255, 255, 0.2); }
-    .mm-nav-tools { display: flex; align-items: center; gap: 8px; }
-    .mm-icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 15px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s ease;
-    }
-    .mm-icon-btn:hover { background: rgba(255, 255, 255, 0.28); }
-    @media (min-width: 769px) {
-      body.mm-compact #jobsList {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 16px;
-      }
-      body.mm-compact #jobsList .job-card { margin-bottom: 0; }
-    }
-    body.mm-dark { background-color: #0f172a; color: #f1f5f9; }
-    body.mm-dark h1,
-    body.mm-dark h2,
-    body.mm-dark h3,
-    body.mm-dark h4,
-    body.mm-dark p,
-    body.mm-dark span,
-    body.mm-dark div:not(.mm-nav):not(.mm-nav-links):not(.mm-nav-tools) {
-      color: #f1f5f9;
-    }
-    body.mm-dark .job-card,
-    body.mm-dark .sector-card,
-    body.mm-dark .info-box,
-    body.mm-dark .ministry-bar,
-    body.mm-dark .no-results,
-    body.mm-dark .modal-box {
-      background-color: #1e293b;
-      color: #f8fafc;
-      border-color: #334155;
-    }
-    body.mm-dark .sector-sub,
-    body.mm-dark .ministry-desc,
-    body.mm-dark .job-card p,
-    body.mm-dark .info-box p,
-    body.mm-dark .no-results {
-      color: #cbd5e1;
-    }
-    body.mm-dark .modal-close {
-      background: #334155;
-      color: #f8fafc;
-    }
-    body.mm-dark a:not(.mm-link):not(.btn):not(.ministry-link) { color: #93c5fd; }
+    .fsel::after { content: "▾"; position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .fsel select.on { border-color: var(--brand); background: var(--brand-soft); font-weight: 700; }
+    .results-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px; min-height: 32px; }
+    .results-bar .count { color: var(--muted); font-size: 14.5px; }
+    .link-btn { border: 0; background: none; color: var(--link); font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; padding: 6px 4px; }
 
-    @media (max-width: 768px) {
-      .filter-grid { grid-template-columns: repeat(2, 1fr); }
+    /* ---------- بطاقات المباريات ---------- */
+    #jobsList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .jc {
+      position: relative; display: flex; flex-direction: column; gap: 8px;
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+      transition: border-color .15s;
     }
-    @media (max-width: 600px) {
-      .container { width: 94%; }
-      .mm-nav { padding: 8px 10px; gap: 8px; }
-      .mm-link { font-size: 12.5px; padding: 5px 8px; }
-      .mm-icon-btn { width: 30px; height: 30px; font-size: 13px; }
+    .jc:hover { border-color: var(--brand); }
+    .jc.expired { opacity: .72; }
+    .jc.expired .jc-title a { color: var(--muted); }
+    .jc[hidden] { display: none; }
+    .jc-head { display: flex; align-items: center; gap: 10px; }
+    .jc-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--brand-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 20px; }
+    .jc-org { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .jc-org small { display: none; }
+    .jc-fav {
+      position: relative; z-index: 2; flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--card); color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1;
+    }
+    .jc-fav[aria-pressed="true"] { color: #e0a400; border-color: #e0a400; background: #fff8e1; }
+    :root[data-theme="dark"] .jc-fav[aria-pressed="true"] { background: #3a2f0b; }
+    .jc-title { margin: 0; font-size: 16.5px; line-height: 1.6; font-weight: 700; }
+    .jc-title a { color: var(--text); text-decoration: none; }
+    .jc-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+    .jc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .jc-foot { margin-top: auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+    .jc .chip-new { order: -1; }
+
+    .new-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--danger-soft); border: 1px solid var(--accent); color: var(--text); border-radius: var(--radius);
+      padding: 10px 14px; margin-top: 12px; font-weight: 600;
+    }
+    .new-banner[hidden] { display: none; }
+    .empty { text-align: center; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px 16px; color: var(--muted); }
+    .empty[hidden] { display: none; }
+    .empty b { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+    .more { text-align: center; margin: 16px 0 6px; }
+    .more [hidden] { display: none; }
+
+    /* ---------- معلومات تحت ---------- */
+    .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+    .info { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; font-size: 15px; }
+    .info h2 { margin: 0 0 6px; font-size: 17px; }
+    .info p { margin: 0 0 8px; color: var(--muted); line-height: 1.75; }
+    .info .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .info .btn { min-height: 40px; font-size: 14px; padding: 8px 14px; }
+
+    @media (max-width: 900px) {
+      #jobsList { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .hero { padding: 12px 0 14px; }
+      .hero h1 { font-size: 18px; }
+      .hero-sub { display: none; }
+      .hero h1 { margin-bottom: 10px; }
+      .search input { height: 50px; font-size: 16px; }
+      .quick { margin-top: 10px; }
+      .stats { margin-top: 10px; font-size: 13px; gap: 4px 12px; }
+      .stats b { font-size: 15px; }
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel { padding-top: 10px; }
+      .tab { min-height: 38px; font-size: 14px; padding: 5px 12px; }
+      .fsel select { height: 42px; font-size: 14px; }
+      .jc { padding: 13px 14px; }
+      .jc-title { font-size: 16px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Mobaratmaroc.com</h1>
-    <p>البوابة الأولى لمتابعة مباريات التوظيف بالمغرب</p>
-    <input type="text" id="searchBox" class="search-box" placeholder="ابحث عن مباراة، وزارة أو تخصص..." oninput="renderJobs()">
-    <div class="quick-keywords">
-      <span class="quick-label">كلمات مفتاحية:</span>
-      <button type="button" class="kw-chip" onclick="useKeyword('تقني')">تقني</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('متصرف')">متصرف</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('سلم 9')">سلم 9</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('سلم 11')">سلم 11</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('القانون العام')">القانون العام</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('فاس')">فاس</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('التعليم')">التعليم</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('الصحة')">الصحة</button>
-      <button type="button" class="kw-chip" onclick="useKeyword('')">مسح البحث</button>
-    </div>
-  </header>
+  <!--mm:topbar:jobs-->
 
-  <nav class="mm-nav" aria-label="التنقل الرئيسي">
-    <div class="mm-nav-links">
-      <a href="/" class="mm-brand" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="28" height="28"><span>مباريات المغرب</span></a>
-      <a href="index.html" class="mm-link active" onclick="mmFilterCategory('', this); return false;">الرئيسية</a>
-      <a href="#gov" class="mm-link" onclick="mmFilterCategory('حكومية', this); return false;">وظائف حكومية</a>
-      <a href="#private" class="mm-link" onclick="mmFilterCategory('خاصة', this); return false;">وظائف خاصة</a>
-      <a href="/articles" class="mm-link">مقالات</a>
-      <a href="/cv" class="mm-link">أنشئ CV</a>
-    </div>
-    <div class="mm-nav-tools" aria-label="أدوات سريعة">
-      <button type="button" class="mm-icon-btn" title="الوضع الليلي / النهاري" onclick="mmToggleTheme()">🌙</button>
-      <button type="button" class="mm-icon-btn" title="تغيير طريقة العرض" onclick="mmToggleLayout()">⊞</button>
-      <button type="button" class="mm-icon-btn" title="الانتقال إلى البحث" onclick="mmFocusSearch()">🔍</button>
-    </div>
-  </nav>
-
-  <div class="container">
-    <h2 class="section-heading">تصفح حسب الوزارة والقطاع</h2>
-    <div class="filter-grid">
-      <button type="button" class="sector-card active" onclick="setCategory('all', this)">
-        <i class="fa-solid fa-layer-group"></i>
-        <span class="sector-title">الكل</span>
-        <span class="sector-sub">جميع المباريات المتوفرة</span>
-      </button>
-      <button type="button" class="sector-card" onclick="setCategory('الداخلية', this)">
-        <i class="fa-solid fa-landmark-flag"></i>
-        <span class="sector-title">الداخلية والجماعات الترابية</span>
-        <span class="sector-sub">الإدارة الترابية والقانون العام</span>
-      </button>
-      <button type="button" class="sector-card" onclick="setCategory('القضائية', this)">
-        <i class="fa-solid fa-scale-balanced"></i>
-        <span class="sector-title">العدل والمهن القضائية</span>
-        <span class="sector-sub">المنتدبون والمساعدون القانونيون</span>
-      </button>
-      <button type="button" class="sector-card" onclick="setCategory('الصحة', this)">
-        <i class="fa-solid fa-heart-pulse"></i>
-        <span class="sector-title">الصحة والحماية الاجتماعية</span>
-        <span class="sector-sub">الأطر الصحية والتقنية</span>
-      </button>
-      <button type="button" class="sector-card" onclick="setCategory('التعليم', this)">
-        <i class="fa-solid fa-graduation-cap"></i>
-        <span class="sector-title">التربية الوطنية والتعليم</span>
-        <span class="sector-sub">التكوين والأساتذة والأطر</span>
-      </button>
-      <button type="button" class="sector-card" onclick="setCategory('عمومية', this)">
-        <i class="fa-solid fa-building-columns"></i>
-        <span class="sector-title">الإدارات والمؤسسات العمومية</span>
-        <span class="sector-sub">المتصرفون والمناصب الإدارية</span>
-      </button>
-    </div>
-
-    <div id="ministryBar" class="ministry-bar">
-      <div class="ministry-info">
-        <span id="ministryBarText" class="ministry-name"></span>
-        <p id="ministryBarDesc" class="ministry-desc"></p>
+  <section class="hero">
+    <div class="wrap">
+      <h1>كل مباريات التوظيف فالمغرب، فبلاصة وحدة</h1>
+      <p class="hero-sub">قلّب على المباراة ديالك حسب المدينة، القطاع والدبلوم، وشوف شحال باقي فآخر أجل.</p>
+      <form class="search" role="search" action="/" method="get" onsubmit="return false">
+        <label for="q" class="sr-only">قلّب على مباراة</label>
+        <span class="search-ico" aria-hidden="true">🔍</span>
+        <input id="q" name="q" type="search" placeholder="مثلا: متصرف، تقني، ممرض، فاس..." autocomplete="off" enterkeyhint="search">
+        <button type="button" id="qClear" class="search-clear" aria-label="مسح البحث" hidden>✕</button>
+      </form>
+      <div class="quick" aria-label="بحث سريع">
+        <button type="button" data-q="متصرف">متصرف</button>
+        <button type="button" data-q="تقني">تقني</button>
+        <button type="button" data-q="ممرض">ممرض</button>
+        <button type="button" data-q="مهندس">مهندس</button>
+        <button type="button" data-q="أستاذ">أستاذ</button>
+        <button type="button" data-q="محرر">محرر</button>
+        <button type="button" data-q="سلم 9">سلم 9</button>
+        <button type="button" data-q="سلم 10">سلم 10</button>
+        <button type="button" data-q="سلم 11">سلم 11</button>
       </div>
-      <a id="ministryBarLink" href="#" target="_blank" rel="noopener noreferrer" class="ministry-link">الموقع الرسمي للوزارة</a>
+      <div class="stats" id="stats" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div id="newBanner" class="new-banner" hidden>
+      <span id="newBannerText"></span>
+      <button type="button" class="btn btn-red" style="min-height:38px;padding:6px 14px;font-size:14px" data-goto-tab="new">شوفهم</button>
     </div>
 
-    <div id="noResults" class="no-results">لا توجد مباريات مطابقة حالياً.</div>
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="نوع المباريات">
+        <button type="button" class="tab" role="tab" data-tab="open" aria-selected="true">مفتوحة <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="soon" aria-selected="false">⏳ كتسالي قريب <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="new" aria-selected="false">🆕 جديدة <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="results" aria-selected="false">📋 لوائح ومواعيد <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="saved" aria-selected="false">⭐ المحفوظة <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="all" aria-selected="false">الكل <span class="n"></span></button>
+      </div>
+      <div class="filters">
+        <label class="fsel"><span class="sr-only">القطاع</span><select id="fSector"><option value="">🏛️ كل القطاعات</option></select></label>
+        <label class="fsel"><span class="sr-only">المدينة</span><select id="fCity"><option value="">📍 كل المدن</option></select></label>
+        <label class="fsel"><span class="sr-only">الدبلوم</span><select id="fLevel"><option value="">🎓 كل الدبلومات</option></select></label>
+        <label class="fsel"><span class="sr-only">الترتيب</span><select id="fSort">
+          <option value="">↕️ الجديدة هي الأولى</option>
+          <option value="deadline">↕️ الأجل الأقرب</option>
+          <option value="positions">↕️ أكثر مناصب</option>
+        </select></label>
+      </div>
+    </div>
+
+    <div class="results-bar">
+      <span class="count" id="count" aria-live="polite"></span>
+      <button type="button" class="link-btn" id="reset" hidden>✕ مسح الفلاتر</button>
+    </div>
+
     <div id="jobsList"></div>
-    <div id="moreWrap" style="display:none"><div class="more-info" id="moreInfo"></div><button type="button" id="moreBtn" onclick="showMore()">عرض المزيد</button></div>
 
-    <div id="about" class="info-box">
-      <h3>من نحن</h3>
-      <p>Mobaratmaroc.com منصة مغربية مجانية لتتبع إعلانات مباريات التوظيف العمومي، كنلخصو فيها الشروط والوثائق وآخر الآجال، مع الروابط الرسمية للترشيح.</p>
-      <p>الموقع مستقل وماشي تابع لأي إدارة، والترشيح كيتم فقط عبر البوابات الرسمية للجهة المنظمة. <a href="/about.html">اقرأ المزيد عنا</a></p>
+    <div id="empty" class="empty" hidden>
+      <b id="emptyTitle">ما لقينا حتى مباراة بهاد الفلاتر</b>
+      <span id="emptyText">جرّب كلمة أخرى ولا مسح الفلاتر.</span>
+      <div style="margin-top:12px"><button type="button" class="btn btn-ghost" data-reset>مسح الفلاتر</button></div>
     </div>
 
-    <div id="contact" class="info-box">
-      <h3>اتصل بنا</h3>
-      <p>للاستفسار أو إرسال ملاحظاتكم واقتراحاتكم حول المباريات، تواصلوا معنا عبر البريد الإلكتروني: <strong>mobaratmaroc.contact@gmail.com</strong> أو عبر نموذج التواصل المباشر. <a href="/contact.html">صفحة اتصل بنا</a></p>
-      <div class="contact-actions">
-        <a href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20منصة%20Mobaratmaroc.com" class="btn">مراسلتنا عبر البريد الإلكتروني</a>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">نموذج التواصل المباشر (Google Form)</a>
+    <div class="more"><button type="button" id="moreBtn" class="btn btn-ghost" hidden>عرض المزيد</button></div>
+
+    <section class="info-grid" aria-label="معلومات">
+      <div class="info">
+        <h2>📲 رجع كل نهار</h2>
+        <p>كنزيدو مباريات جديدة كل نهار. المباريات اللي تزادو من آخر مرة دخلتي كيبانو بعلامة <b>جديدة</b>.</p>
+        <p>باش تلقى الموقع ديما: من المتصفح ديال التليفون ضغط على ⋮ ولا ⬆️ واختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
       </div>
-    </div>
-  </div>
+      <div class="info">
+        <h2>ℹ️ شكون حنا</h2>
+        <p>Mobaratmaroc.com موقع مغربي مجاني كيجمع إعلانات مباريات التوظيف، وكيلخص الشروط والوثائق وآخر أجل، مع الرابط الرسمي.</p>
+        <p>الموقع مستقل وماشي تابع لحتى إدارة. الترشيح كيكون غير فالمواقع الرسمية. <a href="/about.html">عرف كثر</a></p>
+      </div>
+      <div class="info">
+        <h2>✉️ تواصل معانا</h2>
+        <p>عندك سؤال ولا بغيتي تزيد شي مباراة؟ كتب لينا.</p>
+        <div class="actions">
+          <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20Mobaratmaroc.com">الإيميل</a>
+          <a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">استمارة التواصل</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-  <footer>
-    <p style="margin: 0 0 8px; font-size: 13.5px;">جميع الحقوق محفوظة &copy; 2026 - Mobaratmaroc.com</p>
-    <div>
-      <a href="/">الرئيسية</a>
-      <a href="/cv">أنشئ CV</a>
-      <a href="/articles">مقالات</a>
-      <a href="/about.html">من نحن</a>
-      <a href="/contact.html">اتصل بنا</a>
-      <a href="/privacy-policy.html">سياسة الخصوصية</a>
-    </div>
-  </footer>
+  <!--mm:footer:jobs-->
 
-  <script src="/job-format.js"></script>
+  <script src="/job-facets.js"></script>
   <script>
-    var DEFAULT_URL = "https://www.emploi-public.ma/ar/";
-    var ministries = {
-      "الداخلية": {
-        name: "وزارة الداخلية والجماعات الترابية (collectivites-territoriales.gov.ma)",
-        desc: "تتولى تدبير الإدارة الترابية، مواكبة الجماعات الترابية، السهر على الأمن والنظام العام وتنفيذ السياسات العمومية على المستوى المحلي والجهوي.",
-        url: "https://collectivites-territoriales.gov.ma"
-      },
-      "القضائية": {
-        name: "وزارة العدل (justice.gov.ma)",
-        desc: "تُعنى بتدبير الشأن الإداري والمالي للمحاكم، إعداد النصوص التشريعية والتنظيمية ذات الطابع القضائي، وتأطير المهن والأطر القضائية والإدارية.",
-        url: "https://justice.gov.ma"
-      },
-      "الصحة": {
-        name: "وزارة الصحة والحماية الاجتماعية (sante.gov.ma)",
-        desc: "تسهر على تنفيذ السياسة الصحية الوطنية، تدبير المستشفيات والمراكز الصحية، وتطوير منظومة العلاج والوقاية والحماية الاجتماعية.",
-        url: "https://www.sante.gov.ma"
-      },
-      "التعليم": {
-        name: "التعليم العالي والجامعات (usmba.ac.ma)",
-        desc: "تشرف على التكوين الجامعي والبحث العلمي وتدبير المؤسسات والمعاهد العليا والأطر الإدارية والتقنية والتربوية.",
-        url: "https://www.usmba.ac.ma"
-      },
-      "عمومية": {
-        name: "الإدارات والمؤسسات العمومية (finances.gov.ma)",
-        desc: "تشمل الوزارات والقطاعات المالية والاقتصادية والمؤسسات والمقاولات العمومية التي تدبر الموارد العمومية والمشاريع والمرافق الإدارية والتقنية.",
-        url: "https://www.finances.gov.ma"
+  (function () {
+    'use strict';
+    var F = window.JobFacets;
+    var PAGE_SIZE = 15;
+    var NEW_DAYS = 3;
+    var SAVED_KEY = 'mm_saved';
+
+    var $ = function (id) { return document.getElementById(id); };
+    var listEl = $('jobsList');
+    var qEl = $('q');
+    var selSector = $('fSector'), selCity = $('fCity'), selLevel = $('fLevel'), selSort = $('fSort');
+
+    function ls(key, val) {
+      try {
+        if (val === undefined) return localStorage.getItem(key);
+        localStorage.setItem(key, val);
+      } catch (e) { return null; }
+    }
+    function savedIds() {
+      try { var a = JSON.parse(ls(SAVED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+    }
+
+    function isoDay(ts) { return new Date(ts).toISOString().slice(0, 10); }
+    var now = Date.now();
+    var todayIso = isoDay(now);
+    var newSinceIso = isoDay(now - NEW_DAYS * 86400000);
+
+    // آخر زيارة: كنحسبو "جديد من آخر مرة" غير إلا دازت 30 دقيقة من آخر حركة
+    var lastSeen = parseInt(ls('mm_last_seen') || '0', 10) || 0;
+    var prevVisit = parseInt(ls('mm_prev_visit') || '0', 10) || 0;
+    if (lastSeen && now - lastSeen > 30 * 60 * 1000) { prevVisit = lastSeen; ls('mm_prev_visit', String(prevVisit)); }
+    ls('mm_last_seen', String(now));
+    var prevVisitIso = prevVisit ? isoDay(prevVisit) : '';
+
+    /* ---------- قراءة البطاقات اللي جات من السيرفر ---------- */
+    var jobs = [].slice.call(listEl.querySelectorAll('.jc')).map(function (el, i) {
+      var d = el.dataset;
+      var title = el.querySelector('.jc-title');
+      var org = el.querySelector('.jc-org');
+      var job = {
+        el: el, index: i, id: d.id, sector: d.sector,
+        cities: d.cities ? d.cities.split(' ') : [],
+        levels: d.levels ? d.levels.split(' ') : [],
+        kind: d.kind, dl: d.dl || '', pub: d.pub || '', pos: parseInt(d.pos || '0', 10) || 0,
+        s: F.norm((title ? title.textContent : '') + ' ' + (org ? org.textContent : '') + ' ' + (d.s || '')),
+        days: F.daysLeft(d.dl, now)
+      };
+      job.expired = job.days !== null && job.days < 0;
+      job.isNew = !!job.pub && job.pub >= newSinceIso;
+      job.sinceVisit = !!job.pub && !!prevVisitIso && job.pub > prevVisitIso;
+      // تحديث شارة الأيام الباقية (الصفحة ممكن تبقى محلولة بزاف)
+      var chip = el.querySelector('[data-dl-chip]');
+      if (chip && job.days !== null) {
+        chip.className = 'chip' + (job.days < 0 ? '' : job.days <= 3 ? ' chip-danger' : job.days <= 7 ? ' chip-warn' : ' chip-ok');
+        chip.textContent = (job.days < 0 ? '⛔ ' : '⏳ ') + F.daysLeftText(job.days);
+        el.classList.toggle('expired', job.expired);
       }
-    };
-
-    // كلمات التصفية لكل قطاع (تُطبق على التصنيف، وعلى المؤسسة أيضا ما عدا "عمومية")
-    var CAT_RULES = {
-      "الداخلية": { words: ["الداخلية", "الجماعات"], useOrg: true },
-      "القضائية": { words: ["القضائية", "العدل"], useOrg: true },
-      "الصحة": { words: ["الصحة"], useOrg: true },
-      "التعليم": { words: ["التعليم", "التربية"], useOrg: true },
-      "عمومية": { words: ["عمومية", "العمومية", "الإدارات"], useOrg: false }
-    };
-
-    var fallbackJobs = [
-      {
-        id: "fmeknes-67-cadres-medicaux-techniques-2026",
-        title: "المجالس الإقليمية لجهة فاس مكناس: مباريات مشتركة لتوظيف 67 منصبا في الأطر الطبية والبيطرية والتمريضية والتقنية (قرار رقم 2319)",
-        org: "المجالس الإقليمية لجهة فاس مكناس (ولاية جهة فاس مكناس / عمالة فاس)",
-        category: "الداخلية والجماعات الترابية",
-        status: "مفتوح للترشيح",
-        deadline: "2026-12-21",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "تنظيم مباريات مشتركة يوم الأحد 27 دجنبر 2026 على الساعة 09:00 صباحا لتوظيف 67 منصبا لفائدة مجموعات الجماعات الترابية المعنية بالأقاليم التالية: إفران (3)، بولمان (9)، تازة (14)، تاونات (20)، مولاي يعقوب (2)، صفرو (6)، والحاجب (13). الدرجات: طبيب من الدرجة الأولى في الطب العام (28 - دكتوراه في الطب العام)، طبيب بيطري من الدرجة الأولى في الطب البيطري (4 - دكتوراه في الطب البيطري)، ممرض من الدرجة الأولى متعدد الاختصاصات / صحة الأسرة والصحة الجماعاتية (18)، تقني الصحة من الدرجة الأولى في الصحة والبيئة (16)، وتقني من الدرجة الثالثة / ممرض متعدد الاختصاصات (1 - تقني متخصص). السن: 18 إلى 45 سنة في فاتح يناير للأطر الطبية وشبه الطبية، و18 إلى 40 سنة عند إجراء المباراة للتقنيين من الدرجة الثالثة. آخر أجل لإيداع الملفات بمكتب الضبط بالمجلس الإقليمي المعني: الاثنين 21 دجنبر 2026 على الساعة 16:30. تخصص 25% للمقاومين ومكفولي الأمة وقدماء العسكريين والمحاربين و7% للأشخاص في وضعية إعاقة. الاختبار الكتابي (3 ساعات، معامل 4؛ عتبة القبول للشفوي 12/20) والاختبار الشفوي أو التطبيقي (15 إلى 45 دقيقة، معامل 3؛ معدل عام لا يقل عن 10/20)."
-      },
-      {
-        id: "missour-7-techniciens-2026",
-        title: "جماعة ميسور - إقليم بولمان: مباريات توظيف 7 تقنيين من الدرجة الرابعة في عدة تخصصات",
-        org: "جماعة ميسور - إقليم بولمان",
-        category: "الداخلية والجماعات الترابية",
-        status: "مباراة توظيف",
-        deadline: "2026-12-18",
-        deadlineTime: "16:30",
-        applyUrl: "https://alwadifa-maroc.com/offre/show/id/23913",
-        details: "توظيف 7 تقنيين من الدرجة الرابعة السلم 8 (الهندسة المدنية/التعمير/الأشغال الكبرى أو البناء: 2؛ الإعلاميات/التنمية المعلوماتية/الشبكات: 3؛ كهرباء السيارات: 1؛ الكهرباء العمومية أو الصيانة الصناعية: 1). السن من 18 إلى 40 سنة (تمديد ممكن حتى 45 سنة). إجراء الاختبار يوم 10 يناير 2027 على الساعة 09:00 بثانوية ميسور المختلطة."
-      },
-      {
-        id: "men-eps-convocations-nov-2026",
-        title: "وزارة التربية الوطنية: لائحة المدعوين لاجتياز الاختبارات العملية - تخصص التربية البدنية والرياضية (دورة نونبر 2026)",
-        org: "وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل",
-        category: "التعليم",
-        status: "لوائح / استدعاء",
-        deadlineNote: "حسب الأكاديمية الجهوية (دورة نونبر 2026)",
-        applyUrl: "https://alwadifa-maroc.com/offre/show/id/23909",
-        details: "لوائح المرشحات والمرشحين المدعوين لاجتياز الاختبارات العملية لمباريات ولوج سلك تأهيل أطر التدريس بالمراكز الجهوية لمهن التربية والتوين (الإعدادي والتأهيلي - تخصص التربية البدنية والرياضية) حسب الأكاديميات الجهوية."
-      },
-      {
-        id: "hcp-11-administrateurs-2026",
-        title: "المندوبية السامية للتخطيط: لوائح المترشحين المقبولين لاجتياز مباراة توظيف 11 متصرفا من الدرجة الثانية (تخصص الإحصاء والاقتصاد التطبيقي)",
-        org: "المندوبية السامية للتخطيط",
-        category: "عمومية",
-        status: "لوائح / استدعاء",
-        deadline: "2026-11-29",
-        deadlineTime: "08:30",
-        deadlineNote: "الأحد 29 نونبر 2026 ابتداءً من 08:30 صباحاً",
-        applyUrl: "https://www.hcp.ma",
-        details: "إجراء الاختبارات الكتابية يوم الأحد 29 نونبر 2026 بكلية العلوم القانونية والاقتصادية والاجتماعية بسلا (طريق أوطا احصين، سلا الجديدة). الامتحان العام من 09:00 إلى 12:00 والخاص من 13:00 إلى 16:00. إحضار البطاقة الوطنية إجباري ويُمنع إدخال الهواتف؛ يُسمح بآلة حاسبة غير مبرمجة."
-      },
-      {
-        id: "crmef-ecrits-nov-2026",
-        title: "لوائح المترشحات والمترشحين المقبولين لاجتياز الاختبارات الكتابية لمباريات ولوج سلك تأهيل أطر التدريس بالمراكز الجهوية لمهن التربية والتكوين (دورة نونبر 2026)",
-        org: "وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل",
-        category: "التعليم",
-        status: "إعلان / لوائح",
-        deadline: "2026-11-25",
-        deadlineNote: "حسب مواقيت الاختبارات الكتابية (25 نونبر 2026)",
-        applyUrl: "https://alwadifa-maroc.com/offre/show/id/23891",
-        details: "إعلان عن لوائح المترشحات والمترشحين المقبولين لاجتياز الاختبارات الكتابية لمباريات ولوج سلك تأهيل أطر التدريس بالمراكز الجهوية لمهن التربية والتكوين - دورة نونبر 2026، مع مواقيت إجراء الاختبارات الكتابية واللوائح حسب الأكاديميات الجهوية."
-      },
-      {
-        id: "crmef-cadres-specialises-dec-2026",
-        title: "بلاغ إخباري: إيداع طلبات الترشيح لمباريات ولوج سلك تكوين الأطر المختصة بالمراكز الجهوية لمهن التربية والتكوين (دورة دجنبر 2026)",
-        org: "وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل",
-        category: "التعليم",
-        status: "مفتوح للترشيح",
-        deadline: "2026-11-26",
-        deadlineTime: "16:30",
-        applyUrl: "https://alwadifa-maroc.com/actualite/show/id/2173",
-        details: "بلاغ إخباري (بتاريخ 24 نونبر 2026) يهم المترشحات والمترشحين الذين لم يتمكنوا من الترشح عبر البوابة الإلكترونية لمباريات ولوج سلك تكوين أطر المختصين التربويين والمختصين الاجتماعيين ومختصي الاقتصاد والإدارة بالمراكز الجهوية لمهن التربية والتكوين - دورة دجنبر 2026."
-      },
-      {
-        id: "sante-100-administrateurs-2eme-2026",
-        title: "مباراة توظيف 100 متصرف من الدرجة الثانية في عدة تخصصات",
-        org: "وزارة الصحة والحماية الاجتماعية (مديرية الموارد البشرية)",
-        category: "الصحة",
-        status: "مفتوح للترشيح",
-        deadline: "2026-12-31",
-        deadlineTime: "16:30",
-        applyUrl: "https://application.sante.gov.ma/concours",
-        details: "تاريخ المباراة: 17 يناير 2027 على الساعة 09:00 صباحا بمراكز متعددة. المناصب (100): 50 العلوم الإدارية والمالية، 20 قانون المنازعات، 15 الافتحاص ومراقبة التسيير، 08 التواصل، 07 اللوجستيك."
-      },
-      {
-        id: "sante-70-administrateurs-3eme-2026",
-        title: "مباراة توظيف 70 متصرفا من الدرجة الثالثة في عدة تخصصات",
-        org: "وزارة الصحة والحماية الاجتماعية (مديرية الموارد البشرية)",
-        category: "الصحة",
-        status: "مفتوح للترشيح",
-        deadline: "2027-01-13",
-        deadlineTime: "16:30",
-        applyUrl: "https://application.sante.gov.ma/concours",
-        details: "تاريخ المباراة: 31 يناير 2027 على الساعة 09:00 صباحا بمراكز متعددة. المناصب (70): 30 العلوم القانونية، 30 علوم الاقتصاد والتدبير، 10 اللغات والتواصل."
-      },
-      {
-        id: "sante-120-techniciens-4eme-2026",
-        title: "مباراة توظيف 120 تقنيا من الدرجة الرابعة في عدة تخصصات",
-        org: "وزارة الصحة والحماية الاجتماعية (مديرية الموارد البشرية)",
-        category: "الصحة",
-        status: "مفتوح للترشيح",
-        deadline: "2027-01-28",
-        deadlineTime: "16:30",
-        applyUrl: "https://application.sante.gov.ma/concours",
-        details: "تاريخ المباراة: 14 فبراير 2027 على الساعة 09:00 صباحا بمراكز متعددة. المناصب (120): 60 النقل والإسعاف الصحي، 15 مساعد بالمركب الجراحي، 15 تقني في معالجة وتعقيم المعدات الطبية، 15 تقني في الكتابة الطبية - الاجتماعية، 15 مساعد في التوجيه والاستقبال بالمستعجلات."
-      },
-      {
-        id: "uiz-prof-assistant-dakhla-2026",
-        title: "مباراة لتوظيف أستاذ محاضر بالمدرسة الوطنية للتجارة والتسيير بالداخلة - تخصص Informatique",
-        org: "جامعة ابن زهر - أكادير",
-        category: "التعليم",
-        status: "مفتوح للترشيح",
-        deadlineNote: "حسب الإعلان الرسمي",
-        applyUrl: DEFAULT_URL,
-        details: "عدد المناصب: 1 - نوع التوظيف: توظيف نظامي - رمز المباراة: 43802/26 - الإيداع: إلكتروني (rh.fmpg@uiz.ac.ma). المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "finances-443-techniciens-3eme-2026",
-        title: "مباراة لتوظيف تقني من الدرجة الثالثة - سلم 9",
-        org: "وزارة الاقتصاد والمالية والنجاعة العمومية",
-        category: "عمومية",
-        deadline: "2026-11-24",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "443 منصب - تاريخ إجراء المباراة: 27 دجنبر 2026. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "dgapr-commandant-adjoint-2026",
-        title: "مباراة لتوظيف قائد السجون مساعد من الدرجة الأولى",
-        org: "المندوبية العامة لإدارة السجون وإعادة الإدماج",
-        category: "عمومية",
-        deadline: "2026-11-26",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "28 منصب - تاريخ إجراء المباراة: 6 دجنبر 2026. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "dgapr-surveillant-chef-2eme-2026",
-        title: "مباراة لتوظيف مراقب السجون رئيس من الدرجة الثانية",
-        org: "المندوبية العامة لإدارة السجون وإعادة الإدماج",
-        category: "عمومية",
-        deadline: "2026-11-26",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "200 منصب - تاريخ إجراء المباراة: 6 دجنبر 2026. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "dgapr-surveillant-adjoint-2eme-2026",
-        title: "مباراة لتوظيف مراقب السجون مساعد من الدرجة الثانية",
-        org: "المندوبية العامة لإدارة السجون وإعادة الإدماج",
-        category: "عمومية",
-        deadline: "2026-11-26",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "120 منصب - تاريخ إجراء المباراة: 6 دجنبر 2026. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "justice-redacteur-4eme-2026",
-        title: "مباراة لتوظيف محرر قضائي من الدرجة الرابعة - سلم 8",
-        org: "وزارة العدل",
-        category: "القضائية",
-        deadline: "2026-12-02",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "90 منصب - تاريخ إجراء المباراة: 31 يناير 2027. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "justice-redacteur-3eme-2026",
-        title: "مباراة لتوظيف محرر قضائي من الدرجة الثالثة - سلم 9",
-        org: "وزارة العدل",
-        category: "القضائية",
-        deadline: "2026-12-02",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "30 منصب - تاريخ إجراء المباراة: 31 يناير 2027. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "justice-greffier-3eme-2026",
-        title: "مباراة لتوظيف منتدب قضائي من الدرجة الثالثة - سلم 10",
-        org: "وزارة العدل",
-        category: "القضائية",
-        deadline: "2026-12-02",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "30 منصب - تاريخ إجراء المباراة: 17 يناير 2027. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "justice-greffier-2eme-2026",
-        title: "مباراة لتوظيف منتدب قضائي من الدرجة الثانية - سلم 11",
-        org: "وزارة العدل",
-        category: "القضائية",
-        deadline: "2026-12-02",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "100 منصب - تاريخ إجراء المباراة: 31 يناير 2027. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "hcp-prof-assistant-a-2026",
-        title: "مباراة لتوظيف أستاذ محاضر من الدرجة أ - سلم 11",
-        org: "المندوبية السامية للتخطيط",
-        category: "التعليم",
-        deadline: "2026-12-04",
-        deadlineTime: "16:30",
-        applyUrl: DEFAULT_URL,
-        details: "3 مناصب - تاريخ إجراء المباراة: 17 دجنبر 2026. المصدر: بوابة التشغيل العمومي (emploi-public.ma)."
-      },
-      {
-        id: "men-report-kafaa-2026",
-        title: "إرجاء تاريخ إجراء امتحانات الكفاءة المهنية إلى يوم 19 دجنبر 2026",
-        org: "وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل",
-        category: "التعليم",
-        deadline: "2026-12-19",
-        applyUrl: "https://www.men.gov.ma",
-        details: "إعلان إرجاء تاريخ إجراء امتحانات الكفاءة المهنية برسم دورة 2026 إلى يوم السبت 19 دجنبر 2026."
-      },
-      {
-        id: "crmef-descriptifs-ecrits-2026",
-        title: "بطاقات توصيف الاختبارات الكتابية لمباريات ولوج سلك تكوين الأطر المختصة بالمراكز الجهوية لمهن التربية والتكوين",
-        org: "المراكز الجهوية لمهن التربية والتكوين",
-        category: "التعليم",
-        deadlineNote: "حسب الإعلان الرسمي",
-        applyUrl: "https://www.men.gov.ma",
-        details: "بطاقات توصيف الاختبارات الكتابية الخاصة بالمختصين الاجتماعيين، مختصي الاقتصاد والإدارة، والمفتشين التربويين."
-      },
-      {
-        id: "agregation-2027",
-        title: "مباريات التبريز للتربية والتكوين - دورة 2027 (240 منصب)",
-        org: "وزارة التربية الوطنية والتعليم الأولي والتكوين المهني والتأهيل",
-        category: "التعليم",
-        deadlineNote: "حسب الإعلان الرسمي",
-        applyUrl: "https://www.men.gov.ma",
-        details: "مباريات التبريز للتربية والتكوين دورة 2027 - 240 منصب. تاريخ النشر: الثلاثاء 17 نونبر 2026."
+      if (job.isNew || job.sinceVisit) {
+        var b = document.createElement('span');
+        b.className = 'chip chip-new';
+        b.textContent = '🆕 جديدة';
+        var chips = el.querySelector('.jc-chips');
+        if (chips) chips.insertBefore(b, chips.firstChild);
       }
-    ];
+      return job;
+    });
 
-    var jobsData = JobFormat.normalizeJobs(fallbackJobs);
-    var currentCat = "all";
-    var privateMode = false;
+    /* ---------- خيارات الفلاتر ---------- */
+    var cityLabel = F.cityLabel;
 
-    function esc(s) {
-      return String(s || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+    function fillSelect(sel, items, allLabel) {
+      var cur = sel.value;
+      sel.innerHTML = '';
+      var o = document.createElement('option');
+      o.value = ''; o.textContent = allLabel;
+      sel.appendChild(o);
+      items.forEach(function (it) {
+        var op = document.createElement('option');
+        op.value = it.key; op.textContent = it.label + ' (' + it.n + ')';
+        sel.appendChild(op);
+      });
+      sel.value = cur;
+      if (sel.value !== cur) sel.value = '';
     }
 
-    // توحيد الحروف العربية لتحسين البحث (همزات، تشكيل، ة/ه، ى/ي)
-    function norm(s) {
-      return String(s || "")
-        .toLowerCase()
-        .replace(/[\u064B-\u0652\u0640]/g, "")
-        .replace(/[أإآ]/g, "ا")
-        .replace(/ى/g, "ي")
-        .replace(/ة/g, "ه");
+    function countBy(list, getKeys) {
+      var m = {};
+      list.forEach(function (j) { getKeys(j).forEach(function (k) { if (k) m[k] = (m[k] || 0) + 1; }); });
+      return m;
     }
 
-    function getOrg(j) {
-      return String(j.org || "").trim();
+    var SECTOR_LABEL = {}, SECTOR_ORDER = {};
+    F.SECTORS.forEach(function (s, i) { SECTOR_LABEL[s.key] = s.icon + ' ' + s.label; SECTOR_ORDER[s.key] = i; });
+    var LEVEL_LABEL = {}, LEVEL_ORDER = {};
+    F.LEVELS.forEach(function (l, i) { LEVEL_LABEL[l.key] = l.label; LEVEL_ORDER[l.key] = i; });
+
+    function buildOptions() {
+      var pool = jobs.filter(function (j) { return !j.expired; });
+      if (!pool.length) pool = jobs;
+      var sc = countBy(pool, function (j) { return [j.sector]; });
+      fillSelect(selSector, Object.keys(sc).sort(function (a, b) { return SECTOR_ORDER[a] - SECTOR_ORDER[b]; })
+        .map(function (k) { return { key: k, label: SECTOR_LABEL[k] || k, n: sc[k] }; }), '🏛️ كل القطاعات');
+      var cc = countBy(pool, function (j) { return j.cities; });
+      fillSelect(selCity, Object.keys(cc).sort(function (a, b) {
+        if (a === 'national') return -1;
+        if (b === 'national') return 1;
+        return cc[b] - cc[a] || cityLabel(a).localeCompare(cityLabel(b), 'ar');
+      }).map(function (k) { return { key: k, label: cityLabel(k), n: cc[k] }; }), '📍 كل المدن');
+      var lc = countBy(pool, function (j) { return j.levels; });
+      fillSelect(selLevel, Object.keys(lc).sort(function (a, b) { return LEVEL_ORDER[b] - LEVEL_ORDER[a]; })
+        .map(function (k) { return { key: k, label: LEVEL_LABEL[k] || k, n: lc[k] }; }), '🎓 كل الدبلومات');
     }
 
-    function getSpecText(j) {
-      var arr = Array.isArray(j.specialties) ? j.specialties : [];
-      return arr.map(function (s) {
-        if (typeof s === "string") return s;
-        return s && s.name ? s.name : "";
-      }).join(" ");
+    /* ---------- الحالة (كتبان فالرابط باش تقدر تشاركها) ---------- */
+    var state = { q: '', tab: 'open', sector: '', city: '', level: '', sort: '' };
+    var visible = PAGE_SIZE;
+    var TABS = ['open', 'soon', 'new', 'results', 'saved', 'all'];
+
+    function readUrl() {
+      var p = new URLSearchParams(location.search);
+      state.q = p.get('q') || '';
+      state.tab = TABS.indexOf(p.get('tab')) !== -1 ? p.get('tab') : 'open';
+      state.sector = p.get('sector') || '';
+      state.city = p.get('city') || '';
+      state.level = p.get('level') || '';
+      state.sort = p.get('sort') || '';
+    }
+    function writeUrl() {
+      var p = new URLSearchParams();
+      if (state.q) p.set('q', state.q);
+      if (state.tab !== 'open') p.set('tab', state.tab);
+      ['sector', 'city', 'level', 'sort'].forEach(function (k) { if (state[k]) p.set(k, state[k]); });
+      var qs = p.toString();
+      try { history.replaceState(null, '', qs ? '?' + qs : location.pathname); } catch (e) {}
     }
 
-    function matchesCategory(j) {
-      if (currentCat === "all") return true;
-      var rule = CAT_RULES[currentCat];
-      if (!rule) return true;
-      var hay = norm(String(j.category || "") + (rule.useOrg ? " " + getOrg(j) : ""));
-      return rule.words.some(function (w) { return hay.indexOf(norm(w)) !== -1; });
+    /* ---------- الفلترة ---------- */
+    function matchesFilters(j, words) {
+      if (state.sector && j.sector !== state.sector) return false;
+      if (state.city && j.cities.indexOf(state.city) === -1) return false;
+      if (state.level && j.levels.indexOf(state.level) === -1) return false;
+      for (var i = 0; i < words.length; i++) if (j.s.indexOf(words[i]) === -1) return false;
+      return true;
     }
-
-    function useKeyword(kw) {
-      privateMode = false;
-      var box = document.getElementById("searchBox");
-      box.value = kw;
-      renderJobs();
-      box.focus();
-    }
-
-    function updateMinistry() {
-      var bar = document.getElementById("ministryBar");
-      var m = ministries[currentCat];
-      if (m) {
-        document.getElementById("ministryBarText").textContent = "الموقع الرسمي للقطاع: " + m.name;
-        document.getElementById("ministryBarDesc").textContent = m.desc;
-        document.getElementById("ministryBarLink").href = m.url;
-        bar.style.display = "flex";
-      } else {
-        bar.style.display = "none";
+    function inTab(j, tab, saved) {
+      switch (tab) {
+        case 'open': return !j.expired;
+        case 'soon': return !j.expired && j.days !== null && j.days <= 7;
+        case 'new': return j.isNew || j.sinceVisit;
+        case 'results': return j.kind === 'results';
+        case 'saved': return saved.indexOf(j.id) !== -1;
+        default: return true;
       }
     }
-
-    var HIDE_AFTER_DAYS = 30;
-    var PAGE_SIZE = 12;
-    var visibleCount = PAGE_SIZE;
-    var lastViewKey = "";
-    var jobsFromServer = false;
-
-    // عدد الأيام منذ انتهاء الأجل (null إلا ما كاين تاريخ، 0 أو أقل إلا مازال مفتوح)
-    function daysSinceDeadline(j) {
-      var ts = JobFormat.deadlineTs(j);
-      if (ts === null || isNaN(ts)) return null;
-      var n = new Date();
-      var today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
-      return Math.floor((today - ts) / 86400000);
+    function sorter(a, b) {
+      if (a.expired !== b.expired) return a.expired ? 1 : -1;
+      if (state.sort === 'deadline' || state.tab === 'soon') {
+        var da = a.days === null ? 9999 : a.days, db = b.days === null ? 9999 : b.days;
+        if (da !== db) return da - db;
+      } else if (state.sort === 'positions') {
+        if (a.pos !== b.pos) return b.pos - a.pos;
+      }
+      return a.index - b.index;
     }
 
-    // أيقونة القطاع (حسب المؤسسة أولا، ثم التصنيف)
-    var ICON_RULES = [
-      ["justice", "fa-scale-balanced", /العدل|القضائي/],
-      ["health", "fa-heart-pulse", /الصحة|الاستشفائي|المستشفى|مستشفى/],
-      ["edu", "fa-graduation-cap", /التعليم|التربية|جامعة|الجامعة|الأكاديمية|التكوين المهني/],
-      ["security", "fa-shield-halved", /السجون|الأمن|الدرك|الوقاية المدنية/],
-      ["finance", "fa-coins", /المالية|الاقتصاد|الضرائب|الجمارك|صندوق الإيداع/],
-      ["interior", "fa-landmark-flag", /الداخلية|الجماعات|جماعة|الإقليمي|عمالة|إقليم|جهة|ولاية|المجالس/],
-      ["enterprise", "fa-industry", /الشركة|المقاولات|المكتب الوطني|الوكالة|مؤسسة|غرفة/],
-      ["public", "fa-building-columns", /وزارة|المندوبية|الإدارة|الأمانة|التخطيط/]
-    ];
-    function jobIconHtml(j) {
-      var found = null, texts = [String(getOrg(j) || ""), String(j.category || "")];
-      for (var t = 0; t < texts.length && !found; t++) {
-        for (var i = 0; i < ICON_RULES.length; i++) {
-          if (ICON_RULES[i][2].test(texts[t])) { found = ICON_RULES[i]; break; }
+    function render() {
+      var words = F.norm(state.q.trim()).split(' ').filter(Boolean);
+      var saved = savedIds();
+      var base = jobs.filter(function (j) { return matchesFilters(j, words); });
+
+      TABS.forEach(function (t) {
+        var btn = document.querySelector('.tab[data-tab="' + t + '"]');
+        var n = base.filter(function (j) { return inTab(j, t, saved); }).length;
+        btn.querySelector('.n').textContent = n;
+        btn.setAttribute('aria-selected', t === state.tab ? 'true' : 'false');
+      });
+
+      var res = base.filter(function (j) { return inTab(j, state.tab, saved); }).sort(sorter);
+      var shown = res.slice(0, visible);
+      var shownSet = {};
+      shown.forEach(function (j) { shownSet[j.index] = 1; });
+      jobs.forEach(function (j) { j.el.hidden = !shownSet[j.index]; });
+      shown.forEach(function (j) { listEl.appendChild(j.el); });
+
+      // الأزرار ديال الحفظ
+      jobs.forEach(function (j) {
+        var on = saved.indexOf(j.id) !== -1;
+        var fav = j.el.querySelector('.jc-fav');
+        if (fav) {
+          fav.setAttribute('aria-pressed', on ? 'true' : 'false');
+          fav.textContent = on ? '★' : '☆';
+          fav.setAttribute('aria-label', on ? 'حيد من المحفوظة' : 'احفظ هاد المباراة');
         }
-      }
-      if (!found) found = ["public", "fa-building-columns"];
-      return '<span class="job-ico ic-' + found[0] + '" aria-hidden="true"><i class="fa-solid ' + found[1] + '"></i></span>';
-    }
-
-    function renderJobs() {
-      var q = norm((document.getElementById("searchBox").value || "").trim());
-      var list = document.getElementById("jobsList");
-      var noRes = document.getElementById("noResults");
-
-      if (privateMode) {
-        var mw = document.getElementById("moreWrap"); if (mw) mw.style.display = "none";
-        list.innerHTML = "";
-        noRes.textContent = "لا توجد عروض وظائف خاصة حالياً.";
-        noRes.style.display = "block";
-        return;
-      }
-
-      noRes.textContent = "لا توجد مباريات مطابقة حالياً.";
-
-      var results = [];
-      jobsData.forEach(function (j, index) {
-        if (!j || !j.title) return;
-        if (!matchesCategory(j)) return;
-        var txt = norm([
-          j.title, j.category, getOrg(j), JobFormat.formatDeadline(j), j.details,
-          j.city, getSpecText(j)
-        ].join(" "));
-        if (txt.indexOf(q) === -1) return;
-        var ds = daysSinceDeadline(j);
-        var expired = ds !== null && ds >= 1;
-        if (expired && ds > HIDE_AFTER_DAYS) return;
-        results.push({ job: j, index: index, expired: expired });
-      });
-      results.sort(function (a, b) {
-        return a.expired === b.expired ? a.index - b.index : (a.expired ? 1 : -1);
       });
 
-      noRes.style.display = results.length ? "none" : "block";
-
-      // عرض المزيد: كنرجعو لأول 12 ملي كيتبدل البحث أو القطاع
-      var viewKey = q + "|" + currentCat;
-      if (viewKey !== lastViewKey) { lastViewKey = viewKey; visibleCount = PAGE_SIZE; }
-      var total = results.length;
-      var shown = results.slice(0, visibleCount);
-      var moreWrap = document.getElementById("moreWrap");
-      if (moreWrap) {
-        if (total > shown.length) {
-          document.getElementById("moreInfo").textContent = "كيتعرض " + shown.length + " من " + total + " مباراة";
-          document.getElementById("moreBtn").textContent = "عرض المزيد (" + Math.min(PAGE_SIZE, total - shown.length) + " مباراة)";
-          moreWrap.style.display = "block";
+      var filtered = !!(state.q || state.sector || state.city || state.level);
+      $('count').textContent = res.length ? ('لقينا ' + res.length + ' ' + (res.length === 1 ? 'مباراة' : res.length <= 10 ? 'مباريات' : 'مباراة')) : '';
+      $('reset').hidden = !filtered;
+      var empty = $('empty');
+      empty.hidden = res.length > 0;
+      if (!res.length) {
+        if (state.tab === 'saved' && !filtered) {
+          $('emptyTitle').textContent = 'ما حفظتي حتى مباراة';
+          $('emptyText').textContent = 'ضغط على ☆ فشي مباراة باش تلقاها هنا من بعد.';
+        } else if (state.tab === 'new' && !filtered) {
+          $('emptyTitle').textContent = 'ما كاين حتى جديد هاد الأيام';
+          $('emptyText').textContent = 'رجع غدا، كنزيدو مباريات جديدة كل نهار.';
         } else {
-          moreWrap.style.display = "none";
+          $('emptyTitle').textContent = 'ما لقينا حتى مباراة بهاد الفلاتر';
+          $('emptyText').textContent = 'جرّب كلمة أخرى، ولا شوف تبويب «الكل»، ولا مسح الفلاتر.';
         }
+        empty.querySelector('[data-reset]').hidden = !filtered;
       }
-      list.innerHTML = shown.map(function (r) {
-        var j = r.job;
-        var orgName = getOrg(j);
-        var jid = getJobId(j, r.index);
-        var href = jobsFromServer ? "/job/" + encodeURIComponent(jid) : "job-details.html?id=" + encodeURIComponent(jid);
-        return '<div class="job-card' + (r.expired ? ' expired' : '') + '">' +
-          '<div class="job-head">' + jobIconHtml(j) +
-          '<h3 class="job-title"><a class="title-link" href="' + href + '" onclick="saveSelectedJob(' + r.index + ')">' + esc(j.title) + '</a>' +
-          (r.expired ? ' <span class="expired-tag">منتهية</span>' : '') + '</h3></div>' +
-          (orgName ? '<p><strong>الوزارة / المؤسسة:</strong> ' + esc(orgName) + '</p>' : '') +
-          (JobFormat.formatDeadline(j) ? '<p><strong>آخر أجل:</strong> ' + esc(JobFormat.formatDeadline(j)) + '</p>' : '') +
-          (publishedDate(j) ? '<p class="pub-date">🕒 نُشرت: ' + esc(publishedDate(j)) + '</p>' : '') +
-          '<a class="btn" href="' + href + '" onclick="saveSelectedJob(' + r.index + ')">إقرا التفاصيل وسجل</a>' +
-          '</div>';
-      }).join("");
-    }
-
-var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
-function publishedDate(j) {
-  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((j && j.date) || ''));
-  if (!m) m = /^job-(\d{4})(\d{2})(\d{2})-/.exec(String((j && j.id) || ''));
-  if (!m) return '';
-  var mo = +m[2], d = +m[3];
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
-  return d + ' ' + AR_MONTHS[mo - 1] + ' ' + m[1];
-}
-
-    function showMore() {
-      visibleCount += PAGE_SIZE;
-      renderJobs();
-    }
-
-    function syncSectorCards(activeEl) {
-      var cards = document.querySelectorAll(".sector-card");
-      for (var i = 0; i < cards.length; i++) {
-        cards[i].classList.remove("active");
-      }
-      if (activeEl) activeEl.classList.add("active");
-    }
-
-    function setCategory(cat, el) {
-      privateMode = false;
-      currentCat = cat;
-      syncSectorCards(el);
-      updateMinistry();
-      renderJobs();
-    }
-
-    function getJobId(j, n) {
-      return j.id || j.slug || ("job-" + n);
-    }
-
-    function saveSelectedJob(n) {
-      var job = jobsData[n];
-      if (!job) return;
-      var payload = Object.assign({}, job, { id: getJobId(job, n) });
-      try {
-        localStorage.setItem("selectedJob", JSON.stringify(payload));
-      } catch (e) {}
-    }
-
-    function initJobs() {
-      updateMinistry();
-      renderJobs();
-      fetch("./jobs.json", { cache: "no-cache" })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (json) {
-          var list = Array.isArray(json) ? json : (json && Array.isArray(json.jobs) ? json.jobs : null);
-          if (list && list.length > 0) {
-            jobsData = JobFormat.normalizeJobs(list);
-            jobsFromServer = true;
-            renderJobs();
-          }
-        })
-        .catch(function () {});
-    }
-
-    initJobs();
-  </script>
-
-  <script>
-    function mmSetActiveLink(el) {
-      document.querySelectorAll(".mm-link").forEach(function (a) {
-        a.classList.remove("active");
-      });
-      if (el) el.classList.add("active");
-    }
-
-    function mmFilterCategory(term, el) {
-      mmSetActiveLink(el);
-      var cleanTerm = (term || "").trim();
-      var box = document.getElementById("searchBox");
-      if (box) {
-        box.value = "";
-      }
-
-      if (cleanTerm === "خاصة") {
-        privateMode = true;
+      var more = $('moreBtn');
+      if (res.length > shown.length) {
+        more.hidden = false;
+        more.textContent = 'عرض المزيد (باقي ' + (res.length - shown.length) + ')';
       } else {
-        privateMode = false;
-        currentCat = "all";
-        syncSectorCards(document.querySelector(".sector-card"));
-        updateMinistry();
+        more.hidden = true;
       }
-      renderJobs();
+
+      [selSector, selCity, selLevel, selSort].forEach(function (s) { s.classList.toggle('on', !!s.value); });
+      $('qClear').hidden = !qEl.value;
+      writeUrl();
     }
 
-    function mmToggleTheme() {
-      document.body.classList.toggle("mm-dark");
-      try {
-        localStorage.setItem("mm_theme_dark", document.body.classList.contains("mm-dark") ? "1" : "0");
-      } catch (e) {}
-    }
+    function stats() {
+      var open = jobs.filter(function (j) { return !j.expired; });
+      var soon = open.filter(function (j) { return j.days !== null && j.days <= 7; }).length;
+      var fresh = jobs.filter(function (j) { return j.isNew; }).length;
+      var html = '<span><b>' + open.length + '</b> مباراة مفتوحة</span>';
+      if (soon) html += '<span>⏳ <b>' + soon + '</b> كتسالي هاد السيمانة</span>';
+      if (fresh) html += '<span>🆕 <b>' + fresh + '</b> جديدة</span>';
+      $('stats').innerHTML = html;
 
-    function mmToggleLayout() {
-      document.body.classList.toggle("mm-compact");
-    }
-
-    function mmFocusSearch() {
-      var box = document.getElementById("searchBox");
-      if (box) {
-        box.scrollIntoView({ behavior: "smooth", block: "center" });
-        setTimeout(function () { box.focus(); }, 250);
+      var sinceVisit = jobs.filter(function (j) { return j.sinceVisit && !j.expired; }).length;
+      if (sinceVisit) {
+        $('newBannerText').textContent = '🆕 تزادو ' + sinceVisit + ' ' + (sinceVisit <= 10 && sinceVisit > 1 ? 'مباريات' : 'مباراة') + ' جديدة من آخر مرة دخلتي';
+        $('newBanner').hidden = false;
       }
     }
 
-    try {
-      if (localStorage.getItem("mm_theme_dark") === "1") {
-        document.body.classList.add("mm-dark");
+    function resetFilters() {
+      state.q = ''; state.sector = ''; state.city = ''; state.level = '';
+      qEl.value = ''; selSector.value = ''; selCity.value = ''; selLevel.value = '';
+      visible = PAGE_SIZE;
+      render();
+    }
+
+    /* ---------- الأحداث ---------- */
+    var typing;
+    qEl.addEventListener('input', function () {
+      clearTimeout(typing);
+      typing = setTimeout(function () { state.q = qEl.value; visible = PAGE_SIZE; render(); }, 120);
+    });
+    qEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { qEl.blur(); } });
+    $('qClear').addEventListener('click', function () { qEl.value = ''; state.q = ''; render(); qEl.focus(); });
+    document.querySelectorAll('.quick [data-q]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        qEl.value = b.getAttribute('data-q'); state.q = qEl.value; visible = PAGE_SIZE; render();
+        $('count').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+    document.querySelectorAll('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { state.tab = b.getAttribute('data-tab'); visible = PAGE_SIZE; render(); });
+    });
+    [['sector', selSector], ['city', selCity], ['level', selLevel], ['sort', selSort]].forEach(function (pair) {
+      pair[1].addEventListener('change', function () { state[pair[0]] = pair[1].value; visible = PAGE_SIZE; render(); });
+    });
+    $('reset').addEventListener('click', resetFilters);
+    document.querySelector('[data-reset]').addEventListener('click', resetFilters);
+    $('moreBtn').addEventListener('click', function () { visible += PAGE_SIZE; render(); });
+    document.querySelector('[data-goto-tab]').addEventListener('click', function () {
+      state.tab = 'new'; visible = PAGE_SIZE; $('newBanner').hidden = true; render();
+      document.querySelector('.panel').scrollIntoView({ behavior: 'smooth' });
+    });
+    listEl.addEventListener('click', function (e) {
+      var fav = e.target.closest('.jc-fav');
+      if (!fav) return;
+      e.preventDefault();
+      var id = fav.closest('.jc').dataset.id;
+      var s = savedIds();
+      var i = s.indexOf(id);
+      if (i === -1) s.unshift(id); else s.splice(i, 1);
+      ls(SAVED_KEY, JSON.stringify(s.slice(0, 200)));
+      render();
+    });
+    // روابط قديمة: #search ولا #q كتحل البحث
+    function focusSearchFromHash() {
+      var h = (location.hash || '').toLowerCase();
+      if (h === '#q' || h === '#search') {
+        qEl.scrollIntoView({ block: 'center' });
+        setTimeout(function () { qEl.focus(); }, 50);
       }
-    } catch (e) {}
-    (function () {
-      var h = (window.location.hash || "").toLowerCase();
-      if (h === "#gov") {
-        var gl = document.querySelectorAll(".mm-link");
-        mmFilterCategory("حكومية", gl[1]);
-      } else if (h === "#private") {
-        var links = document.querySelectorAll(".mm-link");
-        mmFilterCategory("خاصة", links[2]);
-      } else if (h === "#search") {
-        mmFocusSearch();
+    }
+    window.addEventListener('hashchange', focusSearchFromHash);
+    // القائمة التحتانية: "المحفوظة" وهي فنفس الصفحة
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('.bottom-nav a[data-nav]');
+      if (!a) return;
+      var nav = a.getAttribute('data-nav');
+      if (nav === 'saved' || nav === 'jobs') {
+        e.preventDefault();
+        state.tab = nav === 'saved' ? 'saved' : 'open';
+        visible = PAGE_SIZE; render();
+        document.querySelectorAll('.bottom-nav a').forEach(function (x) { x.removeAttribute('aria-current'); });
+        a.setAttribute('aria-current', 'page');
+        window.scrollTo({ top: nav === 'saved' ? document.querySelector('.panel').offsetTop - 60 : 0, behavior: 'smooth' });
+      } else if (nav === 'search') {
+        e.preventDefault();
+        qEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () { qEl.focus(); }, 250);
       }
-    })();
+    });
+
+    readUrl();
+    qEl.value = state.q;
+    buildOptions();
+    selSector.value = state.sector; selCity.value = state.city; selLevel.value = state.level; selSort.value = state.sort;
+    state.sector = selSector.value; state.city = selCity.value; state.level = selLevel.value; state.sort = selSort.value;
+    stats();
+    render();
+    focusSearchFromHash();
+  })();
   </script>
 </body>
 </html>
