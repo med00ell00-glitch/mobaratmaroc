@@ -176,7 +176,9 @@ const THEME_BOOT = '<script>try{var t=localStorage.getItem("mm_theme")||(localSt
   'if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>';
 
 function headAssets() {
-  return THEME_BOOT + '\n  <meta name="theme-color" content="#0b6b4f">\n  <link rel="stylesheet" href="/ui.css">';
+  return THEME_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +
+    '\n  <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
+    '\n  <link rel="stylesheet" href="/ui.css">';
 }
 
 const NAV_ITEMS = [
@@ -201,10 +203,11 @@ function topbarHtml(active) {
 function footerHtml(active) {
   const bottom = NAV_ITEMS.map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') +
     ' data-nav="' + n[0] + '"><span aria-hidden="true">' + n[3] + '</span>' + n[2] + '</a>').join('');
-  return '<footer class="site-footer"><div class="footer-in">' +
-    '<p>© 2026 Mobaratmaroc.com · موقع مستقل، الترشيح كيكون غير فالمواقع الرسمية.</p>' +
+  return '<footer class="site-footer pattern-band"><div class="footer-in">' +
+    '<div class="f-brand"><b>مباريات المغرب</b><p>كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. رجع كل نهار، ديما كاين الجديد.</p></div>' +
     '<nav aria-label="روابط الموقع"><a href="/">المباريات</a><a href="/articles">نصائح</a><a href="/cv">صاوب CV</a>' +
     '<a href="/about.html">شكون حنا</a><a href="/contact.html">تواصل معانا</a><a href="/privacy-policy.html">الخصوصية</a></nav>' +
+    '<p class="f-copy">© 2026 Mobaratmaroc.com · موقع مستقل، الترشيح كيكون غير فالمواقع الرسمية.</p>' +
     '</div></footer>\n' +
     '<nav class="bottom-nav" aria-label="التنقل السريع">' + bottom + '</nav>\n' +
     '<script src="/ui.js" defer></script>';
@@ -251,7 +254,7 @@ function renderIndexCards(jobs, nowTs) {
     if (cities.length) chips.push('<span class="chip">📍 ' + esc(cities[0].label) + (cities.length > 1 ? ' +' + (cities.length - 1) : '') + '</span>');
     if (f.positions) chips.push('<span class="chip">👥 ' + f.positions + ' منصب</span>');
     if (f.levels.length) chips.push('<span class="chip">🎓 ' + esc(f.levels[f.levels.length - 1].label) + (f.levels.length > 1 ? ' وكثر' : '') + '</span>');
-    return '<article class="jc' + (r.expired ? ' expired' : '') + '"' +
+    return '<article class="jc s-' + f.sector.key + (r.expired ? ' expired' : '') + '"' +
       ' data-id="' + esc(j.id) + '"' +
       ' data-sector="' + esc(f.sector.key) + '"' +
       ' data-cities="' + esc(cities.map((c) => c.key).join(' ')) + '"' +
@@ -379,16 +382,37 @@ const PAGE_CSS = `
     .page { padding-top: 14px; }
     .crumbs { font-size: 13.5px; color: var(--muted); margin: 4px 0 10px; }
     .crumbs a { color: var(--muted); text-decoration: none; }
+    .job-hero { padding: 18px 0 22px; }
+    .job-hero .crumbs, .job-hero .crumbs a { color: rgba(255,255,255,.8); }
+    .job-hero h1 { margin: 6px 0 10px; font-size: 26px; line-height: 1.55; font-weight: 700; }
+    .job-hero .job-org { color: rgba(255,255,255,.88); }
+    .job-hero .job-org .ico { background: rgba(255,255,255,.14); }
+    .job-hero .chip { background: rgba(255,255,255,.14); color: #fff; }
+    .job-hero .chip-danger { background: #fde8e6; color: #b42318; }
+    .job-hero .chip-warn { background: #fff1dc; color: #8a4b00; }
+    .job-hero .chip-ok { background: rgba(74, 222, 128, .2); color: #d5ffe6; }
+    .job-hero-row { display: flex; gap: 18px; align-items: center; }
+    .job-hero-row > div:first-child { flex: 1; min-width: 0; }
+    .countdown { flex: none; width: 118px; text-align: center; padding: 14px 8px; border-radius: 18px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); animation: rise .5s both; }
+    .countdown b { display: block; font-size: 40px; line-height: 1.05; font-weight: 700; color: #f3cf74; }
+    .countdown span { font-size: 13px; opacity: .9; }
+    .countdown.hot { background: rgba(214, 58, 64, .25); border-color: rgba(255, 160, 160, .5); }
+    .countdown.hot b { color: #fff; }
+    .countdown.off b { font-size: 30px; }
+    .job-hero + .page { margin-top: -10px; }
     .crumbs a:hover { text-decoration: underline; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
     .card + .card { margin-top: 14px; }
     .card h1 { margin: 0 0 10px; font-size: 22px; line-height: 1.55; }
+    .card.s-justice, .card.s-health, .card.s-edu, .card.s-security, .card.s-finance, .card.s-interior, .card.s-enterprise, .card.s-public, .card.s-other { border-top: 4px solid var(--sc); }
+    .card { animation: rise .45s both; }
     .card h2 { font-size: 18px; margin: 24px 0 8px; }
     .card p, .card li { font-size: 16px; line-height: 1.8; }
     .job-org { display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
     .job-org .ico { width: 42px; height: 42px; border-radius: 12px; background: var(--brand-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 22px; flex: none; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
     .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+    .card > .facts:first-child, .card > .expired-banner:first-child { margin-top: 0; }
     .fact { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
     .fact small { display: block; color: var(--muted); font-size: 13px; }
     .fact b { display: block; font-size: 15.5px; line-height: 1.5; }
@@ -410,6 +434,11 @@ const PAGE_CSS = `
       body.has-apply-bar { padding-bottom: 130px; }
       .card { padding: 16px; border-radius: 12px; }
       .card h1 { font-size: 19.5px; }
+      .job-hero { padding: 12px 0 20px; }
+      .job-hero h1 { font-size: 20px; }
+      .job-hero-row { flex-direction: column; align-items: stretch; gap: 12px; }
+      .countdown { width: auto; display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 8px 12px; }
+      .countdown b { display: inline; font-size: 28px; }
       .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .fact { padding: 8px 10px; }
       .fact b { font-size: 14.5px; }
@@ -569,12 +598,25 @@ function renderJobPage(job, ctx) {
   lines.push('</head>');
   lines.push('<body' + (applyLinks.length && !exp.expired ? ' class="has-apply-bar"' : '') + '>');
   lines.push('  ' + topbarHtml('jobs'));
-  lines.push('  <main class="wrap-narrow page">');
+  // الشريط الفوقاني ديال المباراة: المسار، المؤسسة، العنوان، والعداد ديال الأيام
+  let countdown = '';
+  if (daysLeft !== null && daysLeft >= 0) {
+    countdown = '<div class="countdown' + (daysLeft <= 3 ? ' hot' : '') + '"><b>' + (daysLeft === 0 ? 'اليوم' : daysLeft) + '</b><span>' +
+      (daysLeft === 0 ? 'آخر نهار للترشيح' : (daysLeft === 1 ? 'نهار باقي' : (daysLeft <= 10 ? 'أيام باقية' : 'يوم باقي'))) + '</span></div>';
+  } else if (daysLeft !== null) {
+    countdown = '<div class="countdown off"><b>⛔</b><span>سالات</span></div>';
+  }
+  lines.push('  <header class="job-hero pattern-band s-' + f.sector.key + '"><div class="wrap-narrow">');
   lines.push('    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › <a href="/?sector=' + esc(f.sector.key) + '">' + esc(f.sector.label) + '</a></nav>');
-  lines.push('    <article class="card">');
+  lines.push('    <div class="job-hero-row"><div>');
   lines.push('    <div class="job-org"><span class="ico" aria-hidden="true">' + f.sector.icon + '</span><span>' + esc(org || f.sector.label) + '</span></div>');
   lines.push('    <h1>' + esc(job.title) + '</h1>');
-  lines.push('    <div class="chips">' + chips.filter(Boolean).join('') + '</div>');
+  // العداد كيعوض شارة الأيام
+  lines.push('    <div class="chips">' + chips.slice(countdown ? 1 : 0).filter(Boolean).join('') + '</div>');
+  lines.push('    </div>' + countdown + '</div>');
+  lines.push('  </div></header>');
+  lines.push('  <main class="wrap-narrow page">');
+  lines.push('    <article class="card s-' + f.sector.key + '">');
   if (exp.expired) {
     lines.push('    <div class="expired-banner">⛔ هاد المباراة سالات الآجال ديالها' +
       (deadline ? ' (' + esc(oneLine(deadline)) + ')' : '') + '. الإعلان باقي هنا غير للاطلاع.</div>');
@@ -766,6 +808,10 @@ function shell(opts) {
   lines.push('</head>');
   lines.push('<body>');
   lines.push('  ' + topbarHtml(opts.active || ''));
+  if (opts.band) {
+    lines.push('  <header class="job-hero pattern-band"><div class="wrap-narrow"><h1>' + esc(opts.band.title) + '</h1>' +
+      (opts.band.sub ? '<p style="margin:0;opacity:.9">' + esc(opts.band.sub) + '</p>' : '') + '</div></header>');
+  }
   lines.push('  <main class="wrap-narrow page">');
   lines.push(opts.body);
   lines.push('  </main>');
@@ -781,7 +827,7 @@ function renderArticlesIndex(base) {
     '<div class="article-card"><h2><a href="/articles/' + esc(encodeURIComponent(a.slug)) + '">' + esc(a.title) + '</a></h2>' +
     '<p class="article-meta">' + (a.category ? '<span class="tag">' + esc(a.category) + '</span> ' : '') + esc(a.date || '') + '</p>' +
     '<p>' + esc(a.description || '') + '</p></div>').join('\n');
-  const body = '    <h1 style="margin:6px 0 4px">مقالات ونصائح للمترشحين</h1>\n    <p style="color:var(--muted);margin:0 0 14px">أدلة عملية على الوثائق، الترشيح، والتحضير لمباريات التوظيف فالمغرب.</p>\n' +
+  const body = '' +
     (cards ? '    <div class="article-list">' + cards + '</div>' : '    <p>غادي نزيدو مقالات قريبا.</p>');
   return shell({
     title: 'مقالات ونصائح لمباريات التوظيف بالمغرب - ' + SITE_NAME,
@@ -789,6 +835,7 @@ function renderArticlesIndex(base) {
     url: base + '/articles',
     sub: 'مقالات ونصائح',
     active: 'articles',
+    band: { title: '📚 مقالات ونصائح للمترشحين', sub: 'أدلة عملية على الوثائق، الترشيح، والتحضير لمباريات التوظيف فالمغرب.' },
     body
   });
 }

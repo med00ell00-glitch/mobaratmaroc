@@ -63,7 +63,8 @@ app.use(express.static(path.join(__dirname, 'public'), {
   index: false,
   setHeaders: (res, filePath) => {
     // الملفات المرفوعة من لوحة الإدارة أسماؤها فريدة، يمكن تخزينها طويلا
-    if (filePath.split(path.sep).includes('uploads')) {
+    const parts = filePath.split(path.sep);
+    if (parts.includes('uploads') || parts.includes('fonts')) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     }
   }
