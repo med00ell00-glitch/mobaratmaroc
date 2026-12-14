@@ -10,7 +10,7 @@
     "city": "مراكش",
     "positions": 42,
     "date": "2026-12-14",
-    "updatedAt": "2026-12-14T08:15:13.084Z",
+    "updatedAt": "2026-12-14T08:18:20.808Z",
     "deadline": "2026-12-25",
     "deadlineTime": "16:30",
     "examDate": "الأحد 31 يناير 2027",
@@ -105,6 +105,12 @@
             "3"
           ]
         ]
+      }
+    ],
+    "images": [
+      {
+        "label": "صورة الإعلان",
+        "url": "/uploads/202612/marrakech-informatique-42-f1360ad9.webp"
       }
     ]
   },
