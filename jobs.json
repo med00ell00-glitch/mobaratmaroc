@@ -1,5 +1,52 @@
 [
   {
+    "id": "job-20261216-mlsx",
+    "title": "بنك المغرب: مباريات توظيف 06 مكلفين في عدة تخصصات. آخر أجل للترشيح هو 29 دجنبر 2026",
+    "org": "بنك المغرب",
+    "category": "أخرى",
+    "date": "2026-12-16",
+    "updatedAt": "2026-12-16T08:22:50.458Z",
+    "deadlineNote": "29 دجنبر 2026",
+    "tables": [
+      {
+        "rows": [
+          [
+            "المنصب",
+            "المناصب",
+            "الإعلان"
+          ],
+          [
+            "مكلف بالدراسات والتحليلات في مجال الشمول المالي",
+            "2",
+            "https://bkam.csod.com/ats/careersite/JobDetails.aspx?id=1600&site=11"
+          ],
+          [
+            "مكلف بسياسة الشمول المالي",
+            "3",
+            "https://bkam.csod.com/ats/careersite/JobDetails.aspx?id=1601&site=11"
+          ],
+          [
+            "مكلف بتأطير أنشطة المسؤولية المجتمعية لبنك المغرباشتر خرائط",
+            "1",
+            "https://bkam.csod.com/ats/careersite/JobDetails.aspx?id=1599&site=11"
+          ]
+        ]
+      }
+    ],
+    "pdfs": [
+      {
+        "label": "رابط الترشيح",
+        "url": "https://bkam.csod.com/ats/careersite/search.aspx?site=11&c=bkam"
+      }
+    ],
+    "images": [
+      {
+        "label": "صورة الإعلان",
+        "url": "/uploads/202612/72168247-117f-4215-84ee-cfa01d-c1e986a8.jpg"
+      }
+    ]
+  },
+  {
     "id": "job-20261215-m7bl",
     "title": "المناصب المالية فقانون المالية 2027: 49.654 منصبا (لائحة المناصب حسب كل وزارة)",
     "org": "الميزانية العامة للدولة (قانون المالية 2027)",
