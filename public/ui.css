@@ -204,6 +204,11 @@ img { max-width: 100%; height: auto; }
 .site-footer a { color: #fff; text-decoration: none; font-weight: 600; opacity: .9; }
 .site-footer a:hover { opacity: 1; text-decoration: underline; text-decoration-color: var(--gold); }
 .site-footer p { margin: 0; line-height: 1.8; }
+.site-footer .f-social { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.site-footer .f-soc { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: 999px; font-size: 14px; opacity: 1; border: 1px solid rgba(255, 255, 255, .25); }
+.site-footer .f-fb { background: #1877f2; border-color: #1877f2; }
+.site-footer .f-wa { background: #1fa855; border-color: #1fa855; }
+.site-footer .f-soc:hover { text-decoration: none; filter: brightness(1.08); }
 .site-footer .f-copy { grid-column: 1 / -1; border-top: 1px solid rgba(255, 255, 255, .12); padding-top: 14px; font-size: 13px; opacity: .8; }
 @media (max-width: 760px) {
   .site-footer .footer-in { grid-template-columns: 1fr; }

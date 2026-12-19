@@ -265,9 +265,32 @@ app.get('/articles', (req, res) => {
 });
 app.get('/articles/:slug', (req, res) => {
   const article = seo.findArticle(req.params.slug);
-  if (!article) return res.redirect(302, '/articles');
+  if (!article) {
+    // الروابط القديمة العشوائية (article-mx...) كتمشي للرابط الجديد
+    const to = seo.articleRedirect(req.params.slug);
+    if (to) return res.redirect(301, '/articles/' + encodeURIComponent(to));
+    return res.redirect(302, '/articles');
+  }
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.type('html').send(seo.renderArticlePage(article, baseUrl(req)));
+});
+
+// صفحات المدن والقطاعات: /ville/marrakech ، /secteur/sante ، والصفحات الجامعة /villes و /secteurs
+function sendHtml(res, html) {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('html').send(html);
+}
+app.get('/villes', (req, res) => sendHtml(res, seo.renderLandingHub('city', baseUrl(req), Date.now())));
+app.get('/secteurs', (req, res) => sendHtml(res, seo.renderLandingHub('sector', baseUrl(req), Date.now())));
+app.get('/ville/:slug', (req, res, next) => {
+  const city = seo.cityBySlug(req.params.slug);
+  if (!city) return next();
+  sendHtml(res, seo.renderLandingPage('city', city, baseUrl(req), Date.now()));
+});
+app.get('/secteur/:slug', (req, res, next) => {
+  const sector = seo.sectorBySlug(req.params.slug);
+  if (!sector) return next();
+  sendHtml(res, seo.renderLandingPage('sector', sector, baseUrl(req), Date.now()));
 });
 
 // sitemap / robots / ads.txt

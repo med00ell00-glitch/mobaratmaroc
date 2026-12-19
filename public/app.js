@@ -159,7 +159,7 @@
   function installSheet(auto) {
     if (standalone) return false;
     var intro = '<div class="mm-sheet-head"><img src="/favicon-96.png" alt="" width="52" height="52">' +
-      '<div><b>مباريات المغرب فتليفونك</b><small>بحال تطبيق: كيحل بكليكة، كيخدم حتى بلا انترنت، وكيعلمك بالجديد</small></div></div>';
+      '<div><b>Mobaratmaroc فتليفونك</b><small>بحال تطبيق: كيحل بكليكة، كيخدم حتى بلا انترنت، وكيعلمك بالجديد</small></div></div>';
     if (deferredPrompt) {
       sheet(intro + '<div class="mm-actions"><button type="button" class="btn" data-do-install>📲 ثبّت التطبيق</button>' +
         '<button type="button" class="btn btn-ghost" data-sheet-close>من بعد</button></div>',
