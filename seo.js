@@ -234,6 +234,11 @@ const THEME_BOOT = '<script>try{var t=localStorage.getItem("mm_theme")||(localSt
 
 function headAssets() {
   return THEME_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +
+    '\n  <link rel="manifest" href="/manifest.webmanifest">' +
+    '\n  <meta name="mobile-web-app-capable" content="yes">' +
+    '\n  <meta name="apple-mobile-web-app-capable" content="yes">' +
+    '\n  <meta name="apple-mobile-web-app-title" content="مباريات المغرب">' +
+    '\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
     '\n  <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
     '\n  <link rel="stylesheet" href="/ui.css">';
 }
@@ -253,6 +258,7 @@ function topbarHtml(active) {
     '<a class="brand" href="/" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="34" height="34">' +
     '<span><b>مباريات المغرب</b><small>Mobaratmaroc.com</small></span></a>' +
     '<nav class="nav" aria-label="القائمة الرئيسية">' + links + '</nav>' +
+    '<button type="button" class="icon-btn" data-push-open hidden aria-label="الإشعارات">🔔</button>' +
     '<button type="button" class="icon-btn" data-theme-toggle aria-label="الوضع الليلي">🌙</button>' +
     '</div></header>';
 }
@@ -263,11 +269,14 @@ function footerHtml(active) {
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
     '<div class="f-brand"><b>مباريات المغرب</b><p>كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. رجع كل نهار، ديما كاين الجديد.</p></div>' +
     '<nav aria-label="روابط الموقع"><a href="/">المباريات</a><a href="/articles">نصائح</a><a href="/cv">صاوب CV</a>' +
-    '<a href="/about.html">شكون حنا</a><a href="/contact.html">تواصل معانا</a><a href="/privacy-policy.html">الخصوصية</a></nav>' +
+    '<a href="/about.html">شكون حنا</a><a href="/contact.html">تواصل معانا</a><a href="/privacy-policy.html">الخصوصية</a>' +
+    '<button type="button" class="f-app" data-app-install hidden>📲 ثبّت التطبيق</button>' +
+    '<button type="button" class="f-app" data-push-open hidden>🔔 الإشعارات</button></nav>' +
     '<p class="f-copy">© 2026 Mobaratmaroc.com · موقع مستقل، الترشيح كيكون غير فالمواقع الرسمية.</p>' +
     '</div></footer>\n' +
     '<nav class="bottom-nav" aria-label="التنقل السريع">' + bottom + '</nav>\n' +
-    '<script src="/ui.js" defer></script>';
+    '<script src="/ui.js" defer></script>\n' +
+    '<script src="/app.js" defer></script>';
 }
 
 // كيعوض العلامات <!--mm:head--> و<!--mm:topbar:x--> و<!--mm:footer:x--> فالصفحات الثابتة
@@ -484,7 +493,7 @@ const PAGE_CSS = `
     .share-row { margin: 10px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; }
     .apply-bar { display: none; }
     @media (max-width: 760px) {
-      .apply-bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 62px; z-index: 55; padding: 8px 12px;
+      .apply-bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 55; padding: 8px 12px; transition: bottom .28s ease, padding .28s ease;
         background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
       .apply-bar .btn { flex: 1; min-height: 44px; font-size: 14.5px; padding: 8px 10px; }
       .apply-bar .btn-fav { flex: 0 0 52px; }
@@ -679,7 +688,8 @@ function renderJobPage(job, ctx) {
       (deadline ? ' (' + esc(oneLine(deadline)) + ')' : '') + '. الإعلان باقي هنا غير للاطلاع.</div>');
   }
   if (facts.length) lines.push('    <div class="facts">' + facts.join('') + '</div>');
-  lines.push('    ' + shareButton(job.title, url, job.id));
+  const icsHref = !exp.expired && JobFormat.isValidIso(job.deadline) ? '/job/' + encodeURIComponent(job.id) + '/tadkir.ics' : '';
+  lines.push('    ' + shareButton(job.title, url, job.id, icsHref));
   // الصورة (الإعلان الأصلي) كتبان أولا، وتحتها التفاصيل والجداول
   if (images.length) {
     lines.push('    <div class="gallery">' + images.map((im) =>
@@ -743,11 +753,92 @@ function waHref(title, url) {
   return 'https://wa.me/?text=' + encodeURIComponent(oneLine(title) + '\n' + url);
 }
 
-function shareButton(title, url, saveId) {
+function shareButton(title, url, saveId, icsHref) {
   return '<div class="share-row"><a class="btn btn-wa" href="' + esc(waHref(title, url)) +
     '" target="_blank" rel="noopener noreferrer">📲 شارك فواتساب</a>' +
     (saveId ? '<button type="button" class="btn btn-ghost" data-save-job="' + esc(saveId) + '" aria-pressed="false">☆ احفظها</button>' : '') +
+    (icsHref ? '<a class="btn btn-ghost" href="' + esc(icsHref) + '" rel="nofollow">📅 فكّرني فالأجندة</a>' : '') +
     '</div>';
+}
+
+/* ---------- تذكير فالأجندة (.ics) ---------- */
+
+function icsText(value) {
+  return oneLine(value).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1');
+}
+
+// السطور ديال ics ما خاصهاش تفوت 75 byte (العربية كتاخد 2 bytes للحرف)
+function icsFold(line) {
+  const out = [];
+  let cur = '';
+  let bytes = 0;
+  for (const ch of line) {
+    const b = Buffer.byteLength(ch);
+    if (bytes + b > (out.length ? 74 : 75)) {
+      out.push(cur);
+      cur = '';
+      bytes = 0;
+    }
+    cur += ch;
+    bytes += b;
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+
+function renderJobIcs(job, base, nowTs) {
+  if (!JobFormat.isValidIso(job.deadline)) return null;
+  const exp = expiryInfo(job, nowTs || Date.now());
+  if (exp.expired) return null;
+  const d = job.deadline.replace(/-/g, '');
+  const next = new Date(Date.parse(job.deadline + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+  const url = base + '/job/' + encodeURIComponent(job.id);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const title = 'آخر أجل: ' + truncate(oneLine(job.title), 120);
+  const desc = 'آخر أجل للترشيح' + (job.deadlineTime ? ' (قبل ' + job.deadlineTime + ')' : '') + '. التفاصيل والرابط الرسمي: ' + url;
+  const alarm = (trigger, text) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:' + trigger, 'DESCRIPTION:' + icsText(text), 'END:VALARM'];
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mobaratmaroc//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    'UID:' + icsText(job.id) + '@mobaratmaroc.com',
+    'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + d,
+    'DTEND;VALUE=DATE:' + next,
+    'SUMMARY:' + icsText(title),
+    'DESCRIPTION:' + icsText(desc),
+    'URL:' + url,
+    'TRANSP:TRANSPARENT'
+  ].concat(
+    alarm('-P1DT15H', 'باقي جوج أيام على آخر أجل: ' + truncate(oneLine(job.title), 80)),
+    alarm('-PT15H', 'غدا آخر أجل: ' + truncate(oneLine(job.title), 80)),
+    ['END:VEVENT', 'END:VCALENDAR']
+  );
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
+
+/* ---------- صفحة "ما كاينش الانترنت" ---------- */
+
+function renderOfflinePage(base) {
+  const body = '    <section class="card offline-card">' +
+    '<div class="offline-ico" aria-hidden="true">📡</div>' +
+    '<h2>ما كاينش الانترنت دابا</h2>' +
+    '<p>هاد الصفحة ما تحفظاتش فتليفونك. ملي يرجع الانترنت، الصفحة غادي تحل بوحدها.</p>' +
+    '<button type="button" class="btn" data-reload>🔄 عاود جرب</button>' +
+    '<div id="offlineSaved" hidden><h3>الصفحات اللي تقدر تشوف بلا انترنت</h3><ul class="related-list" id="offlineList"></ul></div>' +
+    '</section>\n' +
+    '    <script>(function(){document.addEventListener("click",function(e){if(e.target.closest("[data-reload]"))location.reload();});' +
+    'window.addEventListener("online",function(){location.reload();});' +
+    'if(!window.caches)return;caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("mm-pages-")===0}).map(function(k){return caches.open(k).then(function(c){return c.keys()})}))})' +
+    '.then(function(all){var seen={},items=[];all.forEach(function(reqs){reqs.forEach(function(r){var u=new URL(r.url);if(u.pathname.indexOf("/job/")!==0||seen[u.pathname])return;seen[u.pathname]=1;items.push(u.pathname)})});' +
+    'if(!items.length)return;var ul=document.getElementById("offlineList");items.slice(0,30).forEach(function(p){var li=document.createElement("li"),a=document.createElement("a");a.href=p;' +
+    'var tl={};try{tl=JSON.parse(localStorage.getItem("mm_titles")||"{}")}catch(e){}a.textContent="📄 "+(tl[p]||decodeURIComponent(p.replace("/job/","")).replace(/^job-\\d+-/,"").replace(/-/g," "));li.appendChild(a);ul.appendChild(li)});document.getElementById("offlineSaved").hidden=false;}).catch(function(){})})();</script>';
+  return shell({
+    title: 'ما كاينش الانترنت - مباريات المغرب',
+    description: 'ما كاينش الانترنت دابا.',
+    url: base + '/offline',
+    body,
+    band: { title: '📡 بلا انترنت', sub: 'المباريات اللي شفتي قبل باقة كتبان' }
+  }).replace('<meta name="description"', '<meta name="robots" content="noindex">\n  <meta name="description"');
 }
 
 /* ---------- المقالات ---------- */
@@ -1009,6 +1100,8 @@ module.exports = {
   renderArticleBody,
   shareButton,
   renderJobPage,
+  renderJobIcs,
+  renderOfflinePage,
   renderSitemap,
   renderRobots,
   renderAdsTxt
