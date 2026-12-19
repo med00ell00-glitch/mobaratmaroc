@@ -360,18 +360,18 @@
     var fr = lang === 'fr', s = fresh();
     if (base) { s.tpl = base.tpl; s.color = base.color; s.font = base.font; s.shape = base.shape === 'none' ? 'round' : base.shape; s.order = base.order.slice(); }
     s.lang = lang;
-    s.name = fr ? 'Salma El Idrissi' : 'سلمى الإدريسي';
+    s.name = fr ? 'Prénom Nom' : 'الاسم والنسب';
     s.title = fr ? 'Technicienne spécialisée en développement informatique' : 'تقنية متخصصة فالتنمية المعلوماتية';
-    s.phone = '06 12 34 56 78'; s.email = 'salma.idrissi@email.ma'; s.city = fr ? 'Rabat, Maroc' : 'الرباط، المغرب';
+    s.phone = '06 00 00 00 00'; s.email = 'nom@exemple.ma'; s.city = fr ? 'Rabat, Maroc' : 'الرباط، المغرب';
     s.summary = fr ? "Technicienne spécialisée rigoureuse, deux ans d'expérience en développement web et en support informatique. Motivée pour mettre mes compétences au service de l'administration publique et de la modernisation des services aux citoyens."
       : 'تقنية متخصصة منضبطة، عندي جوج سنين ديال التجربة فتطوير مواقع الويب والدعم المعلوماتي. متحمسة نحط الكفاءات ديالي فخدمة الإدارة العمومية وتحديث الخدمات المقدمة للمواطنين.';
     s.exp = [
-      { a: fr ? 'Développeuse web' : 'مطورة ويب', b: fr ? 'Agence Digitale Atlas, Rabat' : 'وكالة أطلس الرقمية، الرباط', c: '2024 - 2026', d: fr ? '- Développement de 12 sites web pour des clients publics et privés\n- Maintenance des bases de données MySQL\n- Formation des utilisateurs' : '- تطوير 12 موقع ويب لزبناء من القطاع العام والخاص\n- صيانة قواعد البيانات MySQL\n- تكوين المستعملين' },
-      { a: fr ? 'Stagiaire support informatique' : 'متدربة فالدعم المعلوماتي', b: fr ? 'Commune de Salé' : 'جماعة سلا', c: '2023', d: fr ? '- Installation et dépannage du parc informatique (80 postes)' : '- تركيب وإصلاح الحواسيب (80 جهاز)' }
+      { a: fr ? 'Développeuse web' : 'مطورة ويب', b: fr ? 'Agence web (exemple), Rabat' : 'وكالة رقمية (مثال)، الرباط', c: '2024 - 2026', d: fr ? '- Développement de 12 sites web pour des clients publics et privés\n- Maintenance des bases de données MySQL\n- Formation des utilisateurs' : '- تطوير 12 موقع ويب لزبناء من القطاع العام والخاص\n- صيانة قواعد البيانات MySQL\n- تكوين المستعملين' },
+      { a: fr ? 'Stagiaire support informatique' : 'متدربة فالدعم المعلوماتي', b: fr ? 'Commune (exemple)' : 'جماعة ترابية (مثال)', c: '2023', d: fr ? '- Installation et dépannage du parc informatique (80 postes)' : '- تركيب وإصلاح الحواسيب (80 جهاز)' }
     ];
     s.edu = [
-      { a: fr ? 'Diplôme de Technicien Spécialisé en Développement Informatique' : 'دبلوم تقني متخصص فالتنمية المعلوماتية', b: fr ? 'ISTA Hay Riad - OFPPT, Rabat' : 'معهد التكنولوجيا التطبيقية حي الرياض، الرباط', c: '2021 - 2023', d: fr ? 'Mention Très bien' : 'ميزة حسن جدا' },
-      { a: fr ? 'Baccalauréat Sciences Physiques' : 'باكالوريا علوم فيزيائية', b: fr ? 'Lycée Moulay Youssef, Rabat' : 'ثانوية مولاي يوسف، الرباط', c: '2021', d: '' }
+      { a: fr ? 'Diplôme de Technicien Spécialisé en Développement Informatique' : 'دبلوم تقني متخصص فالتنمية المعلوماتية', b: fr ? 'ISTA - OFPPT, Rabat' : 'معهد التكنولوجيا التطبيقية (OFPPT)، الرباط', c: '2021 - 2023', d: fr ? 'Mention Très bien' : 'ميزة حسن جدا' },
+      { a: fr ? 'Baccalauréat Sciences Physiques' : 'باكالوريا علوم فيزيائية', b: fr ? 'Lycée qualifiant, Rabat' : 'ثانوية تأهيلية، الرباط', c: '2021', d: '' }
     ];
     s.certs = [{ a: fr ? 'Certification Cisco CCNA 1' : 'شهادة Cisco CCNA 1', b: 'Cisco Networking Academy', c: '2023', d: '' }];
     s.skills = [{ n: 'HTML / CSS / JavaScript', l: 5 }, { n: 'PHP & MySQL', l: 4 }, { n: fr ? 'Réseaux informatiques' : 'الشبكات المعلوماتية', l: 3 }, { n: 'Microsoft Office', l: 5 }, { n: fr ? "Travail d'équipe" : 'العمل الجماعي', l: 4 }];
