@@ -162,6 +162,15 @@ app.use('/jobs.json', (req, res, next) => {
   next();
 });
 
+// حماية من الضغط (طوفان ديال الطلبات): الصفحات العمومية كتتخزن فالـ CDN ديال Vercel
+// 5 دقايق. هكا إلا شي حد صيفط آلاف الطلبات، Vercel كيجاوب من الكاش بلا ما يخدم السيرفر.
+// ملي كتنشر مباراة جديدة، Vercel كيدير deploy جديد وكيمسح الكاش، يعني المحتوى كيبان دغيا.
+// المتصفح ديال الزائر ديما كيسول من جديد (max-age=0).
+function cdnCache(res) {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('Vercel-CDN-Cache-Control', 'max-age=300, stale-while-revalidate=3600');
+}
+
 // عنوان الموقع: SITE_URL (بعد شراء الدومين) وإلا من الطلب
 function baseUrl(req) {
   const env = String(process.env.SITE_URL || '').trim().replace(/\/+$/, '');
@@ -212,7 +221,7 @@ function sendPage(req, res, file, pathname, withCards) {
     html = html.replace('<div id="jobsList"></div>',
       () => '<div id="jobsList">' + seo.renderIndexCards(seo.loadJobs()) + '</div>');
   }
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  cdnCache(res);
   res.type('html').send(html);
 }
 
@@ -233,7 +242,7 @@ app.get('/job/:id', (req, res) => {
       '<p><a href="/" style="color:#1565c0">الرجوع إلى الصفحة الرئيسية</a></p></body></html>'
     );
   }
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  cdnCache(res);
   res.type('html').send(seo.renderJobPage(job, { base: baseUrl(req), nowTs: Date.now() }));
 });
 
@@ -242,7 +251,7 @@ app.get('/job/:id/tadkir.ics', (req, res) => {
   const job = seo.findJob(req.params.id);
   const ics = job ? seo.renderJobIcs(job, baseUrl(req)) : null;
   if (!ics) return res.status(404).type('text/plain; charset=utf-8').send('ما كاينش آخر أجل لهاد المباراة');
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  cdnCache(res);
   res.setHeader('Content-Disposition', 'inline; filename="mobara-tadkir.ics"');
   res.type('text/calendar; charset=utf-8').send(ics);
 });
@@ -260,7 +269,7 @@ app.get('/cv.html', (req, res) => res.redirect(301, '/cv'));
 
 // المقالات
 app.get('/articles', (req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  cdnCache(res);
   res.type('html').send(seo.renderArticlesIndex(baseUrl(req)));
 });
 app.get('/articles/:slug', (req, res) => {
@@ -271,13 +280,13 @@ app.get('/articles/:slug', (req, res) => {
     if (to) return res.redirect(301, '/articles/' + encodeURIComponent(to));
     return res.redirect(302, '/articles');
   }
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  cdnCache(res);
   res.type('html').send(seo.renderArticlePage(article, baseUrl(req)));
 });
 
 // صفحات المدن والقطاعات: /ville/marrakech ، /secteur/sante ، والصفحات الجامعة /villes و /secteurs
 function sendHtml(res, html) {
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  cdnCache(res);
   res.type('html').send(html);
 }
 app.get('/villes', (req, res) => sendHtml(res, seo.renderLandingHub('city', baseUrl(req), Date.now())));
@@ -295,9 +304,11 @@ app.get('/secteur/:slug', (req, res, next) => {
 
 // sitemap / robots / ads.txt
 app.get('/sitemap.xml', (req, res) => {
+  cdnCache(res);
   res.type('application/xml; charset=utf-8').send(seo.renderSitemap(baseUrl(req), Date.now()));
 });
 app.get('/robots.txt', (req, res) => {
+  cdnCache(res);
   res.type('text/plain; charset=utf-8').send(seo.renderRobots(baseUrl(req)));
 });
 app.get('/ads.txt', (req, res) => {
