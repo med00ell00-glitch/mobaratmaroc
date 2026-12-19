@@ -650,7 +650,7 @@
     var keep = state;
     state = sampleState(keep.lang, keep);
     state.doc = keep.doc; state.fs = keep.fs; state.sp = keep.sp;
-    state.letter = { to: keep.lang === 'fr' ? 'Monsieur le Directeur des Ressources Humaines' : 'السيد مدير الموارد البشرية', org: keep.lang === 'fr' ? 'Ministère de la Transition Numérique' : 'وزارة الانتقال الرقمي', place: keep.lang === 'fr' ? 'Rabat' : 'الرباط', date: today(), subject: '', body: '' };
+    state.letter = { to: keep.lang === 'fr' ? 'Monsieur le Directeur des Ressources Humaines' : 'السيد مدير الموارد البشرية', org: keep.lang === 'fr' ? 'Administration (exemple)' : 'الإدارة (مثال)', place: keep.lang === 'fr' ? 'Rabat' : 'الرباط', date: today(), subject: '', body: '' };
     syncForm(); fillLetter(true); save();
     toast('✓ تزاد مثال جاهز، بدّلو بالمعلومات ديالك');
   }
