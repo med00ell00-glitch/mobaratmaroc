@@ -1,0 +1,2 @@
+robot/*.bat text eol=crlf
+robot/*.vbs text eol=crlf

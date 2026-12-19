@@ -17,6 +17,14 @@ const ARTICLES_FILE = path.join(__dirname, 'articles.json');
 
 let cache = { at: 0, jobs: [] };
 
+// المباريات اللي كتبان للزوار: بالشكل الموحد، وبلا المسودات
+// (المسودات زادهم الروبو وباقي ما توافقاتش من لوحة الإدارة)
+function publicJobs(list) {
+  return JobFormat.normalizeJobs(list)
+    .filter((j) => j && typeof j.id === 'string' && j.id && typeof j.title === 'string' && j.title)
+    .filter((j) => j.draft !== true);
+}
+
 function loadJobs() {
   const now = Date.now();
   if (cache.jobs.length && now - cache.at < 60 * 1000) return cache.jobs;
@@ -26,8 +34,7 @@ function loadJobs() {
     cache = {
       at: now,
       // normalizeJob: حتى إلا تزاد شي حقل بسمية قديمة فـ jobs.json، الصفحات كتقرا غير الأسماء الرسمية
-      jobs: JobFormat.normalizeJobs(list)
-        .filter((j) => j && typeof j.id === 'string' && j.id && typeof j.title === 'string' && j.title)
+      jobs: publicJobs(list)
     };
   } catch (e) {
     console.error('jobs.json read error:', e && e.message);
@@ -1081,6 +1088,7 @@ module.exports = {
   SITE_NAME,
   HIDE_AFTER_DAYS,
   loadJobs,
+  publicJobs,
   findJob,
   esc,
   getDeadlineTs,
