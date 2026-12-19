@@ -125,3 +125,42 @@ test('unknown page returns 404', async () => {
   const { res } = await get('/no-such-page');
   assert.equal(res.status, 404);
 });
+
+test('city and sector landing pages render and are in the sitemap', async () => {
+  for (const p of ['/villes', '/secteurs', '/ville/marrakech', '/ville/casablanca', '/secteur/sante', '/secteur/enseignement']) {
+    const { res, body } = await get(p);
+    assertHtmlPage(res, body);
+    assert.ok(body.includes('rel="canonical" href="' + SITE + p + '"'), 'canonical on ' + p);
+  }
+  const { body: m } = await get('/ville/marrakech');
+  assert.match(m, /<title>مباريات مراكش \d{4}/);
+  const { res } = await get('/ville/does-not-exist');
+  assert.equal(res.status, 404);
+  const { body: sm } = await get('/sitemap.xml');
+  assert.ok(sm.includes(SITE + '/villes'));
+  assert.ok(sm.includes(SITE + '/secteurs'));
+  assert.match(sm, /\/(ville|secteur)\/[a-z-]+</);
+});
+
+test('old random article links redirect 301 to the new ones', async () => {
+  for (const [from, to] of Object.entries(seo.ARTICLE_REDIRECTS)) {
+    assert.ok(seo.findArticle(to), 'article ' + to + ' exists');
+    const { res } = await get('/articles/' + from);
+    assert.equal(res.status, 301, from);
+    assert.equal(res.headers.get('location'), '/articles/' + to);
+  }
+});
+
+test('home has one brand name in WebSite + Organization JSON-LD with social links', async () => {
+  const { body } = await get('/');
+  const m = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(body);
+  assert.ok(m, 'JSON-LD missing');
+  const graph = JSON.parse(m[1])['@graph'];
+  const site = graph.find((x) => x['@type'] === 'WebSite');
+  const org = graph.find((x) => x['@type'] === 'Organization');
+  assert.equal(site.name, 'Mobaratmaroc');
+  assert.ok(site.alternateName.includes('مباريات المغرب'));
+  assert.deepEqual(org.sameAs, [seo.SOCIAL.facebook, seo.SOCIAL.whatsapp].filter(Boolean));
+  assert.match(body, /og:site_name" content="Mobaratmaroc"/);
+  if (seo.SOCIAL.whatsapp) assert.ok(body.includes(seo.SOCIAL.whatsapp), 'footer whatsapp link');
+});

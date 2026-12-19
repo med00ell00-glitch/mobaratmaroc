@@ -8,7 +8,22 @@ const path = require('path');
 const JobFormat = require('./public/job-format');
 const JobFacets = require('./public/job-facets');
 
-const SITE_NAME = 'Mobaratmaroc.com';
+// سمية وحدة للموقع فكل بلاصة (العنوان، og:site_name، JSON-LD) باش Google يعرفها
+const SITE_NAME = 'Mobaratmaroc';
+const SITE_ALT_NAMES = ['Mobaratmaroc.com', 'مباريات المغرب', 'Mobarat Maroc'];
+// صفحات الموقع فالشبكات الاجتماعية (كيبانو فالفوتر وفـ sameAs). رابط خاوي = ما كيبانش
+const SOCIAL = {
+  facebook: 'https://www.facebook.com/profile.php?id=61597570165963',
+  whatsapp: 'https://whatsapp.com/channel/0029VbDjd9tIHphIcmcuDB0C'
+};
+// روابط المقالات القديمة (عشوائية) -> الروابط الجديدة (301)
+const ARTICLE_REDIRECTS = {
+  'article-mxko9s76': 'concours-ecrit-ou-selection-sur-dossier',
+  'article-mxko624x': 'preparer-culture-generale-concours',
+  'article-mxko1ox1': 'suivre-concours-ne-pas-rater-delai',
+  'article-mxknwj0g': 'preparer-entretien-oral-concours',
+  'article-mxjkszco': 'preparer-concours-emploi-maroc'
+};
 const HIDE_AFTER_DAYS = 30; // المباريات المنتهية كتبقى ظاهرة بعلامة "منتهية" هاد المدة، من بعد كتخرج
 const JOBS_FILE = path.join(__dirname, 'jobs.json');
 const ARTICLES_FILE = path.join(__dirname, 'articles.json');
@@ -197,18 +212,46 @@ function seoHead(base, pathname, extra) {
   if (pathname === '/') {
     out += '\n  ' + jsonLd({
       '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: SITE_NAME,
-      url: base + '/',
-      inLanguage: 'ar',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: base + '/?q={search_term_string}',
-        'query-input': 'required name=search_term_string'
-      }
+      '@graph': [websiteLd(base), organizationLd(base)]
     });
   }
   return out;
+}
+
+function socialLinks() {
+  return [SOCIAL.facebook, SOCIAL.whatsapp].filter(Boolean);
+}
+
+function organizationLd(base) {
+  const org = {
+    '@type': 'Organization',
+    '@id': base + '/#organization',
+    name: SITE_NAME,
+    alternateName: SITE_ALT_NAMES,
+    url: base + '/',
+    logo: base + '/icon-512.png',
+    email: 'mobaratmaroc.contact@gmail.com'
+  };
+  const same = socialLinks();
+  if (same.length) org.sameAs = same;
+  return org;
+}
+
+function websiteLd(base) {
+  return {
+    '@type': 'WebSite',
+    '@id': base + '/#website',
+    name: SITE_NAME,
+    alternateName: SITE_ALT_NAMES,
+    url: base + '/',
+    inLanguage: 'ar',
+    publisher: { '@id': base + '/#organization' },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: base + '/?q={search_term_string}',
+      'query-input': 'required name=search_term_string'
+    }
+  };
 }
 
 function orgOf(j) {
@@ -237,7 +280,8 @@ function headAssets() {
     '\n  <link rel="manifest" href="/manifest.webmanifest">' +
     '\n  <meta name="mobile-web-app-capable" content="yes">' +
     '\n  <meta name="apple-mobile-web-app-capable" content="yes">' +
-    '\n  <meta name="apple-mobile-web-app-title" content="مباريات المغرب">' +
+    '\n  <meta name="apple-mobile-web-app-title" content="' + SITE_NAME + '">' +
+    '\n  <meta name="application-name" content="' + SITE_NAME + '">' +
     '\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
     '\n  <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
     '\n  <link rel="stylesheet" href="/ui.css">';
@@ -255,24 +299,33 @@ function topbarHtml(active) {
   const links = NAV_ITEMS.filter((n) => n[0] !== 'search' && n[0] !== 'saved')
     .map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[2] + '</a>').join('');
   return '<header class="topbar"><div class="topbar-in">' +
-    '<a class="brand" href="/" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="34" height="34">' +
-    '<span><b>مباريات المغرب</b><small>Mobaratmaroc.com</small></span></a>' +
+    '<a class="brand" href="/" aria-label="' + SITE_NAME + ' - الرئيسية"><img src="/favicon-96.png" alt="" width="34" height="34">' +
+    '<span><b>' + SITE_NAME + '</b><small>مباريات المغرب</small></span></a>' +
     '<nav class="nav" aria-label="القائمة الرئيسية">' + links + '</nav>' +
     '<button type="button" class="icon-btn" data-push-open hidden aria-label="الإشعارات">🔔</button>' +
     '<button type="button" class="icon-btn" data-theme-toggle aria-label="الوضع الليلي">🌙</button>' +
     '</div></header>';
 }
 
+// أزرار فيسبوك وقناة واتساب (غير إلا كان الرابط)
+function socialHtml() {
+  const items = [];
+  if (SOCIAL.facebook) items.push('<a class="f-soc f-fb" href="' + esc(SOCIAL.facebook) + '" target="_blank" rel="noopener me">📘 تابعنا ففيسبوك</a>');
+  if (SOCIAL.whatsapp) items.push('<a class="f-soc f-wa" href="' + esc(SOCIAL.whatsapp) + '" target="_blank" rel="noopener me">💬 قناة واتساب</a>');
+  return items.length ? '<div class="f-social">' + items.join('') + '</div>' : '';
+}
+
 function footerHtml(active) {
   const bottom = NAV_ITEMS.map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') +
     ' data-nav="' + n[0] + '"><span aria-hidden="true">' + n[3] + '</span>' + n[2] + '</a>').join('');
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
-    '<div class="f-brand"><b>مباريات المغرب</b><p>كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. رجع كل نهار، ديما كاين الجديد.</p></div>' +
+    '<div class="f-brand"><b>' + SITE_NAME + '</b><p>كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. رجع كل نهار، ديما كاين الجديد.</p>' + socialHtml() + '</div>' +
     '<nav aria-label="روابط الموقع"><a href="/">المباريات</a><a href="/articles">نصائح</a><a href="/cv">صاوب CV</a>' +
+    '<a href="/villes">المدن</a><a href="/secteurs">القطاعات</a>' +
     '<a href="/about.html">شكون حنا</a><a href="/contact.html">تواصل معانا</a><a href="/privacy-policy.html">الخصوصية</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ثبّت التطبيق</button>' +
     '<button type="button" class="f-app" data-push-open hidden>🔔 الإشعارات</button></nav>' +
-    '<p class="f-copy">© 2026 Mobaratmaroc.com · موقع مستقل، الترشيح كيكون غير فالمواقع الرسمية.</p>' +
+    '<p class="f-copy">© 2026 ' + SITE_NAME + ' · موقع مستقل، الترشيح كيكون غير فالمواقع الرسمية.</p>' +
     '</div></footer>\n' +
     '<nav class="bottom-nav" aria-label="التنقل السريع">' + bottom + '</nav>\n' +
     '<script src="/ui.js" defer></script>\n' +
@@ -553,6 +606,11 @@ const PAGE_CSS = `
     .related-list a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; line-height: 1.6; background: var(--card); }
     .related-list a:hover { border-color: var(--brand); }
     .related-list small { display: block; color: var(--muted); font-weight: 500; font-size: 13px; }
+    .lp-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .lp-links a { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 14.5px; background: var(--card); }
+    .lp-links a:hover { border-color: var(--brand); }
+    .lp-links a b { font-size: 12.5px; background: var(--brand-soft); color: var(--brand); border-radius: 999px; padding: 0 8px; }
+    .lp-links a[aria-current] { background: var(--brand); color: #fff; border-color: var(--brand); }
 `;
 
 // بيانات JobPosting لـ Google (غير للمباريات المفتوحة ديال التوظيف، ماشي اللوائح)
@@ -673,7 +731,7 @@ function renderJobPage(job, ctx) {
     countdown = '<div class="countdown off"><b>⛔</b><span>سالات</span></div>';
   }
   lines.push('  <header class="job-hero pattern-band s-' + f.sector.key + '"><div class="wrap-narrow">');
-  lines.push('    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › <a href="/?sector=' + esc(f.sector.key) + '">' + esc(f.sector.label) + '</a></nav>');
+  lines.push('    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › <a href="' + esc(sectorPath(sectorByKey(f.sector.key))) + '">' + esc(f.sector.label) + '</a></nav>');
   lines.push('    <div class="job-hero-row"><div>');
   lines.push('    <div class="job-org"><span class="ico" aria-hidden="true">' + f.sector.icon + '</span><span>' + esc(org || f.sector.label) + '</span></div>');
   lines.push('    <h1>' + esc(job.title) + '</h1>');
@@ -726,6 +784,13 @@ function renderJobPage(job, ctx) {
         '<small>' + esc(orgOf(r.job)) + (d !== null ? ' · ' + esc(JobFacets.daysLeftText(d)) : '') + '</small></a></li>';
     }).join('') + '</ul></section>');
   }
+  // روابط لصفحات المدينة والقطاع (كتعاون Google والزوار يلقاو مباريات بحالها)
+  const seeAlso = f.cities.filter((c) => c.key !== 'national').slice(0, 4)
+    .map((c) => LANDING_CITIES.find((x) => x.key === c.key)).filter(Boolean)
+    .map((c) => '<a href="' + esc(cityPath(c)) + '">📍 مباريات ' + esc(c.label) + '</a>');
+  const sec = sectorByKey(f.sector.key);
+  seeAlso.push('<a href="' + esc(sectorPath(sec)) + '">' + sec.icon + ' مباريات ' + esc(sec.title) + '</a>');
+  lines.push('    <section class="card"><h2 style="margin-top:0">شوف حتى</h2><div class="lp-links">' + seeAlso.join('') + '</div></section>');
   lines.push('  </main>');
   if (applyLinks.length && !exp.expired) {
     lines.push('  <div class="apply-bar"><a class="btn" href="' + esc(applyLinks[0].href) + '" target="_blank" rel="noopener noreferrer">✅ سجّل دابا</a>' +
@@ -833,7 +898,7 @@ function renderOfflinePage(base) {
     'if(!items.length)return;var ul=document.getElementById("offlineList");items.slice(0,30).forEach(function(p){var li=document.createElement("li"),a=document.createElement("a");a.href=p;' +
     'var tl={};try{tl=JSON.parse(localStorage.getItem("mm_titles")||"{}")}catch(e){}a.textContent="📄 "+(tl[p]||decodeURIComponent(p.replace("/job/","")).replace(/^job-\\d+-/,"").replace(/-/g," "));li.appendChild(a);ul.appendChild(li)});document.getElementById("offlineSaved").hidden=false;}).catch(function(){})})();</script>';
   return shell({
-    title: 'ما كاينش الانترنت - مباريات المغرب',
+    title: 'ما كاينش الانترنت - ' + SITE_NAME,
     description: 'ما كاينش الانترنت دابا.',
     url: base + '/offline',
     body,
@@ -862,6 +927,12 @@ function loadArticles() {
 
 function findArticle(slug) {
   return loadArticles().find((a) => a.slug === slug) || null;
+}
+
+// الرابط الجديد ديال مقال كان عندو رابط قديم، ولا null
+function articleRedirect(slug) {
+  const to = Object.prototype.hasOwnProperty.call(ARTICLE_REDIRECTS, slug) ? ARTICLE_REDIRECTS[slug] : null;
+  return to && findArticle(to) ? to : null;
 }
 
 // تنسيق داخل السطر: **غليظ** و [نص](رابط) ، وكل شي كيتهرّب
@@ -1025,9 +1096,199 @@ function renderArticlePage(a, base) {
       datePublished: a.date,
       dateModified: a.updated || a.date,
       mainEntityOfPage: url,
-      publisher: { '@type': 'Organization', name: SITE_NAME }
+      publisher: { '@type': 'Organization', name: SITE_NAME, url: base + '/', logo: base + '/icon-512.png' }
     }
   });
+}
+
+/* ---------- صفحات المدن والقطاعات (مباريات مراكش، مباريات الصحة...) ---------- */
+
+// روابط مفهومة للمدن (المفتاح ديال job-facets -> الرابط)
+const CITY_SLUG_OVERRIDES = {
+  casa: 'casablanca', benimellal: 'beni-mellal', fkihbensalah: 'fquih-ben-salah', sidikacem: 'sidi-kacem',
+  sidislimane: 'sidi-slimane', sidibennour: 'sidi-bennour', kelaa: 'kelaa-des-sraghna', benguerir: 'ben-guerir',
+  sidiifni: 'sidi-ifni', moulayyacoub: 'moulay-yacoub', ksarkebir: 'ksar-el-kebir', eljadida: 'el-jadida',
+  hajeb: 'el-hajeb', hoceima: 'al-hoceima', tantan: 'tan-tan', chtouka: 'chtouka-ait-baha', mdiq: 'mdiq'
+};
+const SECTOR_SLUGS = {
+  justice: 'justice', health: 'sante', edu: 'enseignement', security: 'securite', finance: 'finances',
+  interior: 'collectivites-territoriales', enterprise: 'etablissements-publics', public: 'administrations', other: 'autres'
+};
+// اسم القطاع فالعنوان: "مباريات <...>"
+const SECTOR_TITLES = {
+  justice: 'العدل والقضاء', health: 'الصحة', edu: 'التعليم والتكوين', security: 'الأمن والوقاية المدنية والسجون',
+  finance: 'المالية والجمارك والضرائب', interior: 'الجماعات الترابية والداخلية', enterprise: 'المؤسسات والمقاولات العمومية',
+  public: 'الإدارات والوزارات', other: 'المنظمات الدولية والقطاع الخاص'
+};
+
+const LANDING_CITIES = JobFacets.CITIES.map((c) => ({ key: c.key, label: c.label, slug: CITY_SLUG_OVERRIDES[c.key] || c.key }));
+const LANDING_SECTORS = JobFacets.SECTORS.map((sc) => ({
+  key: sc.key, label: sc.label, icon: sc.icon, title: SECTOR_TITLES[sc.key] || sc.label, slug: SECTOR_SLUGS[sc.key] || sc.key
+}));
+
+function sectorByKey(key) { return LANDING_SECTORS.find((sc) => sc.key === key) || LANDING_SECTORS[LANDING_SECTORS.length - 1]; }
+function cityBySlug(slug) { return LANDING_CITIES.find((c) => c.slug === slug) || null; }
+function sectorBySlug(slug) { return LANDING_SECTORS.find((sc) => sc.slug === slug) || null; }
+function cityPath(c) { return '/ville/' + c.slug; }
+function sectorPath(sc) { return '/secteur/' + sc.slug; }
+
+// المباريات اللي ظاهرين (مفتوحين أولا) ديال مدينة ولا قطاع
+function landingJobs(kind, key, nowTs) {
+  return listedJobs(loadJobs(), nowTs).filter((r) => {
+    if (kind === 'city') return JobFacets.citiesOf(r.job).some((c) => c.key === key);
+    return JobFacets.sectorOf(r.job).key === key;
+  });
+}
+
+// عدد المباريات المفتوحة لكل مدينة/قطاع (للصفحات الجامعة والـ sitemap)
+function landingCounts(kind, nowTs) {
+  const counts = {};
+  listedJobs(loadJobs(), nowTs).forEach((r) => {
+    const keys = kind === 'city' ? JobFacets.citiesOf(r.job).map((c) => c.key) : [JobFacets.sectorOf(r.job).key];
+    keys.forEach((k) => {
+      if (!counts[k]) counts[k] = { open: 0, all: 0 };
+      counts[k].all++;
+      if (!r.expired) counts[k].open++;
+    });
+  });
+  return counts;
+}
+
+function jobListItems(rows, nowTs) {
+  return rows.map((r) => {
+    const j = r.job;
+    const d = JobFacets.daysLeft(j.deadline, nowTs);
+    const dl = deadlineText(j);
+    const meta = [orgOf(j)];
+    if (d !== null) meta.push(JobFacets.daysLeftText(d));
+    else if (dl) meta.push('آخر أجل: ' + truncate(oneLine(dl), 50));
+    return '<li><a href="/job/' + esc(encodeURIComponent(j.id)) + '">' + esc(j.title) +
+      '<small>' + esc(meta.filter(Boolean).join(' · ')) + '</small></a></li>';
+  }).join('');
+}
+
+const LANDING_CSS = '\n    .lp-intro { color: var(--muted); line-height: 1.9; margin: 0 0 6px; }';
+
+function landingLinks(kind, counts, currentKey) {
+  const list = kind === 'city' ? LANDING_CITIES : LANDING_SECTORS;
+  return '<div class="lp-links">' + list
+    .filter((x) => counts[x.key] && counts[x.key].all)
+    .sort((a, b) => counts[b.key].open - counts[a.key].open || counts[b.key].all - counts[a.key].all)
+    .map((x) => '<a href="' + esc(kind === 'city' ? cityPath(x) : sectorPath(x)) + '"' + (x.key === currentKey ? ' aria-current="page"' : '') + '>' +
+      (x.icon ? '<span aria-hidden="true">' + x.icon + '</span>' : '📍 ') + esc(kind === 'city' ? x.label : x.title) +
+      (counts[x.key].open ? '<b>' + counts[x.key].open + '</b>' : '') + '</a>')
+    .join('') + '</div>';
+}
+
+// "مباراة وحدة / جوج مباريات / 5 مباريات / 12 مباراة"
+function countWord(n, one, plural) {
+  if (n === 1) return one + ' وحدة';
+  if (n === 2) return 'جوج ' + plural;
+  return n + ' ' + (n >= 3 && n <= 10 ? plural : one);
+}
+const nJobs = (n) => countWord(n, 'مباراة', 'مباريات');
+const nPosts = (n) => (n === 1 ? 'منصب واحد' : n === 2 ? 'جوج مناصب' : n + ' ' + (n <= 10 ? 'مناصب' : 'منصب'));
+
+function yearOf(nowTs) { return new Date(nowTs || Date.now()).getUTCFullYear(); }
+
+// صفحة "مباريات <مدينة>" ولا "مباريات <قطاع>"
+function renderLandingPage(kind, item, base, nowTs) {
+  const now = nowTs || Date.now();
+  const year = yearOf(now);
+  const isCity = kind === 'city';
+  const name = isCity ? item.label : item.title;
+  const pathName = isCity ? cityPath(item) : sectorPath(item);
+  const url = base + pathName;
+  const rows = landingJobs(kind, item.key, now);
+  const open = rows.filter((r) => !r.expired);
+  const closed = rows.filter((r) => r.expired);
+  const positions = open.reduce((n, r) => n + JobFacets.positionsOf(r.job), 0);
+  const where = isCity ? 'ف ' + name : 'ف قطاع ' + name;
+
+  const title = 'مباريات ' + name + ' ' + year + ': آخر مباريات التوظيف ' + where + ' - ' + SITE_NAME;
+  const description = open.length
+    ? nJobs(open.length) + ' مفتوحة دابا ' + where + (positions ? ' (' + nPosts(positions) + ')' : '') +
+      ': الشروط، الوثائق، آخر أجل والرابط الرسمي للترشيح. كل مباريات ' + name + ' ' + year + ' فبلاصة وحدة.'
+    : 'مباريات التوظيف ' + where + ' ' + year + ': الإعلانات الجديدة، الشروط، الوثائق وآخر أجل للترشيح، كتحدث كل نهار.';
+
+  const intro = isCity
+    ? 'هنا كتلقى مباريات التوظيف العمومية اللي فيها مناصب ف ' + name + ' والنواحي: الجماعات، المستشفيات، الإدارات والمؤسسات العمومية. ' +
+      'كل مباراة فيها الشروط، الوثائق المطلوبة، آخر أجل والرابط الرسمي. شوف حتى المباريات الوطنية حيت كتقبل المترشحين من كل المدن.'
+    : 'هنا كتلقى مباريات التوظيف ف قطاع ' + name + ' بالمغرب: الإعلانات الجديدة، عدد المناصب، الشروط، الوثائق وآخر أجل، مع الرابط الرسمي للترشيح.';
+
+  const counts = landingCounts(kind, now);
+  const otherCounts = landingCounts(isCity ? 'sector' : 'city', now);
+  const body = '    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › <a href="' + (isCity ? '/villes' : '/secteurs') + '">' +
+      (isCity ? 'المدن' : 'القطاعات') + '</a> › ' + esc(name) + '</nav>\n' +
+    '    <section class="card"><p class="lp-intro">' + esc(intro) + '</p></section>\n' +
+    '    <section class="card"><h2 style="margin-top:0">✅ المباريات المفتوحة ' + esc(where) + ' (' + open.length + ')</h2>' +
+    (open.length ? '<ul class="related-list">' + jobListItems(open, now) + '</ul>'
+      : '<p class="lp-intro">ما كايناش دابا مباراة مفتوحة ' + esc(where) + '. رجع من بعد، ولا شوف <a href="/">كل المباريات</a>.</p>') +
+    '</section>\n' +
+    (closed.length ? '    <section class="card"><h2 style="margin-top:0">⛔ مباريات سالات مؤخرا</h2><ul class="related-list">' + jobListItems(closed, now) + '</ul></section>\n' : '') +
+    '    <section class="card"><h2 style="margin-top:0">' + (isCity ? '📍 مباريات ف مدن أخرى' : '🏢 قطاعات أخرى') + '</h2>' + landingLinks(kind, counts, item.key) +
+    '<h2>' + (isCity ? '🏢 المباريات حسب القطاع' : '📍 المباريات حسب المدينة') + '</h2>' + landingLinks(isCity ? 'sector' : 'city', otherCounts, '') + '</section>';
+
+  const html = shell({
+    title,
+    description: truncate(description, 160),
+    url,
+    active: 'jobs',
+    band: { title: (isCity ? '📍 ' : (item.icon || '') + ' ') + 'مباريات ' + name + ' ' + year, sub: open.length ? nJobs(open.length) + ' مفتوحة دابا' + (positions ? ' · ' + nPosts(positions) : '') : 'آخر مباريات التوظيف ' + where },
+    body,
+    jsonld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollectionPage', name: 'مباريات ' + name + ' ' + year, url, inLanguage: 'ar',
+          isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: base + '/' }
+        },
+        {
+          '@type': 'BreadcrumbList', itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'المباريات', item: base + '/' },
+            { '@type': 'ListItem', position: 2, name: isCity ? 'المدن' : 'القطاعات', item: base + (isCity ? '/villes' : '/secteurs') },
+            { '@type': 'ListItem', position: 3, name: 'مباريات ' + name, item: url }
+          ]
+        }
+      ]
+    }
+  }).replace('  </style>', LANDING_CSS + '\n  </style>');
+  // صفحة بلا حتى مباراة: كتبقى خدامة للزوار ولكن Google ما يأرشفهاش
+  return rows.length ? html : html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow">\n  <meta name="description"');
+}
+
+// الصفحة الجامعة: /villes ولا /secteurs
+function renderLandingHub(kind, base, nowTs) {
+  const now = nowTs || Date.now();
+  const year = yearOf(now);
+  const isCity = kind === 'city';
+  const counts = landingCounts(kind, now);
+  const body = '    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › ' + (isCity ? 'المدن' : 'القطاعات') + '</nav>\n' +
+    '    <section class="card"><p class="lp-intro">' + (isCity
+      ? 'ختار المدينة ديالك وشوف كل مباريات التوظيف اللي فيها مناصب تما. الرقم هو عدد المباريات المفتوحة دابا.'
+      : 'ختار القطاع اللي كيهمك وشوف كل مباريات التوظيف ديالو. الرقم هو عدد المباريات المفتوحة دابا.') + '</p>' +
+    landingLinks(kind, counts, '') + '</section>\n' +
+    '    <section class="card"><h2 style="margin-top:0">' + (isCity ? '🏢 المباريات حسب القطاع' : '📍 المباريات حسب المدينة') + '</h2>' +
+    landingLinks(isCity ? 'sector' : 'city', landingCounts(isCity ? 'sector' : 'city', now), '') + '</section>';
+  return shell({
+    title: (isCity ? 'مباريات التوظيف حسب المدينة ' + year + ': الرباط، الدار البيضاء، مراكش، فاس...' : 'مباريات التوظيف حسب القطاع ' + year + ': الصحة، التعليم، الجماعات...') + ' - ' + SITE_NAME,
+    description: isCity ? 'كل مباريات التوظيف بالمغرب مقسمة حسب المدينة: شوف المباريات المفتوحة ف مدينتك، الشروط وآخر أجل.'
+      : 'كل مباريات التوظيف بالمغرب مقسمة حسب القطاع: الصحة، التعليم، الجماعات، المالية، الأمن والمؤسسات العمومية.',
+    url: base + (isCity ? '/villes' : '/secteurs'),
+    active: 'jobs',
+    band: { title: isCity ? '📍 المباريات حسب المدينة' : '🏢 المباريات حسب القطاع', sub: 'ختار وشوف المباريات المفتوحة' },
+    body
+  }).replace('  </style>', LANDING_CSS + '\n  </style>');
+}
+
+// روابط الصفحات اللي فيها مباريات (للـ sitemap)
+function landingSitemapPaths(nowTs) {
+  const out = ['/villes', '/secteurs'];
+  const cc = landingCounts('city', nowTs);
+  LANDING_CITIES.forEach((c) => { if (cc[c.key]) out.push(cityPath(c)); });
+  const sc = landingCounts('sector', nowTs);
+  LANDING_SECTORS.forEach((x) => { if (sc[x.key]) out.push(sectorPath(x)); });
+  return out;
 }
 
 /* ---------- sitemap / robots / ads.txt ---------- */
@@ -1037,7 +1298,8 @@ function xmlEsc(value) {
 }
 
 function renderSitemap(base, nowTs) {
-  const urls = ['/', '/cv', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'].map((p) => ({ loc: base + p }));
+  const urls = ['/', '/cv', '/articles', '/about.html', '/contact.html', '/privacy-policy.html']
+    .concat(landingSitemapPaths(nowTs)).map((p) => ({ loc: base + p }));
   loadArticles().forEach((a) => {
     const entry = { loc: base + '/articles/' + encodeURIComponent(a.slug) };
     const d = a.updated || a.date;
@@ -1079,6 +1341,18 @@ function renderAdsTxt() {
 
 module.exports = {
   SITE_NAME,
+  SITE_ALT_NAMES,
+  SOCIAL,
+  ARTICLE_REDIRECTS,
+  articleRedirect,
+  LANDING_CITIES,
+  LANDING_SECTORS,
+  cityBySlug,
+  sectorBySlug,
+  cityPath,
+  sectorPath,
+  renderLandingPage,
+  renderLandingHub,
   HIDE_AFTER_DAYS,
   loadJobs,
   findJob,

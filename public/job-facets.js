@@ -208,6 +208,7 @@
   return {
     norm: norm,
     SECTORS: SECTORS,
+    CITIES: CITIES.map(function (c) { return { key: c[0], label: c[1] }; }),
     LEVELS: LEVELS,
     sectorOf: sectorOf,
     citiesOf: citiesOf,

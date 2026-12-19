@@ -11,7 +11,7 @@
 'use strict';
 
 var KILL_SWITCH = false;
-var VERSION = 'v1';
+var VERSION = 'v2';
 var PAGES = 'mm-pages-' + VERSION;
 var ASSETS = 'mm-assets-' + VERSION;
 var MAX_PAGES = 60;
@@ -145,7 +145,7 @@ self.addEventListener('fetch', function (event) {
 self.addEventListener('push', function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
-  var title = data.title || 'مباريات المغرب';
+  var title = data.title || 'Mobaratmaroc';
   var options = {
     body: data.body || 'كاينة مباراة جديدة',
     icon: '/favicon-192.png',
