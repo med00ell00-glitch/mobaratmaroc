@@ -152,8 +152,8 @@
   function iosSteps() {
     return '<ol class="mm-steps">' +
       '<li>ضغط على زر المشاركة <span class="mm-share-ico" aria-hidden="true">⬆︎</span> لتحت (ولا لفوق) فـ Safari</li>' +
-      '<li>هبط واختار <b>«إضافة إلى الشاشة الرئيسية»</b> <span aria-hidden="true">➕</span></li>' +
-      '<li>ضغط <b>«إضافة»</b>. صافي، التطبيق ولا فالشاشة!</li></ol>';
+      '<li>هبط واختار <b>«إضافة إلى الشاشة الرئيسية»</b> <span aria-hidden="true">➕</span><br><small dir="ltr">(بالفرنسية: Sur l’écran d’accueil)</small></li>' +
+      '<li>ضغط <b>«إضافة»</b> <small dir="ltr">(Ajouter)</small>. صافي، التطبيق ولا فالشاشة!</li></ol>';
   }
 
   function installSheet(auto) {
