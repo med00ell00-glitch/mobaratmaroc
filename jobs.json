@@ -1,5 +1,60 @@
 [
   {
+    "id": "job-20261219-oim-maroc-3-atar",
+    "title": "المنظمة الدولية للهجرة بالمغرب: توظيف 3 أطر فتخصصات مختلفة بالرباط والدار البيضاء، آخر أجل 21 دجنبر 2026",
+    "org": "المنظمة الدولية للهجرة بالمغرب (IOM)",
+    "ministry": "المنظمة الدولية للهجرة (IOM)",
+    "category": "أخرى",
+    "status": "مفتوح للترشيح",
+    "city": "الرباط، الدار البيضاء",
+    "positions": 3,
+    "date": "2026-12-19",
+    "updatedAt": "2026-12-19T12:15:00.000Z",
+    "deadline": "2026-12-21",
+    "applyUrl": "https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/24355?location=Morocco&locationId=300000000471841&locationLevel=country&mode=location",
+    "details": "المنظمة الدولية للهجرة بالمغرب (IOM): 3 فرص شغل بالرباط والدار البيضاء\n\nالمنظمة الدولية للهجرة، اللي خدامة فدعم المهاجرين، حلّات باب الترشيح لـ 3 مناصب فالمغرب: جوج بالرباط وواحد بالدار البيضاء.\n\n📌 المناصب:\n- مستشار(ة) باش يصمم وينفذ حملة ديال التواصل الرقمي فبرنامج COMPASS 2.0، بالرباط، بعقد استشاري حتى لـ 11 شهر.\n- مساعد(ة) مشروع فالخط الهاتفي والتسجيل، بالدار البيضاء، بعقد محدد المدة ديال عام.\n- مساعد(ة) مشروع فالخط الهاتفي والتسجيل، بالرباط، بعقد محدد المدة ديال عام.\n\n📁 كيفاش تترشح:\n- الترشيح كيكون أونلاين فالصفحة الرسمية ديال كل منصب (الروابط فالجدول لتحت).\n- قرا الشروط والمهام كاملين فالصفحة ديال المنصب قبل ما ترشح.\n\n⏳ آخر أجل: 21 دجنبر 2026، يعني بقاو غير أيام قلال، ما تعطلش.\n\n⚠️ ملاحظة: هادا توظيف بعقد عند منظمة دولية، ماشي مباراة عمومية ديال الدولة المغربية.",
+    "specialties": [
+      "التواصل الرقمي (برنامج COMPASS 2.0)",
+      "مساعد مشروع - الخط الهاتفي والتسجيل"
+    ],
+    "tables": [
+      {
+        "rows": [
+          [
+            "المنصب",
+            "المدينة",
+            "نوع العقد",
+            "رابط الترشيح"
+          ],
+          [
+            "مستشار(ة) لتصميم وتنفيذ حملة التواصل الرقمي - برنامج COMPASS 2.0",
+            "الرباط",
+            "عقد استشاري (حتى 11 شهر)",
+            "https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/24355?location=Morocco&locationId=300000000471841&locationLevel=country&mode=location"
+          ],
+          [
+            "مساعد(ة) مشروع - الخط الهاتفي والتسجيل",
+            "الدار البيضاء",
+            "عقد محدد المدة (عام)",
+            "https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/24473?location=Morocco&locationId=300000000471841&locationLevel=country&mode=location"
+          ],
+          [
+            "مساعد(ة) مشروع - الخط الهاتفي والتسجيل",
+            "الرباط",
+            "عقد محدد المدة (عام)",
+            "https://fa-evlj-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1001/job/24472?location=Morocco&locationId=300000000471841&locationLevel=country&mode=location"
+          ]
+        ]
+      }
+    ],
+    "images": [
+      {
+        "label": "صورة الإعلان",
+        "url": "/uploads/202612/oim-maroc-3-atar.jpg"
+      }
+    ]
+  },
+  {
     "id": "job-20261219-protection-civile-techniciens",
     "title": "المديرية العامة للوقاية المدنية: لائحة الناجحين فمباراة توظيف 12 تقني من الدرجة الثالثة والحضور يوم 24 دجنبر 2026",
     "org": "المديرية العامة للوقاية المدنية",
