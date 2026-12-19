@@ -75,3 +75,16 @@ test('chat refuses big bodies', async () => {
   });
   assert.equal(res.status, 413);
 });
+
+test('public pages are cached at the CDN, admin and API are not', async () => {
+  for (const page of ['/', '/articles', '/villes', '/secteurs', '/cv', '/sitemap.xml']) {
+    const res = await fetch(base + page);
+    assert.equal(res.status, 200, page);
+    assert.match(res.headers.get('vercel-cdn-cache-control') || '', /max-age=\d+/, page);
+    assert.match(res.headers.get('cache-control') || '', /max-age=0/, page);
+  }
+  for (const page of ['/admin.html', '/admin-articles.html', '/api/publish?target=status']) {
+    const res = await fetch(base + page);
+    assert.equal(res.headers.get('vercel-cdn-cache-control'), null, page);
+  }
+});

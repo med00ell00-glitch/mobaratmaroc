@@ -29,6 +29,10 @@ const TICK_EVERY_S = 300;
 const REMIND_DAYS = [2, 0];
 const SUB_LIMIT = { windowMs: 60 * 60 * 1000, max: 30 };
 const SEND_BATCH = 25;
+// حماية: شحال من اشتراك كنقبلو فالمجموع، وشحال من مرة كل نسخة من السيرفر كتسول Redis على tick
+const MAX_SUBS = 200000;
+const LOCAL_TICK_GAP_MS = 60 * 1000;
+let lastLocalTick = 0;
 
 /* ---------- Redis ---------- */
 
@@ -282,7 +286,11 @@ async function handler(req, res) {
     if (!sameOrigin(req)) return res.status(403).json({ error: 'Forbidden' });
 
     if (action === 'tick') {
-      const out = await tick(cfg, Date.now());
+      // إلا شي حد بقا يصيفط tick بزاف، ما كنخسروش الطلبات ديال Redis عليه
+      const now = Date.now();
+      if (now - lastLocalTick < LOCAL_TICK_GAP_MS) return res.json({ ok: true, skipped: 'recent' });
+      lastLocalTick = now;
+      const out = await tick(cfg, now);
       return res.json(Object.assign({ ok: true }, out));
     }
 
@@ -307,6 +315,8 @@ async function handler(req, res) {
         } catch (e) { /* لا شيء */ }
         cmds.push(['HDEL', 'push:subs', oldKey]);
       }
+      const [total, exists] = await redis(cfg, [['HLEN', 'push:subs'], ['HEXISTS', 'push:subs', key]]);
+      if (!exists && Number(total) >= MAX_SUBS) return res.status(503).json({ error: 'Full' });
       const rec = { sub, sectors, saved, at: new Date().toISOString().slice(0, 10) };
       cmds.push(['HSET', 'push:subs', key, JSON.stringify(rec)]);
       await redis(cfg, cmds);
@@ -316,6 +326,8 @@ async function handler(req, res) {
     if (action === 'unsubscribe') {
       const endpoint = String(body.endpoint || '');
       if (!endpoint || endpoint.length > 1000) return res.status(400).json({ error: 'Invalid' });
+      const count = await rateLimit.increment('rl:push-sub:' + clientIp(req), SUB_LIMIT.windowMs);
+      if (count > SUB_LIMIT.max) return res.status(429).json({ error: 'Too many requests' });
       await redis(cfg, [['HDEL', 'push:subs', subKey(endpoint)]]);
       return res.json({ ok: true });
     }
