@@ -103,6 +103,12 @@ test('robots.txt points to the sitemap', async () => {
 test('CV builder page renders', async () => {
   const { res, body } = await get('/cv');
   assertHtmlPage(res, body);
+  assert.ok(body.includes('/cv-builder.js'), 'CV builder script missing');
+  assert.ok(body.includes('/cv-builder.css'), 'CV builder styles missing');
+  for (const asset of ['/cv-builder.js', '/cv-builder.css', '/fonts/amiri-arabic-400-normal.woff2', '/fonts/cairo-latin-700-normal.woff2']) {
+    const a = await get(asset);
+    assert.equal(a.res.status, 200, asset);
+  }
   const old = await get('/cv.html');
   assert.equal(old.res.status, 301);
   assert.equal(old.res.headers.get('location'), '/cv');
