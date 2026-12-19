@@ -248,10 +248,30 @@
     sheet.style.setProperty('--sp', (s.sp / 100).toFixed(2));
   }
 
+  /* ---------- "ورقة" معزولة ----------
+   * الورقة كتترسم داخل shadow DOM مسدود، باش إضافات الوضع الليلي فالمتصفح
+   * (Dark Reader وأخواتها) ما يقلبوش الأبيض لكحل ويخفيو الكتابة. */
+  function makePaper(host) {
+    if (host._paper) return host._paper;
+    var paper;
+    if (host.attachShadow) {
+      var root = host.attachShadow({ mode: 'closed' });
+      root.innerHTML = '<link rel="stylesheet" href="/cv-builder.css"><style>:host{display:block}</style><div class="sheet"></div>';
+      paper = root.lastChild;
+      // ملي يتحمل الـ CSS داخل الورقة، كنعاودو نحسبو عدد الصفحات
+      root.firstChild.addEventListener('load', function () { clearTimeout(cssT); cssT = setTimeout(function () { if (SHEET) layout(); }, 30); });
+    } else {
+      paper = document.createElement('div'); paper.className = 'sheet'; host.appendChild(paper);
+    }
+    host._paper = paper;
+    return paper;
+  }
+  var SHEET = null, cssT;
+
   /* ---------- المعاينة الكبيرة ---------- */
   var pages = 1;
   function render() {
-    var sheet = $('sheet'), s = state;
+    var sheet = SHEET, s = state;
     if (s.doc === 'letter') {
       applySheet(sheet, s, 'letter');
       sheet.innerHTML = (s.name || s.letter.body) ? letterHtml(s) : '<div class="empty">ابدا بالاسم ومن بعد كليكي "رسالة جاهزة" 👈</div>';
@@ -264,7 +284,7 @@
     scheduleThumbs();
   }
   function layout() {
-    var sheet = $('sheet'), pg = sheet.querySelector('.pg'), box = $('pvScale'), stage = $('pvStage');
+    var sheet = SHEET, host = $('sheetHost'), pg = sheet.querySelector('.pg'), box = $('pvScale'), stage = $('pvStage');
     sheet.style.minHeight = PAGE_H + 'px';
     if (pg) pg.style.minHeight = '';
     var h = pg ? pg.scrollHeight : PAGE_H;
@@ -273,7 +293,7 @@
     if (pg) pg.style.minHeight = pages * PAGE_H + 'px';
     var avail = Math.max(240, stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft || 0));
     var k = Math.min(1, avail / PAGE_W);
-    sheet.style.transform = 'scale(' + k + ')';
+    host.style.transform = 'scale(' + k + ')';
     box.style.width = PAGE_W * k + 'px';
     box.style.height = pages * PAGE_H * k + 'px';
     Array.prototype.forEach.call(box.querySelectorAll('.pbreak'), function (n) { n.remove(); });
@@ -343,12 +363,10 @@
     var s = hasContent(state) ? state : sampleState(state.lang, state);
     var pic = hasContent(state) ? photo : SAMPLE_PIC;
     Array.prototype.forEach.call(document.querySelectorAll('.tcard'), function (card) {
-      var id = card.dataset.tpl, mini = card.querySelector('.mini');
+      var id = card.dataset.tpl, mini = makePaper(card.querySelector('.mini'));
       applySheet(mini, s, id);
-      mini.classList.add('mini');
       mini.innerHTML = cvHtml(s, id, pic);
       card.classList.toggle('on', state.tpl === id && state.doc === 'cv');
-      if (s.lang === 'fr') card.setAttribute('data-ltr', ''); else card.removeAttribute('data-ltr');
     });
   }
 
@@ -629,8 +647,7 @@
   function printDoc() {
     if (!state.name) { toast('عمّر على الأقل الاسم قبل التحميل'); var nm = $('name'); if (nm) { $('accInfo').open = true; nm.focus(); } return; }
     var root = $('printRoot');
-    var sheet = $('sheet').cloneNode(true);
-    sheet.removeAttribute('id'); sheet.style.transform = 'none';
+    var sheet = SHEET.cloneNode(true);
     // 1123px أكبر شوية من 297mm: كنحددو الطول بالـ mm باش ما تخرجش صفحة خاوية
     var hmm = (pages * 297 - 0.6) + 'mm';
     sheet.style.minHeight = '0'; sheet.style.height = hmm;
@@ -705,22 +722,23 @@
   /* ---------- البداية ---------- */
   function buildGallery() {
     $('gal').innerHTML = TPLS.map(function (t) {
-      return '<button type="button" class="tcard" data-tpl="' + t.id + '"><div class="th">' + (t.tag ? '<span class="tg">' + t.tag + '</span>' : '') + '<div class="sheet mini"></div></div><span class="tn">' + t.ar + '</span></button>';
+      return '<button type="button" class="tcard" data-tpl="' + t.id + '"><div class="th">' + (t.tag ? '<span class="tg">' + t.tag + '</span>' : '') + '<div class="mini"></div></div><span class="tn">' + t.ar + '</span></button>';
     }).join('');
   }
   function buildFan() {
     var fan = $('fan'); if (!fan) return;
     var cards = fan.querySelectorAll('.fc .mini');
     var combos = [['modern', '#1e3d59'], ['creative', '#b45309'], ['zellige', '#0a5c45']];
-    Array.prototype.forEach.call(cards, function (mini, i) {
-      var s = sampleState('ar'); s.color = combos[i][1];
-      applySheet(mini, s, combos[i][0]); mini.classList.add('mini');
+    Array.prototype.forEach.call(cards, function (host, i) {
+      var s = sampleState('ar'), mini = makePaper(host); s.color = combos[i][1];
+      applySheet(mini, s, combos[i][0]);
       mini.innerHTML = cvHtml(s, combos[i][0], SAMPLE_PIC);
     });
   }
 
   function init() {
     load();
+    SHEET = makePaper($('sheetHost'));
     buildGallery(); buildFan();
     var root = document.querySelector('.cvp');
     root.addEventListener('input', onInput);
