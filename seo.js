@@ -72,6 +72,63 @@ function absoluteUrl(base, url) {
   return href.startsWith('/') ? base + href : href;
 }
 
+// أبعاد صورة محلية (JPEG/PNG/WebP/GIF) باش نزيدو og:image:width/height:
+// فيسبوك كيبين الصورة من أول مشاركة بلا ما يستنى يحمّلها.
+const imageSizeCache = new Map();
+function readImageSize(buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), type: 'image/png' };
+  if (buf.length > 10 && buf.toString('ascii', 0, 3) === 'GIF') return { width: buf.readUInt16LE(6), height: buf.readUInt16LE(8), type: 'image/gif' };
+  if (buf.length > 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = buf.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3), type: 'image/webp' };
+    if (kind === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff, type: 'image/webp' };
+    if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return { width: (b & 0x3fff) + 1, height: ((b >> 14) & 0x3fff) + 1, type: 'image/webp' }; }
+    return null;
+  }
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const marker = buf[i + 1];
+      if (marker === 0xff) { i++; continue; }
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+      const len = buf.readUInt16BE(i + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5), type: 'image/jpeg' };
+      }
+      i += 2 + len;
+    }
+  }
+  return null;
+}
+function localImageSize(src) {
+  const href = String(src || '');
+  if (!href.startsWith('/') || href.startsWith('//')) return null;
+  const rel = decodeURIComponent(href.split(/[?#]/)[0]);
+  if (imageSizeCache.has(rel)) return imageSizeCache.get(rel);
+  let size = null;
+  try {
+    const root = path.join(__dirname, 'public');
+    const file = path.join(root, rel);
+    if (file.startsWith(root + path.sep)) size = readImageSize(fs.readFileSync(file));
+  } catch (e) { size = null; }
+  if (size && !(size.width > 0 && size.height > 0)) size = null;
+  imageSizeCache.set(rel, size);
+  return size;
+}
+function ogImageTags(ogImage, src, alt) {
+  if (!ogImage) return [];
+  const out = ['  <meta property="og:image" content="' + esc(ogImage) + '">'];
+  const size = localImageSize(src);
+  if (size) {
+    out.push('  <meta property="og:image:type" content="' + size.type + '">');
+    out.push('  <meta property="og:image:width" content="' + size.width + '">');
+    out.push('  <meta property="og:image:height" content="' + size.height + '">');
+  }
+  if (alt) out.push('  <meta property="og:image:alt" content="' + esc(truncate(alt, 120)) + '">');
+  return out;
+}
+
 const LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/gi;
 
 // يحول الروابط والإيميلات داخل النص إلى روابط، مع تهريب كل شي
@@ -586,7 +643,7 @@ function renderJobPage(job, ctx) {
   lines.push('  <meta property="og:url" content="' + esc(url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(truncate(job.title, 90)) + '">');
   lines.push('  <meta property="og:description" content="' + esc(description) + '">');
-  if (ogImage) lines.push('  <meta property="og:image" content="' + esc(ogImage) + '">');
+  lines.push(...ogImageTags(ogImage, images.length ? images[0].href : '', job.title));
   lines.push('  <meta name="twitter:card" content="' + (ogImage ? 'summary_large_image' : 'summary') + '">');
   lines.push('  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
@@ -796,7 +853,7 @@ function shell(opts) {
   lines.push('  <meta property="og:url" content="' + esc(opts.url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(opts.ogTitle || opts.title) + '">');
   lines.push('  <meta property="og:description" content="' + esc(opts.description) + '">');
-  if (opts.ogImage) lines.push('  <meta property="og:image" content="' + esc(opts.ogImage) + '">');
+  lines.push(...ogImageTags(opts.ogImage, opts.ogImageSrc, opts.ogTitle || opts.title));
   lines.push('  <meta name="twitter:card" content="' + (opts.ogImage ? 'summary_large_image' : 'summary') + '">');
   lines.push('  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
@@ -864,6 +921,7 @@ function renderArticlePage(a, base) {
     ogType: 'article',
     ogTitle: truncate(a.title, 90),
     ogImage,
+    ogImageSrc: ogSrc,
     sub: 'مقالات ونصائح',
     active: 'articles',
     body,
