@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "مباريات المغرب - Mobaratmaroc",
+  "short_name": "مباريات المغرب",
+  "description": "كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. كيوصلك إشعار ملي تخرج مباراة جديدة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#063a2c",
+  "theme_color": "#063a2c",
+  "categories": ["business", "education", "productivity"],
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "المباريات المحفوظة", "short_name": "المحفوظة", "url": "/?tab=saved&source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
+    { "name": "قلّب على مباراة", "short_name": "قلّب", "url": "/?source=app#q", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
+    { "name": "نصائح للمباريات", "short_name": "نصائح", "url": "/articles?source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
+    { "name": "صاوب CV", "short_name": "CV", "url": "/cv?source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/home.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "كل المباريات المفتوحة فبلاصة وحدة" },
+    { "src": "/screenshots/job.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "تفاصيل المباراة وآخر أجل" }
+  ]
+}

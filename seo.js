@@ -79,6 +79,63 @@ function absoluteUrl(base, url) {
   return href.startsWith('/') ? base + href : href;
 }
 
+// أبعاد صورة محلية (JPEG/PNG/WebP/GIF) باش نزيدو og:image:width/height:
+// فيسبوك كيبين الصورة من أول مشاركة بلا ما يستنى يحمّلها.
+const imageSizeCache = new Map();
+function readImageSize(buf) {
+  if (buf.length > 24 && buf.readUInt32BE(0) === 0x89504e47) return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20), type: 'image/png' };
+  if (buf.length > 10 && buf.toString('ascii', 0, 3) === 'GIF') return { width: buf.readUInt16LE(6), height: buf.readUInt16LE(8), type: 'image/gif' };
+  if (buf.length > 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    const kind = buf.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return { width: 1 + buf.readUIntLE(24, 3), height: 1 + buf.readUIntLE(27, 3), type: 'image/webp' };
+    if (kind === 'VP8 ') return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff, type: 'image/webp' };
+    if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return { width: (b & 0x3fff) + 1, height: ((b >> 14) & 0x3fff) + 1, type: 'image/webp' }; }
+    return null;
+  }
+  if (buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const marker = buf[i + 1];
+      if (marker === 0xff) { i++; continue; }
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { i += 2; continue; }
+      const len = buf.readUInt16BE(i + 2);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return { width: buf.readUInt16BE(i + 7), height: buf.readUInt16BE(i + 5), type: 'image/jpeg' };
+      }
+      i += 2 + len;
+    }
+  }
+  return null;
+}
+function localImageSize(src) {
+  const href = String(src || '');
+  if (!href.startsWith('/') || href.startsWith('//')) return null;
+  const rel = decodeURIComponent(href.split(/[?#]/)[0]);
+  if (imageSizeCache.has(rel)) return imageSizeCache.get(rel);
+  let size = null;
+  try {
+    const root = path.join(__dirname, 'public');
+    const file = path.join(root, rel);
+    if (file.startsWith(root + path.sep)) size = readImageSize(fs.readFileSync(file));
+  } catch (e) { size = null; }
+  if (size && !(size.width > 0 && size.height > 0)) size = null;
+  imageSizeCache.set(rel, size);
+  return size;
+}
+function ogImageTags(ogImage, src, alt) {
+  if (!ogImage) return [];
+  const out = ['  <meta property="og:image" content="' + esc(ogImage) + '">'];
+  const size = localImageSize(src);
+  if (size) {
+    out.push('  <meta property="og:image:type" content="' + size.type + '">');
+    out.push('  <meta property="og:image:width" content="' + size.width + '">');
+    out.push('  <meta property="og:image:height" content="' + size.height + '">');
+  }
+  if (alt) out.push('  <meta property="og:image:alt" content="' + esc(truncate(alt, 120)) + '">');
+  return out;
+}
+
 const LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/gi;
 
 // يحول الروابط والإيميلات داخل النص إلى روابط، مع تهريب كل شي
@@ -184,6 +241,11 @@ const THEME_BOOT = '<script>try{var t=localStorage.getItem("mm_theme")||(localSt
 
 function headAssets() {
   return THEME_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +
+    '\n  <link rel="manifest" href="/manifest.webmanifest">' +
+    '\n  <meta name="mobile-web-app-capable" content="yes">' +
+    '\n  <meta name="apple-mobile-web-app-capable" content="yes">' +
+    '\n  <meta name="apple-mobile-web-app-title" content="مباريات المغرب">' +
+    '\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
     '\n  <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
     '\n  <link rel="stylesheet" href="/ui.css">';
 }
@@ -203,6 +265,7 @@ function topbarHtml(active) {
     '<a class="brand" href="/" aria-label="مباريات المغرب - الرئيسية"><img src="/favicon-96.png" alt="" width="34" height="34">' +
     '<span><b>مباريات المغرب</b><small>Mobaratmaroc.com</small></span></a>' +
     '<nav class="nav" aria-label="القائمة الرئيسية">' + links + '</nav>' +
+    '<button type="button" class="icon-btn" data-push-open hidden aria-label="الإشعارات">🔔</button>' +
     '<button type="button" class="icon-btn" data-theme-toggle aria-label="الوضع الليلي">🌙</button>' +
     '</div></header>';
 }
@@ -213,11 +276,14 @@ function footerHtml(active) {
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
     '<div class="f-brand"><b>مباريات المغرب</b><p>كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. رجع كل نهار، ديما كاين الجديد.</p></div>' +
     '<nav aria-label="روابط الموقع"><a href="/">المباريات</a><a href="/articles">نصائح</a><a href="/cv">صاوب CV</a>' +
-    '<a href="/about.html">شكون حنا</a><a href="/contact.html">تواصل معانا</a><a href="/privacy-policy.html">الخصوصية</a></nav>' +
+    '<a href="/about.html">شكون حنا</a><a href="/contact.html">تواصل معانا</a><a href="/privacy-policy.html">الخصوصية</a>' +
+    '<button type="button" class="f-app" data-app-install hidden>📲 ثبّت التطبيق</button>' +
+    '<button type="button" class="f-app" data-push-open hidden>🔔 الإشعارات</button></nav>' +
     '<p class="f-copy">© 2026 Mobaratmaroc.com · موقع مستقل، الترشيح كيكون غير فالمواقع الرسمية.</p>' +
     '</div></footer>\n' +
     '<nav class="bottom-nav" aria-label="التنقل السريع">' + bottom + '</nav>\n' +
-    '<script src="/ui.js" defer></script>';
+    '<script src="/ui.js" defer></script>\n' +
+    '<script src="/app.js" defer></script>';
 }
 
 // كيعوض العلامات <!--mm:head--> و<!--mm:topbar:x--> و<!--mm:footer:x--> فالصفحات الثابتة
@@ -434,7 +500,7 @@ const PAGE_CSS = `
     .share-row { margin: 10px 0 4px; display: flex; flex-wrap: wrap; gap: 8px; }
     .apply-bar { display: none; }
     @media (max-width: 760px) {
-      .apply-bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 62px; z-index: 55; padding: 8px 12px;
+      .apply-bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 55; padding: 8px 12px; transition: bottom .28s ease, padding .28s ease;
         background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(0,0,0,.08); }
       .apply-bar .btn { flex: 1; min-height: 44px; font-size: 14.5px; padding: 8px 10px; }
       .apply-bar .btn-fav { flex: 0 0 52px; }
@@ -593,7 +659,7 @@ function renderJobPage(job, ctx) {
   lines.push('  <meta property="og:url" content="' + esc(url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(truncate(job.title, 90)) + '">');
   lines.push('  <meta property="og:description" content="' + esc(description) + '">');
-  if (ogImage) lines.push('  <meta property="og:image" content="' + esc(ogImage) + '">');
+  lines.push(...ogImageTags(ogImage, images.length ? images[0].href : '', job.title));
   lines.push('  <meta name="twitter:card" content="' + (ogImage ? 'summary_large_image' : 'summary') + '">');
   lines.push('  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
@@ -629,7 +695,8 @@ function renderJobPage(job, ctx) {
       (deadline ? ' (' + esc(oneLine(deadline)) + ')' : '') + '. الإعلان باقي هنا غير للاطلاع.</div>');
   }
   if (facts.length) lines.push('    <div class="facts">' + facts.join('') + '</div>');
-  lines.push('    ' + shareButton(job.title, url, job.id));
+  const icsHref = !exp.expired && JobFormat.isValidIso(job.deadline) ? '/job/' + encodeURIComponent(job.id) + '/tadkir.ics' : '';
+  lines.push('    ' + shareButton(job.title, url, job.id, icsHref));
   // الصورة (الإعلان الأصلي) كتبان أولا، وتحتها التفاصيل والجداول
   if (images.length) {
     lines.push('    <div class="gallery">' + images.map((im) =>
@@ -693,11 +760,92 @@ function waHref(title, url) {
   return 'https://wa.me/?text=' + encodeURIComponent(oneLine(title) + '\n' + url);
 }
 
-function shareButton(title, url, saveId) {
+function shareButton(title, url, saveId, icsHref) {
   return '<div class="share-row"><a class="btn btn-wa" href="' + esc(waHref(title, url)) +
     '" target="_blank" rel="noopener noreferrer">📲 شارك فواتساب</a>' +
     (saveId ? '<button type="button" class="btn btn-ghost" data-save-job="' + esc(saveId) + '" aria-pressed="false">☆ احفظها</button>' : '') +
+    (icsHref ? '<a class="btn btn-ghost" href="' + esc(icsHref) + '" rel="nofollow">📅 فكّرني فالأجندة</a>' : '') +
     '</div>';
+}
+
+/* ---------- تذكير فالأجندة (.ics) ---------- */
+
+function icsText(value) {
+  return oneLine(value).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1');
+}
+
+// السطور ديال ics ما خاصهاش تفوت 75 byte (العربية كتاخد 2 bytes للحرف)
+function icsFold(line) {
+  const out = [];
+  let cur = '';
+  let bytes = 0;
+  for (const ch of line) {
+    const b = Buffer.byteLength(ch);
+    if (bytes + b > (out.length ? 74 : 75)) {
+      out.push(cur);
+      cur = '';
+      bytes = 0;
+    }
+    cur += ch;
+    bytes += b;
+  }
+  out.push(cur);
+  return out.join('\r\n ');
+}
+
+function renderJobIcs(job, base, nowTs) {
+  if (!JobFormat.isValidIso(job.deadline)) return null;
+  const exp = expiryInfo(job, nowTs || Date.now());
+  if (exp.expired) return null;
+  const d = job.deadline.replace(/-/g, '');
+  const next = new Date(Date.parse(job.deadline + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10).replace(/-/g, '');
+  const url = base + '/job/' + encodeURIComponent(job.id);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const title = 'آخر أجل: ' + truncate(oneLine(job.title), 120);
+  const desc = 'آخر أجل للترشيح' + (job.deadlineTime ? ' (قبل ' + job.deadlineTime + ')' : '') + '. التفاصيل والرابط الرسمي: ' + url;
+  const alarm = (trigger, text) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:' + trigger, 'DESCRIPTION:' + icsText(text), 'END:VALARM'];
+  const lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mobaratmaroc//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    'UID:' + icsText(job.id) + '@mobaratmaroc.com',
+    'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + d,
+    'DTEND;VALUE=DATE:' + next,
+    'SUMMARY:' + icsText(title),
+    'DESCRIPTION:' + icsText(desc),
+    'URL:' + url,
+    'TRANSP:TRANSPARENT'
+  ].concat(
+    alarm('-P1DT15H', 'باقي جوج أيام على آخر أجل: ' + truncate(oneLine(job.title), 80)),
+    alarm('-PT15H', 'غدا آخر أجل: ' + truncate(oneLine(job.title), 80)),
+    ['END:VEVENT', 'END:VCALENDAR']
+  );
+  return lines.map(icsFold).join('\r\n') + '\r\n';
+}
+
+/* ---------- صفحة "ما كاينش الانترنت" ---------- */
+
+function renderOfflinePage(base) {
+  const body = '    <section class="card offline-card">' +
+    '<div class="offline-ico" aria-hidden="true">📡</div>' +
+    '<h2>ما كاينش الانترنت دابا</h2>' +
+    '<p>هاد الصفحة ما تحفظاتش فتليفونك. ملي يرجع الانترنت، الصفحة غادي تحل بوحدها.</p>' +
+    '<button type="button" class="btn" data-reload>🔄 عاود جرب</button>' +
+    '<div id="offlineSaved" hidden><h3>الصفحات اللي تقدر تشوف بلا انترنت</h3><ul class="related-list" id="offlineList"></ul></div>' +
+    '</section>\n' +
+    '    <script>(function(){document.addEventListener("click",function(e){if(e.target.closest("[data-reload]"))location.reload();});' +
+    'window.addEventListener("online",function(){location.reload();});' +
+    'if(!window.caches)return;caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("mm-pages-")===0}).map(function(k){return caches.open(k).then(function(c){return c.keys()})}))})' +
+    '.then(function(all){var seen={},items=[];all.forEach(function(reqs){reqs.forEach(function(r){var u=new URL(r.url);if(u.pathname.indexOf("/job/")!==0||seen[u.pathname])return;seen[u.pathname]=1;items.push(u.pathname)})});' +
+    'if(!items.length)return;var ul=document.getElementById("offlineList");items.slice(0,30).forEach(function(p){var li=document.createElement("li"),a=document.createElement("a");a.href=p;' +
+    'var tl={};try{tl=JSON.parse(localStorage.getItem("mm_titles")||"{}")}catch(e){}a.textContent="📄 "+(tl[p]||decodeURIComponent(p.replace("/job/","")).replace(/^job-\\d+-/,"").replace(/-/g," "));li.appendChild(a);ul.appendChild(li)});document.getElementById("offlineSaved").hidden=false;}).catch(function(){})})();</script>';
+  return shell({
+    title: 'ما كاينش الانترنت - مباريات المغرب',
+    description: 'ما كاينش الانترنت دابا.',
+    url: base + '/offline',
+    body,
+    band: { title: '📡 بلا انترنت', sub: 'المباريات اللي شفتي قبل باقة كتبان' }
+  }).replace('<meta name="description"', '<meta name="robots" content="noindex">\n  <meta name="description"');
 }
 
 /* ---------- المقالات ---------- */
@@ -803,7 +951,7 @@ function shell(opts) {
   lines.push('  <meta property="og:url" content="' + esc(opts.url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(opts.ogTitle || opts.title) + '">');
   lines.push('  <meta property="og:description" content="' + esc(opts.description) + '">');
-  if (opts.ogImage) lines.push('  <meta property="og:image" content="' + esc(opts.ogImage) + '">');
+  lines.push(...ogImageTags(opts.ogImage, opts.ogImageSrc, opts.ogTitle || opts.title));
   lines.push('  <meta name="twitter:card" content="' + (opts.ogImage ? 'summary_large_image' : 'summary') + '">');
   lines.push('  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
@@ -871,6 +1019,7 @@ function renderArticlePage(a, base) {
     ogType: 'article',
     ogTitle: truncate(a.title, 90),
     ogImage,
+    ogImageSrc: ogSrc,
     sub: 'مقالات ونصائح',
     active: 'articles',
     body,
@@ -959,6 +1108,8 @@ module.exports = {
   renderArticleBody,
   shareButton,
   renderJobPage,
+  renderJobIcs,
+  renderOfflinePage,
   renderSitemap,
   renderRobots,
   renderAdsTxt

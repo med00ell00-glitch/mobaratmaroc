@@ -213,3 +213,79 @@ img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- التطبيق (PWA): البطاقات، الرسائل، الإشعارات ---------- */
+a, button { -webkit-tap-highlight-color: transparent; }
+.topbar { padding-top: env(safe-area-inset-top); }
+.f-app { font: inherit; font-weight: 600; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+.f-app:hover { background: rgba(255, 255, 255, .2); }
+[hidden] { display: none !important; }
+
+.mm-sheet {
+  position: fixed; z-index: 80; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom));
+  max-width: 520px; margin: 0 auto; background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 22px; padding: 18px 16px 14px;
+  box-shadow: 0 18px 50px rgba(6, 30, 22, .28), 0 2px 6px rgba(6, 30, 22, .08);
+  transform: translateY(24px) scale(.98); opacity: 0; transition: transform .32s cubic-bezier(.2, .9, .3, 1.2), opacity .25s;
+}
+.mm-sheet::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; border-radius: 22px 22px 0 0; background: linear-gradient(90deg, var(--brand), var(--gold)); }
+.mm-sheet.show { transform: none; opacity: 1; }
+@media (min-width: 761px) { .mm-sheet { bottom: 24px; left: auto; right: 24px; width: 420px; } }
+.mm-x { position: absolute; top: 10px; left: 10px; width: 32px; height: 32px; border: 0; border-radius: 10px; background: var(--gray-soft); color: var(--muted); font-size: 14px; cursor: pointer; }
+.mm-sheet-head { display: flex; gap: 12px; align-items: center; padding-left: 34px; }
+.mm-sheet-head img { width: 52px; height: 52px; border-radius: 14px; flex: none; box-shadow: 0 0 0 2px rgba(201, 154, 46, .6); }
+.mm-sheet-head b { display: block; font-size: 17px; line-height: 1.4; }
+.mm-sheet-head small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.6; margin-top: 2px; }
+.mm-bell { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 28px; background: var(--gold-soft); animation: ring 2.4s ease-in-out 0.4s 2; }
+@keyframes ring { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } }
+.mm-label { margin: 12px 0 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.mm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mm-chip { font: inherit; font-size: 13.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+.mm-chip:active { transform: scale(.95); }
+.mm-chip[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.mm-actions { display: flex; gap: 8px; margin-top: 14px; }
+.mm-actions .btn { flex: 1; min-height: 46px; }
+.mm-actions .btn-ghost { flex: 0 0 auto; }
+.mm-steps { margin: 12px 0 0; padding: 0 22px 0 0; font-size: 14.5px; line-height: 1.9; }
+.mm-share-ico { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--gray-soft); color: var(--link); font-weight: 700; }
+
+.mm-toast {
+  position: fixed; z-index: 90; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+  max-width: calc(100% - 32px); width: max-content; padding: 10px 16px; border-radius: 14px;
+  background: #13201b; color: #fff; font-size: 14.5px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+}
+.mm-toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 761px) { .mm-toast { bottom: 28px; } }
+.mm-offline { position: sticky; top: calc(60px + env(safe-area-inset-top)); z-index: 49; background: var(--warn-soft); color: var(--warn); text-align: center; font-size: 13.5px; font-weight: 700; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.offline-card { text-align: center; padding: 30px 18px; }
+.offline-card .offline-ico { font-size: 54px; line-height: 1; }
+.offline-card h2 { margin: 10px 0 6px; }
+.offline-card h3 { margin: 26px 0 8px; font-size: 16px; }
+.offline-card ul { text-align: start; }
+
+/* ---------- تليفون: شرائط أصغر، والقائمة كتخبى ملي كتهبط ---------- */
+@media (max-width: 760px) {
+  .topbar-in { min-height: 52px; padding: 6px 12px; gap: 8px; }
+  .mm-offline { top: calc(52px + env(safe-area-inset-top)); }
+  .brand img { width: 32px; height: 32px; }
+  .brand b { font-size: 16px; }
+  .brand small { font-size: 10.5px; }
+  .icon-btn { width: 36px; height: 36px; font-size: 16px; }
+  .bottom-nav { transition: transform .28s ease; }
+  body.nav-hidden .bottom-nav { transform: translateY(110%); }
+  body.nav-hidden .apply-bar { bottom: 0; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+}
+/* فالتطبيق المثبت: بلا خط زرق ملي كتضغط، والنص ما كيتختارش فالقوائم */
+.is-app .bottom-nav, .is-app .topbar { -webkit-user-select: none; user-select: none; }
+
+/* انتقال ناعم بين الصفحات (Chrome و Safari الجداد) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: mm-fade-out .16s ease both; }
+  ::view-transition-new(root) { animation: mm-fade-in .22s ease both; }
+  @keyframes mm-fade-out { to { opacity: 0; } }
+  @keyframes mm-fade-in { from { opacity: 0; transform: translateY(6px); } }
+  .topbar { view-transition-name: topbar; }
+  .bottom-nav { view-transition-name: bottomnav; }
+}
