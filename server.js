@@ -7,6 +7,7 @@ const seo = require('./seo');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
+const pushHandler = require('./api/push');
 
 const app = express();
 
@@ -65,6 +66,7 @@ const bigJson = express.json({ limit: '5mb' });
 // ---------- واجهات API ----------
 app.all('/api/chat', smallJson, chatHandler);
 app.all('/api/publish', bigJson, publishHandler);
+app.all('/api/push', smallJson, pushHandler);
 
 // أي مسار آخر تحت /api غير موجود
 app.use('/api', (req, res) => {
@@ -79,7 +81,12 @@ const ICON_FILES = {
   '/favicon-48.png': [path.join(__dirname, 'public', 'favicon-48.png'), 'image/png'],
   '/favicon-96.png': [path.join(__dirname, 'public', 'favicon-96.png'), 'image/png'],
   '/favicon-192.png': [path.join(__dirname, 'public', 'favicon-192.png'), 'image/png'],
-  '/apple-touch-icon.png': [path.join(__dirname, 'public', 'apple-touch-icon.png'), 'image/png']
+  '/apple-touch-icon.png': [path.join(__dirname, 'public', 'apple-touch-icon.png'), 'image/png'],
+  '/icon-512.png': [path.join(__dirname, 'public', 'icon-512.png'), 'image/png'],
+  '/icon-maskable-192.png': [path.join(__dirname, 'public', 'icon-maskable-192.png'), 'image/png'],
+  '/icon-maskable-512.png': [path.join(__dirname, 'public', 'icon-maskable-512.png'), 'image/png'],
+  '/screenshots/home.jpg': [path.join(__dirname, 'public', 'screenshots', 'home.jpg'), 'image/jpeg'],
+  '/screenshots/job.jpg': [path.join(__dirname, 'public', 'screenshots', 'job.jpg'), 'image/jpeg']
 };
 Object.keys(ICON_FILES).forEach((route) => {
   app.get(route, (req, res) => {
@@ -89,6 +96,31 @@ Object.keys(ICON_FILES).forEach((route) => {
       if (err && !res.headersSent) res.status(404).end();
     });
   });
+});
+
+// ---------- التطبيق (PWA) ----------
+// manifest: كيخلي الزائر يزيد أيقونة الموقع فالشاشة ديال التليفون
+app.get('/manifest.webmanifest', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.type('application/manifest+json');
+  sendFileOr404(res, path.join(__dirname, 'public', 'manifest.webmanifest'));
+});
+// service worker: ديما من السيرفر (no-cache) باش أي تصحيح يوصل دغيا
+app.get('/sw.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, max-age=0');
+  res.type('application/javascript; charset=utf-8');
+  sendFileOr404(res, path.join(__dirname, 'public', 'sw.js'));
+});
+app.get('/app.js', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.type('application/javascript; charset=utf-8');
+  sendFileOr404(res, path.join(__dirname, 'public', 'app.js'));
+});
+// صفحة "ما كاينش الانترنت" (كتتحفظ فالتليفون وكتبان ملي يطيح الانترنت)
+app.get('/offline', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('X-Robots-Tag', 'noindex');
+  res.type('html').send(seo.renderOfflinePage(baseUrl(req)));
 });
 
 // ---------- الملفات الثابتة ----------
@@ -203,6 +235,16 @@ app.get('/job/:id', (req, res) => {
   }
   res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   res.type('html').send(seo.renderJobPage(job, { base: baseUrl(req), nowTs: Date.now() }));
+});
+
+// تذكير بآخر أجل فالأجندة ديال التليفون (ملف .ics)
+app.get('/job/:id/tadkir.ics', (req, res) => {
+  const job = seo.findJob(req.params.id);
+  const ics = job ? seo.renderJobIcs(job, baseUrl(req)) : null;
+  if (!ics) return res.status(404).type('text/plain; charset=utf-8').send('ما كاينش آخر أجل لهاد المباراة');
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('Content-Disposition', 'inline; filename="mobara-tadkir.ics"');
+  res.type('text/calendar; charset=utf-8').send(ics);
 });
 
 // الروابط القديمة job-details.html?id=... كتمشي للرابط الجديد
