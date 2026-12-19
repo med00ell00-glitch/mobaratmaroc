@@ -191,7 +191,7 @@ html[dir="rtl"] .fan .fc .mini { transform-origin: top right; }
   .mbar { display: flex; opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity .25s, transform .25s; position: fixed; z-index: 150; inset-inline: 12px; bottom: calc(76px + env(safe-area-inset-bottom)); gap: 8px; padding: 8px; background: rgba(255,255,255,.96); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.2); backdrop-filter: blur(8px); }
   .mbar .cvb { flex: 1; }
   body.in-studio .mbar { opacity: 1; transform: none; pointer-events: auto; }
-  .toast { bottom: 170px; }
+  .cvp .toast { bottom: calc(150px + env(safe-area-inset-bottom)); }
 }
 .toast { position: fixed; z-index: 300; left: 50%; bottom: 100px; transform: translate(-50%, 20px); background: #13201b; color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; text-align: center; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
