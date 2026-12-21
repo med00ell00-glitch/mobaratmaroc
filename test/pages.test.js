@@ -5,6 +5,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const app = require('../server');
 const seo = require('../seo');
+const JobFormat = require('../public/job-format');
+const JobFacets = require('../public/job-facets');
 
 let server;
 let base;
@@ -76,10 +78,50 @@ test('every article page renders', async () => {
   }
 });
 
-test('unknown article redirects to /articles', async () => {
+test('unknown article returns 404', async () => {
   const { res } = await get('/articles/does-not-exist-xyz');
-  assert.equal(res.status, 302);
-  assert.equal(res.headers.get('location'), '/articles');
+  assert.equal(res.status, 404);
+});
+
+test('job-details without a known id is not a blank 200 page', async () => {
+  const empty = await get('/job-details.html');
+  assert.equal(empty.res.status, 301);
+  assert.equal(empty.res.headers.get('location'), '/');
+  assert.equal((await get('/job-details.html?id=nope-xyz')).res.status, 404);
+});
+
+// بيانات عروض الشغل اللي كيقرا Google
+function jobPosting(job, nowTs) {
+  const html = seo.renderJobPage(job, { base: SITE, nowTs });
+  for (const m of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) {
+    const d = JSON.parse(m[1]);
+    if (d['@type'] === 'JobPosting') return d;
+  }
+  return null;
+}
+
+test('JobPosting data has the fields Google needs', () => {
+  const now = Date.parse('2026-12-21T12:00:00Z');
+  const base = { id: 'job-20261220-x', title: 'بنك المغرب: توظيف 06 مكلفين في عدة تخصصات. آخر أجل للترشيح هو 29 دجنبر 2026', org: 'بنك المغرب',
+    city: 'الرباط، طنجة', tables: [{ rows: [['مكلف بالدراسات', '2', 'https://x.test/a']] }] };
+  const ld = jobPosting(JobFormat.normalizeJob(base), now);
+  assert.equal(ld.title, 'توظيف 06 مكلفين في عدة تخصصات');
+  assert.equal(ld.validThrough, '2026-12-29T23:59:00+01:00');
+  assert.equal(ld.datePosted, '2026-12-20');
+  assert.equal(ld.hiringOrganization.name, 'بنك المغرب');
+  assert.deepEqual(ld.jobLocation.map((p) => p.address.addressLocality), ['الرباط', 'طنجة']);
+  assert.ok(ld.jobLocation.every((p) => p.address.addressRegion && p.address.addressCountry === 'MA'));
+  assert.match(ld.description, /<li>مكلف بالدراسات - 2<\/li>/);
+  // سالات، ولا إعلان جامع، ولا قديمة بلا أجل: بلا بيانات
+  assert.equal(jobPosting(JobFormat.normalizeJob(base), now + 20 * 86400000), null);
+  assert.equal(jobPosting({ ...base, org: 'جماعات ترابية' }, now), null);
+  const undated = { ...base, title: 'توظيف مكلفين' };
+  assert.ok(jobPosting(undated, now));
+  assert.equal(jobPosting(undated, now + 60 * 86400000), null);
+});
+
+test('every city has a region for Google', () => {
+  for (const c of JobFacets.CITIES) assert.ok(seo.REGION_OF[c.key], c.key);
 });
 
 test('sitemap.xml lists main pages, articles and open jobs', async () => {

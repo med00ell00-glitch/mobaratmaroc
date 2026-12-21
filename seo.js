@@ -245,12 +245,8 @@ function websiteLd(base) {
     alternateName: SITE_ALT_NAMES,
     url: base + '/',
     inLanguage: 'ar',
-    publisher: { '@id': base + '/#organization' },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: base + '/?q={search_term_string}',
-      'query-input': 'required name=search_term_string'
-    }
+    // بلا SearchAction: Google وقف هاد الخاصية، وكان كيدخل لرابط وهمي /?q={search_term_string}
+    publisher: { '@id': base + '/#organization' }
   };
 }
 
@@ -290,7 +286,8 @@ function headAssets() {
 const NAV_ITEMS = [
   ['jobs', '/', 'المباريات', '🏠'],
   ['search', '/#q', 'قلّب', '🔍'],
-  ['saved', '/?tab=saved', 'المحفوظة', '⭐'],
+  // #saved ماشي ?tab=saved: باش Google ما يحسبهاش صفحة أخرى مكررة
+  ['saved', '/#saved', 'المحفوظة', '⭐'],
   ['articles', '/articles', 'نصائح', '📚'],
   ['cv', '/cv', 'صاوب CV', '📄']
 ];
@@ -613,29 +610,95 @@ const PAGE_CSS = `
     .lp-links a[aria-current] { background: var(--brand); color: #fff; border-color: var(--brand); }
 `;
 
+// الجهة الإدارية ديال كل مدينة (addressRegion فبيانات Google)
+const REGION_CITIES = {
+  'الرباط سلا القنيطرة': ['rabat', 'sale', 'temara', 'kenitra', 'khemisset', 'sidikacem', 'sidislimane'],
+  'الدار البيضاء سطات': ['casa', 'mohammedia', 'nouaceur', 'mediouna', 'benslimane', 'berrechid', 'settat', 'eljadida', 'sidibennour'],
+  'مراكش آسفي': ['marrakech', 'safi', 'essaouira', 'youssoufia', 'kelaa', 'chichaoua', 'haouz', 'benguerir'],
+  'سوس ماسة': ['agadir', 'inezgane', 'taroudant', 'tiznit', 'chtouka', 'tata'],
+  'كلميم واد نون': ['guelmim', 'tantan', 'sidiifni', 'assa'],
+  'العيون الساقية الحمراء': ['laayoune', 'smara', 'boujdour'],
+  'الداخلة وادي الذهب': ['dakhla'],
+  'فاس مكناس': ['fes', 'meknes', 'ifrane', 'taza', 'sefrou', 'hajeb', 'taounate', 'boulemane', 'missour', 'moulayyacoub'],
+  'طنجة تطوان الحسيمة': ['tanger', 'tetouan', 'larache', 'ksarkebir', 'chefchaouen', 'ouazzane', 'fnideq', 'mdiq', 'hoceima'],
+  'الشرق': ['nador', 'driouch', 'oujda', 'berkane', 'taourirt', 'guercif', 'figuig', 'jerada'],
+  'بني ملال خنيفرة': ['benimellal', 'khouribga', 'fkihbensalah', 'azilal', 'khenifra'],
+  'درعة تافيلالت': ['errachidia', 'ouarzazate', 'zagora', 'tinghir', 'midelt']
+};
+const REGION_OF = {};
+Object.keys(REGION_CITIES).forEach((r) => REGION_CITIES[r].forEach((c) => { REGION_OF[c] = r; }));
+
+// بلا أجل معروف: من بعد هاد المدة ما كنبقاوش نقولو لـ Google بلي الترشيح مفتوح
+const LD_MAX_DAYS_NO_DEADLINE = 45;
+// إعلان جامع ديال عدة جماعات: Google باغي مشغل واحد فكل عرض، ما يمكنش نصرحو بيه كعرض واحد
+const GROUP_ORG_RE = /^جماعات ترابية$/;
+
+// عنوان العرض لـ Google: بلا سمية المؤسسة وبلا آخر أجل (قواعد Google)
+function jobPostingTitle(job) {
+  let t = oneLine(job.title).replace(/[\s.،,؛:–-]*آخر أجل[\s\S]*$/, '').trim();
+  const m = /^([^:]{3,120}):\s*(.{8,})$/.exec(t);
+  if (m) t = m[2].trim();
+  return truncate(t, 110) || truncate(oneLine(job.title), 110);
+}
+
+// الوصف: التفاصيل، وإلا ما كانوش كنجمعو المعلومات من الجدول (Google ما كيقبلش وصف هو نفس العنوان)
+function jobPostingDescription(job) {
+  const parts = [];
+  const details = String(job.details || '').trim();
+  if (details) parts.push('<p>' + esc(details).replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>') + '</p>');
+  if (details.length < 300) {
+    if (!details) parts.push('<p>' + esc(oneLine(job.title)) + '</p>');
+    (Array.isArray(job.tables) ? job.tables : []).forEach((t) => {
+      const rows = (t && Array.isArray(t.rows) ? t.rows : [])
+        .map((r) => (Array.isArray(r) ? r : []).map((c) => oneLine(c)).filter((c) => c && !/^https?:\/\//i.test(c)).join(' - '))
+        .filter(Boolean);
+      if (rows.length) parts.push((t.title ? '<p>' + esc(oneLine(t.title)) + '</p>' : '') + '<ul>' + rows.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ul>');
+    });
+    const specs = (Array.isArray(job.specialties) ? job.specialties : [])
+      .map((s) => oneLine(typeof s === 'string' ? s : (s && s.name) || '')).filter(Boolean);
+    if (specs.length) parts.push('<ul>' + specs.map((s) => '<li>' + esc(s) + '</li>').join('') + '</ul>');
+    const deadline = deadlineText(job);
+    if (deadline) parts.push('<p>آخر أجل للترشيح: ' + esc(oneLine(deadline)) + '</p>');
+  }
+  return parts.join('');
+}
+
 // بيانات JobPosting لـ Google (غير للمباريات المفتوحة ديال التوظيف، ماشي اللوائح)
-function jobPostingLd(job, url, f, exp) {
+function jobPostingLd(job, url, f, exp, nowTs) {
   if (exp.expired || f.kind !== 'recruit') return null;
   let posted = f.published;
   if (!posted && job.updatedAt && !isNaN(new Date(job.updatedAt).getTime())) posted = new Date(job.updatedAt).toISOString().slice(0, 10);
   if (!posted) return null;
+  const hasDeadline = JobFormat.isValidIso(job.deadline);
+  if (!hasDeadline && (nowTs || Date.now()) - Date.parse(posted) > LD_MAX_DAYS_NO_DEADLINE * 86400000) return null;
   const org = orgOf(job) || String(job.ministry || '').trim();
-  if (!org) return null;
-  const city = f.cities.find((c) => c.key !== 'national');
-  const address = { '@type': 'PostalAddress', addressCountry: 'MA' };
-  if (city) address.addressLocality = city.label;
+  if (!org || GROUP_ORG_RE.test(org)) return null;
+  // المدن المكتوبة فخانة المدينة كاملين، وإلا أول مدينة فالنص
+  const real = (list) => list.filter((c) => c.key !== 'national');
+  let cities = job.city ? real(JobFacets.citiesOf({ city: job.city })) : [];
+  if (!cities.length) cities = real(f.cities).slice(0, 1);
+  const place = (c) => {
+    const address = { '@type': 'PostalAddress', addressCountry: 'MA' };
+    if (c) {
+      address.addressLocality = c.label;
+      if (REGION_OF[c.key]) address.addressRegion = REGION_OF[c.key];
+    }
+    return { '@type': 'Place', address };
+  };
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'JobPosting',
-    title: truncate(oneLine(job.title), 110),
-    description: esc(String(job.details || job.title)).replace(/\n/g, '<br>'),
+    title: jobPostingTitle(job),
+    description: jobPostingDescription(job),
+    identifier: { '@type': 'PropertyValue', name: org, value: job.id },
     datePosted: posted,
     hiringOrganization: { '@type': 'Organization', name: org },
-    jobLocation: { '@type': 'Place', address },
+    jobLocation: cities.length > 1 ? cities.map(place) : place(cities[0]),
     employmentType: 'FULL_TIME',
+    directApply: false,
     url
   };
-  if (JobFormat.isValidIso(job.deadline)) ld.validThrough = job.deadline + 'T' + (job.deadlineTime || '23:59') + ':00+01:00';
+  if (hasDeadline) ld.validThrough = job.deadline + 'T' + (job.deadlineTime || '23:59') + ':00+01:00';
   if (f.positions) ld.totalJobOpenings = f.positions;
   return ld;
 }
@@ -690,7 +753,7 @@ function renderJobPage(job, ctx) {
     .slice(0, 6)
     .map((x) => x.r);
 
-  const ld = jobPostingLd(job, url, f, exp);
+  const ld = jobPostingLd(job, url, f, exp, nowTs);
 
   const lines = [];
   lines.push('<!DOCTYPE html>');
@@ -1340,6 +1403,7 @@ function renderAdsTxt() {
 }
 
 module.exports = {
+  REGION_OF,
   SITE_NAME,
   SITE_ALT_NAMES,
   SOCIAL,

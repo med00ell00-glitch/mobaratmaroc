@@ -91,6 +91,12 @@
       var iso = m[3] + '-' + pad2(MONTHS[m[2]]) + '-' + pad2(Number(m[1]));
       if (isValidIso(iso)) out.push(iso);
     }
+    // حتى الصيغة بالأرقام: 25/12/2026
+    var num = /(?:^|[^\d\/])(\d{1,2})\/(\d{1,2})\/(\d{4})(?!\d)/g;
+    while ((m = num.exec(String(text || ''))) !== null) {
+      var iso2 = m[3] + '-' + pad2(Number(m[2])) + '-' + pad2(Number(m[1]));
+      if (isValidIso(iso2)) out.push(iso2);
+    }
     return out;
   }
 
@@ -143,11 +149,18 @@
     out.deadlineTime = parseTime(raw);
     var rest = raw
       .replace(new RegExp(DATE_RE_SOURCE, 'g'), '')
+      .replace(/\d{1,2}\/\d{1,2}\/\d{4}/g, '')
       .replace(WEEKDAY_RE, '')
       .replace(/(?:على\s+)?(?:الساعة\s+)?\d{1,2}\s*[:hH]\s*\d{2}/g, '')
       .replace(/[\s.,،\-–—:]+/g, '');
     if (dates.length > 1 || rest) out.deadlineNote = raw;
     return out;
+  }
+
+  // "المؤسسة: مباراة... آخر أجل للترشيح هو 30 دجنبر 2026" -> "30 دجنبر 2026" (ولا '' إلا ما كانش)
+  function afterDeadlineWord(text) {
+    var m = /آخر أجل(?:\s+للترشيح)?(?:\s+هو)?\s*:?\s*([\s\S]+)$/.exec(str(text));
+    return m ? m[1].trim() : '';
   }
 
   function toLinkList(list) {
@@ -216,6 +229,15 @@
       }
       if (str(raw.deadlineTime)) dl.deadlineTime = str(raw.deadlineTime);
       if (str(raw.deadlineNote)) dl.deadlineNote = str(raw.deadlineNote);
+    }
+    // الأجل مكتوب غير فالملاحظة ولا فالعنوان: كنخرجو منو التاريخ، باش المباراة تسالي فوقتها
+    // وGoogle يعرف آخر أجل (validThrough)
+    if (!dl.deadline) {
+      var fromText = parseDeadlineText(afterDeadlineWord(dl.deadlineNote) || dl.deadlineNote);
+      if (!fromText.deadline && !dl.deadlineNote) fromText = parseDeadlineText(afterDeadlineWord(raw.title));
+      if (fromText.deadline) {
+        dl = { deadline: fromText.deadline, deadlineTime: fromText.deadlineTime || dl.deadlineTime, deadlineNote: fromText.deadlineNote };
+      }
     }
     if (dl.deadline) j.deadline = dl.deadline;
     if (dl.deadline && TIME_RE.test(dl.deadlineTime)) j.deadlineTime = dl.deadlineTime;

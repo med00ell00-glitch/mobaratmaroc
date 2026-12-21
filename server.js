@@ -159,6 +159,7 @@ app.use(['/admin.html', '/admin-articles.html'], (req, res, next) => {
 // ملف المباريات: يجب أن يتحدث فور النشر
 app.use('/jobs.json', (req, res, next) => {
   res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('X-Robots-Tag', 'noindex');
   next();
 });
 
@@ -187,7 +188,6 @@ const PAGE_FILES = {
   'about.html': path.join(__dirname, 'about.html'),
   'contact.html': path.join(__dirname, 'contact.html'),
   'privacy-policy.html': path.join(__dirname, 'privacy-policy.html'),
-  'job-details.html': path.join(__dirname, 'job-details.html'),
   'admin.html': path.join(__dirname, 'admin.html'),
   'admin-articles.html': path.join(__dirname, 'admin-articles.html'),
   'cv.html': path.join(__dirname, 'cv.html'),
@@ -229,19 +229,21 @@ function sendPage(req, res, file, pathname, withCards) {
 app.get('/', (req, res) => sendPage(req, res, 'index.html', '/', true));
 app.get('/index.html', (req, res) => res.redirect(301, '/'));
 
+function jobNotFound(res) {
+  res.status(404).type('html').send(
+    '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<meta name="robots" content="noindex"><title>المباراة غير موجودة</title></head>' +
+    '<body style="font-family:Tahoma,sans-serif;text-align:center;padding:60px 20px;color:#1e3d59">' +
+    '<h1>المباراة غير موجودة</h1><p>يمكن تحيدات من الموقع أو الرابط غالط.</p>' +
+    '<p><a href="/" style="color:#1565c0">الرجوع إلى الصفحة الرئيسية</a></p></body></html>'
+  );
+}
+
 // صفحة المباراة (مولّدة من السيرفر باش كل مباراة يكون عندها رابط وعنوان ووصف ديالها)
 app.get('/job/:id', (req, res) => {
   const job = seo.findJob(req.params.id);
-  if (!job) {
-    return res.status(404).type('html').send(
-      '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
-      '<meta name="robots" content="noindex"><title>المباراة غير موجودة</title></head>' +
-      '<body style="font-family:Tahoma,sans-serif;text-align:center;padding:60px 20px;color:#1e3d59">' +
-      '<h1>المباراة غير موجودة</h1><p>يمكن تحيدات من الموقع أو الرابط غالط.</p>' +
-      '<p><a href="/" style="color:#1565c0">الرجوع إلى الصفحة الرئيسية</a></p></body></html>'
-    );
-  }
+  if (!job) return jobNotFound(res);
   cdnCache(res);
   res.type('html').send(seo.renderJobPage(job, { base: baseUrl(req), nowTs: Date.now() }));
 });
@@ -252,6 +254,7 @@ app.get('/job/:id/tadkir.ics', (req, res) => {
   const ics = job ? seo.renderJobIcs(job, baseUrl(req)) : null;
   if (!ics) return res.status(404).type('text/plain; charset=utf-8').send('ما كاينش آخر أجل لهاد المباراة');
   cdnCache(res);
+  res.setHeader('X-Robots-Tag', 'noindex');
   res.setHeader('Content-Disposition', 'inline; filename="mobara-tadkir.ics"');
   res.type('text/calendar; charset=utf-8').send(ics);
 });
@@ -260,7 +263,8 @@ app.get('/job/:id/tadkir.ics', (req, res) => {
 app.get('/job-details.html', (req, res) => {
   const id = typeof req.query.id === 'string' ? req.query.id : '';
   if (id && seo.findJob(id)) return res.redirect(301, '/job/' + encodeURIComponent(id));
-  sendFileOr404(res, path.join(__dirname, 'job-details.html'));
+  // بلا id هادي صفحة خاوية: كتمشي للرئيسية. id ما كاينش: 404
+  return id ? jobNotFound(res) : res.redirect(301, '/');
 });
 
 // أداة إنشاء السيرة الذاتية
@@ -278,7 +282,8 @@ app.get('/articles/:slug', (req, res) => {
     // الروابط القديمة العشوائية (article-mx...) كتمشي للرابط الجديد
     const to = seo.articleRedirect(req.params.slug);
     if (to) return res.redirect(301, '/articles/' + encodeURIComponent(to));
-    return res.redirect(302, '/articles');
+    // 404 حقيقية (التحويل لصفحة أخرى كيحسبو Google "soft 404")
+    return pageNotFound(res);
   }
   cdnCache(res);
   res.type('html').send(seo.renderArticlePage(article, baseUrl(req)));
@@ -336,7 +341,9 @@ app.get('/privacy-policy.html', (req, res) => sendPage(req, res, 'privacy-policy
 app.get('/jobs.json', (req, res) => sendFileOr404(res, path.join(__dirname, 'jobs.json')));
 
 // صفحة 404
-app.use((req, res) => {
+app.use((req, res) => pageNotFound(res));
+
+function pageNotFound(res) {
   res.status(404).type('html').send(
     '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
@@ -345,7 +352,7 @@ app.use((req, res) => {
     '<h1>404</h1><p>الصفحة اللي كتقلب عليها ما كايناش.</p>' +
     '<p><a href="/" style="color:#1565c0">الرجوع إلى الصفحة الرئيسية</a></p></body></html>'
   );
-});
+}
 
 // معالجة الأخطاء (JSON غير صالح، أخطاء غير متوقعة...)
 app.use((err, req, res, next) => {
