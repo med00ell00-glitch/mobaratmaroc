@@ -190,6 +190,18 @@ test('city and sector landing pages render and are in the sitemap', async () => 
   assert.match(sm, /\/(ville|secteur)\/[a-z-]+</);
 });
 
+test('cities with a single job stay open to visitors but out of Google and the sitemap', async () => {
+  const counts = seo.landingCounts('city', Date.now());
+  const { body: sm } = await get('/sitemap.xml');
+  for (const c of seo.LANDING_CITIES) {
+    const n = counts[c.key] ? counts[c.key].all : 0;
+    const { res, body } = await get('/ville/' + c.slug);
+    assert.equal(res.status, 200, c.slug);
+    assert.equal(/name="robots" content="noindex/.test(body), n < 2, 'noindex on ' + c.slug);
+    assert.equal(sm.includes('/ville/' + c.slug + '<'), n >= 2, 'sitemap for ' + c.slug);
+  }
+});
+
 test('old random article links redirect 301 to the new ones', async () => {
   for (const [from, to] of Object.entries(seo.ARTICLE_REDIRECTS)) {
     assert.ok(seo.findArticle(to), 'article ' + to + ' exists');
