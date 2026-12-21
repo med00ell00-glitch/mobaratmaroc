@@ -450,6 +450,7 @@
       state.city = p.get('city') || '';
       state.level = p.get('level') || '';
       state.sort = p.get('sort') || '';
+      if (location.hash === '#saved') state.tab = 'saved';
     }
     function writeUrl() {
       var p = new URLSearchParams();
@@ -680,6 +681,7 @@
     // روابط قديمة: #search ولا #q كتحل البحث
     function focusSearchFromHash() {
       var h = (location.hash || '').toLowerCase();
+      if (h === '#saved') { state.tab = 'saved'; visible = PAGE_SIZE; render(); return; }
       if (h === '#q' || h === '#search') {
         qEl.scrollIntoView({ block: 'center' });
         setTimeout(function () { qEl.focus(); }, 50);

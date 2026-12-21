@@ -23,6 +23,16 @@ test('parseDeadlineText: date, time and note', () => {
     { deadline: '', deadlineTime: '', deadlineNote: 'حسب الإعلان الرسمي' });
 });
 
+test('normalizeJob takes the date from the note or the title', () => {
+  const n = (o) => { const j = F.normalizeJob({ id: 'x', title: 'T', ...o }); return [j.deadline, j.deadlineTime, j.deadlineNote]; };
+  assert.deepStrictEqual(n({ deadlineNote: '31 دجنبر 2026 - 16:30' }), ['2026-12-31', '16:30', undefined]);
+  assert.deepStrictEqual(n({ deadlineNote: '25/12/2026' }), ['2026-12-25', undefined, undefined]);
+  assert.deepStrictEqual(n({ deadlineNote: 'مباراة. آخر أجل للترشيح هو 30 دجنبر 2026' }), ['2026-12-30', undefined, undefined]);
+  assert.deepStrictEqual(n({ title: 'مباراة. آخر أجل للترشيح هو 31 دجنبر 2026 و07 يناير 2027' }), ['2027-01-07', undefined, '31 دجنبر 2026 و07 يناير 2027']);
+  assert.deepStrictEqual(n({ title: 'شفوي ليوم 27 دجنبر 2026' }), [undefined, undefined, undefined]);
+  assert.deepStrictEqual(n({ deadlineNote: 'حسب الإعلان الرسمي' }), [undefined, undefined, 'حسب الإعلان الرسمي']);
+});
+
 test('formatDeadline', () => {
   assert.strictEqual(F.formatDeadline({ deadline: '2026-12-21', deadlineTime: '16:30' }), 'الإثنين 21 دجنبر 2026 على الساعة 16:30');
   assert.strictEqual(F.formatDeadline({ deadline: '2027-01-03' }), 'الأحد 3 يناير 2027');
