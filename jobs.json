@@ -1,5 +1,69 @@
 [
   {
+    "id": "job-20261221-inwi-96-mansib",
+    "title": "شركة إنوي (inwi): توظيف 96 منصب فالتجارة والتكنولوجيا والتسويق والمالية بعدة مدن",
+    "org": "شركة إنوي (inwi)",
+    "ministry": "شركة إنوي (inwi)",
+    "category": "أخرى",
+    "status": "مفتوح للترشيح",
+    "city": "الدار البيضاء، الرباط، طنجة، مراكش، وجدة، القنيطرة، سطات",
+    "positions": 96,
+    "date": "2026-12-21",
+    "updatedAt": "2026-12-21T15:10:00.000Z",
+    "deadlineNote": "ما تحددش فالإعلان (الترشيح مفتوح فالبوابة ديال الشركة)",
+    "applyUrl": "https://jobs.inwi.ma/jobs",
+    "details": "شركة إنوي (inwi): 96 فرصة شغل فعدة مدن\n\nإنوي، شركة الاتصالات والخدمات الرقمية المعروفة فالمغرب، حلّات باب الترشيح لـ 96 منصب فتخصصات بزاف: التجارة والمبيعات، المعلوميات والسحابة والبيانات والذكاء الاصطناعي، التسويق، المالية والقانون، والمشتريات والجودة.\n\n📍 فين غادي تخدم:\n- المقر الرئيسي بالدار البيضاء (مارينا): أغلب مناصب التكنولوجيا والتسويق والمالية والجودة.\n- الرباط، طنجة، مراكش، وجدة، القنيطرة وسطات: بالخصوص مناصب التجارة وخدمة الزبناء (مكلف بالزبناء، رئيس وكالة، مسؤول تجاري للمقاولات...).\n\n📌 المجالات:\n- التجارة والمبيعات وتجربة الزبون.\n- المعلوميات، السحابة، البيانات والذكاء الاصطناعي.\n- التسويق وتطوير العروض.\n- المالية، المحاسبة، القانون والموارد البشرية.\n- المشتريات، اللوجستيك، الجودة وتدبير المخاطر.\n(اللائحة ديال المناصب كاملة فالجدول لتحت)\n\n📁 كيفاش تترشح:\n- دخل للبوابة الرسمية ديال التوظيف ديال إنوي (الرابط فالزر \"ترشح\").\n- ختار المنصب اللي مناسب للدبلوم والتجربة ديالك، وقرا الشروط والمهام ديالو مزيان.\n- عمر الملف وصيفط الترشيح أونلاين.\n\n⏳ الأجل: الإعلان ما حددش آخر أجل، وغالبا كيتسدو العروض ملي كيتعمرو، يعني ترشح بكري.\n\n⚠️ ملاحظة: هادا توظيف فشركة خاصة، ماشي مباراة عمومية ديال الدولة.",
+    "specialties": [
+      "التجارة والمبيعات",
+      "المعلوميات والسحابة والبيانات والذكاء الاصطناعي",
+      "التسويق",
+      "المالية والمحاسبة والقانون والموارد البشرية",
+      "المشتريات والجودة والمخاطر"
+    ],
+    "tables": [
+      {
+        "rows": [
+          [
+            "المجال",
+            "المناصب",
+            "مكان العمل"
+          ],
+          [
+            "التجارة والمبيعات وتجربة الزبون (Commercial)",
+            "Manager Développement Commercial، Chargé(e) de Gestion Opérationnelle des Comptes، Chargé(e) de Clientèle (وجدة، الرباط، طنجة، سطات، القنيطرة، الدار البيضاء)، Manager Grands Comptes، Responsable Commercial Entreprise (مراكش، الدار البيضاء)، Chef d'agence (الدار البيضاء، الرباط، طنجة)، Manager Planification، Responsable Formation، Consultant Senior Avant-Vente et Solutions، Chef de Projets Commercial",
+            "الدار البيضاء، الرباط، طنجة، مراكش، وجدة، القنيطرة، سطات"
+          ],
+          [
+            "التكنولوجيا والسحابة والبيانات والذكاء الاصطناعي (IT, Digital & Data)",
+            "Expert Intégration (APIGEE, SOA, API, Kafka)، Technical Lead ServiceNow، Technical Lead CRM Salesforce، Manager Sécurité IA، AI Expert، AI Change & Delivery Manager، Product Owner Digital، Product Manager Digital، Technical Product Owner، Responsable Projets SI ERP (Finance et CDG) & EPM، Chef de projet AMOA - Contrôle de gestion، Consultant AMOA SAP FICO، Senior Expert Infrastructure & Cloud، Expert Cloud & Infrastructure AI، Manager Cloud Compliance & Résilience، Senior Data Engineer، Web Analyst، Digital Analyst، Chef de Projets SI inwi Money، Chef de Projets SI Fixe B2C، Responsable Support SI Fixe، Responsable SI B2B (Salesforce)، Expert SI Monétique، Expert technique SI Ventes، Administrateur/Développeur CRM Salesforce، Manager Produit Cloud، Expert Infrastructure IT، Consultant Avant-Vente Senior، Chef de projet Architecture technique et Cloud، Chef de Projet Déploiement Fibre Optique",
+            "المقر الرئيسي، الدار البيضاء"
+          ],
+          [
+            "التسويق وتطوير العروض (Marketing)",
+            "Manager offres mobiles Postpaid، Manager Offres Mobiles، Manager MOA B2C، Manager Marketing، Manager Marketing offres Home، Manager offres Home Valeur، Manager Solutions B2B، Responsable Produit VAS، Responsable Pricing، Manager Offres et Pilotage",
+            "المقر الرئيسي، الدار البيضاء"
+          ],
+          [
+            "المالية والمحاسبة والقانون والموارد البشرية",
+            "Analyste Senior Contrôle des Comptes، Analyste Senior Patrimoine، Contrôleur de Gestion Senior، Responsable Facturation، Comptable Fournisseur، Manager Comptabilité Clients، Manager Comptabilité Générale، Responsable Consolidation IFRS، Responsable Fiscalité، Juriste Senior",
+            "المقر الرئيسي، الدار البيضاء"
+          ],
+          [
+            "المشتريات واللوجستيك والجودة والمخاطر",
+            "Manager HSE، Responsable Achats، Chargé(e) de la Logistique Opérationnelle، Responsable Conformité، Responsable Contrôle Permanent، Manager Contrôle Permanent، Risk Management، Chargé(e) de Contrôle Qualité، Manager Contrôle Sécurité، Responsable Qualité & Amélioration Continue DSI، Responsable Expérience Client، Assistante de Direction",
+            "المقر الرئيسي، الدار البيضاء"
+          ]
+        ]
+      }
+    ],
+    "images": [
+      {
+        "label": "صورة الإعلان",
+        "url": "/uploads/202612/inwi-96-mansib.jpg"
+      }
+    ]
+  },
+  {
     "id": "job-20261219-oim-maroc-3-atar",
     "title": "المنظمة الدولية للهجرة بالمغرب: توظيف 3 أطر فتخصصات مختلفة بالرباط والدار البيضاء، آخر أجل 21 دجنبر 2026",
     "org": "المنظمة الدولية للهجرة بالمغرب (IOM)",
