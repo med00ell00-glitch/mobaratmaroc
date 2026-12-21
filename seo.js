@@ -1255,6 +1255,13 @@ const nPosts = (n) => (n === 1 ? 'منصب واحد' : n === 2 ? 'جوج منا�
 function yearOf(nowTs) { return new Date(nowTs || Date.now()).getUTCFullYear(); }
 
 // صفحة "مباريات <مدينة>" ولا "مباريات <قطاع>"
+// صفحة مدينة فيها مباراة وحدة كتكون نسخة تقريبا من صفحات مدن أخرى، وGoogle ما كيدخلهاش.
+// كتبقى خدامة للزوار، وكترجع لـ Google بوحدها ملي توصل لهاد العدد
+const MIN_CITY_JOBS_TO_INDEX = 2;
+function landingIndexable(kind, count) {
+  return count >= (kind === 'city' ? MIN_CITY_JOBS_TO_INDEX : 1);
+}
+
 function renderLandingPage(kind, item, base, nowTs) {
   const now = nowTs || Date.now();
   const year = yearOf(now);
@@ -1316,8 +1323,7 @@ function renderLandingPage(kind, item, base, nowTs) {
       ]
     }
   }).replace('  </style>', LANDING_CSS + '\n  </style>');
-  // صفحة بلا حتى مباراة: كتبقى خدامة للزوار ولكن Google ما يأرشفهاش
-  return rows.length ? html : html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow">\n  <meta name="description"');
+  return landingIndexable(kind, rows.length) ? html : html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow">\n  <meta name="description"');
 }
 
 // الصفحة الجامعة: /villes ولا /secteurs
@@ -1348,7 +1354,7 @@ function renderLandingHub(kind, base, nowTs) {
 function landingSitemapPaths(nowTs) {
   const out = ['/villes', '/secteurs'];
   const cc = landingCounts('city', nowTs);
-  LANDING_CITIES.forEach((c) => { if (cc[c.key]) out.push(cityPath(c)); });
+  LANDING_CITIES.forEach((c) => { if (landingIndexable('city', cc[c.key] ? cc[c.key].all : 0)) out.push(cityPath(c)); });
   const sc = landingCounts('sector', nowTs);
   LANDING_SECTORS.forEach((x) => { if (sc[x.key]) out.push(sectorPath(x)); });
   return out;
@@ -1403,6 +1409,7 @@ function renderAdsTxt() {
 }
 
 module.exports = {
+  landingCounts,
   REGION_OF,
   SITE_NAME,
   SITE_ALT_NAMES,
