@@ -679,6 +679,7 @@ const PAGE_CSS = `
     .pdf-card .pdf-info strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
     .pdf-card .pdf-info small { color: var(--muted); }
     .article-meta { color: var(--muted); font-size: 13.5px; margin-bottom: 8px; }
+    .article-cover { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: 14px; }
     .article-list { display: grid; gap: 12px; }
     .article-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; position: relative; }
     .article-card:hover { border-color: var(--brand); }
@@ -1282,9 +1283,15 @@ function shell(opts) {
   return lines.join('\n');
 }
 
+// صورة الغلاف: أول ما يراه الزائر في المقال وفي لائحة المقالات
+function coverHtml(a, loading) {
+  const src = safeHref(a.image);
+  return src ? '<img class="article-cover" src="' + esc(src) + '" alt="' + (loading === 'lazy' ? '' : esc(a.title)) + '" loading="' + loading + '">' : '';
+}
+
 function renderArticlesIndex(base) {
   const cards = loadArticles().map(localArticle).map((a) =>
-    '<div class="article-card"' + langAttr(a.title) + '><h2><a href="/articles/' + esc(encodeURIComponent(a.slug)) + '">' + esc(a.title) + '</a></h2>' +
+    '<div class="article-card"' + langAttr(a.title) + '>' + coverHtml(a, 'lazy') + '<h2><a href="/articles/' + esc(encodeURIComponent(a.slug)) + '">' + esc(a.title) + '</a></h2>' +
     '<p class="article-meta">' + (a.category ? '<span class="tag">' + esc(categoryOf(a)) + '</span> ' : '') + esc(articleDate(a.date)) + '</p>' +
     '<p>' + esc(a.description || '') + '</p></div>').join('\n');
   const body = '' +
@@ -1316,11 +1323,11 @@ function renderArticlePage(original, base) {
   const related = loadArticles().filter((x) => x.slug !== a.slug).slice(0, 4).map(localArticle);
   const body = '    <nav class="crumbs" aria-label="' + T('مسار التصفح', 'Fil d’Ariane') + '"><a href="/">' + T('المباريات', 'Concours') + '</a> › <a href="/articles">' + T('نصائح', 'Conseils') + '</a></nav>\n    <article class="card">\n' +
     (isFr() && !pair ? '    <p class="info-banner">Cet article n’est disponible qu’en arabe pour le moment.</p>\n' : '') +
+    '    ' + coverHtml(a, 'eager') + '\n' +
     '    <h1' + langAttr(a.title) + '>' + esc(a.title) + '</h1>\n' +
     '    <p class="article-meta">' + (a.category ? '<span class="tag">' + esc(categoryOf(a)) + '</span> ' : '') +
     T('نُشر في ', 'Publié le ') + esc(articleDate(a.date)) + (a.updated && a.updated !== a.date ? T(' · حُدّث في ', ' · Mis à jour le ') + esc(articleDate(a.updated)) : '') + '</p>\n' +
     '    ' + shareButton(a.title, url) + '\n' +
-    (safeHref(a.image) ? '    <p><img src="' + esc(safeHref(a.image)) + '" alt="' + esc(a.title) + '" style="max-width:100%;height:auto;border-radius:10px"></p>\n' : '') +
     '    <div class="article-body"' + langAttr(a.body) + '>' + renderArticleBody(a.body) + '</div>\n' +
     '    <p class="article-meta" style="margin-top:22px">' + T('المرجع الوحيد هو الإعلان الرسمي للجهة المنظمة للمباراة. تأكد منه قبل أي ترشيح.',
       'Seul l’avis officiel de l’organisme fait foi. Vérifiez-le avant toute candidature.') + '</p>\n' +
