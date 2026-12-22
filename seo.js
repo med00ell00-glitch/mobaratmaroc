@@ -1181,6 +1181,7 @@ function inlineFmt(text) {
 }
 
 // صيغة بسيطة: ## عنوان ، ### عنوان صغير ، - نقطة ، 1. نقطة مرقمة ، سطر فارغ = فقرة جديدة
+// جدول: | خانة | خانة | ، والسطر الثاني | --- | --- |
 // وسائط: ![وصف](رابط-صورة)  و  !pdf[عنوان](رابط-pdf)  كل واحد فسطر لوحدو
 const MEDIA_IMG_RE = /^!\[([^\]]*)\]\(([^\s)]+)\)$/;
 const MEDIA_PDF_RE = /^!pdf\[([^\]]+)\]\(([^\s)]+)\)$/i;
@@ -1204,12 +1205,26 @@ function renderMedia(line) {
   return null;
 }
 
+function tableCells(line) {
+  return line.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+}
+
+function renderArticleTable(lines) {
+  const row = (line, tag) => '<tr>' + tableCells(line).map((c) => '<' + tag + '>' + inlineFmt(c) + '</' + tag + '>').join('') + '</tr>';
+  return '<div class="table-wrap"><table class="job-table"><thead>' + row(lines[0], 'th') + '</thead><tbody>' + lines.slice(2).map((l) => row(l, 'td')).join('') + '</tbody></table></div>';
+}
+
+function isTable(lines) {
+  return lines.length > 2 && lines.every((l) => /^\|.*\|$/.test(l)) && tableCells(lines[1]).every((c) => /^:?-{3,}:?$/.test(c));
+}
+
 function renderArticleBody(text) {
   const blocks = String(text || '').replace(/\r/g, '').split(/\n{2,}/);
   return blocks.map((block) => {
     const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
     if (!lines.length) return '';
     if (lines.every((l) => renderMedia(l) !== null)) return lines.map(renderMedia).join('');
+    if (isTable(lines)) return renderArticleTable(lines);
     if (/^###\s+/.test(lines[0])) return '<h3>' + inlineFmt(lines[0].replace(/^###\s+/, '')) + '</h3>' + (lines.length > 1 ? '<p>' + inlineFmt(lines.slice(1).join(' ')) + '</p>' : '');
     if (/^##\s+/.test(lines[0])) return '<h2>' + inlineFmt(lines[0].replace(/^##\s+/, '')) + '</h2>' + (lines.length > 1 ? '<p>' + inlineFmt(lines.slice(1).join(' ')) + '</p>' : '');
     if (lines.every((l) => /^[-*•]\s+/.test(l))) return '<ul>' + lines.map((l) => '<li>' + inlineFmt(l.replace(/^[-*•]\s+/, '')) + '</li>').join('') + '</ul>';
