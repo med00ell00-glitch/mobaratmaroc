@@ -225,11 +225,20 @@
       }
       return null;
     }
+    function tableHtml(l) {
+      function cells(x) { return x.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); }
+      if (l.length < 3 || !l.every(function (x) { return /^\|.*\|$/.test(x); }) || !cells(l[1]).every(function (c) { return /^:?-{3,}:?$/.test(c); })) return '';
+      return '<table border="1" cellpadding="6" style="border-collapse:collapse">' + l.filter(function (x, i) { return i !== 1; }).map(function (x) {
+        return '<tr>' + cells(x).map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</table>';
+    }
     function renderBody(text) {
       return String(text || '').replace(/\r/g, '').split(/\n{2,}/).map(function (b) {
         var l = b.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
         if (!l.length) return '';
         if (l.every(function (x) { return mediaHtml(x) !== null; })) return l.map(mediaHtml).join('');
+        var table = tableHtml(l);
+        if (table) return table;
         var rest = l.length > 1 ? '<p>' + inline(l.slice(1).join(' ')) + '</p>' : '';
         if (/^###\s+/.test(l[0])) return '<h3>' + inline(l[0].replace(/^###\s+/, '')) + '</h3>' + rest;
         if (/^##\s+/.test(l[0])) return '<h2>' + inline(l[0].replace(/^##\s+/, '')) + '</h2>' + rest;

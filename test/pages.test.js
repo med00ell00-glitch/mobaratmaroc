@@ -224,3 +224,10 @@ test('home has one brand name in WebSite + Organization JSON-LD with social link
   assert.match(body, /og:site_name" content="Mobaratmaroc"/);
   if (seo.SOCIAL.whatsapp) assert.ok(body.includes(seo.SOCIAL.whatsapp), 'footer whatsapp link');
 });
+
+test('tables in articles render as HTML tables and escape their content', () => {
+  const html = seo.renderArticleBody('| أ | ب |\n| --- | --- |\n| **1** | <script> |');
+  assert.match(html, /<table class="job-table"><thead><tr><th>أ<\/th><th>ب<\/th><\/tr><\/thead>/);
+  assert.ok(html.includes('<td><strong>1</strong></td><td>&lt;script&gt;</td>'));
+  assert.ok(!seo.renderArticleBody('| سطر عادي |').includes('<table'));
+});
