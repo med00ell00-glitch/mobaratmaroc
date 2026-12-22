@@ -44,7 +44,7 @@
 .fan { position: relative; height: 440px; perspective: 1400px; }
 .fan .fc { position: absolute; top: 20px; left: 50%; width: 248px; height: 351px; margin-left: -124px; border-radius: 8px; overflow: hidden; background: #fff; box-shadow: 0 30px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.3); transform-origin: 50% 110%; animation: fanIn 1.1s cubic-bezier(.2,.8,.2,1) both; }
 .fan .fc .mini { transform: scale(.3124); transform-origin: top left; width: 794px; pointer-events: none; }
-html[dir="rtl"] .fan .fc .mini { transform-origin: top right; }
+html[dir="rtl"] .fan .fc .mini, html[dir="rtl"] .tcard .th .mini { transform-origin: top right; }
 .fan .fc:nth-child(1) { --r: -16deg; --x: -150px; animation-delay: .05s; }
 .fan .fc:nth-child(2) { --r: 16deg; --x: 150px; animation-delay: .15s; }
 .fan .fc:nth-child(3) { --r: 0deg; --x: 0px; animation-delay: .25s; z-index: 2; top: 0; }
@@ -72,7 +72,7 @@ html[dir="rtl"] .fan .fc .mini { transform-origin: top right; }
 .tcard .th { position: relative; width: 178px; height: 252px; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 8px 22px rgba(10,40,30,.1); outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .15s, transform .2s; }
 .tcard:hover .th { transform: translateY(-4px); }
 .tcard.on .th { outline-color: #12805f; }
-.tcard .th .mini { width: 794px; transform: scale(.2242); transform-origin: top right; pointer-events: none; }
+.tcard .th .mini { width: 794px; transform: scale(.2242); transform-origin: top left; pointer-events: none; }
 .tcard .tn { display: block; font-weight: 800; margin-top: 10px; font-size: 14.5px; }
 .tcard .tg { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 2; background: #c99a2e; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
 .tcard.on .tn::before { content: "✓ "; color: #12805f; }
@@ -80,7 +80,7 @@ html[dir="rtl"] .fan .fc .mini { transform-origin: top right; }
 /* الاستوديو */
 .studio { display: grid; grid-template-columns: 460px 1fr; gap: 20px; align-items: start; margin-top: 10px; }
 @media (max-width: 1080px) { .studio { grid-template-columns: 1fr; } }
-.ed { display: flex; flex-direction: column; gap: 12px; }
+.ed { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .card { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(10,40,30,.05), 0 4px 14px rgba(10,40,30,.06); border: 1px solid #e6ece8; }
 
 /* قوة الـ CV */
@@ -112,6 +112,7 @@ html[dir="rtl"] .fan .fc .mini { transform-origin: top right; }
 .cvp .in:focus { outline: none; border-color: #12805f; background: #fff; box-shadow: 0 0 0 4px rgba(18,128,95,.12); }
 .cvp textarea.in { min-height: 84px; resize: vertical; line-height: 1.7; }
 .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.r2 > *, .phbox > div { min-width: 0; }
 .r3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 @media (max-width: 520px) { .r2, .r3 { grid-template-columns: 1fr; } }
 .hint { font-size: 12.5px; color: #64748b; margin-top: 6px; line-height: 1.7; }
@@ -140,6 +141,7 @@ html[dir="rtl"] .fan .fc .mini { transform-origin: top right; }
 .chips button { border: 1.5px solid #dbe3df; background: #fff; border-radius: 99px; padding: 6px 13px; font-weight: 700; font-size: 13px; cursor: pointer; color: #334155; }
 .chips button.on { border-color: #12805f; background: #e5f2ec; color: #0a5c45; }
 .chips.f button[data-v="plex"] { font-family: "CV Plex"; } .chips.f button[data-v="amiri"] { font-family: "CV Amiri"; font-size: 15px; } .chips.f button[data-v="cairo"] { font-family: "CV Cairo"; }
+.cvp input[type="range"], .cvp input[type="file"] { width: 100%; min-width: 0; }
 .cvp input[type="range"] { width: 100%; accent-color: #12805f; }
 
 /* الترتيب */

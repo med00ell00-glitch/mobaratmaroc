@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{t:ar||fr}}" dir="{{t:rtl||ltr}}">
 <head>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -8,8 +8,8 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>من نحن - Mobaratmaroc</title>
-  <meta name="description" content="Mobaratmaroc موقع مغربي مجاني لتبسيط إعلانات مباريات التوظيف العمومية: الشروط، الوثائق، الآجال والروابط الرسمية.">
+  <title>{{t:من نحن - Mobaratmaroc||Qui sommes-nous - Mobaratmaroc}}</title>
+  <meta name="description" content="{{t:Mobaratmaroc موقع مغربي مجاني ومستقل يبسط إعلانات مباريات التوظيف العمومية: الشروط والوثائق والآجال والروابط الرسمية.||Mobaratmaroc, site marocain gratuit et indépendant qui simplifie les annonces de concours publics : conditions, documents, dates limites et liens officiels.}}">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -22,7 +22,7 @@
     .card h2 { font-size: 18.5px; margin: 24px 0 8px; }
     .card p, .card li { font-size: 16px; line-height: 1.85; }
     .card a { color: var(--link); font-weight: 600; }
-    .card a.btn { color: #fff; margin: 6px 0 0 6px; }
+    .card a.btn { color: #fff; margin-top: 6px; margin-inline-end: 6px; }
     .note { background: var(--warn-soft); border: 1px solid var(--line); padding: 12px 14px; border-radius: 12px; font-size: 15px; }
     .updated { color: var(--muted); font-size: 13.5px; margin-top: -4px; }
     @media (max-width: 760px) { .card { padding: 16px; border-radius: 12px; } .card h1 { font-size: 21px; } }
@@ -31,23 +31,45 @@
 <body>
   <!--mm:topbar:about-->
   <main class="wrap-narrow page"><div class="card">
-    <h1>من نحن</h1>
-    <p><strong>Mobaratmaroc</strong> موقع مغربي مجاني كيجمع ويبسط إعلانات مباريات التوظيف العمومية بالمغرب فمكان واحد، باش المترشح يلقى المعلومة الأساسية بسرعة وبالدارجة والعربية الواضحة.</p>
-    <h2>شنو كنقدمو؟</h2>
+{{t:    <h1>من نحن</h1>
+    <p><strong>Mobaratmaroc</strong> موقع مغربي مجاني ومستقل يجمع إعلانات مباريات التوظيف بالمغرب ويبسطها في مكان واحد، ليجد المترشح المعلومة الأساسية بسرعة ووضوح، باللغة العربية أو الفرنسية.</p>
+    <h2>ماذا نقدم؟</h2>
     <ul>
-      <li>ملخص لكل مباراة: المؤسسة المنظمة، عدد المناصب، الشروط، الوثائق، وآخر أجل للترشيح.</li>
+      <li>ملخصا لكل مباراة: المؤسسة المنظمة، وعدد المناصب، والشروط، والوثائق، وآخر أجل للترشيح.</li>
       <li>الروابط الرسمية للترشيح وملفات الإعلان (PDF) كما نشرتها الجهة المنظمة.</li>
-      <li>تصنيف المباريات حسب القطاع (تعليم، صحة، داخلية، عدل، مالية...) وبحث سريع.</li>
-      <li>مساعد ذكي كيجاوب على الأسئلة العامة بالدارجة حول المباريات والمساطر.</li>
+      <li>تصنيف المباريات حسب القطاع والمدينة والشهادة، مع بحث سريع وتذكير بآخر أجل.</li>
+      <li><a href="/articles">مقالات ونصائح</a> لإعداد ملف الترشيح والتحضير للاختبارات.</li>
+      <li>أداة مجانية <a href="/cv">لإنشاء السيرة الذاتية</a> تعمل داخل متصفحك.</li>
     </ul>
-    <h2>كيفاش كنخدمو؟</h2>
-    <p>كنتابعو المواقع الرسمية للوزارات والمؤسسات العمومية ونكتبو ملخصات للإعلانات بصيغة مبسطة، ديما مع رابط المصدر الرسمي. كنراجعو المعلومات قبل النشر، وكنعلمو المباريات اللي سالات الآجال ديالها بعلامة "منتهية".</p>
+    <h2>كيف نعمل؟</h2>
+    <p>نتابع المواقع الرسمية للوزارات والمؤسسات العمومية ونكتب ملخصات مبسطة للإعلانات مع رابط المصدر الرسمي. نراجع المعلومات قبل النشر، ونضع علامة «انتهت» على المباريات التي انقضى أجلها.</p>
+    <h2>لغة الإعلانات</h2>
+    <p>صفحات الموقع متوفرة بالعربية والفرنسية. أما الإعلانات نفسها فتنشر بالعربية، إلا إذا أصدرت المؤسسة إعلانها بالفرنسية.</p>
     <h2>تنبيه مهم</h2>
-    <p class="note">Mobaratmaroc موقع مستقل وماشي تابع لأي إدارة أو مؤسسة عمومية، وما كنتلقاوش الترشيحات. الترشيح كيتم فقط عبر البوابات الرسمية للجهة المنظمة. المرجع الوحيد هو الإعلان الرسمي، وخاصك تتأكد من المعلومات منو قبل ما تقدم ملفك.</p>
-    <h2>لقيتي خطأ؟</h2>
-    <p>إلا لاحظتي معلومة غالطة أو رابط مايخدمش، راسلنا وغادي نصححوها فأقرب وقت.</p>
+    <p class="note">Mobaratmaroc موقع مستقل وغير تابع لأي إدارة أو مؤسسة عمومية، ولا يتلقى ملفات الترشيح. يتم الترشيح فقط عبر البوابات الرسمية للجهة المنظمة، ويبقى الإعلان الرسمي هو المرجع الوحيد، فتأكد منه قبل تقديم ملفك. الشعارات والأسماء الواردة في الإعلانات ملك لأصحابها، وتستعمل للتعريف بالجهة المنظمة فقط.</p>
+    <h2>لاحظت خطأ؟</h2>
+    <p>إذا وجدت معلومة غير صحيحة أو رابطا لا يعمل، فراسلنا وسنصححه في أقرب وقت.</p>
     <a class="btn" href="/contact.html">اتصل بنا</a>
-  </div></main>
+||    <h1>Qui sommes-nous</h1>
+    <p><strong>Mobaratmaroc</strong> est un site marocain gratuit et indépendant qui rassemble et simplifie les annonces de concours de recrutement au Maroc, pour que chaque candidat trouve l’essentiel rapidement et clairement, en arabe ou en français.</p>
+    <h2>Ce que nous proposons</h2>
+    <ul>
+      <li>Un résumé de chaque concours : organisme, nombre de postes, conditions, documents et date limite.</li>
+      <li>Les liens officiels de candidature et les fichiers de l’annonce (PDF) publiés par l’organisme.</li>
+      <li>Un classement par secteur, ville et diplôme, avec une recherche rapide et un rappel de la date limite.</li>
+      <li>Des <a href="/articles">articles et conseils</a> pour préparer votre dossier et les épreuves.</li>
+      <li>Un outil gratuit pour <a href="/cv">créer votre CV</a>, qui fonctionne dans votre navigateur.</li>
+    </ul>
+    <h2>Notre méthode</h2>
+    <p>Nous suivons les sites officiels des ministères et des établissements publics et rédigeons des résumés clairs, avec le lien de la source officielle. Les informations sont vérifiées avant publication, et les concours dont la date limite est passée portent la mention « Terminé ».</p>
+    <h2>La langue des annonces</h2>
+    <p>Les pages du site existent en arabe et en français. Les annonces elles-mêmes sont publiées en arabe, sauf lorsque l’organisme a rédigé la sienne en français.</p>
+    <h2>Important</h2>
+    <p class="note">Mobaratmaroc est un site indépendant, sans lien avec une administration ou un établissement public, et ne reçoit aucune candidature. Les candidatures se font uniquement sur les portails officiels. L’avis officiel reste la seule référence : vérifiez-le avant de déposer votre dossier. Les logos et noms cités dans les annonces appartiennent à leurs propriétaires et servent uniquement à identifier l’organisme.</p>
+    <h2>Une erreur ?</h2>
+    <p>Si vous remarquez une information inexacte ou un lien qui ne fonctionne pas, écrivez-nous : nous corrigerons au plus vite.</p>
+    <a class="btn" href="/contact.html">Nous contacter</a>
+}}  </div></main>
   <!--mm:footer:about-->
 </body>
 </html>

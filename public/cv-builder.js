@@ -5,6 +5,10 @@
 (function () {
   'use strict';
 
+  // لغة الواجهة = لغة الصفحة (/cv بالعربية، /fr/cv بالفرنسية). لغة الوثيقة نفسها فـ state.lang
+  var UI = document.documentElement.lang === 'fr' ? 'fr' : 'ar';
+  function tr(ar, fr) { return UI === 'fr' ? fr : ar; }
+
   var STORE = 'mm_cv_v2', OLD_STORE = 'mm_cv_v1', PHOTO_KEY = 'mm_cv_photo';
   var PAGE_H = 1123, PAGE_W = 794;
   var MAX = 4000; // أقصى طول لأي حقل نصي
@@ -12,14 +16,14 @@
   var COLORS = ['#0a5c45', '#1e3d59', '#1565c0', '#0e7490', '#6d28d9', '#8e2c48', '#b42318', '#b45309', '#8a6414', '#37474f', '#111827'];
   var FONTS = { plex: 'CV Plex', cairo: 'CV Cairo', amiri: 'CV Amiri' };
   var TPLS = [
-    { id: 'zellige', ar: 'زليج مغربي', fr: 'Zellige', tag: 'حصري' },
-    { id: 'modern', ar: 'عصري', fr: 'Moderne', tag: 'الأكثر طلبا' },
+    { id: 'zellige', ar: 'زليج مغربي', fr: 'Zellige', tag: tr('حصري', 'Exclusif') },
+    { id: 'modern', ar: 'عصري', fr: 'Moderne', tag: tr('الأكثر طلبا', 'Populaire') },
     { id: 'executive', ar: 'تنفيذي', fr: 'Exécutif' },
     { id: 'creative', ar: 'إبداعي', fr: 'Créatif' },
     { id: 'timeline', ar: 'خط زمني', fr: 'Chronologie' },
     { id: 'elegant', ar: 'أنيق', fr: 'Élégant' },
     { id: 'classic', ar: 'كلاسيكي', fr: 'Classique' },
-    { id: 'ats', ar: 'بسيط رسمي', fr: 'Sobre (ATS)', tag: 'للإدارة' }
+    { id: 'ats', ar: 'بسيط رسمي', fr: 'Sobre (ATS)', tag: tr('للإدارة', 'Administration') }
   ];
   var TPL_IDS = TPLS.map(function (t) { return t.id; });
   var SIDE_TPLS = { modern: 1, creative: 1, executive: 1 };
@@ -30,12 +34,14 @@
     ar: { summary: 'نبذة', edu: 'التكوين والدبلومات', exp: 'التجربة المهنية', skills: 'المهارات', langs: 'اللغات', interests: 'الاهتمامات', contact: 'الاتصال', certs: 'الشهادات والتكوينات', vol: 'الأنشطة والعمل التطوعي', refs: 'المراجع', subj: 'الموضوع:', born: 'تاريخ الازدياد', lvl: ['', 'مبتدئ', 'متوسط', 'جيد', 'جيد جدا', 'ممتاز'], llvl: ['', 'مبتدئ', 'متوسط', 'جيد', 'متقدم', 'لغة أم'] },
     fr: { summary: 'Profil', edu: 'Formation', exp: 'Expérience professionnelle', skills: 'Compétences', langs: 'Langues', interests: "Centres d'intérêt", contact: 'Contact', certs: 'Certifications', vol: 'Activités & bénévolat', refs: 'Références', subj: 'Objet :', born: 'Né(e) le', lvl: ['', 'Débutant', 'Intermédiaire', 'Bon', 'Très bon', 'Expert'], llvl: ['', 'Débutant', 'Intermédiaire', 'Bon', 'Courant', 'Langue maternelle'] }
   };
-  var SEC_UI = { summary: 'النبذة', exp: 'التجربة المهنية', edu: 'التكوين', skills: 'المهارات', langs: 'اللغات', certs: 'الشهادات', vol: 'الأنشطة والتطوع', interests: 'الاهتمامات', refs: 'المراجع' };
+  var SEC_UI = UI === 'fr'
+    ? { summary: 'Profil', exp: 'Expérience', edu: 'Formation', skills: 'Compétences', langs: 'Langues', certs: 'Certifications', vol: 'Activités et bénévolat', interests: 'Centres d’intérêt', refs: 'Références' }
+    : { summary: 'النبذة', exp: 'التجربة المهنية', edu: 'التكوين', skills: 'المهارات', langs: 'اللغات', certs: 'الدورات والتكوينات', vol: 'الأنشطة والتطوع', interests: 'الاهتمامات', refs: 'المراجع' };
 
   function blankItem() { return { a: '', b: '', c: '', d: '' }; }
   function fresh() {
     return {
-      v: 2, doc: 'cv', lang: 'ar', tpl: 'zellige', color: COLORS[0], font: 'plex', fs: 100, sp: 100, shape: 'round', keepPhoto: false,
+      v: 2, doc: 'cv', lang: UI, tpl: 'zellige', color: COLORS[0], font: 'plex', fs: 100, sp: 100, shape: 'round', keepPhoto: false,
       name: '', title: '', phone: '', email: '', city: '', link: '', birth: '', extra: '',
       summary: '', edu: [blankItem()], exp: [blankItem()], certs: [], vol: [],
       skills: [], langs: [], interests: '', refs: '',
@@ -274,10 +280,10 @@
     var sheet = SHEET, s = state;
     if (s.doc === 'letter') {
       applySheet(sheet, s, 'letter');
-      sheet.innerHTML = (s.name || s.letter.body) ? letterHtml(s) : '<div class="empty">ابدا بالاسم ومن بعد كليكي "رسالة جاهزة" 👈</div>';
+      sheet.innerHTML = (s.name || s.letter.body) ? letterHtml(s) : '<div class="empty">' + tr('ابدأ بكتابة الاسم ثم اضغط «رسالة جاهزة»', 'Saisissez votre nom puis cliquez sur « Lettre prête »') + '</div>';
     } else {
       applySheet(sheet, s, s.tpl);
-      sheet.innerHTML = hasContent(s) ? cvHtml(s, s.tpl, photo) : '<div class="empty">المعاينة كتبان هنا مباشرة ملي تبدا تكتب ✍️<br>ولا كليكي على <b>"مثال جاهز"</b> باش تشوف النتيجة.</div>';
+      sheet.innerHTML = hasContent(s) ? cvHtml(s, s.tpl, photo) : '<div class="empty">' + tr('تظهر المعاينة هنا مباشرة عندما تبدأ الكتابة ✍️<br>أو اضغط <b>«مثال جاهز»</b> لترى النتيجة.', 'L’aperçu s’affiche ici dès que vous écrivez ✍️<br>ou cliquez sur <b>« Exemple »</b> pour voir le résultat.') + '</div>';
     }
     layout();
     renderScore();
@@ -300,11 +306,11 @@
     for (var i = 1; i < pages; i++) {
       var b = document.createElement('div');
       b.className = 'pbreak'; b.style.top = (i * PAGE_H * k) + 'px';
-      b.innerHTML = '<span>نهاية الصفحة ' + i + '</span>';
+      b.innerHTML = '<span>' + tr('نهاية الصفحة ', 'Fin de la page ') + i + '</span>';
       box.appendChild(b);
     }
     var pc = $('pgCount');
-    pc.textContent = pages === 1 ? '✓ صفحة وحدة' : '⚠ ' + pages + ' صفحات';
+    pc.textContent = pages === 1 ? tr('✓ صفحة واحدة', '✓ 1 page') : '⚠ ' + (UI === 'fr' ? pages + ' pages' : pages === 2 ? 'صفحتان' : pages + ' صفحات');
     pc.classList.toggle('warn', pages > 1);
     $('fitBtn').hidden = pages === 1 || state.doc !== 'cv';
   }
@@ -320,7 +326,7 @@
       render();
     }
     syncDesign(); save();
-    toast(pages === 1 ? '✓ ولا الـ CV فصفحة وحدة' : 'المعلومات بزاف على صفحة وحدة، حاول تختصر شوية فالمهام');
+    toast(pages === 1 ? tr('✓ أصبحت السيرة الذاتية في صفحة واحدة', '✓ Votre CV tient sur une page') : tr('المعلومات أكثر مما تتسع له صفحة واحدة، حاول اختصار المهام', 'Trop d’informations pour une page, essayez de raccourcir les missions'));
   }
 
   /* ---------- قوة الـ CV ---------- */
@@ -328,25 +334,25 @@
     var s = state, pts = 0, tips = [];
     function chk(ok, w, tip) { if (ok) pts += w; else tips.push(tip); }
     var filledExp = s.exp.filter(function (x) { return x.a; }), filledEdu = s.edu.filter(function (x) { return x.a; });
-    chk(s.name, 10, 'زيد الاسم الكامل');
-    chk(s.title, 8, 'كتب المنصب اللي كتقلب عليه (مثال: تقني فالمعلوميات)');
-    chk(s.phone && s.email, 10, 'زيد الهاتف والإيميل باش يتواصلو معاك');
-    chk(s.city, 4, 'زيد المدينة');
-    chk(s.summary.length >= 80, 12, 'كتب نبذة ديال 2-3 جمل (كاينين أفكار جاهزة 💡)');
-    chk(filledEdu.length, 14, 'زيد الدبلومات ديالك');
-    chk(filledEdu.some(function (x) { return x.c; }), 4, 'زيد السنوات ديال الدبلومات');
-    chk(filledExp.length, 12, 'زيد تجربة أو تدريب (حتى التداريب كتحسب)');
-    chk(filledExp.some(function (x) { return x.d.length > 20; }), 8, 'وصف المهام اللي درتي فالتجربة');
-    chk(s.skills.filter(function (x) { return x.n; }).length >= 4, 8, 'زيد على الأقل 4 مهارات');
-    chk(s.langs.filter(function (x) { return x.n; }).length >= 2, 6, 'زيد اللغات ومستواك فيها');
-    chk(pages === 1, 4, 'خلي الـ CV فصفحة وحدة (زر "صفحة وحدة")');
+    chk(s.name, 10, tr('أضف الاسم الكامل', 'Ajoutez votre nom complet'));
+    chk(s.title, 8, tr('اكتب المنصب الذي تبحث عنه (مثال: تقني في المعلوميات)', 'Indiquez le poste recherché (ex. : technicien informatique)'));
+    chk(s.phone && s.email, 10, tr('أضف الهاتف والبريد الإلكتروني ليتواصلوا معك', 'Ajoutez votre téléphone et votre e-mail'));
+    chk(s.city, 4, tr('أضف المدينة', 'Ajoutez votre ville'));
+    chk(s.summary.length >= 80, 12, tr('اكتب نبذة من جملتين أو ثلاث (توجد أفكار جاهزة 💡)', 'Écrivez un profil de 2 à 3 phrases (idées prêtes 💡)'));
+    chk(filledEdu.length, 14, tr('أضف شهاداتك', 'Ajoutez vos diplômes'));
+    chk(filledEdu.some(function (x) { return x.c; }), 4, tr('أضف سنوات الحصول على الشهادات', 'Ajoutez les années de vos diplômes'));
+    chk(filledExp.length, 12, tr('أضف تجربة أو تدريبا (التداريب تحتسب أيضا)', 'Ajoutez une expérience ou un stage (les stages comptent)'));
+    chk(filledExp.some(function (x) { return x.d.length > 20; }), 8, tr('صف المهام التي قمت بها في تجربتك', 'Décrivez vos missions'));
+    chk(s.skills.filter(function (x) { return x.n; }).length >= 4, 8, tr('أضف 4 مهارات على الأقل', 'Ajoutez au moins 4 compétences'));
+    chk(s.langs.filter(function (x) { return x.n; }).length >= 2, 6, tr('أضف اللغات ومستواك فيها', 'Ajoutez vos langues et votre niveau'));
+    chk(pages === 1, 4, tr('اجعل السيرة الذاتية في صفحة واحدة', 'Faites tenir le CV sur une page'));
     var p = Math.min(100, pts);
     var ring = $('scoreRing');
     ring.style.setProperty('--p', p);
     ring.style.setProperty('--c', p >= 80 ? '#12a374' : p >= 50 ? '#d69e2e' : '#c1272d');
     ring.querySelector('b').textContent = p + '%';
-    $('scoreTitle').textContent = p >= 90 ? 'CV احترافي! 🔥' : p >= 70 ? 'مزيان بزاف، شوية ويكمل' : p >= 40 ? 'كمّل، راك فالطريق' : 'قوة الـ CV ديالك';
-    $('scoreTips').innerHTML = tips.length ? tips.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li class="ok">كلشي كامل. حمّل الـ PDF وزيد ب التوفيق 🤲</li>';
+    $('scoreTitle').textContent = p >= 90 ? tr('سيرة ذاتية احترافية! 🔥', 'CV professionnel ! 🔥') : p >= 70 ? tr('جيد جدا، اقتربت من النهاية', 'Très bien, vous y êtes presque') : p >= 40 ? tr('واصل، أنت في الطريق الصحيح', 'Continuez, vous êtes sur la bonne voie') : tr('جودة سيرتك الذاتية', 'Qualité de votre CV');
+    $('scoreTips').innerHTML = tips.length ? tips.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li class="ok">' + tr('كل شيء مكتمل. حمّل ملف PDF، وبالتوفيق 🤲', 'Tout est complet. Téléchargez le PDF et bonne chance 🤲') + '</li>';
     // علامة ✓ على الأقسام الكاملة
     mark('accInfo', s.name && s.title && s.phone);
     mark('accSum', s.summary.length >= 80);
@@ -379,53 +385,53 @@
     if (base) { s.tpl = base.tpl; s.color = base.color; s.font = base.font; s.shape = base.shape === 'none' ? 'round' : base.shape; s.order = base.order.slice(); }
     s.lang = lang;
     s.name = fr ? 'Prénom Nom' : 'الاسم والنسب';
-    s.title = fr ? 'Technicienne spécialisée en développement informatique' : 'تقنية متخصصة فالتنمية المعلوماتية';
+    s.title = fr ? 'Technicienne spécialisée en développement informatique' : 'تقنية متخصصة في التنمية المعلوماتية';
     s.phone = '06 00 00 00 00'; s.email = 'nom@exemple.ma'; s.city = fr ? 'Rabat, Maroc' : 'الرباط، المغرب';
     s.summary = fr ? "Technicienne spécialisée rigoureuse, deux ans d'expérience en développement web et en support informatique. Motivée pour mettre mes compétences au service de l'administration publique et de la modernisation des services aux citoyens."
-      : 'تقنية متخصصة منضبطة، عندي جوج سنين ديال التجربة فتطوير مواقع الويب والدعم المعلوماتي. متحمسة نحط الكفاءات ديالي فخدمة الإدارة العمومية وتحديث الخدمات المقدمة للمواطنين.';
+      : 'تقنية متخصصة منضبطة، لدي سنتان من التجربة في تطوير مواقع الويب والدعم المعلوماتي. أطمح إلى وضع كفاءاتي في خدمة الإدارة العمومية وتحديث الخدمات المقدمة للمواطنين.';
     s.exp = [
-      { a: fr ? 'Développeuse web' : 'مطورة ويب', b: fr ? 'Agence web (exemple), Rabat' : 'وكالة رقمية (مثال)، الرباط', c: '2024 - 2026', d: fr ? '- Développement de 12 sites web pour des clients publics et privés\n- Maintenance des bases de données MySQL\n- Formation des utilisateurs' : '- تطوير 12 موقع ويب لزبناء من القطاع العام والخاص\n- صيانة قواعد البيانات MySQL\n- تكوين المستعملين' },
-      { a: fr ? 'Stagiaire support informatique' : 'متدربة فالدعم المعلوماتي', b: fr ? 'Commune (exemple)' : 'جماعة ترابية (مثال)', c: '2023', d: fr ? '- Installation et dépannage du parc informatique (80 postes)' : '- تركيب وإصلاح الحواسيب (80 جهاز)' }
+      { a: fr ? 'Développeuse web' : 'مطورة ويب', b: fr ? 'Agence web (exemple), Rabat' : 'وكالة رقمية (مثال)، الرباط', c: '2024 - 2026', d: fr ? '- Développement de 12 sites web pour des clients publics et privés\n- Maintenance des bases de données MySQL\n- Formation des utilisateurs' : '- تطوير 12 موقع ويب لفائدة زبناء من القطاع العام والخاص\n- صيانة قواعد البيانات MySQL\n- تكوين المستعملين' },
+      { a: fr ? 'Stagiaire support informatique' : 'متدربة في الدعم المعلوماتي', b: fr ? 'Commune (exemple)' : 'جماعة ترابية (مثال)', c: '2023', d: fr ? '- Installation et dépannage du parc informatique (80 postes)' : '- تركيب وإصلاح الحواسيب (80 جهازا)' }
     ];
     s.edu = [
-      { a: fr ? 'Diplôme de Technicien Spécialisé en Développement Informatique' : 'دبلوم تقني متخصص فالتنمية المعلوماتية', b: fr ? 'ISTA - OFPPT, Rabat' : 'معهد التكنولوجيا التطبيقية (OFPPT)، الرباط', c: '2021 - 2023', d: fr ? 'Mention Très bien' : 'ميزة حسن جدا' },
+      { a: fr ? 'Diplôme de Technicien Spécialisé en Développement Informatique' : 'دبلوم تقني متخصص في التنمية المعلوماتية', b: fr ? 'ISTA - OFPPT, Rabat' : 'معهد التكنولوجيا التطبيقية (OFPPT)، الرباط', c: '2021 - 2023', d: fr ? 'Mention Très bien' : 'ميزة حسن جدا' },
       { a: fr ? 'Baccalauréat Sciences Physiques' : 'باكالوريا علوم فيزيائية', b: fr ? 'Lycée qualifiant, Rabat' : 'ثانوية تأهيلية، الرباط', c: '2021', d: '' }
     ];
     s.certs = [{ a: fr ? 'Certification Cisco CCNA 1' : 'شهادة Cisco CCNA 1', b: 'Cisco Networking Academy', c: '2023', d: '' }];
     s.skills = [{ n: 'HTML / CSS / JavaScript', l: 5 }, { n: 'PHP & MySQL', l: 4 }, { n: fr ? 'Réseaux informatiques' : 'الشبكات المعلوماتية', l: 3 }, { n: 'Microsoft Office', l: 5 }, { n: fr ? "Travail d'équipe" : 'العمل الجماعي', l: 4 }];
     s.langs = [{ n: fr ? 'Arabe' : 'العربية', l: 5 }, { n: fr ? 'Français' : 'الفرنسية', l: 4 }, { n: fr ? 'Anglais' : 'الإنجليزية', l: 3 }];
-    s.interests = fr ? 'Lecture, Bénévolat associatif, Randonnée' : 'القراءة، العمل الجمعوي، المشي فالجبل';
+    s.interests = fr ? 'Lecture, Bénévolat associatif, Randonnée' : 'القراءة، العمل الجمعوي، المشي في الجبال';
     return s;
   }
 
   var LIB = {
     it: { ar: 'المعلوميات', fr: 'Informatique',
-      sum: { ar: ['تقني متخصص فالمعلوميات، متمكن من تطوير التطبيقات وصيانة الشبكات، كنقلب على فرصة نخدم فيها التحول الرقمي للإدارة العمومية.', 'خريج فالتنمية المعلوماتية، عندي شغف بحل المشاكل التقنية والتعلم المستمر، وقادر نخدم بفعالية وسط فريق.'], fr: ["Technicien spécialisé en informatique, maîtrisant le développement d'applications et la maintenance réseau, souhaitant contribuer à la transformation digitale de l'administration.", "Diplômé en développement informatique, passionné par la résolution de problèmes techniques et l'apprentissage continu."] },
-      task: { ar: ['تطوير وصيانة تطبيقات الويب', 'تركيب وإصلاح الحواسيب والطابعات', 'إدارة الشبكة المحلية وحسابات المستخدمين', 'تكوين ومساعدة الموظفين فاستعمال البرامج', 'حماية المعطيات وأخذ نسخ احتياطية'], fr: ["Développement et maintenance d'applications web", 'Installation et dépannage du parc informatique', 'Administration du réseau local et des comptes utilisateurs', 'Assistance et formation des utilisateurs', 'Sauvegarde et sécurité des données'] },
+      sum: { ar: ['تقني متخصص في المعلوميات، متمكن من تطوير التطبيقات وصيانة الشبكات، أبحث عن فرصة للمساهمة في التحول الرقمي للإدارة العمومية.', 'خريج في التنمية المعلوماتية، شغوف بحل المشاكل التقنية والتعلم المستمر، وقادر على العمل بفعالية ضمن فريق.'], fr: ["Technicien spécialisé en informatique, maîtrisant le développement d'applications et la maintenance réseau, souhaitant contribuer à la transformation digitale de l'administration.", "Diplômé en développement informatique, passionné par la résolution de problèmes techniques et l'apprentissage continu."] },
+      task: { ar: ['تطوير وصيانة تطبيقات الويب', 'تركيب وإصلاح الحواسيب والطابعات', 'إدارة الشبكة المحلية وحسابات المستخدمين', 'تكوين ومساعدة الموظفين في استعمال البرامج', 'حماية المعطيات وأخذ نسخ احتياطية'], fr: ["Développement et maintenance d'applications web", 'Installation et dépannage du parc informatique', 'Administration du réseau local et des comptes utilisateurs', 'Assistance et formation des utilisateurs', 'Sauvegarde et sécurité des données'] },
       sk: { ar: ['HTML / CSS / JavaScript', 'PHP & MySQL', 'Python', 'الشبكات (Cisco)', 'Windows Server', 'Microsoft Office', 'الأمن المعلوماتي', 'حل المشاكل'], fr: ['HTML / CSS / JavaScript', 'PHP & MySQL', 'Python', 'Réseaux (Cisco)', 'Windows Server', 'Microsoft Office', 'Sécurité informatique', 'Résolution de problèmes'] } },
     health: { ar: 'الصحة والتمريض', fr: 'Santé',
-      sum: { ar: ['ممرض(ة) متعدد(ة) الاختصاصات، عندي تجربة فالمستعجلات والعلاجات الأساسية، كنتميز بالصبر وحسن التعامل مع المرضى.', 'خريج(ة) المعهد العالي للمهن التمريضية وتقنيات الصحة، متحمس(ة) نخدم فالمستشفيات العمومية ونساهم فتحسين جودة العلاج.'], fr: ['Infirmier(ère) polyvalent(e) avec une expérience aux urgences et en soins de base, reconnu(e) pour mon écoute et ma patience.', "Lauréat(e) de l'ISPITS, motivé(e) à servir dans les hôpitaux publics et à améliorer la qualité des soins."] },
-      task: { ar: ['تقديم العلاجات التمريضية وتتبع حالة المرضى', 'تحضير وإعطاء الأدوية حسب الوصفة', 'استقبال وتوجيه المرضى فالمستعجلات', 'تحسيس المواطنين فحملات التلقيح', 'تعمير الملفات الطبية وتتبعها'], fr: ['Réalisation des soins infirmiers et suivi des patients', 'Préparation et administration des traitements', 'Accueil et orientation des patients aux urgences', 'Participation aux campagnes de vaccination', 'Tenue et suivi des dossiers médicaux'] },
+      sum: { ar: ['ممرض(ة) متعدد(ة) الاختصاصات، لدي تجربة في المستعجلات والعلاجات الأساسية، أتميز بالصبر وحسن التعامل مع المرضى.', 'خريج(ة) المعهد العالي للمهن التمريضية وتقنيات الصحة، متحمس(ة) للعمل في المستشفيات العمومية والمساهمة في تحسين جودة العلاج.'], fr: ['Infirmier(ère) polyvalent(e) avec une expérience aux urgences et en soins de base, reconnu(e) pour mon écoute et ma patience.', "Lauréat(e) de l'ISPITS, motivé(e) à servir dans les hôpitaux publics et à améliorer la qualité des soins."] },
+      task: { ar: ['تقديم العلاجات التمريضية وتتبع حالة المرضى', 'تحضير وإعطاء الأدوية حسب الوصفة', 'استقبال وتوجيه المرضى في المستعجلات', 'تحسيس المواطنين في حملات التلقيح', 'ملء الملفات الطبية وتتبعها'], fr: ['Réalisation des soins infirmiers et suivi des patients', 'Préparation et administration des traitements', 'Accueil et orientation des patients aux urgences', 'Participation aux campagnes de vaccination', 'Tenue et suivi des dossiers médicaux'] },
       sk: { ar: ['العلاجات الأساسية', 'الإسعافات الأولية', 'تتبع العلامات الحيوية', 'التعقيم والنظافة', 'التواصل مع المرضى', 'العمل تحت الضغط'], fr: ['Soins de base', 'Premiers secours', 'Surveillance des constantes', 'Hygiène et asepsie', 'Communication avec les patients', 'Gestion du stress'] } },
     teach: { ar: 'التعليم', fr: 'Enseignement',
-      sum: { ar: ['أستاذ(ة) متحمس(ة)، عندي تجربة فالدعم والتقوية، كنآمن بالتعلم النشيط وكنعرف نتواصل مع التلاميذ بطريقة بسيطة وواضحة.', 'حاصل(ة) على الإجازة مع رغبة قوية فمهنة التدريس والمساهمة فتحسين جودة المدرسة العمومية.'], fr: ['Enseignant(e) motivé(e), expérimenté(e) en soutien scolaire, adepte des pédagogies actives et d\'une communication claire avec les élèves.', 'Titulaire d\'une licence, animé(e) par la vocation d\'enseigner et de contribuer à la qualité de l\'école publique.'] },
+      sum: { ar: ['أستاذ(ة) متحمس(ة)، لدي تجربة في الدعم والتقوية، أؤمن بالتعلم النشيط وأجيد التواصل مع التلاميذ بطريقة بسيطة وواضحة.', 'حاصل(ة) على الإجازة مع رغبة قوية في مزاولة مهنة التدريس والمساهمة في تحسين جودة المدرسة العمومية.'], fr: ['Enseignant(e) motivé(e), expérimenté(e) en soutien scolaire, adepte des pédagogies actives et d\'une communication claire avec les élèves.', 'Titulaire d\'une licence, animé(e) par la vocation d\'enseigner et de contribuer à la qualité de l\'école publique.'] },
       task: { ar: ['تحضير الدروس والجذاذات', 'تقديم حصص الدعم والتقوية', 'تقويم التلاميذ وتتبع تقدمهم', 'تنشيط أندية تربوية', 'التواصل مع أولياء الأمور'], fr: ['Préparation des cours et fiches pédagogiques', 'Animation de séances de soutien scolaire', 'Évaluation et suivi des élèves', "Animation d'un club éducatif", 'Communication avec les parents'] },
-      sk: { ar: ['التخطيط البيداغوجي', 'تدبير القسم', 'التقويم التربوي', 'استعمال التكنولوجيا فالتعليم', 'التواصل', 'الصبر'], fr: ['Planification pédagogique', 'Gestion de classe', 'Évaluation', 'Numérique éducatif', 'Communication', 'Patience'] } },
+      sk: { ar: ['التخطيط البيداغوجي', 'تدبير القسم', 'التقويم التربوي', 'استعمال التكنولوجيا في التعليم', 'التواصل', 'الصبر'], fr: ['Planification pédagogique', 'Gestion de classe', 'Évaluation', 'Numérique éducatif', 'Communication', 'Patience'] } },
     admin: { ar: 'الإدارة والتسيير', fr: 'Administration',
-      sum: { ar: ['متصرف(ة) منظم(ة) ودقيق(ة)، متمكن(ة) من تدبير الملفات الإدارية والتواصل مع المرتفقين، كنقلب نساهم فتحسين الخدمة العمومية.', 'خريج(ة) فالتسيير، عندي قدرة على التنظيم وتسيير الوقت وإعداد التقارير بجودة عالية.'], fr: ['Profil administratif organisé et rigoureux, maîtrisant la gestion des dossiers et l\'accueil des usagers.', 'Diplômé(e) en gestion, doté(e) d\'un sens aigu de l\'organisation et de la rédaction de rapports.'] },
+      sum: { ar: ['متصرف(ة) منظم(ة) ودقيق(ة)، متمكن(ة) من تدبير الملفات الإدارية والتواصل مع المرتفقين، أطمح إلى المساهمة في تحسين الخدمة العمومية.', 'خريج(ة) في التسيير، لدي قدرة على التنظيم وتسيير الوقت وإعداد التقارير بجودة عالية.'], fr: ['Profil administratif organisé et rigoureux, maîtrisant la gestion des dossiers et l\'accueil des usagers.', 'Diplômé(e) en gestion, doté(e) d\'un sens aigu de l\'organisation et de la rédaction de rapports.'] },
       task: { ar: ['تدبير البريد الوارد والصادر', 'إعداد التقارير والمراسلات الإدارية', 'استقبال وتوجيه المرتفقين', 'أرشفة الوثائق ورقيا ورقميا', 'تتبع ملفات الموارد البشرية'], fr: ['Gestion du courrier arrivée/départ', 'Rédaction de rapports et correspondances', 'Accueil et orientation des usagers', 'Archivage physique et numérique', 'Suivi des dossiers RH'] },
       sk: { ar: ['التحرير الإداري', 'Microsoft Excel', 'تدبير الأرشيف', 'الاستقبال والتواصل', 'تنظيم الوقت', 'السرية والأمانة'], fr: ['Rédaction administrative', 'Microsoft Excel', 'Gestion des archives', 'Accueil et communication', 'Gestion du temps', 'Discrétion'] } },
     eng: { ar: 'الهندسة والتقنيات', fr: 'Génie & technique',
-      sum: { ar: ['تقني فالهندسة المدنية، عندي تجربة فتتبع الأوراش ومراقبة جودة الأشغال، متمكن من AutoCAD وقراءة التصاميم.', 'مهندس دولة، عندو قدرة على تسيير المشاريع من الدراسة حتى التنفيذ، مع احترام الآجال والميزانية.'], fr: ['Technicien en génie civil, expérimenté en suivi de chantiers et contrôle qualité, maîtrisant AutoCAD et la lecture de plans.', "Ingénieur d'État capable de piloter des projets de l'étude à la réalisation, dans le respect des délais et budgets."] },
+      sum: { ar: ['تقني في الهندسة المدنية، لدي تجربة في تتبع الأوراش ومراقبة جودة الأشغال، متمكن من AutoCAD وقراءة التصاميم.', 'مهندس دولة، قادر على تسيير المشاريع من الدراسة إلى التنفيذ، مع احترام الآجال والميزانية.'], fr: ['Technicien en génie civil, expérimenté en suivi de chantiers et contrôle qualité, maîtrisant AutoCAD et la lecture de plans.', "Ingénieur d'État capable de piloter des projets de l'étude à la réalisation, dans le respect des délais et budgets."] },
       task: { ar: ['تتبع الأوراش ومراقبة جودة الأشغال', 'إنجاز التصاميم بـ AutoCAD', 'إعداد المتريات والتكاليف', 'تحرير محاضر الورش', 'التنسيق مع المقاولات ومكاتب الدراسات'], fr: ['Suivi de chantier et contrôle qualité', 'Réalisation de plans sur AutoCAD', 'Établissement des métrés et devis', 'Rédaction des PV de chantier', 'Coordination avec entreprises et BET'] },
-      sk: { ar: ['AutoCAD', 'Robot / Covadis', 'تتبع الأوراش', 'المتريات', 'السلامة فالورش', 'MS Project'], fr: ['AutoCAD', 'Robot / Covadis', 'Suivi de chantier', 'Métrés', 'Sécurité chantier', 'MS Project'] } },
+      sk: { ar: ['AutoCAD', 'Robot / Covadis', 'تتبع الأوراش', 'المتريات', 'السلامة في الورش', 'MS Project'], fr: ['AutoCAD', 'Robot / Covadis', 'Suivi de chantier', 'Métrés', 'Sécurité chantier', 'MS Project'] } },
     fin: { ar: 'المحاسبة والمالية', fr: 'Finance & comptabilité',
-      sum: { ar: ['محاسب(ة) دقيق(ة)، متمكن(ة) من المحاسبة العامة والتصريحات الضريبية، كنقلب نخدم فالمالية العمومية.', 'خريج(ة) فالتدبير المالي والمحاسباتي، عندي حس التحليل وقدرة على تتبع الميزانية.'], fr: ['Comptable rigoureux(se), maîtrisant la comptabilité générale et les déclarations fiscales.', 'Diplômé(e) en gestion financière et comptable, doté(e) d\'un esprit d\'analyse et du suivi budgétaire.'] },
+      sum: { ar: ['محاسب(ة) دقيق(ة)، متمكن(ة) من المحاسبة العامة والتصريحات الضريبية، أطمح إلى العمل في المالية العمومية.', 'خريج(ة) في التدبير المالي والمحاسباتي، لدي حس تحليلي وقدرة على تتبع الميزانية.'], fr: ['Comptable rigoureux(se), maîtrisant la comptabilité générale et les déclarations fiscales.', 'Diplômé(e) en gestion financière et comptable, doté(e) d\'un esprit d\'analyse et du suivi budgétaire.'] },
       task: { ar: ['تسجيل العمليات المحاسبية', 'إعداد التصريحات الضريبية (TVA، IR)', 'تتبع تنفيذ الميزانية', 'المقاربة البنكية', 'إعداد القوائم التركيبية'], fr: ['Saisie des opérations comptables', 'Déclarations fiscales (TVA, IR)', "Suivi de l'exécution budgétaire", 'Rapprochements bancaires', 'Préparation des états de synthèse'] },
       sk: { ar: ['المحاسبة العامة', 'الجبايات', 'Sage / Excel', 'المالية العمومية', 'التحليل المالي', 'الدقة'], fr: ['Comptabilité générale', 'Fiscalité', 'Sage / Excel', 'Finances publiques', 'Analyse financière', 'Rigueur'] } },
     any: { ar: 'عام / خريج جديد', fr: 'Général / jeune diplômé',
-      sum: { ar: ['خريج(ة) جديد(ة) متحمس(ة)، عندي قدرة كبيرة على التعلم والتأقلم، كنقلب على أول فرصة نبين فيها الكفاءات ديالي فخدمة الإدارة العمومية.', 'شخص جدي ومسؤول، كنحب العمل الجماعي واحترام الوقت، ومستعد نتكون ونتطور باستمرار.'], fr: ["Jeune diplômé(e) motivé(e), doté(e) d'une grande capacité d'apprentissage, à la recherche d'une première opportunité au service de l'administration publique.", 'Personne sérieuse et responsable, appréciant le travail en équipe et la ponctualité.'] },
-      task: { ar: ['المشاركة فتنظيم أنشطة جمعوية', 'استقبال الزبناء وتوجيههم', 'إعداد جداول Excel لتتبع العمل', 'العمل وسط فريق لتحقيق الأهداف'], fr: ["Participation à l'organisation d'activités associatives", 'Accueil et orientation de la clientèle', 'Tableaux de suivi sur Excel', "Travail en équipe pour atteindre les objectifs"] },
+      sum: { ar: ['خريج(ة) جديد(ة) متحمس(ة)، لدي قدرة كبيرة على التعلم والتأقلم، أبحث عن أول فرصة لإبراز كفاءاتي في خدمة الإدارة العمومية.', 'شخص جدي ومسؤول، أحب العمل الجماعي واحترام الوقت، ومستعد للتكوين والتطور باستمرار.'], fr: ["Jeune diplômé(e) motivé(e), doté(e) d'une grande capacité d'apprentissage, à la recherche d'une première opportunité au service de l'administration publique.", 'Personne sérieuse et responsable, appréciant le travail en équipe et la ponctualité.'] },
+      task: { ar: ['المشاركة في تنظيم أنشطة جمعوية', 'استقبال الزبناء وتوجيههم', 'إعداد جداول Excel لتتبع العمل', 'العمل وسط فريق لتحقيق الأهداف'], fr: ["Participation à l'organisation d'activités associatives", 'Accueil et orientation de la clientèle', 'Tableaux de suivi sur Excel', "Travail en équipe pour atteindre les objectifs"] },
       sk: { ar: ['Microsoft Office', 'التواصل', 'العمل الجماعي', 'تنظيم الوقت', 'التأقلم', 'روح المسؤولية'], fr: ['Microsoft Office', 'Communication', "Travail d'équipe", 'Gestion du temps', 'Adaptabilité', 'Sens des responsabilités'] } }
   };
   var LETTER_TPL = {
@@ -434,16 +440,25 @@
   };
 
   /* ---------- الفورم ---------- */
-  var LBL = {
-    exp: ['المنصب', 'المؤسسة / الشركة', 'المدة', 'المهام (كل مهمة فسطر)'],
-    edu: ['الدبلوم', 'المؤسسة', 'السنة', 'ميزة أو تفاصيل (اختياري)'],
-    certs: ['الشهادة / التكوين', 'الجهة', 'السنة', 'تفاصيل (اختياري)'],
+  var LBL = UI === 'fr' ? {
+    exp: ['Poste', 'Organisme / entreprise', 'Période', 'Missions (une par ligne)'],
+    edu: ['Diplôme', 'Établissement', 'Année', 'Mention ou détails (facultatif)'],
+    certs: ['Certification / formation', 'Organisme', 'Année', 'Détails (facultatif)'],
+    vol: ['Activité', 'Association / organisme', 'Période', 'Détails (facultatif)']
+  } : {
+    exp: ['المنصب', 'المؤسسة / الشركة', 'المدة', 'المهام (كل مهمة في سطر)'],
+    edu: ['الشهادة', 'المؤسسة', 'السنة', 'الميزة أو تفاصيل (اختياري)'],
+    certs: ['الدورة / التكوين', 'الجهة', 'السنة', 'تفاصيل (اختياري)'],
     vol: ['النشاط', 'الجمعية / الجهة', 'المدة', 'تفاصيل (اختياري)']
   };
-  var PH = {
-    exp: ['مثال: متدرب فالمحاسبة', 'مثال: جماعة الرباط', '2024 - 2025', '- إعداد التقارير\n- استقبال المرتفقين'],
-    edu: ['مثال: إجازة فالاقتصاد', 'مثال: جامعة محمد الخامس', '2024', 'مثال: ميزة حسن'],
-    certs: ['مثال: شهادة TOEIC', '', '2025', ''], vol: ['مثال: عضو فجمعية', '', '', '']
+  var PH = UI === 'fr' ? {
+    exp: ['Ex. : stagiaire en comptabilité', 'Ex. : commune de Rabat', '2024 - 2025', '- Rédaction de rapports\n- Accueil des usagers'],
+    edu: ['Ex. : licence en économie', 'Ex. : université Mohammed V', '2024', 'Ex. : mention Bien'],
+    certs: ['Ex. : TOEIC', '', '2025', ''], vol: ['Ex. : membre d’une association', '', '', '']
+  } : {
+    exp: ['مثال: متدرب في المحاسبة', 'مثال: جماعة الرباط', '2024 - 2025', '- إعداد التقارير\n- استقبال المرتفقين'],
+    edu: ['مثال: إجازة في الاقتصاد', 'مثال: جامعة محمد الخامس', '2024', 'مثال: ميزة حسن'],
+    certs: ['مثال: شهادة TOEIC', '', '2025', ''], vol: ['مثال: عضو في جمعية', '', '', '']
   };
   function itemsForm(kind) {
     var L = LBL[kind], P = PH[kind], arr = state[kind];
@@ -452,11 +467,11 @@
         var attr = ' class="in" data-list="' + kind + '" data-i="' + i + '" data-f="' + key + '" placeholder="' + esc(P[idx]) + '"';
         return big ? '<textarea' + attr + '>' + esc(it[key]) + '</textarea>' : '<input' + attr + ' value="' + esc(it[key]) + '">';
       };
-      var tasksIdea = kind === 'exp' ? '<div class="l-row"><label class="l">' + L[3] + '</label><button type="button" class="idea-btn" data-idea="task" data-i="' + i + '">💡 مهام جاهزة</button></div><div class="ideabox" data-for="task-' + i + '"></div>' : '<label class="l">' + L[3] + '</label>';
+      var tasksIdea = kind === 'exp' ? '<div class="l-row"><label class="l">' + L[3] + '</label><button type="button" class="idea-btn" data-idea="task" data-i="' + i + '">' + tr('💡 مهام جاهزة', '💡 Missions prêtes') + '</button></div><div class="ideabox" data-for="task-' + i + '"></div>' : '<label class="l">' + L[3] + '</label>';
       return '<div class="it-card"><div class="it-bar"><strong>' + (esc(it.a) || '#' + (i + 1)) + '</strong>' +
-        '<button type="button" class="ib" data-act="up" data-k="' + kind + '" data-i="' + i + '" aria-label="فوق">↑</button>' +
-        '<button type="button" class="ib" data-act="down" data-k="' + kind + '" data-i="' + i + '" aria-label="تحت">↓</button>' +
-        '<button type="button" class="ib del" data-act="del" data-k="' + kind + '" data-i="' + i + '" aria-label="حذف">✕</button></div>' +
+        '<button type="button" class="ib" data-act="up" data-k="' + kind + '" data-i="' + i + '" aria-label="' + tr('إلى الأعلى', 'Monter') + '">↑</button>' +
+        '<button type="button" class="ib" data-act="down" data-k="' + kind + '" data-i="' + i + '" aria-label="' + tr('إلى الأسفل', 'Descendre') + '">↓</button>' +
+        '<button type="button" class="ib del" data-act="del" data-k="' + kind + '" data-i="' + i + '" aria-label="' + tr('حذف', 'Supprimer') + '">✕</button></div>' +
         '<label class="l">' + L[0] + '</label>' + f('a', 0) +
         '<div class="r2"><div><label class="l">' + L[1] + '</label>' + f('b', 1) + '</div><div><label class="l">' + L[2] + '</label>' + f('c', 2) + '</div></div>' +
         tasksIdea + f('d', 3, true) + '</div>';
@@ -464,26 +479,26 @@
     $(kind + 'List').innerHTML = html;
   }
   function levelsForm(kind) {
-    var names = kind === 'langs' ? T.ar.llvl : T.ar.lvl;
+    var names = kind === 'langs' ? T[UI].llvl : T[UI].lvl;
     $(kind + 'List').innerHTML = state[kind].map(function (x, i) {
       var dots = '';
       for (var n = 1; n <= 5; n++) dots += '<button type="button" class="' + (x.l >= n ? 'on' : '') + '" data-lv="' + n + '" data-k="' + kind + '" data-i="' + i + '" title="' + esc(names[n]) + '" aria-label="' + esc(names[n]) + '"></button>';
-      return '<div class="lvl-row"><input class="in" data-lvl="' + kind + '" data-i="' + i + '" value="' + esc(x.n) + '" placeholder="' + (kind === 'langs' ? 'مثال: الفرنسية' : 'مثال: Excel') + '">' +
-        '<span class="dots">' + dots + '</span><button type="button" class="ib del" data-act="del" data-k="' + kind + '" data-i="' + i + '" aria-label="حذف">✕</button></div>';
+      return '<div class="lvl-row"><input class="in" data-lvl="' + kind + '" data-i="' + i + '" value="' + esc(x.n) + '" placeholder="' + (kind === 'langs' ? tr('مثال: الفرنسية', 'Ex. : français') : tr('مثال: Excel', 'Ex. : Excel')) + '">' +
+        '<span class="dots">' + dots + '</span><button type="button" class="ib del" data-act="del" data-k="' + kind + '" data-i="' + i + '" aria-label="' + tr('حذف', 'Supprimer') + '">✕</button></div>';
     }).join('');
   }
   function orderForm() {
     $('ordList').innerHTML = state.order.map(function (k, i) {
       return '<li class="' + (state.hidden[k] ? 'off' : '') + '"><span>' + SEC_UI[k] + '</span>' +
-        '<button type="button" class="ib" data-ord="up" data-i="' + i + '" aria-label="فوق">↑</button>' +
-        '<button type="button" class="ib" data-ord="down" data-i="' + i + '" aria-label="تحت">↓</button>' +
-        '<button type="button" class="ib" data-ord="eye" data-i="' + i + '" aria-label="إظهار/إخفاء">' + (state.hidden[k] ? '🙈' : '👁') + '</button></li>';
+        '<button type="button" class="ib" data-ord="up" data-i="' + i + '" aria-label="' + tr('إلى الأعلى', 'Monter') + '">↑</button>' +
+        '<button type="button" class="ib" data-ord="down" data-i="' + i + '" aria-label="' + tr('إلى الأسفل', 'Descendre') + '">↓</button>' +
+        '<button type="button" class="ib" data-ord="eye" data-i="' + i + '" aria-label="' + tr('إظهار أو إخفاء', 'Afficher ou masquer') + '">' + (state.hidden[k] ? '🙈' : '👁') + '</button></li>';
     }).join('');
   }
   function syncDesign() {
     $('colorSw').innerHTML = COLORS.map(function (c) {
-      return '<button type="button" data-color="' + c + '" class="' + (state.color === c ? 'on' : '') + '" style="background:' + c + '" aria-label="لون ' + c + '"></button>';
-    }).join('') + '<label class="custom" title="لون آخر"><input type="color" id="colorPick" value="' + state.color + '" aria-label="اختار لون آخر"></label>';
+      return '<button type="button" data-color="' + c + '" class="' + (state.color === c ? 'on' : '') + '" style="background:' + c + '" aria-label="' + tr('لون ', 'Couleur ') + c + '"></button>';
+    }).join('') + '<label class="custom" title="' + tr('لون آخر', 'Autre couleur') + '"><input type="color" id="colorPick" value="' + state.color + '" aria-label="' + tr('اختر لونا آخر', 'Choisir une autre couleur') + '"></label>';
     setChips('fontCh', state.font); setChips('langCh', state.lang); setChips('shapeCh', state.shape);
     $('fsR').value = state.fs; $('spR').value = state.sp;
     $('fsV').textContent = state.fs + '%'; $('spV').textContent = state.sp + '%';
@@ -551,7 +566,7 @@
       orderForm(); render(); save(); return;
     }
     if (d.color) { state.color = d.color; syncDesign(); render(); save(); return; }
-    if (d.tpl) { state.tpl = d.tpl; state.doc = 'cv'; syncDesign(); render(); save(); toast('✓ القالب: ' + TPLS.filter(function (t) { return t.id === d.tpl; })[0].ar); if (b.classList.contains('tcard')) $('studio').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (d.tpl) { state.tpl = d.tpl; state.doc = 'cv'; syncDesign(); render(); save(); toast(tr('✓ القالب: ', '✓ Modèle : ') + TPLS.filter(function (t) { return t.id === d.tpl; })[0][UI]); if (b.classList.contains('tcard')) $('studio').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (d.doc) { state.doc = d.doc; Array.prototype.forEach.call(document.querySelectorAll('[data-k="name"]'), function (n) { n.value = state.name; }); syncDesign(); render(); save(); return; }
     if (d.v && b.parentNode.id) {
       var grp = b.parentNode.id;
@@ -586,11 +601,11 @@
   }
   function drawIdeas(box, kind, i) {
     var lang = state.lang, sec = LIB[ideaSector];
-    var opts = Object.keys(LIB).map(function (k) { return '<option value="' + k + '"' + (k === ideaSector ? ' selected' : '') + '>' + LIB[k].ar + '</option>'; }).join('');
+    var opts = Object.keys(LIB).map(function (k) { return '<option value="' + k + '"' + (k === ideaSector ? ' selected' : '') + '>' + LIB[k][UI] + '</option>'; }).join('');
     var list = kind === 'sum' ? sec.sum[lang] : kind === 'task' ? sec.task[lang] : sec.sk[lang];
-    box.innerHTML = '<div class="ideas"><div class="ih">💡 المجال: <select data-sector="' + kind + '" data-i="' + (i || '') + '">' + opts + '</select></div>' +
+    box.innerHTML = '<div class="ideas"><div class="ih">💡 ' + tr('المجال:', 'Domaine :') + ' <select data-sector="' + kind + '" data-i="' + (i || '') + '">' + opts + '</select></div>' +
       '<div class="il' + (kind === 'sk' ? ' chipz' : '') + '">' + list.map(function (x, n) { return '<button type="button" data-pick="' + n + '" data-kind="' + kind + '" data-i="' + (i || '') + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
-      '<div class="hint">كليكي على جملة باش تزاد. من بعد بدّلها على حسابك باش تكون ديالك.</div></div>';
+      '<div class="hint">' + tr('اضغط على جملة لإضافتها، ثم عدّلها لتناسبك.', 'Cliquez sur une phrase pour l’ajouter, puis adaptez-la.') + '</div></div>';
   }
   function pickIdea(b) {
     var kind = b.dataset.kind, list = LIB[ideaSector][kind === 'sum' ? 'sum' : kind === 'task' ? 'task' : 'sk'][state.lang];
@@ -625,7 +640,7 @@
   function readPhoto(input) {
     var f = input.files && input.files[0];
     if (!f) return;
-    if (!/^image\/(jpeg|png|webp|gif|bmp)$/.test(f.type) || f.size > 15e6) { toast('اختار صورة JPG ولا PNG'); input.value = ''; return; }
+    if (!/^image\/(jpeg|png|webp|gif|bmp)$/.test(f.type) || f.size > 15e6) { toast(tr('اختر صورة JPG أو PNG', 'Choisissez une image JPG ou PNG')); input.value = ''; return; }
     var url = URL.createObjectURL(f), img = new Image();
     img.onload = function () {
       // قص 3:4 من الوسط
@@ -639,13 +654,13 @@
       if (state.shape === 'none') state.shape = 'round';
       photoPrev(); syncDesign(); render(); save();
     };
-    img.onerror = function () { URL.revokeObjectURL(url); toast('ما قدرناش نقراو هاد الصورة'); };
+    img.onerror = function () { URL.revokeObjectURL(url); toast(tr('تعذرت قراءة هذه الصورة', 'Impossible de lire cette image')); };
     img.src = url;
   }
 
   /* PDF عبر نافذة الطباعة */
   function printDoc() {
-    if (!state.name) { toast('عمّر على الأقل الاسم قبل التحميل'); var nm = $('name'); if (nm) { $('accInfo').open = true; nm.focus(); } return; }
+    if (!state.name) { toast(tr('أدخل الاسم على الأقل قبل التحميل', 'Saisissez au moins votre nom avant de télécharger')); var nm = $('name'); if (nm) { $('accInfo').open = true; nm.focus(); } return; }
     var root = $('printRoot');
     var sheet = SHEET.cloneNode(true);
     // 1123px أكبر شوية من 297mm: كنحددو الطول بالـ mm باش ما تخرجش صفحة خاوية
@@ -663,13 +678,13 @@
   }
 
   function loadSample() {
-    if (hasContent(state) && !confirm('المثال غادي يعوض المعلومات اللي كتبتي. نكملو؟')) return;
+    if (hasContent(state) && !confirm(tr('سيعوض المثال المعلومات التي كتبتها. هل تريد المتابعة؟', 'L’exemple remplacera vos informations. Continuer ?'))) return;
     var keep = state;
     state = sampleState(keep.lang, keep);
     state.doc = keep.doc; state.fs = keep.fs; state.sp = keep.sp;
     state.letter = { to: keep.lang === 'fr' ? 'Monsieur le Directeur des Ressources Humaines' : 'السيد مدير الموارد البشرية', org: keep.lang === 'fr' ? 'Administration (exemple)' : 'الإدارة (مثال)', place: keep.lang === 'fr' ? 'Rabat' : 'الرباط', date: today(), subject: '', body: '' };
     syncForm(); fillLetter(true); save();
-    toast('✓ تزاد مثال جاهز، بدّلو بالمعلومات ديالك');
+    toast(tr('✓ أضيف مثال جاهز، عوضه بمعلوماتك', '✓ Exemple ajouté, remplacez-le par vos informations'));
   }
   function today() {
     var d = new Date(); var p = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -681,9 +696,9 @@
     var poste = s.title || (fr ? '[intitulé du poste]' : '[اسم المنصب]');
     var sk = s.skills.filter(function (x) { return x.n; }).slice(0, 3).map(function (x) { return x.n; }).join(fr ? ', ' : '، ');
     var body = LETTER_TPL[s.lang].split('{poste}').join(poste).split('{org}').join(L.org || (fr ? '[votre administration]' : '[اسم الإدارة]'))
-      .split('{diplome}').join(edu ? edu.a : (fr ? '[votre diplôme]' : '[الدبلوم ديالك]'))
-      .split('{domaine}').join(sk || (fr ? '[votre domaine]' : '[المجال ديالك]'));
-    if (!silent && L.body && !confirm('الرسالة الجاهزة غادي تعوض النص اللي كتبتي. نكملو؟')) return;
+      .split('{diplome}').join(edu ? edu.a : (fr ? '[votre diplôme]' : '[شهادتك]'))
+      .split('{domaine}').join(sk || (fr ? '[votre domaine]' : '[مجالك]'));
+    if (!silent && L.body && !confirm(tr('ستعوض الرسالة الجاهزة النص الذي كتبته. هل تريد المتابعة؟', 'La lettre prête remplacera votre texte. Continuer ?'))) return;
     L.body = body;
     if (!L.subject) L.subject = fr ? 'Candidature au concours de ' + poste : 'طلب الترشيح لمباراة ' + poste;
     if (!L.date) L.date = today();
@@ -692,12 +707,12 @@
     render(); save();
   }
   function clearAll() {
-    if (!confirm('واش متأكد بغيتي تمسح كل المعلومات من هاد الجهاز؟')) return;
+    if (!confirm(tr('هل أنت متأكد من مسح كل المعلومات من هذا الجهاز؟', 'Effacer toutes les informations de cet appareil ?'))) return;
     var keep = { lang: state.lang, tpl: state.tpl, color: state.color, font: state.font };
     state = fresh(); Object.keys(keep).forEach(function (k) { state[k] = keep[k]; });
     photo = ''; $('photo').value = '';
     try { localStorage.removeItem(STORE); localStorage.removeItem(OLD_STORE); localStorage.removeItem(PHOTO_KEY); } catch (e) {}
-    syncForm(); toast('✓ تمسح كلشي');
+    syncForm(); toast(tr('✓ تم مسح كل شيء', '✓ Tout est effacé'));
   }
   function exportJson() {
     var blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
@@ -705,16 +720,16 @@
     a.href = URL.createObjectURL(blob); a.download = 'mon-cv-mobaratmaroc.json';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    toast('✓ تحفظ الملف. تقدر ترجعو من بعد بزر "استرجاع"');
+    toast(tr('✓ تم حفظ الملف. يمكنك استرجاعه لاحقا بزر «استرجاع»', '✓ Fichier enregistré. Utilisez « Restaurer » pour le reprendre'));
   }
   function importJson(input) {
     var f = input.files && input.files[0]; input.value = '';
     if (!f) return;
-    if (f.size > 500000) { toast('الملف كبير بزاف'); return; }
+    if (f.size > 500000) { toast(tr('الملف كبير جدا', 'Fichier trop volumineux')); return; }
     var r = new FileReader();
     r.onload = function () {
-      try { state = sanitize(JSON.parse(String(r.result))); syncForm(); save(); toast('✓ رجعنا الـ CV ديالك'); }
-      catch (e) { toast('هاد الملف ماشي ملف CV ديال الموقع'); }
+      try { state = sanitize(JSON.parse(String(r.result))); syncForm(); save(); toast(tr('✓ تم استرجاع سيرتك الذاتية', '✓ Votre CV est restauré')); }
+      catch (e) { toast(tr('هذا الملف ليس ملف سيرة ذاتية من هذا الموقع', 'Ce fichier n’est pas un CV de ce site')); }
     };
     r.readAsText(f);
   }
@@ -722,7 +737,7 @@
   /* ---------- البداية ---------- */
   function buildGallery() {
     $('gal').innerHTML = TPLS.map(function (t) {
-      return '<button type="button" class="tcard" data-tpl="' + t.id + '"><div class="th">' + (t.tag ? '<span class="tg">' + t.tag + '</span>' : '') + '<div class="mini"></div></div><span class="tn">' + t.ar + '</span></button>';
+      return '<button type="button" class="tcard" data-tpl="' + t.id + '"><div class="th">' + (t.tag ? '<span class="tg">' + t.tag + '</span>' : '') + '<div class="mini"></div></div><span class="tn">' + t[UI] + '</span></button>';
     }).join('');
   }
   function buildFan() {
@@ -730,7 +745,7 @@
     var cards = fan.querySelectorAll('.fc .mini');
     var combos = [['modern', '#1e3d59'], ['creative', '#b45309'], ['zellige', '#0a5c45']];
     Array.prototype.forEach.call(cards, function (host, i) {
-      var s = sampleState('ar'), mini = makePaper(host); s.color = combos[i][1];
+      var s = sampleState(UI), mini = makePaper(host); s.color = combos[i][1];
       applySheet(mini, s, combos[i][0]);
       mini.innerHTML = cvHtml(s, combos[i][0], SAMPLE_PIC);
     });

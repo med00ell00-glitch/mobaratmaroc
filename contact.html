@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{t:ar||fr}}" dir="{{t:rtl||ltr}}">
 <head>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -8,8 +8,8 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>اتصل بنا - Mobaratmaroc</title>
-  <meta name="description" content="تواصل مع Mobaratmaroc لأي سؤال أو اقتراح أو للتبليغ عن خطأ في إعلان مباراة.">
+  <title>{{t:اتصل بنا - Mobaratmaroc||Contact - Mobaratmaroc}}</title>
+  <meta name="description" content="{{t:تواصل مع Mobaratmaroc لأي سؤال أو اقتراح أو للتبليغ عن خطأ في إعلان مباراة.||Contactez Mobaratmaroc pour une question, une suggestion ou pour signaler une erreur dans une annonce.}}">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -22,7 +22,7 @@
     .card h2 { font-size: 18.5px; margin: 24px 0 8px; }
     .card p, .card li { font-size: 16px; line-height: 1.85; }
     .card a { color: var(--link); font-weight: 600; }
-    .card a.btn { color: #fff; margin: 6px 0 0 6px; }
+    .card a.btn { color: #fff; margin-top: 6px; margin-inline-end: 6px; }
     .note { background: var(--warn-soft); border: 1px solid var(--line); padding: 12px 14px; border-radius: 12px; font-size: 15px; }
     .updated { color: var(--muted); font-size: 13.5px; margin-top: -4px; }
     @media (max-width: 760px) { .card { padding: 16px; border-radius: 12px; } .card h1 { font-size: 21px; } }
@@ -31,20 +31,37 @@
 <body>
   <!--mm:topbar:contact-->
   <main class="wrap-narrow page"><div class="card">
-    <h1>اتصل بنا</h1>
-    <p>عندك سؤال، اقتراح، أو لاحظتي خطأ فشي إعلان؟ راسلنا وغادي نجاوبوك فأقرب وقت ممكن.</p>
+{{t:    <h1>اتصل بنا</h1>
+    <p>لديك سؤال أو اقتراح، أو لاحظت خطأ في إعلان؟ راسلنا وسنجيبك في أقرب وقت ممكن.</p>
     <h2>البريد الإلكتروني</h2>
     <p><a href="mailto:mobaratmaroc.contact@gmail.com">mobaratmaroc.contact@gmail.com</a></p>
-    <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20منصة%20Mobaratmaroc">أرسل رسالة</a>
-    <a class="btn" style="background:#1fa855" href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">نموذج التواصل المباشر (Google Form)</a>
-    <h2>باش نجاوبوك بسرعة</h2>
+    <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=Mobaratmaroc">أرسل رسالة</a>
+    <a class="btn" style="background:#1a7f43" href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">استمارة التواصل</a>
+    <h2>لنجيبك بسرعة</h2>
     <ul>
-      <li>ذكر عنوان المباراة أو رابط الصفحة فالموقع.</li>
-      <li>وصف الخطأ أو الاقتراح بوضوح.</li>
+      <li>اذكر عنوان المباراة أو رابط الصفحة في الموقع.</li>
+      <li>صف الخطأ أو الاقتراح بوضوح.</li>
     </ul>
+    <h2>أصحاب الحقوق</h2>
+    <p>إذا كنت تمثل مؤسسة وترغب في تصحيح محتوى يخصها أو حذفه، فراسلنا على البريد الإلكتروني نفسه مع رابط الصفحة.</p>
     <h2>تنبيه</h2>
-    <p class="note">ما كنتلقاوش ملفات الترشيح ولا كنجاوبو على نتائج المباريات أو قرارات الإدارة. للاستفسار على ملفك الشخصي، تواصل مع الجهة المنظمة للمباراة مباشرة.</p>
-  </div></main>
+    <p class="note">لا نتلقى ملفات الترشيح ولا نجيب عن نتائج المباريات أو قرارات الإدارة. للاستفسار عن ملفك الشخصي، تواصل مباشرة مع الجهة المنظمة للمباراة.</p>
+||    <h1>Contact</h1>
+    <p>Une question, une suggestion, ou une erreur dans une annonce ? Écrivez-nous, nous vous répondrons dès que possible.</p>
+    <h2>E-mail</h2>
+    <p><a href="mailto:mobaratmaroc.contact@gmail.com">mobaratmaroc.contact@gmail.com</a></p>
+    <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=Mobaratmaroc">Envoyer un message</a>
+    <a class="btn" style="background:#1a7f43" href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">Formulaire de contact</a>
+    <h2>Pour une réponse rapide</h2>
+    <ul>
+      <li>Indiquez le titre du concours ou le lien de la page.</li>
+      <li>Décrivez clairement l’erreur ou la suggestion.</li>
+    </ul>
+    <h2>Ayants droit</h2>
+    <p>Si vous représentez un organisme et souhaitez faire corriger ou retirer un contenu qui le concerne, écrivez-nous à la même adresse avec le lien de la page.</p>
+    <h2>Important</h2>
+    <p class="note">Nous ne recevons aucun dossier de candidature et ne répondons pas sur les résultats des concours ou les décisions de l’administration. Pour votre dossier personnel, adressez-vous directement à l’organisme.</p>
+}}  </div></main>
   <!--mm:footer:contact-->
 </body>
 </html>

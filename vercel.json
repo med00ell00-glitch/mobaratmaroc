@@ -5,7 +5,7 @@
       "src": "server.js",
       "use": "@vercel/node",
       "config": {
-        "includeFiles": ["public/**", "*.html", "jobs.json", "seo.js"]
+        "includeFiles": ["public/**", "*.html", "jobs.json", "articles.json", "articles.fr.json", "seo.js"]
       }
     }
   ],

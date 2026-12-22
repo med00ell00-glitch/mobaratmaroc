@@ -50,8 +50,8 @@ test('publishedIso, positionsOf and daysLeft', () => {
   assert.equal(F.daysLeft('2026-12-20', now), 7);
   assert.equal(F.daysLeft('2026-12-12', now), -1);
   assert.equal(F.daysLeft('', now), null);
-  assert.equal(F.daysLeftText(0), 'اليوم آخر نهار');
-  assert.equal(F.daysLeftText(-3), 'سالات');
+  assert.equal(F.daysLeftText(0), 'اليوم آخر يوم');
+  assert.equal(F.daysLeftText(-3), 'انتهت');
 });
 
 test('home cards carry filter data for every listed job', () => {

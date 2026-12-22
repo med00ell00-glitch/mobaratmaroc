@@ -132,7 +132,7 @@ test('sitemap.xml lists main pages, articles and open jobs', async () => {
   for (const p of ['/', '/cv', '/articles']) assert.ok(body.includes('<loc>' + SITE + p + '</loc>'), 'missing ' + p);
   for (const a of seo.loadArticles()) assert.ok(body.includes('/articles/' + encodeURIComponent(a.slug)), 'missing article ' + a.slug);
   for (const r of seo.listedJobs(seo.loadJobs(), Date.now())) {
-    assert.ok(body.includes('/job/' + encodeURIComponent(r.job.id)), 'missing job ' + r.job.id);
+    assert.equal(body.includes('/job/' + encodeURIComponent(r.job.id)), !seo.isThin(r.job), 'job ' + r.job.id);
   }
 });
 

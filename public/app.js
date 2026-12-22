@@ -6,6 +6,8 @@
   var doc = document;
   var root = doc.documentElement;
   var LS = window.localStorage;
+  var lang = root.lang === 'fr' ? 'fr' : 'ar';
+  function T(ar, fr) { return lang === 'fr' ? fr : ar; }
   var DAY = 86400000;
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -15,15 +17,15 @@
   var hasPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
   var SECTORS = [
-    ['health', '🩺', 'الصحة'],
-    ['edu', '🎓', 'التعليم'],
-    ['interior', '🏛️', 'الجماعات'],
-    ['security', '🛡️', 'الأمن'],
-    ['finance', '💰', 'المالية'],
-    ['justice', '⚖️', 'العدل'],
-    ['enterprise', '🏭', 'المكاتب والشركات'],
-    ['public', '🏢', 'إدارات أخرى'],
-    ['other', '🌍', 'دولية وخاصة']
+    ['health', '🩺', T('الصحة', 'Santé')],
+    ['edu', '🎓', T('التعليم', 'Enseignement')],
+    ['interior', '🏛️', T('الجماعات', 'Communes')],
+    ['security', '🛡️', T('الأمن', 'Sécurité')],
+    ['finance', '💰', T('المالية', 'Finances')],
+    ['justice', '⚖️', T('العدل', 'Justice')],
+    ['enterprise', '🏭', T('المكاتب والشركات', 'Offices et entreprises')],
+    ['public', '🏢', T('إدارات أخرى', 'Autres administrations')],
+    ['other', '🌍', T('دولية وخاصة', 'International et privé')]
   ];
 
   function get(k, d) { try { var v = LS.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
@@ -58,7 +60,7 @@
     var b = doc.getElementById('mmOffline');
     if (!navigator.onLine) {
       if (!b) {
-        b = el('div', 'mm-offline', '📡 ما كاينش الانترنت: كتشوف النسخة اللي تحفظات فتليفونك');
+        b = el('div', 'mm-offline', T('📡 لا يوجد اتصال بالإنترنت: تتصفح النسخة المحفوظة في هاتفك', '📡 Hors connexion : vous consultez la version enregistrée sur votre téléphone'));
         b.id = 'mmOffline';
         var bar = doc.querySelector('.topbar');
         if (bar && bar.parentNode) bar.parentNode.insertBefore(b, bar.nextSibling); else doc.body.appendChild(b);
@@ -68,15 +70,15 @@
     }
   }
   window.addEventListener('offline', paintOnline);
-  window.addEventListener('online', function () { paintOnline(); toast('✅ رجع الانترنت'); });
+  window.addEventListener('online', function () { paintOnline(); toast(T('✅ عاد الاتصال بالإنترنت', '✅ Connexion rétablie')); });
   paintOnline();
 
   // كنحفظو عناوين المباريات اللي شاف، باش صفحة "بلا انترنت" تبينهم بالسمية
-  if (/^\/job\//.test(location.pathname)) {
+  if (/^(\/fr)?\/job\//.test(location.pathname)) {
     var titles = getJson('mm_titles', {});
     var h1 = doc.querySelector('h1');
     if (h1) {
-      titles[location.pathname] = h1.textContent.trim().slice(0, 120);
+      titles[location.pathname.replace(/^\/fr(?=\/)/, '')] = h1.textContent.trim().slice(0, 120);
       var keys = Object.keys(titles);
       if (keys.length > 60) delete titles[keys[0]];
       set('mm_titles', JSON.stringify(titles));
@@ -113,7 +115,7 @@
     var s = el('div', 'mm-sheet');
     s.setAttribute('role', 'dialog');
     s.setAttribute('aria-modal', 'false');
-    s.innerHTML = '<button type="button" class="mm-x" data-sheet-close aria-label="سد">✕</button>' + html;
+    s.innerHTML = '<button type="button" class="mm-x" data-sheet-close aria-label="' + T('إغلاق', 'Fermer') + '">✕</button>' + html;
     s._onClose = onClose;
     doc.body.appendChild(s);
     requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.add('show'); }); });
@@ -145,30 +147,31 @@
     closeSheet('installed');
     set('mm_installed', '1');
     track('pwa_install');
-    toast('🎉 تثبّت التطبيق! غادي تلقاه فالشاشة ديال التليفون');
+    toast(T('🎉 تم تثبيت التطبيق! ستجده في شاشة هاتفك', '🎉 Application installée ! Elle est sur l’écran de votre téléphone'));
   });
   if (isIOS && !standalone && !inApp) showInstallButtons(true);
 
   function iosSteps() {
     return '<ol class="mm-steps">' +
-      '<li>ضغط على زر المشاركة <span class="mm-share-ico" aria-hidden="true">⬆︎</span> لتحت (ولا لفوق) فـ Safari</li>' +
-      '<li>هبط واختار <b>«إضافة إلى الشاشة الرئيسية»</b> <span aria-hidden="true">➕</span><br><small dir="ltr">(بالفرنسية: Sur l’écran d’accueil)</small></li>' +
-      '<li>ضغط <b>«إضافة»</b> <small dir="ltr">(Ajouter)</small>. صافي، التطبيق ولا فالشاشة!</li></ol>';
+      '<li>' + T('اضغط زر المشاركة', 'Appuyez sur le bouton Partager') + ' <span class="mm-share-ico" aria-hidden="true">⬆︎</span> ' + T('في Safari', 'dans Safari') + '</li>' +
+      '<li>' + T('انزل واختر <b>«إضافة إلى الشاشة الرئيسية»</b> <span aria-hidden="true">➕</span><br><small dir="ltr">(Sur l’écran d’accueil)</small>',
+        'Descendez et choisissez <b>« Sur l’écran d’accueil »</b> <span aria-hidden="true">➕</span>') + '</li>' +
+      '<li>' + T('اضغط <b>«إضافة»</b> <small dir="ltr">(Ajouter)</small>، وسيظهر التطبيق في شاشتك.', 'Appuyez sur <b>« Ajouter »</b> : l’application apparaît sur votre écran.') + '</li></ol>';
   }
 
   function installSheet(auto) {
     if (standalone) return false;
     var intro = '<div class="mm-sheet-head"><img src="/favicon-96.png" alt="" width="52" height="52">' +
-      '<div><b>Mobaratmaroc فتليفونك</b><small>بحال تطبيق: كيحل بكليكة، كيخدم حتى بلا انترنت، وكيعلمك بالجديد</small></div></div>';
+      '<div><b>' + T('Mobaratmaroc في هاتفك', 'Mobaratmaroc sur votre téléphone') + '</b><small>' + T('مثل تطبيق: يفتح بضغطة واحدة، ويعمل دون إنترنت، ويخبرك بالجديد', 'Comme une application : un seul geste pour l’ouvrir, utilisable hors connexion, avec les nouveautés') + '</small></div></div>';
     if (deferredPrompt) {
-      sheet(intro + '<div class="mm-actions"><button type="button" class="btn" data-do-install>📲 ثبّت التطبيق</button>' +
-        '<button type="button" class="btn btn-ghost" data-sheet-close>من بعد</button></div>',
+      sheet(intro + '<div class="mm-actions"><button type="button" class="btn" data-do-install>📲 ' + T('ثبّت التطبيق', 'Installer') + '</button>' +
+        '<button type="button" class="btn btn-ghost" data-sheet-close>' + T('لاحقا', 'Plus tard') + '</button></div>',
         function (r) { if (r === 'dismiss') snooze('mm_install_snooze', 14); });
       track(auto ? 'pwa_install_card' : 'pwa_install_click');
       return true;
     }
     if (isIOS && !inApp) {
-      sheet(intro + iosSteps() + '<div class="mm-actions"><button type="button" class="btn btn-ghost" data-sheet-close>فهمت</button></div>',
+      sheet(intro + iosSteps() + '<div class="mm-actions"><button type="button" class="btn btn-ghost" data-sheet-close>' + T('حسنا', 'Compris') + '</button></div>',
         function (r) { if (r === 'dismiss') snooze('mm_install_snooze', 21); });
       track(auto ? 'pwa_install_card_ios' : 'pwa_install_click_ios');
       return true;
@@ -181,15 +184,15 @@
   function inAppSheet() {
     var here = location.href.replace(/^https?:\/\//, '');
     var head = '<div class="mm-sheet-head"><img src="/favicon-96.png" alt="" width="52" height="52">' +
-      '<div><b>حل الموقع فالمتصفح ديالك</b><small>باش تثبت التطبيق ويوصلوك الإشعارات ديال المباريات الجديدة</small></div></div>';
+      '<div><b>' + T('افتح الموقع في متصفحك', 'Ouvrez le site dans votre navigateur') + '</b><small>' + T('لتثبيت التطبيق وتلقي إشعارات المباريات الجديدة', 'Pour installer l’application et recevoir les nouveaux concours') + '</small></div></div>';
     if (isAndroid) {
       sheet(head + '<div class="mm-actions"><a class="btn" href="intent://' + here.replace(/"/g, '') +
-        '#Intent;scheme=https;package=com.android.chrome;end">🌐 حل فـ Chrome</a>' +
-        '<button type="button" class="btn btn-ghost" data-sheet-close>من بعد</button></div>',
+        '#Intent;scheme=https;package=com.android.chrome;end">🌐 ' + T('افتح في Chrome', 'Ouvrir dans Chrome') + '</a>' +
+        '<button type="button" class="btn btn-ghost" data-sheet-close>' + T('لاحقا', 'Plus tard') + '</button></div>',
         function (r) { if (r === 'dismiss') snooze('mm_inapp_snooze', 7); });
     } else {
-      sheet(head + '<ol class="mm-steps"><li>ضغط على <b>⋯</b> لفوق</li><li>اختار <b>«فتح في Safari»</b></li></ol>' +
-        '<div class="mm-actions"><button type="button" class="btn btn-ghost" data-sheet-close>فهمت</button></div>',
+      sheet(head + '<ol class="mm-steps"><li>' + T('اضغط <b>⋯</b> في الأعلى', 'Appuyez sur <b>⋯</b> en haut') + '</li><li>' + T('اختر <b>«فتح في Safari»</b>', 'Choisissez <b>« Ouvrir dans Safari »</b>') + '</li></ol>' +
+        '<div class="mm-actions"><button type="button" class="btn btn-ghost" data-sheet-close>' + T('حسنا', 'Compris') + '</button></div>',
         function (r) { if (r === 'dismiss') snooze('mm_inapp_snooze', 7); });
     }
     track('pwa_inapp_card');
@@ -238,9 +241,12 @@
   function savedIds() { return getJson('mm_saved', []).slice(0, 100); }
   function prefs() { return getJson('mm_push_prefs', []); }
 
+  // بصمة ما أرسلناه للسيرفر: نعيد الإرسال فقط إذا تغير شيء (حتى اللغة)
+  function subSig() { return JSON.stringify(savedIds()) + '|' + JSON.stringify(prefs()) + (lang === 'fr' ? '|fr' : ''); }
+
   function sendSub(sub) {
-    var body = { subscription: sub.toJSON(), sectors: prefs(), saved: savedIds() };
-    set('mm_push_synced', JSON.stringify(body.saved) + '|' + JSON.stringify(body.sectors));
+    var body = { subscription: sub.toJSON(), sectors: prefs(), saved: savedIds(), lang: lang };
+    set('mm_push_synced', subSig());
     return fetch('/api/push?action=subscribe', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
     }).then(function (r) { if (!r.ok) throw new Error('subscribe ' + r.status); });
@@ -269,8 +275,8 @@
 
   function chipsHtml(selected) {
     var all = !selected.length;
-    return '<div class="mm-chips" role="group" aria-label="القطاعات">' +
-      '<button type="button" class="mm-chip" data-sector="" aria-pressed="' + all + '">✨ كلشي</button>' +
+    return '<div class="mm-chips" role="group" aria-label="' + T('القطاعات', 'Secteurs') + '">' +
+      '<button type="button" class="mm-chip" data-sector="" aria-pressed="' + all + '">✨ ' + T('الكل', 'Tous') + '</button>' +
       SECTORS.map(function (s) {
         return '<button type="button" class="mm-chip" data-sector="' + s[0] + '" aria-pressed="' + (selected.indexOf(s[0]) !== -1) + '">' +
           s[1] + ' ' + s[2] + '</button>';
@@ -298,13 +304,16 @@
     allBtn.setAttribute('aria-pressed', readChips(box).length ? 'false' : 'true');
   });
 
+  var askText = T('هل تريد إشعارا عند صدور مباراة جديدة؟', 'Être prévenu des nouveaux concours ?');
+
   function pushSheet(key, auto, sub) {
     var head = '<div class="mm-sheet-head"><span class="mm-bell" aria-hidden="true">🔔</span>' +
-      '<div><b>' + (sub ? 'الإشعارات خدامة ✅' : 'بغيتي نعلموك ملي تخرج مباراة جديدة؟') + '</b>' +
-      '<small>' + (sub ? 'بدل القطاعات اللي بغيتي، ولا وقّف الإشعارات.' : 'إشعار فالتليفون ديالك + تذكير قبل آخر أجل ديال المباريات اللي حفظتي ⭐. مجاني، وتقدر توقفو فأي وقت.') + '</small></div></div>';
-    var s = sheet(head + '<p class="mm-label">شنو القطاعات اللي كتهمك؟</p>' + chipsHtml(prefs()) +
-      '<div class="mm-actions"><button type="button" class="btn" data-push-yes>' + (sub ? '💾 حفظ' : '🔔 فعّل الإشعارات') + '</button>' +
-      (sub ? '<button type="button" class="btn btn-ghost" data-push-off>🔕 وقّف</button>' : '<button type="button" class="btn btn-ghost" data-sheet-close>من بعد</button>') +
+      '<div><b>' + (sub ? T('الإشعارات مفعلة ✅', 'Notifications activées ✅') : askText) + '</b>' +
+      '<small>' + (sub ? T('غيّر القطاعات التي تهمك، أو أوقف الإشعارات.', 'Modifiez vos secteurs ou désactivez les notifications.')
+        : T('إشعار في هاتفك وتذكير قبل آخر أجل للمباريات التي حفظتها ⭐. مجاني، ويمكنك إيقافه في أي وقت.', 'Une notification sur votre téléphone et un rappel avant la date limite des concours enregistrés ⭐. Gratuit, à désactiver quand vous voulez.')) + '</small></div></div>';
+    var s = sheet(head + '<p class="mm-label">' + T('ما القطاعات التي تهمك؟', 'Quels secteurs vous intéressent ?') + '</p>' + chipsHtml(prefs()) +
+      '<div class="mm-actions"><button type="button" class="btn" data-push-yes>' + (sub ? T('💾 حفظ', '💾 Enregistrer') : T('🔔 تفعيل الإشعارات', '🔔 Activer')) + '</button>' +
+      (sub ? '<button type="button" class="btn btn-ghost" data-push-off>🔕 ' + T('إيقاف', 'Désactiver') + '</button>' : '<button type="button" class="btn btn-ghost" data-sheet-close>' + T('لاحقا', 'Plus tard') + '</button>') +
       '</div>', function (r) { if (r === 'dismiss' && !sub) snooze('mm_push_snooze', 5); });
     if (auto) track('push_card');
 
@@ -313,22 +322,22 @@
       set('mm_push_prefs', JSON.stringify(readChips(s)));
       if (sub) {
         btn.disabled = true;
-        sendSub(sub).then(function () { closeSheet('done'); toast('✅ تحفظات الاختيارات ديالك'); })
-          .catch(function () { btn.disabled = false; toast('وقع مشكل، عاود جرب'); });
+        sendSub(sub).then(function () { closeSheet('done'); toast(T('✅ تم حفظ اختياراتك', '✅ Vos choix sont enregistrés')); })
+          .catch(function () { btn.disabled = false; toast(T('حدث خطأ، حاول مرة أخرى', 'Une erreur est survenue, réessayez')); });
         return;
       }
       btn.disabled = true;
       btn.textContent = '...';
       subscribe(key).then(function () {
         closeSheet('done');
-        toast('✅ تم! غادي يوصلك إشعار ملي تخرج مباراة جديدة', 5000);
+        toast(T('✅ تم! ستصلك إشعارات المباريات الجديدة', '✅ C’est fait ! Vous serez prévenu des nouveaux concours'), 5000);
       }).catch(function (err) {
         closeSheet('done');
         if (err && err.message === 'denied') {
           snooze('mm_push_snooze', 60);
-          toast('الإشعارات مسدودة فالمتصفح. تقدر تحلها من إعدادات الموقع 🔒 فوق', 6000);
+          toast(T('الإشعارات محظورة في المتصفح. يمكنك السماح بها من إعدادات الموقع 🔒', 'Notifications bloquées par le navigateur. Autorisez-les dans les réglages du site 🔒'), 6000);
         } else {
-          toast('ما قدرناش نفعلو الإشعارات دابا، عاود جرب من بعد', 5000);
+          toast(T('تعذر تفعيل الإشعارات الآن، حاول لاحقا', 'Impossible d’activer les notifications, réessayez plus tard'), 5000);
         }
       });
     });
@@ -342,7 +351,7 @@
       }).catch(function () {}).then(function () {
         set('mm_push_synced', '');
         closeSheet('done');
-        toast('🔕 تحبسو الإشعارات');
+        toast(T('🔕 تم إيقاف الإشعارات', '🔕 Notifications désactivées'));
         track('push_unsubscribe');
       });
     });
@@ -351,10 +360,10 @@
 
   // آيفون فـ Safari (ماشي مثبت): الإشعارات كتخدم غير من بعد التثبيت
   function iosPushSheet() {
-    sheet('<div class="mm-sheet-head"><span class="mm-bell" aria-hidden="true">🔔</span><div><b>بغيتي نعلموك ملي تخرج مباراة جديدة؟</b>' +
-      '<small>فالآيفون، الإشعارات كتخدم ملي تزيد التطبيق للشاشة (10 ثواني):</small></div></div>' + iosSteps() +
-      '<p class="mm-label">من بعد حل التطبيق من الشاشة، وغادي نسولوك على الإشعارات.</p>' +
-      '<div class="mm-actions"><button type="button" class="btn btn-ghost" data-sheet-close>فهمت</button></div>',
+    sheet('<div class="mm-sheet-head"><span class="mm-bell" aria-hidden="true">🔔</span><div><b>' + askText + '</b>' +
+      '<small>' + T('في آيفون، تعمل الإشعارات بعد إضافة التطبيق إلى الشاشة:', 'Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil :') + '</small></div></div>' + iosSteps() +
+      '<p class="mm-label">' + T('بعد ذلك افتح التطبيق من الشاشة وفعّل الإشعارات.', 'Ouvrez ensuite l’application depuis l’écran et activez les notifications.') + '</p>' +
+      '<div class="mm-actions"><button type="button" class="btn btn-ghost" data-sheet-close>' + T('حسنا', 'Compris') + '</button></div>',
       function (r) { if (r === 'dismiss') snooze('mm_install_snooze', 21); });
     track('push_card_ios');
     return true;
@@ -375,8 +384,7 @@
     syncTimer = setTimeout(function () {
       currentSub().then(function (sub) {
         if (!sub) return;
-        var sig = JSON.stringify(savedIds()) + '|' + JSON.stringify(prefs());
-        if (sig !== get('mm_push_synced', '')) sendSub(sub).catch(function () {});
+        if (subSig() !== get('mm_push_synced', '')) sendSub(sub).catch(function () {});
       });
     }, 800);
   }
@@ -390,9 +398,30 @@
     }
   });
 
+  /* ---------- اختيار اللغة في أول زيارة ---------- */
+  function langSheet() {
+    var s = sheet('<div class="mm-sheet-head"><img src="/favicon-96.png" alt="" width="52" height="52">' +
+      '<div><b dir="rtl" lang="ar">اختر لغة الموقع</b><small dir="ltr" lang="fr">Choisissez la langue du site</small></div></div>' +
+      '<div class="mm-langs"><button type="button" class="mm-lang" data-pick="ar" lang="ar"><b>العربية</b><small>تصفح بالعربية</small></button>' +
+      '<button type="button" class="mm-lang gold" data-pick="fr" lang="fr"><b>Français</b><small>Continuer en français</small></button></div>',
+      function (r) { if (r === 'dismiss') set('mm_lang', lang); });
+    s.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-pick]');
+      if (!b) return;
+      var pick = b.getAttribute('data-pick');
+      set('mm_lang', pick);
+      track('lang_' + pick);
+      if (pick === lang) { closeSheet('done'); return; }
+      var link = doc.querySelector('a[data-lang-set="' + pick + '"]');
+      location.href = link.getAttribute('href') + location.search + location.hash;
+    });
+    return true;
+  }
+  if (!get('mm_lang', '') && doc.querySelector('a[data-lang-set]')) setTimeout(function () { if (!openSheet) langSheet(); }, 900);
+
   /* ---------- شكون البطاقة اللي تبان (وحدة فقط، وماشي فأول ثانية) ---------- */
   function autoCards() {
-    if (openSheet || doc.hidden) return;
+    if (openSheet || doc.hidden || !get('mm_lang', '')) return;
     var askedThisSession = false;
     try { askedThisSession = sessionStorage.getItem('mm_card_shown') === '1'; } catch (e) {}
     if (askedThisSession) return;

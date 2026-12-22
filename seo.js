@@ -5,6 +5,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const JobFormat = require('./public/job-format');
 const JobFacets = require('./public/job-facets');
 
@@ -24,9 +25,84 @@ const ARTICLE_REDIRECTS = {
   'article-mxknwj0g': 'preparer-entretien-oral-concours',
   'article-mxjkszco': 'preparer-concours-emploi-maroc'
 };
+const ARTICLES_FR_FILE = path.join(__dirname, 'articles.fr.json');
 const HIDE_AFTER_DAYS = 30; // المباريات المنتهية كتبقى ظاهرة بعلامة "منتهية" هاد المدة، من بعد كتخرج
 const JOBS_FILE = path.join(__dirname, 'jobs.json');
 const ARTICLES_FILE = path.join(__dirname, 'articles.json');
+
+/* ---------- اللغة: العربية (الروابط الأصلية) والفرنسية (نفس الروابط تحت /fr) ---------- */
+
+// لغة الصفحة ومسارها العربي أثناء توليدها. كل دوال التوليد متزامنة (بلا await)،
+// لذلك تكفي قيمة واحدة تضبطها inLang وترجعها بعد الانتهاء.
+let cur = { lang: 'ar', path: '/' };
+
+const isFr = () => cur.lang === 'fr';
+const T = (ar, fr) => (isFr() ? fr : ar);
+
+// روابط صفحات الموقع التي لها نسخة فرنسية
+const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|villes|secteurs|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|ville|secteur)\/[^"]*))"/g;
+
+function frPath(p) {
+  return p === '/' ? '/fr' : '/fr' + p.replace(/^\/(?=[?#])/, '');
+}
+
+// كيولد صفحة باللغة المطلوبة، وفي الفرنسية يوجه كل الروابط الداخلية إلى /fr
+function inLang(lang, pathname, render) {
+  const before = cur;
+  cur = { lang: lang === 'fr' ? 'fr' : 'ar', path: pathname };
+  try {
+    const html = render();
+    if (typeof html !== 'string') return html;
+    return (isFr() ? html.replace(PAGE_LINK_RE, (m, p) => 'href="' + frPath(p) + '"') : html).replace(/href="~ar~/g, 'href="');
+  } finally {
+    cur = before;
+  }
+}
+
+// {{t:العربية||français}} في صفحات HTML الثابتة
+function applyLang(html) {
+  return String(html).replace(/\{\{t:([\s\S]*?)\|\|([\s\S]*?)\}\}/g, (m, ar, fr) => T(ar, fr));
+}
+
+// لغة نص الإعلان نفسه: المباريات بالعربية دائما، إلا إذا نشرت المؤسسة إعلانها بالفرنسية
+function textLang(text) {
+  const s = String(text || '');
+  const ar = (s.match(/[\u0621-\u064a]/g) || []).length;
+  const latin = (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  return latin > ar ? 'fr' : 'ar';
+}
+
+// lang و dir لجزء من الصفحة مكتوب بلغة أخرى غير لغة الصفحة
+function langAttr(text) {
+  const s = String(text || '');
+  if (!/[\u0621-\u064aA-Za-zÀ-ÿ]/.test(s)) return '';
+  const l = textLang(s);
+  return l === cur.lang ? '' : (l === 'fr' ? ' lang="fr" dir="ltr"' : ' lang="ar" dir="rtl"');
+}
+// نفس الشيء لجزء صغير وسط سطر
+function bdi(text) {
+  const a = langAttr(text);
+  return a ? '<bdi' + a + '>' + esc(text) + '</bdi>' : esc(text);
+}
+
+const labelOf = (x) => T(x.label, x.fr || x.label);
+
+// canonical و hreflang. pair: الصفحة كاملة باللغتين. المباريات محتواها بالعربية،
+// لذلك صفحتها الفرنسية تشير إلى الأصل العربي حتى لا تعتبر محتوى مكررا
+function canonicalUrl(base, pathname, pair) {
+  return base + (isFr() && pair ? frPath(pathname) : pathname);
+}
+function headLinks(base, pathname, pair) {
+  const out = ['<link rel="canonical" href="' + esc(canonicalUrl(base, pathname, pair)) + '">'];
+  if (pair) {
+    out.push('<link rel="alternate" hreflang="ar" href="' + esc(base + pathname) + '">');
+    out.push('<link rel="alternate" hreflang="fr" href="' + esc(base + frPath(pathname)) + '">');
+    out.push('<link rel="alternate" hreflang="x-default" href="' + esc(base + pathname) + '">');
+  }
+  return out.join('\n  ');
+}
+const htmlTag = () => '<html lang="' + cur.lang + '" dir="' + T('rtl', 'ltr') + '">';
+const ogLocale = () => T('ar_MA', 'fr_FR');
 
 /* ---------- قراءة المباريات ---------- */
 
@@ -172,7 +248,8 @@ function linkify(text) {
 
 // بداية نهار آخر أجل (deadline بصيغة YYYY-MM-DD)، أو null
 const getDeadlineTs = JobFormat.deadlineTs;
-const deadlineText = JobFormat.formatDeadline;
+const deadlineText = (job) => JobFormat.formatDeadline(job, cur.lang);
+const daysText = (days) => JobFacets.daysLeftText(days, cur.lang);
 
 function expiryInfo(job, nowTs) {
   const ts = getDeadlineTs(job);
@@ -181,6 +258,17 @@ function expiryInfo(job, nowTs) {
   const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
   const days = Math.floor((today - ts) / 86400000);
   return { expired: days >= 1, days };
+}
+
+// إعلان فيه عنوان ورابط فقط (نتيجة أو لائحة بلا شرح): يبقى للزوار، لكنه لا يدخل إلى Google،
+// لأن الصفحات الفارغة تقريبا تضر بترتيب الموقع وبقبوله في AdSense. يرجع وحده عند إضافة محتوى
+const MIN_CONTENT_CHARS = 250;
+function contentLength(job) {
+  const flat = (v) => (Array.isArray(v) ? v.map(flat).join('') : v && typeof v === 'object' ? flat(v.name || v.rows || '') : String(v || ''));
+  return [job.details, job.tables, job.specialties, job.conditions, job.requirements, job.documents, job.steps].map(flat).join('').length;
+}
+function isThin(job) {
+  return contentLength(job) < MIN_CONTENT_CHARS;
 }
 
 function isListed(job, nowTs) {
@@ -199,11 +287,11 @@ function listedJobs(jobs, nowTs) {
 /* ---------- حقن الـ SEO فصفحات HTML الثابتة ---------- */
 
 function seoHead(base, pathname, extra) {
-  const url = base + pathname;
+  const url = canonicalUrl(base, pathname, true);
   const e = extra || {};
-  let out = '<link rel="canonical" href="' + esc(url) + '">\n' +
+  let out = headLinks(base, pathname, true) + '\n' +
     '  <meta property="og:site_name" content="' + SITE_NAME + '">\n' +
-    '  <meta property="og:locale" content="ar_MA">\n' +
+    '  <meta property="og:locale" content="' + ogLocale() + '">\n' +
     '  <meta property="og:type" content="website">\n' +
     '  <meta property="og:url" content="' + esc(url) + '">';
   if (e.title) out += '\n  <meta property="og:title" content="' + esc(e.title) + '">';
@@ -244,7 +332,7 @@ function websiteLd(base) {
     name: SITE_NAME,
     alternateName: SITE_ALT_NAMES,
     url: base + '/',
-    inLanguage: 'ar',
+    inLanguage: ['ar', 'fr'],
     // بلا SearchAction: Google وقف هاد الخاصية، وكان كيدخل لرابط وهمي /?q={search_term_string}
     publisher: { '@id': base + '/#organization' }
   };
@@ -254,14 +342,13 @@ function orgOf(j) {
   return String(j.org || '').trim();
 }
 
-const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
 function publishedDate(j) {
   let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((j && j.date) || ''));
   if (!m) m = /^job-(\d{4})(\d{2})(\d{2})-/.exec(String((j && j.id) || ''));
   if (!m) return '';
   const mo = +m[2], d = +m[3];
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return '';
-  return d + ' ' + AR_MONTHS[mo - 1] + ' ' + m[1];
+  return JobFormat.formatDate(m[1] + '-' + m[2] + '-' + m[3], cur.lang);
 }
 
 /* ---------- الشريط الفوقاني والفوتر (مشتركين بين كل الصفحات) ---------- */
@@ -271,67 +358,87 @@ const THEME_BOOT = '<script>try{var t=localStorage.getItem("mm_theme")||(localSt
   'if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";' +
   'if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>';
 
+// لغة الزائر محفوظة في المتصفح (mm_lang): إذا فتح رابطا باللغة الأخرى يذهب مباشرة إلى نسخته.
+// في المتصفح وليس في السيرفر، لأن الصفحات مخزنة في CDN لكل الزوار. replace: زر الرجوع يبقى سليما
+const LANG_BOOT = '<script>try{var l=localStorage.getItem("mm_lang"),p=location.pathname,f=/^\\/fr(\\/|$)/.test(p);' +
+  'if(l==="fr"&&!f)location.replace("/fr"+(p==="/"?"":p)+location.search+location.hash);' +
+  'else if(l==="ar"&&f)location.replace((p.slice(3)||"/")+location.search+location.hash)}catch(e){}</script>';
+
 function headAssets() {
-  return THEME_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +
-    '\n  <link rel="manifest" href="/manifest.webmanifest">' +
+  return LANG_BOOT + '\n  ' + THEME_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +
+    '\n  <link rel="manifest" href="/' + T('manifest', 'manifest-fr') + '.webmanifest">' +
     '\n  <meta name="mobile-web-app-capable" content="yes">' +
     '\n  <meta name="apple-mobile-web-app-capable" content="yes">' +
     '\n  <meta name="apple-mobile-web-app-title" content="' + SITE_NAME + '">' +
     '\n  <meta name="application-name" content="' + SITE_NAME + '">' +
     '\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
-    '\n  <link rel="preload" href="/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
+    '\n  <link rel="preload" href="/fonts/ibm-plex-sans-arabic-' + T('arabic', 'latin') + '-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
     '\n  <link rel="stylesheet" href="/ui.css">';
 }
 
+// [المفتاح، الرابط، العربية، الفرنسية، الأيقونة]
 const NAV_ITEMS = [
-  ['jobs', '/', 'المباريات', '🏠'],
-  ['search', '/#q', 'قلّب', '🔍'],
+  ['jobs', '/', 'المباريات', 'Concours', '🏠'],
+  ['search', '/#q', 'بحث', 'Recherche', '🔍'],
   // #saved ماشي ?tab=saved: باش Google ما يحسبهاش صفحة أخرى مكررة
-  ['saved', '/#saved', 'المحفوظة', '⭐'],
-  ['articles', '/articles', 'نصائح', '📚'],
-  ['cv', '/cv', 'صاوب CV', '📄']
+  ['saved', '/#saved', 'المحفوظة', 'Favoris', '⭐'],
+  ['articles', '/articles', 'نصائح', 'Conseils', '📚'],
+  ['cv', '/cv', 'السيرة الذاتية', 'Mon CV', '📄']
 ];
+const navLabel = (n) => T(n[2], n[3]);
+
+// زر اختيار اللغة: كبسولة فيها اللغتان، والمختارة بالذهبي. رابط عادي لكل نسخة (يعمل بلا JavaScript)
+function langSwitch() {
+  const item = (lang, href, full, short) => '<a data-lang-set="' + lang + '" lang="' + lang + '" hreflang="' + lang + '" href="' + esc(href) + '" title="' + full + '"' +
+    (cur.lang === lang ? ' aria-current="true"' : '') + '><span class="l-full">' + full + '</span><span class="l-min" aria-hidden="true">' + short + '</span></a>';
+  return '<div class="lang-sw is-' + cur.lang + '" role="group" aria-label="' + T('لغة الموقع', 'Langue du site') + '">' +
+    item('ar', (isFr() ? '~ar~' : '') + cur.path, 'العربية', 'ع') +
+    item('fr', frPath(cur.path), 'Français', 'FR') + '</div>';
+}
 
 function topbarHtml(active) {
   const links = NAV_ITEMS.filter((n) => n[0] !== 'search' && n[0] !== 'saved')
-    .map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + n[2] + '</a>').join('');
+    .map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + navLabel(n) + '</a>').join('');
   return '<header class="topbar"><div class="topbar-in">' +
-    '<a class="brand" href="/" aria-label="' + SITE_NAME + ' - الرئيسية"><img src="/favicon-96.png" alt="" width="34" height="34">' +
-    '<span><b>' + SITE_NAME + '</b><small>مباريات المغرب</small></span></a>' +
-    '<nav class="nav" aria-label="القائمة الرئيسية">' + links + '</nav>' +
-    '<button type="button" class="icon-btn" data-push-open hidden aria-label="الإشعارات">🔔</button>' +
-    '<button type="button" class="icon-btn" data-theme-toggle aria-label="الوضع الليلي">🌙</button>' +
+    '<a class="brand" href="/" aria-label="' + SITE_NAME + ' - ' + T('الرئيسية', 'Accueil') + '"><img src="/favicon-96.png" alt="" width="34" height="34">' +
+    '<span><b>' + SITE_NAME + '</b><small>' + T('مباريات المغرب', 'Concours du Maroc') + '</small></span></a>' +
+    '<nav class="nav" aria-label="' + T('القائمة الرئيسية', 'Menu principal') + '">' + links + '</nav>' +
+    langSwitch() +
+    '<button type="button" class="icon-btn" data-push-open hidden aria-label="' + T('الإشعارات', 'Notifications') + '">🔔</button>' +
+    '<button type="button" class="icon-btn" data-theme-toggle aria-label="' + T('الوضع الليلي', 'Mode sombre') + '">🌙</button>' +
     '</div></header>';
 }
 
 // أزرار فيسبوك وقناة واتساب (غير إلا كان الرابط)
 function socialHtml() {
   const items = [];
-  if (SOCIAL.facebook) items.push('<a class="f-soc f-fb" href="' + esc(SOCIAL.facebook) + '" target="_blank" rel="noopener me">📘 تابعنا ففيسبوك</a>');
-  if (SOCIAL.whatsapp) items.push('<a class="f-soc f-wa" href="' + esc(SOCIAL.whatsapp) + '" target="_blank" rel="noopener me">💬 قناة واتساب</a>');
+  if (SOCIAL.facebook) items.push('<a class="f-soc f-fb" href="' + esc(SOCIAL.facebook) + '" target="_blank" rel="noopener me">📘 ' + T('تابعنا على فيسبوك', 'Suivez-nous sur Facebook') + '</a>');
+  if (SOCIAL.whatsapp) items.push('<a class="f-soc f-wa" href="' + esc(SOCIAL.whatsapp) + '" target="_blank" rel="noopener me">💬 ' + T('قناة واتساب', 'Chaîne WhatsApp') + '</a>');
   return items.length ? '<div class="f-social">' + items.join('') + '</div>' : '';
 }
 
 function footerHtml(active) {
   const bottom = NAV_ITEMS.map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') +
-    ' data-nav="' + n[0] + '"><span aria-hidden="true">' + n[3] + '</span>' + n[2] + '</a>').join('');
+    ' data-nav="' + n[0] + '"><span aria-hidden="true">' + n[4] + '</span>' + navLabel(n) + '</a>').join('');
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
-    '<div class="f-brand"><b>' + SITE_NAME + '</b><p>كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. رجع كل نهار، ديما كاين الجديد.</p>' + socialHtml() + '</div>' +
-    '<nav aria-label="روابط الموقع"><a href="/">المباريات</a><a href="/articles">نصائح</a><a href="/cv">صاوب CV</a>' +
-    '<a href="/villes">المدن</a><a href="/secteurs">القطاعات</a>' +
-    '<a href="/about.html">شكون حنا</a><a href="/contact.html">تواصل معانا</a><a href="/privacy-policy.html">الخصوصية</a>' +
-    '<button type="button" class="f-app" data-app-install hidden>📲 ثبّت التطبيق</button>' +
-    '<button type="button" class="f-app" data-push-open hidden>🔔 الإشعارات</button></nav>' +
-    '<p class="f-copy">© 2026 ' + SITE_NAME + ' · موقع مستقل، الترشيح كيكون غير فالمواقع الرسمية.</p>' +
+    '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
+      'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
+    '<nav aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a>' +
+    '<a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
+    '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
+    '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
+    '<button type="button" class="f-app" data-push-open hidden>🔔 ' + T('الإشعارات', 'Notifications') + '</button></nav>' +
+    '<p class="f-copy">© 2026 ' + SITE_NAME + ' · ' + T('موقع مستقل غير تابع لأي جهة حكومية. الترشيح يتم حصريا عبر المواقع الرسمية.',
+      'Site indépendant, sans lien avec l’administration. Les candidatures se font uniquement sur les sites officiels.') + '</p>' +
     '</div></footer>\n' +
-    '<nav class="bottom-nav" aria-label="التنقل السريع">' + bottom + '</nav>\n' +
+    '<nav class="bottom-nav" aria-label="' + T('التنقل السريع', 'Navigation rapide') + '">' + bottom + '</nav>\n' +
     '<script src="/ui.js" defer></script>\n' +
     '<script src="/app.js" defer></script>';
 }
 
 // كيعوض العلامات <!--mm:head--> و<!--mm:topbar:x--> و<!--mm:footer:x--> فالصفحات الثابتة
 function applyChrome(html) {
-  return String(html)
+  return applyLang(html)
     .replace('<!--mm:head-->', () => headAssets())
     .replace(/<!--mm:topbar:([a-z]*)-->/, (m, k) => topbarHtml(k))
     .replace(/<!--mm:footer:([a-z]*)-->/, (m, k) => footerHtml(k));
@@ -342,7 +449,7 @@ function applyChrome(html) {
 function shortDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
   if (!m) return '';
-  return (+m[3]) + ' ' + AR_MONTHS[+m[2] - 1];
+  return JobFormat.formatDate(m[0], cur.lang).replace(/ \d{4}$/, '');
 }
 
 // شارة الأجل: اللون حسب الأيام الباقية
@@ -350,10 +457,10 @@ function deadlineChip(j, nowTs) {
   const days = JobFacets.daysLeft(j.deadline, nowTs);
   if (days === null) {
     const note = oneLine(j.deadlineNote || '');
-    return note ? '<span class="chip" data-dl-chip>📅 ' + esc(truncate(note, 34)) + '</span>' : '';
+    return note ? '<span class="chip" data-dl-chip>📅 ' + bdi(truncate(note, 34)) + '</span>' : '';
   }
   const cls = days < 0 ? 'chip' : (days <= 3 ? 'chip chip-danger' : (days <= 7 ? 'chip chip-warn' : 'chip chip-ok'));
-  return '<span class="' + cls + '" data-dl-chip>' + (days < 0 ? '⛔ ' : '⏳ ') + esc(JobFacets.daysLeftText(days)) + '</span>';
+  return '<span class="' + cls + '" data-dl-chip>' + (days < 0 ? '⛔ ' : '⏳ ') + esc(daysText(days)) + '</span>';
 }
 
 function renderIndexCards(jobs, nowTs) {
@@ -366,10 +473,10 @@ function renderIndexCards(jobs, nowTs) {
     const dl = deadlineText(j);
     const cities = f.cities;
     const chips = [deadlineChip(j, now)];
-    if (f.kind === 'results') chips.push('<span class="chip chip-brand">📋 لوائح ومواعيد</span>');
-    if (cities.length) chips.push('<span class="chip">📍 ' + esc(cities[0].label) + (cities.length > 1 ? ' +' + (cities.length - 1) : '') + '</span>');
-    if (f.positions) chips.push('<span class="chip">👥 ' + f.positions + ' منصب</span>');
-    if (f.levels.length) chips.push('<span class="chip">🎓 ' + esc(f.levels[f.levels.length - 1].label) + (f.levels.length > 1 ? ' وكثر' : '') + '</span>');
+    if (f.kind === 'results') chips.push('<span class="chip chip-brand">📋 ' + T('لوائح ومواعيد', 'Listes et dates') + '</span>');
+    if (cities.length) chips.push('<span class="chip">📍 ' + esc(labelOf(cities[0])) + (cities.length > 1 ? ' +' + (cities.length - 1) : '') + '</span>');
+    if (f.positions) chips.push('<span class="chip">👥 ' + nPosts(f.positions) + '</span>');
+    if (f.levels.length) chips.push('<span class="chip">🎓 ' + esc(labelOf(f.levels[f.levels.length - 1])) + (f.levels.length > 1 ? T(' فأعلى', ' et plus') : '') + '</span>');
     return '<article class="jc s-' + f.sector.key + (r.expired ? ' expired' : '') + '"' +
       ' data-id="' + esc(j.id) + '"' +
       ' data-sector="' + esc(f.sector.key) + '"' +
@@ -381,14 +488,14 @@ function renderIndexCards(jobs, nowTs) {
       ' data-pos="' + f.positions + '"' +
       ' data-s="' + esc(JobFacets.searchText(j)) + '">' +
       '<div class="jc-head"><span class="jc-ico" aria-hidden="true">' + f.sector.icon + '</span>' +
-      '<div class="jc-org">' + esc(org || f.sector.label) + '<small>' + esc(f.sector.label) + '</small></div>' +
-      '<button type="button" class="jc-fav" aria-pressed="false" aria-label="احفظ هاد المباراة" title="احفظ">☆</button></div>' +
-      '<h3 class="jc-title"><a href="' + esc(href) + '">' + esc(j.title) + '</a></h3>' +
+      '<div class="jc-org"><span' + langAttr(org) + '>' + esc(org || labelOf(f.sector)) + '</span></div>' +
+      '<button type="button" class="jc-fav" aria-pressed="false" aria-label="' + T('حفظ هذه المباراة', 'Enregistrer ce concours') + '" title="' + T('حفظ', 'Enregistrer') + '">☆</button></div>' +
+      '<h3 class="jc-title"' + langAttr(j.title) + '><a href="' + esc(href) + '">' + esc(j.title) + '</a></h3>' +
       '<div class="jc-chips">' + chips.filter(Boolean).join('') + '</div>' +
       '<div class="jc-foot">' +
-      (dl ? '<span>📅 آخر أجل: ' + esc(truncate(oneLine(dl), 60)) + '</span>' : '<span></span>') +
-      (f.published ? '<span>نُشرت ' + esc(shortDate(f.published)) + '</span>' : '') +
-      '</div></article>';
+      (dl ? '<span>📅 ' + T('آخر أجل: ', 'Date limite : ') + bdi(truncate(oneLine(dl), 60)) + '</span>' : '<span></span>') +
+      (f.published ? '<span>' + T('نُشرت في ', 'Publié le ') + esc(shortDate(f.published)) + '</span>' : '') +
+      '<span class="jc-more">' + T('التفاصيل ←', 'Détails →') + '</span></div></article>';
   }).join('\n');
 }
 
@@ -399,7 +506,7 @@ function collectPdfs(job) {
   const add = (url, label) => {
     const href = safeHref(url);
     if (!href || out.some((x) => x.href === href)) return;
-    out.push({ href, label: label && String(label).trim() ? String(label).trim() : 'تحميل ملف PDF ' + (out.length + 1) });
+    out.push({ href, label: label && String(label).trim() ? String(label).trim() : T('تحميل ملف PDF ', 'Fichier PDF ') + (out.length + 1) });
   };
   (Array.isArray(job.pdfs) ? job.pdfs : []).forEach((p) => { if (p) add(p.url, p.label); });
   return out;
@@ -427,7 +534,7 @@ function renderCell(text) {
   CELL_LINK_RE.lastIndex = 0;
   while ((m = CELL_LINK_RE.exec(s)) !== null) {
     out += esc(s.slice(last, m.index));
-    const label = m[1] || 'اضغط هنا';
+    const label = m[1] || T('اضغط هنا', 'Cliquez ici');
     const href = m[2] || m[3];
     const ext = /^https?:/i.test(href);
     out += '<a class="cell-link" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(label) + '</a>';
@@ -470,8 +577,8 @@ function renderTables(job) {
     t.rows[0].forEach((h, c) => { if (/أجل|اجل/.test(String(h))) deadlineCols.add(c); });
     const head = '<tr>' + t.rows[0].map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>';
     return '<div class="table-block">' +
-      (t.title ? '<h3>' + esc(t.title) + '</h3>' : '') +
-      '<div class="table-wrap"><table class="job-table"><thead>' + head + '</thead><tbody>' + tableBody(t.rows, deadlineCols) + '</tbody></table></div></div>';
+      (t.title ? '<h3' + langAttr(t.title) + '>' + esc(t.title) + '</h3>' : '') +
+      '<div class="table-wrap"' + langAttr(t.rows.join(' ')) + '><table class="job-table"><thead>' + head + '</thead><tbody>' + tableBody(t.rows, deadlineCols) + '</tbody></table></div></div>';
   }).join('\n');
 }
 
@@ -481,17 +588,17 @@ function renderSpecialties(job) {
     const s = typeof item === 'string' ? { name: item } : item;
     if (!s || !s.name) return '';
     const pdf = safeHref(s.pdfUrl);
-    return '<div class="spec-row"><span>' + esc(s.name) + (s.count ? ' (' + esc(s.count) + ')' : '') + '</span>' +
-      (pdf ? '<a class="pdf-btn" href="' + esc(pdf) + '" target="_blank" rel="noopener noreferrer">تحميل PDF</a>' : '') + '</div>';
+    return '<div class="spec-row"><span' + langAttr(s.name) + '>' + esc(s.name) + (s.count ? ' (' + esc(s.count) + ')' : '') + '</span>' +
+      (pdf ? '<a class="pdf-btn" href="' + esc(pdf) + '" target="_blank" rel="noopener noreferrer">' + T('تحميل PDF', 'Télécharger le PDF') + '</a>' : '') + '</div>';
   }).filter(Boolean);
   if (!rows.length) return '';
-  return '<div class="spec-box"><h2>التخصصات والتفاصيل الإضافية</h2>' + rows.join('') + '</div>';
+  return '<div class="spec-box"><h2>' + T('التخصصات والتفاصيل الإضافية', 'Spécialités et informations complémentaires') + '</h2>' + rows.join('') + '</div>';
 }
 
 function listBlock(title, items) {
   const clean = (Array.isArray(items) ? items : []).map((x) => String(x || '').trim()).filter(Boolean);
   if (!clean.length) return '';
-  return '<h2>' + esc(title) + '</h2><ul>' + clean.map((x) => '<li>' + linkify(x) + '</li>').join('') + '</ul>';
+  return '<h2>' + esc(title) + '</h2><ul' + langAttr(clean.join(' ')) + '>' + clean.map((x) => '<li>' + linkify(x) + '</li>').join('') + '</ul>';
 }
 
 const PAGE_CSS = `
@@ -562,7 +669,7 @@ const PAGE_CSS = `
     .article-body h2 { margin-top: 26px; }
     .article-body h3 { font-size: 17px; margin: 18px 0 6px; }
     .article-body p { margin: 10px 0; }
-    .article-body ul, .article-body ol { padding-right: 22px; }
+    .article-body ul, .article-body ol { padding-inline-start: 22px; }
     .article-fig { margin: 18px 0; text-align: center; }
     .article-fig img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
     .article-fig figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
@@ -590,7 +697,7 @@ const PAGE_CSS = `
     .table-block h3 { margin: 0 0 8px; font-size: 17px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
     table.job-table { border-collapse: collapse; width: 100%; min-width: 320px; font-size: 14.5px; }
-    table.job-table th, table.job-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: right; vertical-align: top; line-height: 1.6; }
+    table.job-table th, table.job-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: start; vertical-align: top; line-height: 1.6; }
     table.job-table th { background: var(--brand); color: #fff; }
     table.job-table td { vertical-align: middle; text-align: center; background: var(--card); }
     table.job-table td.dl { color: var(--danger); font-weight: bold; }
@@ -706,18 +813,20 @@ function jobPostingLd(job, url, f, exp, nowTs) {
 function renderJobPage(job, ctx) {
   const base = ctx.base;
   const nowTs = ctx.nowTs;
-  const url = base + '/job/' + encodeURIComponent(job.id);
+  const jobPath = '/job/' + encodeURIComponent(job.id);
+  const url = base + jobPath;
+  const pageUrl = canonicalUrl(base, jobPath, true); // رابط المشاركة: نفس لغة الزائر
   const org = orgOf(job);
   const details = String(job.details || '').trim();
   const deadline = deadlineText(job);
   const exp = expiryInfo(job, nowTs);
-  const noindex = exp.expired && exp.days > HIDE_AFTER_DAYS;
+  const noindex = (exp.expired && exp.days > HIDE_AFTER_DAYS) || isThin(job);
   const f = JobFacets.facetsOf(job);
   const daysLeft = JobFacets.daysLeft(job.deadline, nowTs);
 
   const descParts = [];
   if (org) descParts.push(org);
-  if (deadline) descParts.push('آخر أجل: ' + oneLine(deadline));
+  if (deadline) descParts.push(T('آخر أجل: ', 'Date limite : ') + oneLine(deadline));
   if (details) descParts.push(oneLine(details));
   const description = truncate(descParts.join(' — '), 160);
   const titleTag = truncate(job.title, 70) + ' - ' + SITE_NAME;
@@ -728,23 +837,23 @@ function renderJobPage(job, ctx) {
 
   const primary = safeHref(job.applyUrl);
   const applyLinks = [];
-  if (primary) applyLinks.push({ href: primary, label: '✅ سجّل فالموقع الرسمي', cls: 'btn' });
+  if (primary) applyLinks.push({ href: primary, label: '✅ ' + T('سجّل في الموقع الرسمي', 'Postuler sur le site officiel'), cls: 'btn' });
   const form = safeHref(job.formUrl);
-  if (form && form !== primary) applyLinks.push({ href: form, label: '📝 الاستمارة الإلكترونية', cls: 'btn btn-ghost' });
+  if (form && form !== primary) applyLinks.push({ href: form, label: '📝 ' + T('الاستمارة الإلكترونية', 'Formulaire en ligne'), cls: 'btn btn-ghost' });
 
   const chips = [deadlineChip(job, nowTs)];
-  if (f.kind === 'results') chips.push('<span class="chip chip-brand">📋 لوائح ومواعيد</span>');
-  f.levels.forEach((l) => chips.push('<span class="chip">🎓 ' + esc(l.label) + '</span>'));
+  if (f.kind === 'results') chips.push('<span class="chip chip-brand">📋 ' + T('لوائح ومواعيد', 'Listes et dates') + '</span>');
+  f.levels.forEach((l) => chips.push('<span class="chip">🎓 ' + esc(labelOf(l)) + '</span>'));
 
   const facts = [];
-  const fact = (label, value, cls) => facts.push('<div class="fact' + (cls ? ' ' + cls : '') + '"><small>' + label + '</small><b>' + esc(value) + '</b></div>');
-  if (deadline) fact('📅 آخر أجل للترشيح', oneLine(deadline), daysLeft !== null && daysLeft >= 0 && daysLeft <= 3 ? 'urgent' : '');
-  if (job.examDate) fact('📝 تاريخ المباراة', job.examDate);
-  if (job.city) fact('📍 المكان', job.city);
-  else if (f.cities.length) fact('📍 المكان', f.cities.map((c) => c.label).join('، '));
-  if (job.positions) fact('👥 عدد المناصب', job.positions);
-  else if (f.positions) fact('👥 عدد المناصب', f.positions);
-  if (publishedDate(job)) fact('🕒 تنشرات فالموقع', publishedDate(job));
+  const fact = (label, value, cls) => facts.push('<div class="fact' + (cls ? ' ' + cls : '') + '"><small>' + label + '</small><b>' + bdi(value) + '</b></div>');
+  if (deadline) fact(T('📅 آخر أجل للترشيح', '📅 Date limite'), oneLine(deadline), daysLeft !== null && daysLeft >= 0 && daysLeft <= 3 ? 'urgent' : '');
+  if (job.examDate) fact(T('📝 تاريخ المباراة', '📝 Date du concours'), job.examDate);
+  if (job.city) fact(T('📍 المكان', '📍 Lieu'), job.city);
+  else if (f.cities.length) fact(T('📍 المكان', '📍 Lieu'), f.cities.map(labelOf).join(T('، ', ', ')));
+  if (job.positions) fact(T('👥 عدد المناصب', '👥 Nombre de postes'), job.positions);
+  else if (f.positions) fact(T('👥 عدد المناصب', '👥 Nombre de postes'), f.positions);
+  if (publishedDate(job)) fact(T('🕒 نُشرت في الموقع', '🕒 Publié le'), publishedDate(job));
 
   const related = listedJobs(loadJobs(), nowTs)
     .filter((r) => r.job.id !== job.id && !r.expired)
@@ -753,11 +862,12 @@ function renderJobPage(job, ctx) {
     .slice(0, 6)
     .map((x) => x.r);
 
-  const ld = jobPostingLd(job, url, f, exp, nowTs);
+  // بيانات Google في الصفحة الأصلية وحدها
+  const ld = isFr() ? null : jobPostingLd(job, url, f, exp, nowTs);
 
   const lines = [];
   lines.push('<!DOCTYPE html>');
-  lines.push('<html lang="ar" dir="rtl">');
+  lines.push(htmlTag());
   lines.push('<head>');
   lines.push('  <script>window.dataLayer = window.dataLayer || []; dataLayer.push({ \'gtm.start\': new Date().getTime(), event: \'gtm.js\' });</script>');
   lines.push('  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>');
@@ -765,10 +875,10 @@ function renderJobPage(job, ctx) {
   lines.push('  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">');
   lines.push('  <title>' + esc(titleTag) + '</title>');
   lines.push('  <meta name="description" content="' + esc(description) + '">');
-  lines.push('  <link rel="canonical" href="' + esc(url) + '">');
+  lines.push('  ' + headLinks(base, jobPath, false));
   if (noindex) lines.push('  <meta name="robots" content="noindex, follow">');
   lines.push('  <meta property="og:site_name" content="' + SITE_NAME + '">');
-  lines.push('  <meta property="og:locale" content="ar_MA">');
+  lines.push('  <meta property="og:locale" content="' + ogLocale() + '">');
   lines.push('  <meta property="og:type" content="article">');
   lines.push('  <meta property="og:url" content="' + esc(url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(truncate(job.title, 90)) + '">');
@@ -788,16 +898,17 @@ function renderJobPage(job, ctx) {
   // الشريط الفوقاني ديال المباراة: المسار، المؤسسة، العنوان، والعداد ديال الأيام
   let countdown = '';
   if (daysLeft !== null && daysLeft >= 0) {
-    countdown = '<div class="countdown' + (daysLeft <= 3 ? ' hot' : '') + '"><b>' + (daysLeft === 0 ? 'اليوم' : daysLeft) + '</b><span>' +
-      (daysLeft === 0 ? 'آخر نهار للترشيح' : (daysLeft === 1 ? 'نهار باقي' : (daysLeft <= 10 ? 'أيام باقية' : 'يوم باقي'))) + '</span></div>';
+    countdown = '<div class="countdown' + (daysLeft <= 3 ? ' hot' : '') + '"><b>' + (daysLeft === 0 ? T('اليوم', 'Auj.') : daysLeft) + '</b><span>' +
+      (daysLeft === 0 ? T('آخر يوم للترشيح', 'dernier jour') : (daysLeft === 1 ? T('يوم متبق', 'jour restant')
+        : T(daysLeft <= 10 ? 'أيام متبقية' : 'يوما متبقيا', 'jours restants'))) + '</span></div>';
   } else if (daysLeft !== null) {
-    countdown = '<div class="countdown off"><b>⛔</b><span>سالات</span></div>';
+    countdown = '<div class="countdown off"><b>⛔</b><span>' + T('انتهت', 'Terminé') + '</span></div>';
   }
   lines.push('  <header class="job-hero pattern-band s-' + f.sector.key + '"><div class="wrap-narrow">');
-  lines.push('    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › <a href="' + esc(sectorPath(sectorByKey(f.sector.key))) + '">' + esc(f.sector.label) + '</a></nav>');
+  lines.push('    <nav class="crumbs" aria-label="' + T('مسار التصفح', 'Fil d’Ariane') + '"><a href="/">' + T('المباريات', 'Concours') + '</a> › <a href="' + esc(sectorPath(sectorByKey(f.sector.key))) + '">' + esc(labelOf(f.sector)) + '</a></nav>');
   lines.push('    <div class="job-hero-row"><div>');
-  lines.push('    <div class="job-org"><span class="ico" aria-hidden="true">' + f.sector.icon + '</span><span>' + esc(org || f.sector.label) + '</span></div>');
-  lines.push('    <h1>' + esc(job.title) + '</h1>');
+  lines.push('    <div class="job-org"><span class="ico" aria-hidden="true">' + f.sector.icon + '</span><span' + langAttr(org) + '>' + esc(org || labelOf(f.sector)) + '</span></div>');
+  lines.push('    <h1' + langAttr(job.title) + '>' + esc(job.title) + '</h1>');
   // العداد كيعوض شارة الأيام
   lines.push('    <div class="chips">' + chips.slice(countdown ? 1 : 0).filter(Boolean).join('') + '</div>');
   lines.push('    </div>' + countdown + '</div>');
@@ -805,72 +916,72 @@ function renderJobPage(job, ctx) {
   lines.push('  <main class="wrap-narrow page">');
   lines.push('    <article class="card s-' + f.sector.key + '">');
   if (exp.expired) {
-    lines.push('    <div class="expired-banner">⛔ هاد المباراة سالات الآجال ديالها' +
-      (deadline ? ' (' + esc(oneLine(deadline)) + ')' : '') + '. الإعلان باقي هنا غير للاطلاع.</div>');
+    lines.push('    <div class="expired-banner">⛔ ' + T('انتهى أجل الترشيح لهذه المباراة', 'La date limite de ce concours est dépassée') +
+      (deadline ? ' (' + bdi(oneLine(deadline)) + ')' : '') + T('. يبقى الإعلان هنا للاطلاع فقط.', '. L’annonce reste ici à titre d’information.') + '</div>');
   }
   if (facts.length) lines.push('    <div class="facts">' + facts.join('') + '</div>');
   const icsHref = !exp.expired && JobFormat.isValidIso(job.deadline) ? '/job/' + encodeURIComponent(job.id) + '/tadkir.ics' : '';
-  lines.push('    ' + shareButton(job.title, url, job.id, icsHref));
+  lines.push('    ' + shareButton(job.title, pageUrl, job.id, icsHref));
   // الصورة (الإعلان الأصلي) كتبان أولا، وتحتها التفاصيل والجداول
   if (images.length) {
     lines.push('    <div class="gallery">' + images.map((im) =>
       '<figure><img src="' + esc(im.href) + '" alt="' + esc(im.label || job.title) + '" loading="lazy">' +
-      (im.label && im.label !== 'صورة الإعلان' ? '<figcaption>' + esc(im.label) + '</figcaption>' : '') + '</figure>'
+      (im.label && im.label !== 'صورة الإعلان' ? '<figcaption>' + bdi(im.label) + '</figcaption>' : '') + '</figure>'
     ).join('') + '</div>');
     if (!details && !(Array.isArray(job.tables) && job.tables.length)) {
-      lines.push('    <p class="info-banner">📝 الإعلان الرسمي معروض فالصورة. غادي نزيدو التفاصيل والجداول قريبا.</p>');
+      lines.push('    <p class="info-banner">📝 ' + T('أهم معلومات الإعلان في الصورة، والتفاصيل الكاملة في الرابط الرسمي.', 'L’essentiel de l’annonce figure sur l’image ; tous les détails sont sur le lien officiel.') + '</p>');
     }
   }
-  if (details) lines.push('    <h2>التفاصيل والشروط</h2><div class="details">' + linkify(details) + '</div>');
-  const cond = listBlock('الشروط', job.conditions);
+  if (details) lines.push('    <h2>' + T('التفاصيل والشروط', 'Détails et conditions') + '</h2><div class="details"' + langAttr(details) + '>' + linkify(details) + '</div>');
+  const cond = listBlock(T('الشروط', 'Conditions'), job.conditions);
   if (cond) lines.push('    ' + cond);
-  const docs = listBlock('الوثائق المطلوبة', job.documents);
+  const docs = listBlock(T('الوثائق المطلوبة', 'Documents demandés'), job.documents);
   if (docs) lines.push('    ' + docs);
   const tables = renderTables(job);
   if (tables) lines.push('    ' + tables);
   const spec = renderSpecialties(job);
   if (spec) lines.push('    ' + spec);
   if (pdfs.length) {
-    lines.push('    <h2>ملفات الإعلان (PDF)</h2><div class="pdf-list">' + pdfs.map((p) =>
-      '<a class="pdf-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener noreferrer">📄 ' + esc(p.label) + '</a>').join('') + '</div>');
+    lines.push('    <h2>' + T('ملفات الإعلان (PDF)', 'Fichiers de l’annonce (PDF)') + '</h2><div class="pdf-list">' + pdfs.map((p) =>
+      '<a class="pdf-btn" href="' + esc(p.href) + '" target="_blank" rel="noopener noreferrer">📄 ' + bdi(p.label) + '</a>').join('') + '</div>');
   }
-  const stepsHtml = listBlock('خطوات الترشيح', job.steps);
+  const stepsHtml = listBlock(T('خطوات الترشيح', 'Étapes de la candidature'), job.steps);
   if (stepsHtml) lines.push('    ' + stepsHtml);
-  lines.push('    <div class="apply-box"><p><strong>الترشيح كيكون غير فالموقع الرسمي ديال الجهة المنظمة:</strong></p><div class="actions">' +
+  lines.push('    <div class="apply-box"><p><strong>' + T('يتم الترشيح فقط عبر الموقع الرسمي للجهة المنظمة:', 'La candidature se fait uniquement sur le site officiel de l’organisme :') + '</strong></p><div class="actions">' +
     applyLinks.map((l) => '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('') +
-    '<a class="btn btn-ghost" href="/">⬅️ مباريات أخرى</a></div></div>');
+    '<a class="btn btn-ghost" href="/">' + T('⬅️ مباريات أخرى', 'Autres concours ➡️') + '</a></div></div>');
   lines.push('    </article>');
   if (related.length) {
-    lines.push('    <section class="card"><h2 style="margin-top:0">مباريات مفتوحة أخرى</h2><ul class="related-list">' + related.map((r) => {
+    lines.push('    <section class="card"><h2 style="margin-top:0">' + T('مباريات مفتوحة أخرى', 'Autres concours ouverts') + '</h2><ul class="related-list">' + related.map((r) => {
       const d = JobFacets.daysLeft(r.job.deadline, nowTs);
-      return '<li><a href="/job/' + esc(encodeURIComponent(r.job.id)) + '">' + esc(r.job.title) +
-        '<small>' + esc(orgOf(r.job)) + (d !== null ? ' · ' + esc(JobFacets.daysLeftText(d)) : '') + '</small></a></li>';
+      return '<li><a href="/job/' + esc(encodeURIComponent(r.job.id)) + '"><span class="rl-t"' + langAttr(r.job.title) + '>' + esc(r.job.title) + '</span>' +
+        '<small>' + bdi(orgOf(r.job)) + (d !== null ? ' · ' + esc(daysText(d)) : '') + '</small></a></li>';
     }).join('') + '</ul></section>');
   }
   // روابط لصفحات المدينة والقطاع (كتعاون Google والزوار يلقاو مباريات بحالها)
   const seeAlso = f.cities.filter((c) => c.key !== 'national').slice(0, 4)
     .map((c) => LANDING_CITIES.find((x) => x.key === c.key)).filter(Boolean)
-    .map((c) => '<a href="' + esc(cityPath(c)) + '">📍 مباريات ' + esc(c.label) + '</a>');
+    .map((c) => '<a href="' + esc(cityPath(c)) + '">📍 ' + T('مباريات ', 'Concours ') + esc(labelOf(c)) + '</a>');
   const sec = sectorByKey(f.sector.key);
-  seeAlso.push('<a href="' + esc(sectorPath(sec)) + '">' + sec.icon + ' مباريات ' + esc(sec.title) + '</a>');
-  lines.push('    <section class="card"><h2 style="margin-top:0">شوف حتى</h2><div class="lp-links">' + seeAlso.join('') + '</div></section>');
+  seeAlso.push('<a href="' + esc(sectorPath(sec)) + '">' + sec.icon + ' ' + T('مباريات ', 'Concours ') + esc(titleOf(sec)) + '</a>');
+  lines.push('    <section class="card"><h2 style="margin-top:0">' + T('انظر أيضا', 'Voir aussi') + '</h2><div class="lp-links">' + seeAlso.join('') + '</div></section>');
   lines.push('  </main>');
   if (applyLinks.length && !exp.expired) {
-    lines.push('  <div class="apply-bar"><a class="btn" href="' + esc(applyLinks[0].href) + '" target="_blank" rel="noopener noreferrer">✅ سجّل دابا</a>' +
-      '<a class="btn btn-wa" href="' + esc(waHref(job.title, url)) + '" target="_blank" rel="noopener noreferrer">📲 واتساب</a>' +
-      '<button type="button" class="btn btn-ghost btn-fav" data-save-job="' + esc(job.id) + '" aria-pressed="false" aria-label="احفظ">☆</button></div>');
+    lines.push('  <div class="apply-bar"><a class="btn" href="' + esc(applyLinks[0].href) + '" target="_blank" rel="noopener noreferrer">✅ ' + T('سجّل الآن', 'Postuler') + '</a>' +
+      '<a class="btn btn-wa" href="' + esc(waHref(job.title, pageUrl)) + '" target="_blank" rel="noopener noreferrer">📲 ' + T('واتساب', 'WhatsApp') + '</a>' +
+      '<button type="button" class="btn btn-ghost btn-fav" data-save-job="' + esc(job.id) + '" aria-pressed="false" aria-label="' + T('حفظ', 'Enregistrer') + '">☆</button></div>');
   }
   lines.push('  ' + footerHtml('jobs'));
-  lines.push('  <script>' + SAVE_JOB_JS + '</script>');
+  lines.push('  <script>' + saveJobJs() + '</script>');
   lines.push('</body>');
   lines.push('</html>');
   return lines.join('\n');
 }
 
 // زر "احفظ" فصفحة المباراة (نفس اللائحة ديال الصفحة الرئيسية فـ localStorage)
-const SAVE_JOB_JS = '(function(){var K="mm_saved";function get(){try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}}' +
+const saveJobJs = () => '(function(){var K="mm_saved";function get(){try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}}' +
   'function paint(){var s=get();document.querySelectorAll("[data-save-job]").forEach(function(b){var on=s.indexOf(b.getAttribute("data-save-job"))!==-1;' +
-  'b.setAttribute("aria-pressed",on?"true":"false");b.textContent=b.classList.contains("btn-fav")?(on?"★":"☆"):(on?"★ محفوظة":"☆ احفظها");}); }' +
+  'b.setAttribute("aria-pressed",on?"true":"false");b.textContent=b.classList.contains("btn-fav")?(on?"★":"☆"):(on?"★ ' + T('محفوظة', 'Enregistré') + '":"☆ ' + T('حفظ', 'Enregistrer') + '");}); }' +
   'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-save-job]");if(!b)return;var id=b.getAttribute("data-save-job"),s=get(),i=s.indexOf(id);' +
   'if(i===-1)s.unshift(id);else s.splice(i,1);try{localStorage.setItem(K,JSON.stringify(s.slice(0,200)))}catch(err){}paint();});paint();})();';
 
@@ -883,9 +994,9 @@ function waHref(title, url) {
 
 function shareButton(title, url, saveId, icsHref) {
   return '<div class="share-row"><a class="btn btn-wa" href="' + esc(waHref(title, url)) +
-    '" target="_blank" rel="noopener noreferrer">📲 شارك فواتساب</a>' +
-    (saveId ? '<button type="button" class="btn btn-ghost" data-save-job="' + esc(saveId) + '" aria-pressed="false">☆ احفظها</button>' : '') +
-    (icsHref ? '<a class="btn btn-ghost" href="' + esc(icsHref) + '" rel="nofollow">📅 فكّرني فالأجندة</a>' : '') +
+    '" target="_blank" rel="noopener noreferrer">📲 ' + T('شارك عبر واتساب', 'Partager sur WhatsApp') + '</a>' +
+    (saveId ? '<button type="button" class="btn btn-ghost" data-save-job="' + esc(saveId) + '" aria-pressed="false">☆ ' + T('حفظ', 'Enregistrer') + '</button>' : '') +
+    (icsHref ? '<a class="btn btn-ghost" href="' + esc(icsHref) + '" rel="nofollow">📅 ' + T('أضف إلى التقويم', 'Ajouter au calendrier') + '</a>' : '') +
     '</div>';
 }
 
@@ -920,10 +1031,11 @@ function renderJobIcs(job, base, nowTs) {
   if (exp.expired) return null;
   const d = job.deadline.replace(/-/g, '');
   const next = new Date(Date.parse(job.deadline + 'T00:00:00Z') + 86400000).toISOString().slice(0, 10).replace(/-/g, '');
-  const url = base + '/job/' + encodeURIComponent(job.id);
+  const url = canonicalUrl(base, '/job/' + encodeURIComponent(job.id), true);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-  const title = 'آخر أجل: ' + truncate(oneLine(job.title), 120);
-  const desc = 'آخر أجل للترشيح' + (job.deadlineTime ? ' (قبل ' + job.deadlineTime + ')' : '') + '. التفاصيل والرابط الرسمي: ' + url;
+  const title = T('آخر أجل: ', 'Date limite : ') + truncate(oneLine(job.title), 120);
+  const desc = T('آخر أجل للترشيح', 'Date limite de candidature') + (job.deadlineTime ? T(' (قبل ', ' (avant ') + job.deadlineTime + ')' : '') +
+    T('. التفاصيل والرابط الرسمي: ', '. Détails et lien officiel : ') + url;
   const alarm = (trigger, text) => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:' + trigger, 'DESCRIPTION:' + icsText(text), 'END:VALARM'];
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mobaratmaroc//AR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
@@ -937,8 +1049,8 @@ function renderJobIcs(job, base, nowTs) {
     'URL:' + url,
     'TRANSP:TRANSPARENT'
   ].concat(
-    alarm('-P1DT15H', 'باقي جوج أيام على آخر أجل: ' + truncate(oneLine(job.title), 80)),
-    alarm('-PT15H', 'غدا آخر أجل: ' + truncate(oneLine(job.title), 80)),
+    alarm('-P1DT15H', T('بقي يومان على آخر أجل: ', 'Plus que 2 jours : ') + truncate(oneLine(job.title), 80)),
+    alarm('-PT15H', T('غدا آخر أجل: ', 'Date limite demain : ') + truncate(oneLine(job.title), 80)),
     ['END:VEVENT', 'END:VCALENDAR']
   );
   return lines.map(icsFold).join('\r\n') + '\r\n';
@@ -949,24 +1061,42 @@ function renderJobIcs(job, base, nowTs) {
 function renderOfflinePage(base) {
   const body = '    <section class="card offline-card">' +
     '<div class="offline-ico" aria-hidden="true">📡</div>' +
-    '<h2>ما كاينش الانترنت دابا</h2>' +
-    '<p>هاد الصفحة ما تحفظاتش فتليفونك. ملي يرجع الانترنت، الصفحة غادي تحل بوحدها.</p>' +
-    '<button type="button" class="btn" data-reload>🔄 عاود جرب</button>' +
-    '<div id="offlineSaved" hidden><h3>الصفحات اللي تقدر تشوف بلا انترنت</h3><ul class="related-list" id="offlineList"></ul></div>' +
+    '<h2>' + T('لا يوجد اتصال بالإنترنت', 'Pas de connexion Internet') + '</h2>' +
+    '<p>' + T('هذه الصفحة غير محفوظة في هاتفك. ستفتح تلقائيا عند عودة الاتصال.', 'Cette page n’est pas enregistrée sur votre téléphone. Elle s’ouvrira dès le retour de la connexion.') + '</p>' +
+    '<button type="button" class="btn" data-reload>🔄 ' + T('إعادة المحاولة', 'Réessayer') + '</button>' +
+    '<div id="offlineSaved" hidden><h3>' + T('صفحات متاحة دون اتصال', 'Pages disponibles hors connexion') + '</h3><ul class="related-list" id="offlineList"></ul></div>' +
     '</section>\n' +
     '    <script>(function(){document.addEventListener("click",function(e){if(e.target.closest("[data-reload]"))location.reload();});' +
     'window.addEventListener("online",function(){location.reload();});' +
     'if(!window.caches)return;caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf("mm-pages-")===0}).map(function(k){return caches.open(k).then(function(c){return c.keys()})}))})' +
-    '.then(function(all){var seen={},items=[];all.forEach(function(reqs){reqs.forEach(function(r){var u=new URL(r.url);if(u.pathname.indexOf("/job/")!==0||seen[u.pathname])return;seen[u.pathname]=1;items.push(u.pathname)})});' +
-    'if(!items.length)return;var ul=document.getElementById("offlineList");items.slice(0,30).forEach(function(p){var li=document.createElement("li"),a=document.createElement("a");a.href=p;' +
+    '.then(function(all){var seen={},items=[];all.forEach(function(reqs){reqs.forEach(function(r){var u=new URL(r.url);var p=u.pathname.replace(/^\\/fr(?=\\/)/,"");if(p.indexOf("/job/")!==0||/\\.ics$/.test(p)||seen[p])return;seen[p]=1;items.push(u.pathname)})});' +
+    'if(!items.length)return;var ul=document.getElementById("offlineList");items.slice(0,30).forEach(function(p){var li=document.createElement("li"),a=document.createElement("a");a.href=p;a.dir="auto";p=p.replace(/^\\/fr(?=\\/)/,"");' +
     'var tl={};try{tl=JSON.parse(localStorage.getItem("mm_titles")||"{}")}catch(e){}a.textContent="📄 "+(tl[p]||decodeURIComponent(p.replace("/job/","")).replace(/^job-\\d+-/,"").replace(/-/g," "));li.appendChild(a);ul.appendChild(li)});document.getElementById("offlineSaved").hidden=false;}).catch(function(){})})();</script>';
   return shell({
-    title: 'ما كاينش الانترنت - ' + SITE_NAME,
-    description: 'ما كاينش الانترنت دابا.',
-    url: base + '/offline',
+    title: T('لا يوجد اتصال بالإنترنت - ', 'Hors connexion - ') + SITE_NAME,
+    description: T('لا يوجد اتصال بالإنترنت حاليا.', 'Pas de connexion Internet pour le moment.'),
+    base,
+    path: '/offline',
     body,
-    band: { title: '📡 بلا انترنت', sub: 'المباريات اللي شفتي قبل باقة كتبان' }
+    band: { title: T('📡 دون اتصال', '📡 Hors connexion'), sub: T('يمكنك تصفح المباريات التي فتحتها من قبل', 'Les concours déjà ouverts restent consultables') }
   }).replace('<meta name="description"', '<meta name="robots" content="noindex">\n  <meta name="description"');
+}
+
+/* ---------- صفحة 404 ---------- */
+
+function renderNotFound(base, isJob) {
+  const title = isJob ? T('المباراة غير موجودة', 'Concours introuvable') : T('الصفحة غير موجودة', 'Page introuvable');
+  const text = isJob ? T('ربما حُذف هذا الإعلان من الموقع أو أن الرابط غير صحيح.', 'Cette annonce a peut-être été retirée du site, ou le lien est incorrect.')
+    : T('الرابط غير صحيح أو أن الصفحة لم تعد موجودة.', 'Le lien est incorrect ou la page n’existe plus.');
+  return shell({
+    title: title + ' - ' + SITE_NAME,
+    description: text,
+    base,
+    path: '/',
+    band: { title: '🔎 ' + title, sub: '' },
+    body: '    <section class="card"><p>' + text + '</p><div class="actions"><a class="btn" href="/">' + T('كل المباريات', 'Tous les concours') +
+      '</a><a class="btn btn-ghost" href="/articles">' + T('نصائح للمترشحين', 'Conseils aux candidats') + '</a></div></section>'
+  }).replace(/  <link rel="canonical"[^>]*>\n/, '  <meta name="robots" content="noindex">\n');
 }
 
 /* ---------- المقالات ---------- */
@@ -987,6 +1117,38 @@ function loadArticles() {
   articlesCache = { at: now, list };
   return list;
 }
+
+// النسخة الفرنسية لكل مقال (articles.fr.json). source هو بصمة النص العربي: إذا تغير المقال العربي
+// بعد الترجمة، أو لم يترجم بعد، تعرض الصفحة الفرنسية النص العربي بدل ترجمة قديمة
+let frCache = { at: 0, map: {} };
+function articleSource(a) {
+  return crypto.createHash('sha256').update(a.title + '\n' + a.body).digest('hex').slice(0, 16);
+}
+function loadFrArticles() {
+  const now = Date.now();
+  if (frCache.at && now - frCache.at < 60 * 1000) return frCache.map;
+  const map = {};
+  try {
+    JSON.parse(fs.readFileSync(ARTICLES_FR_FILE, 'utf8')).forEach((a) => {
+      if (a && typeof a.slug === 'string' && typeof a.title === 'string' && typeof a.body === 'string') map[a.slug] = a;
+    });
+  } catch (e) { /* بلا ترجمات: كل المقالات تبقى بالعربية */ }
+  frCache = { at: now, map };
+  return map;
+}
+function hasFrench(a) {
+  const fr = loadFrArticles()[a.slug];
+  return !!fr && fr.source === articleSource(a);
+}
+// المقال بلغة الصفحة
+function localArticle(a) {
+  if (!isFr() || !hasFrench(a)) return a;
+  const fr = loadFrArticles()[a.slug];
+  return { ...a, title: fr.title, description: fr.description, category: fr.category, body: fr.body, image: fr.image || a.image };
+}
+const CATEGORY_FR = { 'نصائح': 'Conseils', 'دليل الترشيح': 'Guide de candidature' };
+const categoryOf = (a) => (isFr() && CATEGORY_FR[a.category]) || a.category;
+const articleDate = (iso) => JobFormat.formatDate(iso, cur.lang) || iso || '';
 
 function findArticle(slug) {
   return loadArticles().find((a) => a.slug === slug) || null;
@@ -1028,8 +1190,8 @@ function renderMedia(line) {
   if (m) {
     const href = safeHref(m[2]);
     if (!href) return '';
-    return '<div class="pdf-card"><span class="pdf-ico">📄</span><div class="pdf-info"><strong>' + esc(m[1]) + '</strong><small>ملف PDF</small></div>' +
-      '<a class="pdf-btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" download>تحميل</a></div>';
+    return '<div class="pdf-card"><span class="pdf-ico">📄</span><div class="pdf-info"><strong>' + esc(m[1]) + '</strong><small>' + T('ملف PDF', 'Fichier PDF') + '</small></div>' +
+      '<a class="pdf-btn" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" download>' + T('تحميل', 'Télécharger') + '</a></div>';
   }
   m = MEDIA_IMG_RE.exec(line);
   if (m) {
@@ -1060,10 +1222,12 @@ function jsonLd(obj) {
   return '<script type="application/ld+json">' + JSON.stringify(obj).replace(/</g, '\\u003c') + '</script>';
 }
 
+// opts.path: المسار العربي. opts.pair: الصفحة مترجمة كاملة وتظهر في Google باللغتين
 function shell(opts) {
+  const url = canonicalUrl(opts.base, opts.path, opts.pair);
   const lines = [];
   lines.push('<!DOCTYPE html>');
-  lines.push('<html lang="ar" dir="rtl">');
+  lines.push(htmlTag());
   lines.push('<head>');
   lines.push('  <script>window.dataLayer = window.dataLayer || []; dataLayer.push({ \'gtm.start\': new Date().getTime(), event: \'gtm.js\' });</script>');
   lines.push('  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>');
@@ -1071,11 +1235,11 @@ function shell(opts) {
   lines.push('  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">');
   lines.push('  <title>' + esc(opts.title) + '</title>');
   lines.push('  <meta name="description" content="' + esc(opts.description) + '">');
-  lines.push('  <link rel="canonical" href="' + esc(opts.url) + '">');
+  lines.push('  ' + headLinks(opts.base, opts.path, opts.pair));
   lines.push('  <meta property="og:site_name" content="' + SITE_NAME + '">');
-  lines.push('  <meta property="og:locale" content="ar_MA">');
+  lines.push('  <meta property="og:locale" content="' + ogLocale() + '">');
   lines.push('  <meta property="og:type" content="' + (opts.ogType || 'website') + '">');
-  lines.push('  <meta property="og:url" content="' + esc(opts.url) + '">');
+  lines.push('  <meta property="og:url" content="' + esc(url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(opts.ogTitle || opts.title) + '">');
   lines.push('  <meta property="og:description" content="' + esc(opts.description) + '">');
   lines.push(...ogImageTags(opts.ogImage, opts.ogImageSrc, opts.ogTitle || opts.title));
@@ -1104,50 +1268,60 @@ function shell(opts) {
 }
 
 function renderArticlesIndex(base) {
-  const list = loadArticles();
-  const cards = list.map((a) =>
-    '<div class="article-card"><h2><a href="/articles/' + esc(encodeURIComponent(a.slug)) + '">' + esc(a.title) + '</a></h2>' +
-    '<p class="article-meta">' + (a.category ? '<span class="tag">' + esc(a.category) + '</span> ' : '') + esc(a.date || '') + '</p>' +
+  const cards = loadArticles().map(localArticle).map((a) =>
+    '<div class="article-card"' + langAttr(a.title) + '><h2><a href="/articles/' + esc(encodeURIComponent(a.slug)) + '">' + esc(a.title) + '</a></h2>' +
+    '<p class="article-meta">' + (a.category ? '<span class="tag">' + esc(categoryOf(a)) + '</span> ' : '') + esc(articleDate(a.date)) + '</p>' +
     '<p>' + esc(a.description || '') + '</p></div>').join('\n');
   const body = '' +
-    (cards ? '    <div class="article-list">' + cards + '</div>' : '    <p>غادي نزيدو مقالات قريبا.</p>');
+    (cards ? '    <div class="article-list">' + cards + '</div>' : '    <p>' + T('ستنشر مقالات جديدة قريبا.', 'De nouveaux articles arrivent bientôt.') + '</p>');
   return shell({
-    title: 'مقالات ونصائح لمباريات التوظيف بالمغرب - ' + SITE_NAME,
-    description: 'أدلة ونصائح عملية للمترشحين لمباريات التوظيف بالمغرب: الوثائق المطلوبة، طريقة الترشيح، والتحضير للاختبارات.',
-    url: base + '/articles',
-    sub: 'مقالات ونصائح',
+    title: T('مقالات ونصائح لمباريات التوظيف بالمغرب', 'Conseils et guides pour les concours au Maroc') + ' - ' + SITE_NAME,
+    description: T('أدلة ونصائح عملية للمترشحين لمباريات التوظيف بالمغرب: الوثائق المطلوبة، طريقة الترشيح، والتحضير للاختبارات.',
+      'Guides et conseils pratiques pour les candidats aux concours de recrutement au Maroc : documents, candidature et préparation aux épreuves.'),
+    base,
+    path: '/articles',
+    pair: true,
     active: 'articles',
-    band: { title: '📚 مقالات ونصائح للمترشحين', sub: 'أدلة عملية على الوثائق، الترشيح، والتحضير لمباريات التوظيف فالمغرب.' },
+    band: {
+      title: T('📚 مقالات ونصائح للمترشحين', '📚 Conseils pour les candidats'),
+      sub: T('أدلة عملية حول الوثائق والترشيح والتحضير لمباريات التوظيف بالمغرب.', 'Des guides pratiques sur les documents, la candidature et la préparation aux concours au Maroc.')
+    },
     body
   });
 }
 
-function renderArticlePage(a, base) {
-  const url = base + '/articles/' + encodeURIComponent(a.slug);
+function renderArticlePage(original, base) {
+  const a = localArticle(original);
+  const pair = hasFrench(original);
+  const pathName = '/articles/' + encodeURIComponent(a.slug);
+  const url = canonicalUrl(base, pathName, pair);
   let ogSrc = a.image;
   if (!ogSrc) { const mm = /!\[[^\]]*\]\(([^\s)]+)\)/.exec(String(a.body || '')); if (mm) ogSrc = mm[1]; }
   const ogImage = ogSrc ? absoluteUrl(base, ogSrc) : '';
-  const related = loadArticles().filter((x) => x.slug !== a.slug).slice(0, 4);
-  const body = '    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › <a href="/articles">نصائح</a></nav>\n    <article class="card">\n' +
-    '    <h1>' + esc(a.title) + '</h1>\n' +
-    '    <p class="article-meta">' + (a.category ? '<span class="tag">' + esc(a.category) + '</span> ' : '') +
-    'نُشر في ' + esc(a.date) + (a.updated && a.updated !== a.date ? ' · حُدّث في ' + esc(a.updated) : '') + '</p>\n' +
+  const related = loadArticles().filter((x) => x.slug !== a.slug).slice(0, 4).map(localArticle);
+  const body = '    <nav class="crumbs" aria-label="' + T('مسار التصفح', 'Fil d’Ariane') + '"><a href="/">' + T('المباريات', 'Concours') + '</a> › <a href="/articles">' + T('نصائح', 'Conseils') + '</a></nav>\n    <article class="card">\n' +
+    (isFr() && !pair ? '    <p class="info-banner">Cet article n’est disponible qu’en arabe pour le moment.</p>\n' : '') +
+    '    <h1' + langAttr(a.title) + '>' + esc(a.title) + '</h1>\n' +
+    '    <p class="article-meta">' + (a.category ? '<span class="tag">' + esc(categoryOf(a)) + '</span> ' : '') +
+    T('نُشر في ', 'Publié le ') + esc(articleDate(a.date)) + (a.updated && a.updated !== a.date ? T(' · حُدّث في ', ' · Mis à jour le ') + esc(articleDate(a.updated)) : '') + '</p>\n' +
     '    ' + shareButton(a.title, url) + '\n' +
     (safeHref(a.image) ? '    <p><img src="' + esc(safeHref(a.image)) + '" alt="' + esc(a.title) + '" style="max-width:100%;height:auto;border-radius:10px"></p>\n' : '') +
-    '    <div class="article-body">' + renderArticleBody(a.body) + '</div>\n' +
-    '    <p class="article-meta" style="margin-top:22px">المرجع الوحيد هو الإعلان الرسمي للجهة المنظمة للمباراة. تأكد منو قبل أي ترشيح.</p>\n' +
+    '    <div class="article-body"' + langAttr(a.body) + '>' + renderArticleBody(a.body) + '</div>\n' +
+    '    <p class="article-meta" style="margin-top:22px">' + T('المرجع الوحيد هو الإعلان الرسمي للجهة المنظمة للمباراة. تأكد منه قبل أي ترشيح.',
+      'Seul l’avis officiel de l’organisme fait foi. Vérifiez-le avant toute candidature.') + '</p>\n' +
     '    </article>' +
-    (related.length ? '\n    <section class="card"><h2 style="margin-top:0">مقالات أخرى</h2><ul class="related-list">' + related.map((r) =>
-      '<li><a href="/articles/' + esc(encodeURIComponent(r.slug)) + '">' + esc(r.title) + '</a></li>').join('') + '</ul></section>' : '');
+    (related.length ? '\n    <section class="card"><h2 style="margin-top:0">' + T('مقالات أخرى', 'Autres articles') + '</h2><ul class="related-list">' + related.map((r) =>
+      '<li><a href="/articles/' + esc(encodeURIComponent(r.slug)) + '"' + langAttr(r.title) + '>' + esc(r.title) + '</a></li>').join('') + '</ul></section>' : '');
   return shell({
     title: truncate(a.title, 70) + ' - ' + SITE_NAME,
     description: truncate(a.description, 160),
-    url,
+    base,
+    path: pathName,
+    pair,
     ogType: 'article',
     ogTitle: truncate(a.title, 90),
     ogImage,
     ogImageSrc: ogSrc,
-    sub: 'مقالات ونصائح',
     active: 'articles',
     body,
     jsonld: {
@@ -1155,7 +1329,7 @@ function renderArticlePage(a, base) {
       '@type': 'Article',
       headline: truncate(a.title, 110),
       description: truncate(a.description, 200),
-      inLanguage: 'ar',
+      inLanguage: pair ? cur.lang : 'ar',
       datePublished: a.date,
       dateModified: a.updated || a.date,
       mainEntityOfPage: url,
@@ -1183,10 +1357,16 @@ const SECTOR_TITLES = {
   finance: 'المالية والجمارك والضرائب', interior: 'الجماعات الترابية والداخلية', enterprise: 'المؤسسات والمقاولات العمومية',
   public: 'الإدارات والوزارات', other: 'المنظمات الدولية والقطاع الخاص'
 };
+const SECTOR_TITLES_FR = {
+  justice: 'Justice', health: 'Santé', edu: 'Enseignement et formation', security: 'Sécurité, protection civile et prisons',
+  finance: 'Finances, douane et impôts', interior: 'Collectivités territoriales et Intérieur', enterprise: 'Établissements et entreprises publics',
+  public: 'Administrations et ministères', other: 'Organisations internationales et secteur privé'
+};
+const titleOf = (sc) => T(sc.title, SECTOR_TITLES_FR[sc.key] || sc.title);
 
-const LANDING_CITIES = JobFacets.CITIES.map((c) => ({ key: c.key, label: c.label, slug: CITY_SLUG_OVERRIDES[c.key] || c.key }));
+const LANDING_CITIES = JobFacets.CITIES.map((c) => ({ key: c.key, label: c.label, fr: c.fr, slug: CITY_SLUG_OVERRIDES[c.key] || c.key }));
 const LANDING_SECTORS = JobFacets.SECTORS.map((sc) => ({
-  key: sc.key, label: sc.label, icon: sc.icon, title: SECTOR_TITLES[sc.key] || sc.label, slug: SECTOR_SLUGS[sc.key] || sc.key
+  key: sc.key, label: sc.label, fr: sc.fr, icon: sc.icon, title: SECTOR_TITLES[sc.key] || sc.label, slug: SECTOR_SLUGS[sc.key] || sc.key
 }));
 
 function sectorByKey(key) { return LANDING_SECTORS.find((sc) => sc.key === key) || LANDING_SECTORS[LANDING_SECTORS.length - 1]; }
@@ -1222,11 +1402,11 @@ function jobListItems(rows, nowTs) {
     const j = r.job;
     const d = JobFacets.daysLeft(j.deadline, nowTs);
     const dl = deadlineText(j);
-    const meta = [orgOf(j)];
-    if (d !== null) meta.push(JobFacets.daysLeftText(d));
-    else if (dl) meta.push('آخر أجل: ' + truncate(oneLine(dl), 50));
-    return '<li><a href="/job/' + esc(encodeURIComponent(j.id)) + '">' + esc(j.title) +
-      '<small>' + esc(meta.filter(Boolean).join(' · ')) + '</small></a></li>';
+    const meta = [bdi(orgOf(j))];
+    if (d !== null) meta.push(esc(daysText(d)));
+    else if (dl) meta.push(T('آخر أجل: ', 'Date limite : ') + bdi(truncate(oneLine(dl), 50)));
+    return '<li><a href="/job/' + esc(encodeURIComponent(j.id)) + '"><span class="rl-t"' + langAttr(j.title) + '>' + esc(j.title) + '</span>' +
+      '<small>' + meta.filter(Boolean).join(' · ') + '</small></a></li>';
   }).join('');
 }
 
@@ -1238,19 +1418,19 @@ function landingLinks(kind, counts, currentKey) {
     .filter((x) => counts[x.key] && counts[x.key].all)
     .sort((a, b) => counts[b.key].open - counts[a.key].open || counts[b.key].all - counts[a.key].all)
     .map((x) => '<a href="' + esc(kind === 'city' ? cityPath(x) : sectorPath(x)) + '"' + (x.key === currentKey ? ' aria-current="page"' : '') + '>' +
-      (x.icon ? '<span aria-hidden="true">' + x.icon + '</span>' : '📍 ') + esc(kind === 'city' ? x.label : x.title) +
+      (x.icon ? '<span aria-hidden="true">' + x.icon + '</span>' : '📍 ') + esc(kind === 'city' ? labelOf(x) : titleOf(x)) +
       (counts[x.key].open ? '<b>' + counts[x.key].open + '</b>' : '') + '</a>')
     .join('') + '</div>';
 }
 
-// "مباراة وحدة / جوج مباريات / 5 مباريات / 12 مباراة"
-function countWord(n, one, plural) {
-  if (n === 1) return one + ' وحدة';
-  if (n === 2) return 'جوج ' + plural;
-  return n + ' ' + (n >= 3 && n <= 10 ? plural : one);
+// "مباراة واحدة / مباراتان / 5 مباريات / 12 مباراة"، وبالفرنسية "5 concours"
+function countWord(n, one, two, few, many) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  return n + ' ' + (n >= 3 && n <= 10 ? few : many);
 }
-const nJobs = (n) => countWord(n, 'مباراة', 'مباريات');
-const nPosts = (n) => (n === 1 ? 'منصب واحد' : n === 2 ? 'جوج مناصب' : n + ' ' + (n <= 10 ? 'مناصب' : 'منصب'));
+const nJobs = (n) => T(countWord(n, 'مباراة واحدة', 'مباراتان', 'مباريات', 'مباراة'), n + ' concours');
+const nPosts = (n) => T(countWord(n, 'منصب واحد', 'منصبان', 'مناصب', 'منصبا'), n + (n > 1 ? ' postes' : ' poste'));
 
 function yearOf(nowTs) { return new Date(nowTs || Date.now()).getUTCFullYear(); }
 
@@ -1266,57 +1446,69 @@ function renderLandingPage(kind, item, base, nowTs) {
   const now = nowTs || Date.now();
   const year = yearOf(now);
   const isCity = kind === 'city';
-  const name = isCity ? item.label : item.title;
+  const name = isCity ? labelOf(item) : titleOf(item);
   const pathName = isCity ? cityPath(item) : sectorPath(item);
   const url = base + pathName;
   const rows = landingJobs(kind, item.key, now);
   const open = rows.filter((r) => !r.expired);
   const closed = rows.filter((r) => r.expired);
   const positions = open.reduce((n, r) => n + JobFacets.positionsOf(r.job), 0);
-  const where = isCity ? 'ف ' + name : 'ف قطاع ' + name;
+  const where = isCity ? T('في ' + name, 'à ' + name) : T('في قطاع ' + name, '- secteur ' + name);
+  const heading = T('مباريات ', isCity ? 'Concours à ' : 'Concours : ') + name + ' ' + year;
 
-  const title = 'مباريات ' + name + ' ' + year + ': آخر مباريات التوظيف ' + where + ' - ' + SITE_NAME;
+  const title = T('مباريات ' + name + ' ' + year + ': آخر مباريات التوظيف ' + where, heading + ' - offres de recrutement') + ' - ' + SITE_NAME;
+  const openText = nJobs(open.length) + T(' (المفتوحة حاليا)', open.length > 1 ? ' ouverts' : ' ouvert');
   const description = open.length
-    ? nJobs(open.length) + ' مفتوحة دابا ' + where + (positions ? ' (' + nPosts(positions) + ')' : '') +
-      ': الشروط، الوثائق، آخر أجل والرابط الرسمي للترشيح. كل مباريات ' + name + ' ' + year + ' فبلاصة وحدة.'
-    : 'مباريات التوظيف ' + where + ' ' + year + ': الإعلانات الجديدة، الشروط، الوثائق وآخر أجل للترشيح، كتحدث كل نهار.';
+    ? openText + ' ' + where + (positions ? ' · ' + nPosts(positions) : '') +
+      T(': الشروط، الوثائق، آخر أجل والرابط الرسمي للترشيح.', ' : conditions, documents, date limite et lien officiel de candidature.')
+    : T('مباريات التوظيف ' + where + ' ' + year + ': الإعلانات الجديدة، الشروط، الوثائق وآخر أجل للترشيح.',
+      'Concours de recrutement ' + where + ' ' + year + ' : nouvelles annonces, conditions, documents et date limite.');
 
   const intro = isCity
-    ? 'هنا كتلقى مباريات التوظيف العمومية اللي فيها مناصب ف ' + name + ' والنواحي: الجماعات، المستشفيات، الإدارات والمؤسسات العمومية. ' +
-      'كل مباراة فيها الشروط، الوثائق المطلوبة، آخر أجل والرابط الرسمي. شوف حتى المباريات الوطنية حيت كتقبل المترشحين من كل المدن.'
-    : 'هنا كتلقى مباريات التوظيف ف قطاع ' + name + ' بالمغرب: الإعلانات الجديدة، عدد المناصب، الشروط، الوثائق وآخر أجل، مع الرابط الرسمي للترشيح.';
+    ? T('تجد هنا مباريات التوظيف التي تشمل مناصب في ' + name + ' ونواحيها: الجماعات، المستشفيات، الإدارات والمؤسسات العمومية. ' +
+      'تتضمن كل مباراة الشروط والوثائق المطلوبة وآخر أجل والرابط الرسمي. اطلع أيضا على المباريات الوطنية، فهي مفتوحة أمام المترشحين من جميع المدن.',
+      'Retrouvez ici les concours proposant des postes à ' + name + ' et dans sa région : communes, hôpitaux, administrations et établissements publics. ' +
+      'Chaque concours présente les conditions, les documents, la date limite et le lien officiel. Pensez aussi aux concours nationaux, ouverts aux candidats de toutes les villes.')
+    : T('تجد هنا مباريات التوظيف في قطاع ' + name + ' بالمغرب: الإعلانات الجديدة، عدد المناصب، الشروط، الوثائق وآخر أجل، مع الرابط الرسمي للترشيح.',
+      'Retrouvez ici les concours de recrutement au Maroc dans le secteur « ' + name + ' » : nouvelles annonces, nombre de postes, conditions, documents et date limite, avec le lien officiel.');
 
   const counts = landingCounts(kind, now);
   const otherCounts = landingCounts(isCity ? 'sector' : 'city', now);
-  const body = '    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › <a href="' + (isCity ? '/villes' : '/secteurs') + '">' +
-      (isCity ? 'المدن' : 'القطاعات') + '</a> › ' + esc(name) + '</nav>\n' +
+  const hubName = isCity ? T('المدن', 'Villes') : T('القطاعات', 'Secteurs');
+  const body = '    <nav class="crumbs" aria-label="' + T('مسار التصفح', 'Fil d’Ariane') + '"><a href="/">' + T('المباريات', 'Concours') + '</a> › <a href="' + (isCity ? '/villes' : '/secteurs') + '">' +
+      hubName + '</a> › ' + esc(name) + '</nav>\n' +
     '    <section class="card"><p class="lp-intro">' + esc(intro) + '</p></section>\n' +
-    '    <section class="card"><h2 style="margin-top:0">✅ المباريات المفتوحة ' + esc(where) + ' (' + open.length + ')</h2>' +
+    '    <section class="card"><h2 style="margin-top:0">✅ ' + T('المباريات المفتوحة ', 'Concours ouverts ') + esc(where) + ' (' + open.length + ')</h2>' +
     (open.length ? '<ul class="related-list">' + jobListItems(open, now) + '</ul>'
-      : '<p class="lp-intro">ما كايناش دابا مباراة مفتوحة ' + esc(where) + '. رجع من بعد، ولا شوف <a href="/">كل المباريات</a>.</p>') +
+      : '<p class="lp-intro">' + T('لا توجد حاليا مباراة مفتوحة ', 'Aucun concours ouvert pour le moment ') + esc(where) + '. ' +
+        T('عد لاحقا، أو تصفح <a href="/">كل المباريات</a>.', 'Revenez plus tard ou consultez <a href="/">tous les concours</a>.') + '</p>') +
     '</section>\n' +
-    (closed.length ? '    <section class="card"><h2 style="margin-top:0">⛔ مباريات سالات مؤخرا</h2><ul class="related-list">' + jobListItems(closed, now) + '</ul></section>\n' : '') +
-    '    <section class="card"><h2 style="margin-top:0">' + (isCity ? '📍 مباريات ف مدن أخرى' : '🏢 قطاعات أخرى') + '</h2>' + landingLinks(kind, counts, item.key) +
-    '<h2>' + (isCity ? '🏢 المباريات حسب القطاع' : '📍 المباريات حسب المدينة') + '</h2>' + landingLinks(isCity ? 'sector' : 'city', otherCounts, '') + '</section>';
+    (closed.length ? '    <section class="card"><h2 style="margin-top:0">⛔ ' + T('مباريات انتهت مؤخرا', 'Concours récemment terminés') + '</h2><ul class="related-list">' + jobListItems(closed, now) + '</ul></section>\n' : '') +
+    '    <section class="card"><h2 style="margin-top:0">' + (isCity ? T('📍 مباريات في مدن أخرى', '📍 Concours dans d’autres villes') : T('🏢 قطاعات أخرى', '🏢 Autres secteurs')) + '</h2>' + landingLinks(kind, counts, item.key) +
+    '<h2>' + (isCity ? T('🏢 المباريات حسب القطاع', '🏢 Concours par secteur') : T('📍 المباريات حسب المدينة', '📍 Concours par ville')) + '</h2>' + landingLinks(isCity ? 'sector' : 'city', otherCounts, '') + '</section>';
 
   const html = shell({
     title,
     description: truncate(description, 160),
-    url,
+    base,
+    path: pathName,
     active: 'jobs',
-    band: { title: (isCity ? '📍 ' : (item.icon || '') + ' ') + 'مباريات ' + name + ' ' + year, sub: open.length ? nJobs(open.length) + ' مفتوحة دابا' + (positions ? ' · ' + nPosts(positions) : '') : 'آخر مباريات التوظيف ' + where },
+    band: {
+      title: (isCity ? '📍 ' : (item.icon || '') + ' ') + heading,
+      sub: open.length ? openText + (positions ? ' · ' + nPosts(positions) : '') : T('آخر مباريات التوظيف ' + where, 'Derniers concours ' + where)
+    },
     body,
-    jsonld: {
+    jsonld: isFr() ? null : {
       '@context': 'https://schema.org',
       '@graph': [
         {
-          '@type': 'CollectionPage', name: 'مباريات ' + name + ' ' + year, url, inLanguage: 'ar',
+          '@type': 'CollectionPage', name: heading, url, inLanguage: 'ar',
           isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: base + '/' }
         },
         {
           '@type': 'BreadcrumbList', itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'المباريات', item: base + '/' },
-            { '@type': 'ListItem', position: 2, name: isCity ? 'المدن' : 'القطاعات', item: base + (isCity ? '/villes' : '/secteurs') },
+            { '@type': 'ListItem', position: 2, name: hubName, item: base + (isCity ? '/villes' : '/secteurs') },
             { '@type': 'ListItem', position: 3, name: 'مباريات ' + name, item: url }
           ]
         }
@@ -1332,20 +1524,29 @@ function renderLandingHub(kind, base, nowTs) {
   const year = yearOf(now);
   const isCity = kind === 'city';
   const counts = landingCounts(kind, now);
-  const body = '    <nav class="crumbs" aria-label="مسار التصفح"><a href="/">المباريات</a> › ' + (isCity ? 'المدن' : 'القطاعات') + '</nav>\n' +
+  const body = '    <nav class="crumbs" aria-label="' + T('مسار التصفح', 'Fil d’Ariane') + '"><a href="/">' + T('المباريات', 'Concours') + '</a> › ' + (isCity ? T('المدن', 'Villes') : T('القطاعات', 'Secteurs')) + '</nav>\n' +
     '    <section class="card"><p class="lp-intro">' + (isCity
-      ? 'ختار المدينة ديالك وشوف كل مباريات التوظيف اللي فيها مناصب تما. الرقم هو عدد المباريات المفتوحة دابا.'
-      : 'ختار القطاع اللي كيهمك وشوف كل مباريات التوظيف ديالو. الرقم هو عدد المباريات المفتوحة دابا.') + '</p>' +
+      ? T('اختر مدينتك لتطلع على كل مباريات التوظيف التي تشمل مناصب فيها. الرقم هو عدد المباريات المفتوحة حاليا.',
+        'Choisissez votre ville pour voir tous les concours qui y proposent des postes. Le chiffre indique le nombre de concours ouverts.')
+      : T('اختر القطاع الذي يهمك لتطلع على كل مبارياته. الرقم هو عدد المباريات المفتوحة حاليا.',
+        'Choisissez le secteur qui vous intéresse pour voir tous ses concours. Le chiffre indique le nombre de concours ouverts.')) + '</p>' +
     landingLinks(kind, counts, '') + '</section>\n' +
-    '    <section class="card"><h2 style="margin-top:0">' + (isCity ? '🏢 المباريات حسب القطاع' : '📍 المباريات حسب المدينة') + '</h2>' +
+    '    <section class="card"><h2 style="margin-top:0">' + (isCity ? T('🏢 المباريات حسب القطاع', '🏢 Concours par secteur') : T('📍 المباريات حسب المدينة', '📍 Concours par ville')) + '</h2>' +
     landingLinks(isCity ? 'sector' : 'city', landingCounts(isCity ? 'sector' : 'city', now), '') + '</section>';
   return shell({
-    title: (isCity ? 'مباريات التوظيف حسب المدينة ' + year + ': الرباط، الدار البيضاء، مراكش، فاس...' : 'مباريات التوظيف حسب القطاع ' + year + ': الصحة، التعليم، الجماعات...') + ' - ' + SITE_NAME,
-    description: isCity ? 'كل مباريات التوظيف بالمغرب مقسمة حسب المدينة: شوف المباريات المفتوحة ف مدينتك، الشروط وآخر أجل.'
-      : 'كل مباريات التوظيف بالمغرب مقسمة حسب القطاع: الصحة، التعليم، الجماعات، المالية، الأمن والمؤسسات العمومية.',
-    url: base + (isCity ? '/villes' : '/secteurs'),
+    title: (isCity ? T('مباريات التوظيف حسب المدينة ' + year + ': الرباط، الدار البيضاء، مراكش، فاس...', 'Concours par ville ' + year + ' : Rabat, Casablanca, Marrakech, Fès...')
+      : T('مباريات التوظيف حسب القطاع ' + year + ': الصحة، التعليم، الجماعات...', 'Concours par secteur ' + year + ' : santé, enseignement, communes...')) + ' - ' + SITE_NAME,
+    description: isCity ? T('كل مباريات التوظيف بالمغرب مرتبة حسب المدينة: المباريات المفتوحة في مدينتك، والشروط، وآخر أجل.',
+      'Tous les concours de recrutement au Maroc classés par ville : concours ouverts près de chez vous, conditions et date limite.')
+      : T('كل مباريات التوظيف بالمغرب مرتبة حسب القطاع: الصحة، التعليم، الجماعات، المالية، الأمن والمؤسسات العمومية.',
+        'Tous les concours de recrutement au Maroc classés par secteur : santé, enseignement, communes, finances, sécurité et établissements publics.'),
+    base,
+    path: isCity ? '/villes' : '/secteurs',
     active: 'jobs',
-    band: { title: isCity ? '📍 المباريات حسب المدينة' : '🏢 المباريات حسب القطاع', sub: 'ختار وشوف المباريات المفتوحة' },
+    band: {
+      title: isCity ? T('📍 المباريات حسب المدينة', '📍 Concours par ville') : T('🏢 المباريات حسب القطاع', '🏢 Concours par secteur'),
+      sub: T('اختر واطلع على المباريات المفتوحة', 'Choisissez et découvrez les concours ouverts')
+    },
     body
   }).replace('  </style>', LANDING_CSS + '\n  </style>');
 }
@@ -1367,15 +1568,19 @@ function xmlEsc(value) {
 }
 
 function renderSitemap(base, nowTs) {
-  const urls = ['/', '/cv', '/articles', '/about.html', '/contact.html', '/privacy-policy.html']
-    .concat(landingSitemapPaths(nowTs)).map((p) => ({ loc: base + p }));
+  const main = ['/', '/cv', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'];
+  // الصفحات المترجمة كاملة وحدها تدخل بالفرنسية (المباريات والمدن أصلها العربي)
+  const urls = main.concat(main.map(frPath), landingSitemapPaths(nowTs)).map((p) => ({ loc: base + p }));
   loadArticles().forEach((a) => {
-    const entry = { loc: base + '/articles/' + encodeURIComponent(a.slug) };
+    const p = '/articles/' + encodeURIComponent(a.slug);
     const d = a.updated || a.date;
-    if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) entry.lastmod = d;
-    urls.push(entry);
+    (hasFrench(a) ? [p, frPath(p)] : [p]).forEach((x) => {
+      const entry = { loc: base + x };
+      if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) entry.lastmod = d;
+      urls.push(entry);
+    });
   });
-  listedJobs(loadJobs(), nowTs).forEach((r) => {
+  listedJobs(loadJobs(), nowTs).filter((r) => !isThin(r.job)).forEach((r) => {
     const entry = { loc: base + '/job/' + encodeURIComponent(r.job.id) };
     const d = r.job.updatedAt ? new Date(r.job.updatedAt) : null;
     if (d && !isNaN(d.getTime())) entry.lastmod = d.toISOString().slice(0, 10);
@@ -1409,6 +1614,14 @@ function renderAdsTxt() {
 }
 
 module.exports = {
+  renderNotFound,
+  T,
+  inLang,
+  frPath,
+  shell,
+  isThin,
+  hasFrench,
+  textLang,
   landingCounts,
   REGION_OF,
   SITE_NAME,

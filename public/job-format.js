@@ -107,25 +107,30 @@
     return TIME_RE.test(t) ? t : '';
   }
 
-  function formatDate(iso) {
+  var MONTH_NAMES_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var WEEKDAYS_FR = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+
+  function formatDate(iso, lang) {
     if (!isValidIso(iso)) return '';
     var p = iso.split('-').map(Number);
+    if (lang === 'fr') return (p[2] === 1 ? '1er' : p[2]) + ' ' + MONTH_NAMES_FR[p[1] - 1] + ' ' + p[0];
     return p[2] + ' ' + MONTH_NAMES[p[1] - 1] + ' ' + p[0];
   }
 
-  function weekdayOf(iso) {
+  function weekdayOf(iso, lang) {
     if (!isValidIso(iso)) return '';
-    return WEEKDAYS[new Date(iso + 'T00:00:00Z').getUTCDay()];
+    return (lang === 'fr' ? WEEKDAYS_FR : WEEKDAYS)[new Date(iso + 'T00:00:00Z').getUTCDay()];
   }
 
   // النص اللي كيتعرض للزوار فخانة "آخر أجل"
-  function formatDeadline(job) {
+  // (deadlineNote نص الإعلان نفسه، يبقى كما هو في اللغتين)
+  function formatDeadline(job, lang) {
     if (!job) return '';
     var note = str(job.deadlineNote);
     if (note) return note;
     if (!isValidIso(job.deadline)) return str(job.deadline);
-    var text = weekdayOf(job.deadline) + ' ' + formatDate(job.deadline);
-    if (TIME_RE.test(str(job.deadlineTime))) text += ' على الساعة ' + job.deadlineTime;
+    var text = weekdayOf(job.deadline, lang) + ' ' + formatDate(job.deadline, lang);
+    if (TIME_RE.test(str(job.deadlineTime))) text += (lang === 'fr' ? ' à ' : ' على الساعة ') + job.deadlineTime;
     return text;
   }
 

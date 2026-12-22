@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "Mobaratmaroc - Concours du Maroc",
+  "short_name": "Mobaratmaroc",
+  "description": "Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel, avec une notification à chaque nouveau concours.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/fr?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#063a2c",
+  "theme_color": "#063a2c",
+  "categories": ["business", "education", "productivity"],
+  "icons": [
+    { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Concours enregistrés", "short_name": "Favoris", "url": "/fr?tab=saved&source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
+    { "name": "Rechercher un concours", "short_name": "Recherche", "url": "/fr?source=app#q", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
+    { "name": "Conseils pour les concours", "short_name": "Conseils", "url": "/fr/articles?source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
+    { "name": "Créer mon CV", "short_name": "CV", "url": "/fr/cv?source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/home.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Tous les concours ouverts au même endroit" },
+    { "src": "/screenshots/job.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Détails du concours et date limite" }
+  ]
+}
