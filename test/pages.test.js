@@ -231,3 +231,12 @@ test('tables in articles render as HTML tables and escape their content', () => 
   assert.ok(html.includes('<td><strong>1</strong></td><td>&lt;script&gt;</td>'));
   assert.ok(!seo.renderArticleBody('| سطر عادي |').includes('<table'));
 });
+
+test('the cover comes first in the article and in the articles list', async () => {
+  const a = seo.loadArticles().find((x) => x.image);
+  const { body } = await get('/articles/' + a.slug);
+  assert.ok(body.indexOf('class="article-cover"') > 0 && body.indexOf('class="article-cover"') < body.indexOf('<h1'));
+  assert.equal(body.split('src="' + a.image + '"').length, 2, 'cover shown once');
+  const { body: list } = await get('/articles');
+  assert.ok(list.includes('src="' + a.image + '"'));
+});
