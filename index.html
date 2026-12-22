@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{t:ar||fr}}" dir="{{t:rtl||ltr}}">
 <head>
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -8,8 +8,8 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="جميع مباريات التوظيف بالمغرب فبلاصة وحدة: قلّب حسب المدينة، القطاع والدبلوم، وشوف شحال باقي فآخر أجل والرابط الرسمي للترشيح.">
-  <title>Mobaratmaroc | مباريات التوظيف بالمغرب 2026: آخر الإعلانات والآجال</title>
+  <meta name="description" content="{{t:جميع مباريات التوظيف بالمغرب في مكان واحد: ابحث حسب المدينة والقطاع والشهادة، واطلع على آخر أجل والرابط الرسمي للترشيح.||Tous les concours de recrutement au Maroc au même endroit : recherche par ville, secteur et diplôme, date limite et lien officiel de candidature.}}">
+  <title>{{t:Mobaratmaroc | مباريات التوظيف بالمغرب 2026: آخر الإعلانات والآجال||Mobaratmaroc | Concours de recrutement au Maroc 2026 : annonces et dates limites}}</title>
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -29,12 +29,13 @@
     .hero-sub { margin: 10px 0 20px; font-size: 17px; opacity: .9; max-width: 560px; }
     .search { position: relative; max-width: 640px; display: flex; gap: 8px; background: #fff; padding: 7px; border-radius: 18px; box-shadow: 0 18px 40px rgba(0, 0, 0, .22); }
     .search input {
-      flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 12px; padding: 0 40px 0 36px; outline: none;
+      flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 12px; padding: 0; padding-inline: 40px 36px; outline: none;
       font-size: 17px; font-family: inherit; color: #13201b; background: transparent; -webkit-appearance: none; appearance: none;
     }
     .search input::-webkit-search-cancel-button { display: none; }
-    .search-ico { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; opacity: .7; }
-    .search-clear { position: absolute; left: 120px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 10px; background: #eef1ef; color: #333; font-size: 14px; cursor: pointer; }
+    .search-ico { position: absolute; inset-inline-start: 20px; top: 50%; transform: translateY(-50%); font-size: 18px; pointer-events: none; opacity: .7; }
+    .search-field { position: relative; flex: 1; min-width: 0; display: flex; }
+    .search-clear { position: absolute; inset-inline-end: 0; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 10px; background: #eef1ef; color: #333; font-size: 14px; cursor: pointer; }
     .search .btn { flex: none; min-height: 50px; padding: 0 22px; border-radius: 12px; }
     .quick { display: flex; gap: 6px; margin-top: 14px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .quick::-webkit-scrollbar { display: none; }
@@ -53,7 +54,7 @@
     .stat:nth-child(2) { animation-delay: .08s; } .stat:nth-child(3) { animation-delay: .16s; }
     .stat .ico { width: 44px; height: 44px; border-radius: 14px; background: rgba(255, 255, 255, .14); display: grid; place-items: center; font-size: 22px; flex: none; }
     .stat b { display: block; font-size: 26px; line-height: 1.1; font-weight: 700; }
-    .stat small { font-size: 14px; opacity: .85; }
+    .stat small { display: block; font-size: 14px; opacity: .85; }
     .stat.gold { background: linear-gradient(135deg, rgba(243, 207, 116, .25), rgba(201, 154, 46, .12)); border-color: rgba(243, 207, 116, .4); }
 
     /* ---------- أقسام ---------- */
@@ -108,10 +109,10 @@
     .fsel { position: relative; display: block; }
     .fsel select {
       width: 100%; height: 46px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text);
-      font-family: inherit; font-size: 14.5px; padding: 0 14px 0 30px; -webkit-appearance: none; appearance: none; cursor: pointer; transition: border-color .2s;
+      font-family: inherit; font-size: 14.5px; padding: 0; padding-inline: 14px 30px; -webkit-appearance: none; appearance: none; cursor: pointer; transition: border-color .2s;
     }
     .fsel select:hover { border-color: var(--brand); }
-    .fsel::after { content: "▾"; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .fsel::after { content: "▾"; position: absolute; inset-inline-end: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
     .fsel select.on { border-color: var(--brand); background: var(--brand-soft); font-weight: 700; }
     .results-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0 10px; min-height: 32px; }
     .results-bar .count { color: var(--muted); font-size: 14.5px; }
@@ -124,7 +125,7 @@
       background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 14px; box-shadow: var(--shadow);
       transition: transform .2s, box-shadow .2s, border-color .2s;
     }
-    .jc::before { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 4px; background: var(--sc, var(--brand)); }
+    .jc::before { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: 0; width: 4px; background: var(--sc, var(--brand)); }
     .jc.anim { animation: rise .45s both; }
     .jc:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: color-mix(in srgb, var(--sc, var(--brand)) 45%, var(--line)); }
     .jc.expired { opacity: .7; }
@@ -134,7 +135,7 @@
     .jc-head { display: flex; align-items: center; gap: 10px; }
     .jc-ico { flex: none; width: 42px; height: 42px; border-radius: 13px; background: var(--sc-soft, var(--brand-soft)); display: inline-flex; align-items: center; justify-content: center; font-size: 21px; }
     .jc-org { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.45; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-    .jc-org small { display: none; }
+    .jc-org span[dir] { display: block; }
     .jc-fav {
       position: relative; z-index: 2; flex: none; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line);
       background: var(--card); color: var(--muted); font-size: 20px; cursor: pointer; line-height: 1; transition: transform .15s;
@@ -147,8 +148,8 @@
     .jc-title a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
     .jc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
     .jc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 9px; }
-    .jc-foot::after { content: "التفاصيل ←"; color: var(--sc, var(--brand)); font-weight: 700; font-size: 13.5px; }
-    .jc-foot span:nth-child(2) { display: none; }
+    .jc-more { color: var(--sc, var(--brand)); font-weight: 700; font-size: 13.5px; }
+    .jc-foot span:nth-child(2):not(.jc-more) { display: none; }
 
     .new-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -163,7 +164,7 @@
     .more { text-align: center; margin: 18px 0 6px; }
     .more [hidden] { display: none; }
 
-    /* ---------- معلومات تحت ---------- */
+    /* ---------- معلومات أسفل الصفحة ---------- */
     .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
     .info { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; font-size: 15px; box-shadow: var(--shadow); }
     .info .ico { width: 44px; height: 44px; border-radius: 14px; background: var(--gold-soft); display: grid; place-items: center; font-size: 22px; margin-bottom: 8px; }
@@ -185,10 +186,9 @@
       .hero-sub { display: none; }
       .hero h1 { margin-bottom: 14px; }
       .search { padding: 5px; border-radius: 16px; }
-      .search input { height: 46px; font-size: 16px; padding: 0 34px 0 30px; }
-      .search-ico { right: 14px; }
+      .search input { height: 46px; font-size: 16px; padding-inline: 40px 34px; }
+      .search-ico { inset-inline-start: 14px; }
       .search .btn { min-height: 46px; padding: 0 14px; }
-      .search-clear { left: 86px; }
       .quick { margin-top: 10px; }
       .quick span { display: none; }
       .stat-cards { gap: 8px; }
@@ -216,27 +216,27 @@
   <section class="hero pattern-band">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow"><span class="dot"></span> كتتحدث كل نهار</span>
-        <h1>كل مباريات التوظيف فالمغرب، <em>فبلاصة وحدة</em></h1>
-        <p class="hero-sub">قلّب على المباراة ديالك حسب المدينة، القطاع والدبلوم، وشوف شحال باقي فآخر أجل، مع الرابط الرسمي للترشيح.</p>
-        <form class="search" role="search" action="/" method="get" onsubmit="return false">
-          <label for="q" class="sr-only">قلّب على مباراة</label>
+        <span class="eyebrow"><span class="dot"></span> {{t:إعلانات جديدة باستمرار||De nouvelles annonces régulièrement}}</span>
+        <h1>{{t:كل مباريات التوظيف بالمغرب <em>في مكان واحد</em>||Tous les concours de recrutement au Maroc, <em>au même endroit</em>}}</h1>
+        <p class="hero-sub">{{t:ابحث عن مباراتك حسب المدينة والقطاع والشهادة، واطلع على الأيام المتبقية والرابط الرسمي للترشيح.||Trouvez votre concours par ville, secteur et diplôme, avec le nombre de jours restants et le lien officiel de candidature.}}</p>
+        <form class="search" role="search" action="{{t:/||/fr}}" method="get" onsubmit="return false">
+          <label for="q" class="sr-only">{{t:ابحث عن مباراة||Rechercher un concours}}</label>
           <span class="search-ico" aria-hidden="true">🔍</span>
-          <input id="q" name="q" type="search" placeholder="متصرف، تقني، ممرض، فاس..." autocomplete="off" enterkeyhint="search">
-          <button type="button" id="qClear" class="search-clear" aria-label="مسح البحث" hidden>✕</button>
-          <button type="button" id="qGo" class="btn btn-gold">قلّب</button>
+          <span class="search-field"><input id="q" name="q" type="search" placeholder="{{t:متصرف، تقني، ممرض، فاس...||infirmier, Fès...}}" autocomplete="off" enterkeyhint="search">
+          <button type="button" id="qClear" class="search-clear" aria-label="{{t:مسح البحث||Effacer la recherche}}" hidden>✕</button></span>
+          <button type="button" id="qGo" class="btn btn-gold">{{t:بحث||Chercher}}</button>
         </form>
-        <div class="quick" aria-label="بحث سريع">
-          <span>الأكثر بحثا:</span>
-          <button type="button" data-q="متصرف">متصرف</button>
-          <button type="button" data-q="تقني">تقني</button>
-          <button type="button" data-q="ممرض">ممرض</button>
-          <button type="button" data-q="مهندس">مهندس</button>
-          <button type="button" data-q="أستاذ">أستاذ</button>
-          <button type="button" data-q="محرر">محرر</button>
-          <button type="button" data-q="سلم 9">سلم 9</button>
-          <button type="button" data-q="سلم 10">سلم 10</button>
-          <button type="button" data-q="سلم 11">سلم 11</button>
+        <div class="quick" aria-label="{{t:بحث سريع||Recherche rapide}}">
+          <span>{{t:الأكثر بحثا:||Les plus recherchés :}}</span>
+          <button type="button" data-q="{{t:متصرف||administrateur}}">{{t:متصرف||Administrateur}}</button>
+          <button type="button" data-q="{{t:تقني||technicien}}">{{t:تقني||Technicien}}</button>
+          <button type="button" data-q="{{t:ممرض||infirmier}}">{{t:ممرض||Infirmier}}</button>
+          <button type="button" data-q="{{t:مهندس||ingénieur}}">{{t:مهندس||Ingénieur}}</button>
+          <button type="button" data-q="{{t:أستاذ||professeur}}">{{t:أستاذ||Professeur}}</button>
+          <button type="button" data-q="{{t:طبيب||médecin}}">{{t:طبيب||Médecin}}</button>
+          <button type="button" data-q="سلم 9">{{t:سلم 9||Échelle 9}}</button>
+          <button type="button" data-q="سلم 10">{{t:سلم 10||Échelle 10}}</button>
+          <button type="button" data-q="سلم 11">{{t:سلم 11||Échelle 11}}</button>
         </div>
       </div>
       <div class="stat-cards" id="stats" aria-live="polite"></div>
@@ -246,75 +246,75 @@
   <main class="wrap">
     <div id="newBanner" class="new-banner" hidden>
       <span id="newBannerText"></span>
-      <button type="button" class="btn btn-red" style="min-height:38px;padding:6px 16px;font-size:14px" data-goto-tab="new">شوفهم</button>
+      <button type="button" class="btn btn-red" style="min-height:38px;padding:6px 16px;font-size:14px" data-goto-tab="new">{{t:عرضها||Les voir}}</button>
     </div>
 
     <section id="soonSec" hidden aria-labelledby="soonTitle">
-      <div class="sec-head"><h2 id="soonTitle">⏳ ما تفوتهاش <small>مباريات كتسالي هاد الأيام</small></h2></div>
+      <div class="sec-head"><h2 id="soonTitle">{{t:⏳ لا تفوتها <small>مباريات ينتهي أجلها قريبا</small>||⏳ À ne pas manquer <small>Concours qui se terminent bientôt</small>}}</h2></div>
       <div class="scroller soon" id="soonList"></div>
     </section>
 
     <section aria-labelledby="secTitle">
-      <div class="sec-head"><h2 id="secTitle">تصفّح حسب القطاع</h2></div>
+      <div class="sec-head"><h2 id="secTitle">{{t:تصفح حسب القطاع||Parcourir par secteur}}</h2></div>
       <div class="scroller sectors" id="sectorTiles"></div>
     </section>
 
-    <div class="sec-head" id="listTop"><h2>جميع المباريات</h2></div>
+    <div class="sec-head" id="listTop"><h2>{{t:جميع المباريات||Tous les concours}}</h2></div>
 
     <div class="panel">
-      <div class="tabs" role="tablist" aria-label="نوع المباريات">
-        <button type="button" class="tab" role="tab" data-tab="open" aria-selected="true">مفتوحة <span class="n"></span></button>
-        <button type="button" class="tab" role="tab" data-tab="soon" aria-selected="false">⏳ كتسالي قريب <span class="n"></span></button>
-        <button type="button" class="tab" role="tab" data-tab="new" aria-selected="false">🆕 جديدة <span class="n"></span></button>
-        <button type="button" class="tab" role="tab" data-tab="results" aria-selected="false">📋 لوائح ومواعيد <span class="n"></span></button>
-        <button type="button" class="tab" role="tab" data-tab="saved" aria-selected="false">⭐ المحفوظة <span class="n"></span></button>
-        <button type="button" class="tab" role="tab" data-tab="all" aria-selected="false">الكل <span class="n"></span></button>
+      <div class="tabs" role="tablist" aria-label="{{t:نوع المباريات||Type de concours}}">
+        <button type="button" class="tab" role="tab" data-tab="open" aria-selected="true">{{t:مفتوحة||Ouverts}} <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="soon" aria-selected="false">{{t:⏳ تنتهي قريبا||⏳ Bientôt terminés}} <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="new" aria-selected="false">{{t:🆕 جديدة||🆕 Nouveaux}} <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="results" aria-selected="false">{{t:📋 لوائح ومواعيد||📋 Listes et dates}} <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="saved" aria-selected="false">{{t:⭐ المحفوظة||⭐ Enregistrés}} <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="all" aria-selected="false">{{t:الكل||Tous}} <span class="n"></span></button>
       </div>
       <div class="filters">
-        <label class="fsel"><span class="sr-only">القطاع</span><select id="fSector"><option value="">🏛️ كل القطاعات</option></select></label>
-        <label class="fsel"><span class="sr-only">المدينة</span><select id="fCity"><option value="">📍 كل المدن</option></select></label>
-        <label class="fsel"><span class="sr-only">الدبلوم</span><select id="fLevel"><option value="">🎓 كل الدبلومات</option></select></label>
-        <label class="fsel"><span class="sr-only">الترتيب</span><select id="fSort">
-          <option value="">↕️ الجديدة هي الأولى</option>
-          <option value="deadline">↕️ الأجل الأقرب</option>
-          <option value="positions">↕️ أكثر مناصب</option>
+        <label class="fsel"><span class="sr-only">{{t:القطاع||Secteur}}</span><select id="fSector"><option value="">{{t:🏛️ كل القطاعات||🏛️ Tous les secteurs}}</option></select></label>
+        <label class="fsel"><span class="sr-only">{{t:المدينة||Ville}}</span><select id="fCity"><option value="">{{t:📍 كل المدن||📍 Toutes les villes}}</option></select></label>
+        <label class="fsel"><span class="sr-only">{{t:الدبلوم||Diplôme}}</span><select id="fLevel"><option value="">{{t:🎓 كل الشهادات||🎓 Tous les diplômes}}</option></select></label>
+        <label class="fsel"><span class="sr-only">{{t:الترتيب||Tri}}</span><select id="fSort">
+          <option value="">{{t:↕️ الأحدث أولا||↕️ Plus récents}}</option>
+          <option value="deadline">{{t:↕️ الأجل الأقرب||↕️ Date limite proche}}</option>
+          <option value="positions">{{t:↕️ الأكثر مناصب||↕️ Plus de postes}}</option>
         </select></label>
       </div>
     </div>
 
     <div class="results-bar">
       <span class="count" id="count" aria-live="polite"></span>
-      <button type="button" class="link-btn" id="reset" hidden>✕ مسح الفلاتر</button>
+      <button type="button" class="link-btn" id="reset" hidden>{{t:✕ مسح التصفية||✕ Effacer les filtres}}</button>
     </div>
 
     <div id="jobsList"></div>
 
     <div id="empty" class="empty" hidden>
       <span class="big" aria-hidden="true">🔎</span>
-      <b id="emptyTitle">ما لقينا حتى مباراة بهاد الفلاتر</b>
-      <span id="emptyText">جرّب كلمة أخرى ولا مسح الفلاتر.</span>
-      <div style="margin-top:12px"><button type="button" class="btn btn-ghost" data-reset>مسح الفلاتر</button></div>
+      <b id="emptyTitle">{{t:لا توجد مباراة مطابقة||Aucun concours trouvé}}</b>
+      <span id="emptyText">{{t:جرّب كلمة أخرى أو امسح التصفية.||Essayez un autre mot ou effacez les filtres.}}</span>
+      <div style="margin-top:12px"><button type="button" class="btn btn-ghost" data-reset>{{t:مسح التصفية||Effacer les filtres}}</button></div>
     </div>
 
-    <div class="more"><button type="button" id="moreBtn" class="btn btn-ghost" hidden>عرض المزيد</button></div>
+    <div class="more"><button type="button" id="moreBtn" class="btn btn-ghost" hidden>{{t:عرض المزيد||Afficher plus}}</button></div>
 
-    <section class="info-grid" aria-label="معلومات">
+    <section class="info-grid" aria-label="{{t:معلومات||Informations}}">
       <div class="info">
-        <span class="ico" aria-hidden="true">📲</span><h2>رجع كل نهار</h2>
-        <p>كنزيدو مباريات جديدة كل نهار. المباريات اللي تزادو من آخر مرة دخلتي كيبانو بعلامة <b>جديدة</b>.</p>
-        <p>باش تلقى الموقع ديما: من المتصفح ديال التليفون ضغط على ⋮ ولا ⬆️ واختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</p>
+        <span class="ico" aria-hidden="true">📲</span><h2>{{t:تابع الجديد||Suivez les nouveautés}}</h2>
+        <p>{{t:تنشر مباريات جديدة باستمرار، والتي أضيفت منذ زيارتك الأخيرة تظهر بعلامة <b>جديدة</b>.||De nouveaux concours sont publiés régulièrement. Ceux ajoutés depuis votre dernière visite portent la mention <b>Nouveau</b>.}}</p>
+        <p>{{t:للوصول السريع إلى الموقع: افتح قائمة المتصفح ⋮ أو ⬆️ واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.||Pour un accès rapide : ouvrez le menu du navigateur ⋮ ou ⬆️ et choisissez <b>« Ajouter à l’écran d’accueil »</b>.}}</p>
       </div>
       <div class="info">
-        <span class="ico" aria-hidden="true">🇲🇦</span><h2>شكون حنا</h2>
-        <p>Mobaratmaroc موقع مغربي مجاني كيجمع إعلانات مباريات التوظيف، وكيلخص الشروط والوثائق وآخر أجل، مع الرابط الرسمي.</p>
-        <p>الموقع مستقل وماشي تابع لحتى إدارة. الترشيح كيكون غير فالمواقع الرسمية. <a href="/about.html">عرف كثر</a></p>
+        <span class="ico" aria-hidden="true">🇲🇦</span><h2>{{t:من نحن||Qui sommes-nous}}</h2>
+        <p>{{t:Mobaratmaroc موقع مغربي مجاني يجمع إعلانات مباريات التوظيف ويلخص الشروط والوثائق وآخر أجل، مع الرابط الرسمي.||Mobaratmaroc est un site marocain gratuit qui rassemble les annonces de concours et résume les conditions, les documents et la date limite, avec le lien officiel.}}</p>
+        <p>{{t:الموقع مستقل وغير تابع لأي إدارة، والترشيح يتم حصريا عبر المواقع الرسمية.||Le site est indépendant de toute administration. Les candidatures se font uniquement sur les sites officiels.}} <a href="/about.html">{{t:اعرف المزيد||En savoir plus}}</a></p>
       </div>
       <div class="info">
-        <span class="ico" aria-hidden="true">✉️</span><h2>تواصل معانا</h2>
-        <p>عندك سؤال ولا بغيتي تزيد شي مباراة؟ كتب لينا.</p>
+        <span class="ico" aria-hidden="true">✉️</span><h2>{{t:اتصل بنا||Contact}}</h2>
+        <p>{{t:لديك سؤال أو تريد اقتراح مباراة؟ راسلنا.||Une question, ou un concours à proposer ? Écrivez-nous.}}</p>
         <div class="actions">
-          <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=تواصل%20من%20Mobaratmaroc">الإيميل</a>
-          <a class="btn btn-ghost" href="https://docs.google.com/forms/d/e/1FAIpQLSf83koO3zd-6b8vSxiZ0wvTdGUkwErGocoiX9jNOaCC0tivuw/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer">استمارة التواصل</a>
+          <a class="btn" href="mailto:mobaratmaroc.contact@gmail.com?subject=Mobaratmaroc">{{t:البريد الإلكتروني||E-mail}}</a>
+          <a class="btn btn-ghost" href="/contact.html">{{t:صفحة الاتصال||Page de contact}}</a>
         </div>
       </div>
     </section>
@@ -327,6 +327,11 @@
   (function () {
     'use strict';
     var F = window.JobFacets;
+    var LANG = document.documentElement.lang === 'fr' ? 'fr' : 'ar';
+    var FR = LANG === 'fr';
+    // 1 مباراة، 2-10 مباريات، 11+ مباراة
+    function nJobs(n) { return FR ? n + ' concours' : n === 1 ? 'مباراة واحدة' : n === 2 ? 'مباراتان' : n + ' ' + (n <= 10 ? 'مباريات' : 'مباراة'); }
+    function label(x) { return FR && x.fr ? x.fr : x.label; }
     var PAGE_SIZE = 15;
     var NEW_DAYS = 3;
     var SAVED_KEY = 'mm_saved';
@@ -351,14 +356,14 @@
     var todayIso = isoDay(now);
     var newSinceIso = isoDay(now - NEW_DAYS * 86400000);
 
-    // آخر زيارة: كنحسبو "جديد من آخر مرة" غير إلا دازت 30 دقيقة من آخر حركة
+    // آخر زيارة: يحتسب «الجديد منذ الزيارة الأخيرة» إذا مرت 30 دقيقة على آخر نشاط
     var lastSeen = parseInt(ls('mm_last_seen') || '0', 10) || 0;
     var prevVisit = parseInt(ls('mm_prev_visit') || '0', 10) || 0;
     if (lastSeen && now - lastSeen > 30 * 60 * 1000) { prevVisit = lastSeen; ls('mm_prev_visit', String(prevVisit)); }
     ls('mm_last_seen', String(now));
     var prevVisitIso = prevVisit ? isoDay(prevVisit) : '';
 
-    /* ---------- قراءة البطاقات اللي جات من السيرفر ---------- */
+    /* ---------- قراءة البطاقات القادمة من الخادم ---------- */
     var jobs = [].slice.call(listEl.querySelectorAll('.jc')).map(function (el, i) {
       var d = el.dataset;
       var title = el.querySelector('.jc-title');
@@ -374,17 +379,17 @@
       job.expired = job.days !== null && job.days < 0;
       job.isNew = !!job.pub && job.pub >= newSinceIso;
       job.sinceVisit = !!job.pub && !!prevVisitIso && job.pub > prevVisitIso;
-      // تحديث شارة الأيام الباقية (الصفحة ممكن تبقى محلولة بزاف)
+      // تحديث شارة الأيام الباقية (قد تبقى الصفحة مفتوحة طويلا)
       var chip = el.querySelector('[data-dl-chip]');
       if (chip && job.days !== null) {
         chip.className = 'chip' + (job.days < 0 ? '' : job.days <= 3 ? ' chip-danger' : job.days <= 7 ? ' chip-warn' : ' chip-ok');
-        chip.textContent = (job.days < 0 ? '⛔ ' : '⏳ ') + F.daysLeftText(job.days);
+        chip.textContent = (job.days < 0 ? '⛔ ' : '⏳ ') + F.daysLeftText(job.days, LANG);
         el.classList.toggle('expired', job.expired);
       }
       if (job.isNew || job.sinceVisit) {
         var b = document.createElement('span');
         b.className = 'chip chip-new';
-        b.textContent = '🆕 جديدة';
+        b.textContent = '{{t:🆕 جديدة||🆕 Nouveau}}';
         var chips = el.querySelector('.jc-chips');
         if (chips) chips.insertBefore(b, chips.firstChild);
       }
@@ -392,7 +397,7 @@
     });
 
     /* ---------- خيارات الفلاتر ---------- */
-    var cityLabel = F.cityLabel;
+    var cityLabel = function (k) { return F.cityLabel(k, LANG); };
 
     function fillSelect(sel, items, allLabel) {
       var cur = sel.value;
@@ -416,28 +421,28 @@
     }
 
     var SECTOR_LABEL = {}, SECTOR_ORDER = {};
-    F.SECTORS.forEach(function (s, i) { SECTOR_LABEL[s.key] = s.icon + ' ' + s.label; SECTOR_ORDER[s.key] = i; });
+    F.SECTORS.forEach(function (s, i) { SECTOR_LABEL[s.key] = s.icon + ' ' + label(s); SECTOR_ORDER[s.key] = i; });
     var LEVEL_LABEL = {}, LEVEL_ORDER = {};
-    F.LEVELS.forEach(function (l, i) { LEVEL_LABEL[l.key] = l.label; LEVEL_ORDER[l.key] = i; });
+    F.LEVELS.forEach(function (l, i) { LEVEL_LABEL[l.key] = label(l); LEVEL_ORDER[l.key] = i; });
 
     function buildOptions() {
       var pool = jobs.filter(function (j) { return !j.expired; });
       if (!pool.length) pool = jobs;
       var sc = countBy(pool, function (j) { return [j.sector]; });
       fillSelect(selSector, Object.keys(sc).sort(function (a, b) { return SECTOR_ORDER[a] - SECTOR_ORDER[b]; })
-        .map(function (k) { return { key: k, label: SECTOR_LABEL[k] || k, n: sc[k] }; }), '🏛️ كل القطاعات');
+        .map(function (k) { return { key: k, label: SECTOR_LABEL[k] || k, n: sc[k] }; }), '{{t:🏛️ كل القطاعات||🏛️ Tous les secteurs}}');
       var cc = countBy(pool, function (j) { return j.cities; });
       fillSelect(selCity, Object.keys(cc).sort(function (a, b) {
         if (a === 'national') return -1;
         if (b === 'national') return 1;
-        return cc[b] - cc[a] || cityLabel(a).localeCompare(cityLabel(b), 'ar');
-      }).map(function (k) { return { key: k, label: cityLabel(k), n: cc[k] }; }), '📍 كل المدن');
+        return cc[b] - cc[a] || cityLabel(a).localeCompare(cityLabel(b), LANG);
+      }).map(function (k) { return { key: k, label: cityLabel(k), n: cc[k] }; }), '{{t:📍 كل المدن||📍 Toutes les villes}}');
       var lc = countBy(pool, function (j) { return j.levels; });
       fillSelect(selLevel, Object.keys(lc).sort(function (a, b) { return LEVEL_ORDER[b] - LEVEL_ORDER[a]; })
-        .map(function (k) { return { key: k, label: LEVEL_LABEL[k] || k, n: lc[k] }; }), '🎓 كل الدبلومات');
+        .map(function (k) { return { key: k, label: LEVEL_LABEL[k] || k, n: lc[k] }; }), '{{t:🎓 كل الشهادات||🎓 Tous les diplômes}}');
     }
 
-    /* ---------- الحالة (كتبان فالرابط باش تقدر تشاركها) ---------- */
+    /* ---------- الحالة (تظهر في الرابط ليمكن مشاركتها) ---------- */
     var state = { q: '', tab: 'open', sector: '', city: '', level: '', sort: '' };
     var visible = PAGE_SIZE;
     var TABS = ['open', 'soon', 'new', 'results', 'saved', 'all'];
@@ -509,39 +514,39 @@
       jobs.forEach(function (j) { j.el.hidden = !shownSet[j.index]; });
       shown.forEach(function (j) { listEl.appendChild(j.el); });
 
-      // الأزرار ديال الحفظ
+      // أزرار الحفظ
       jobs.forEach(function (j) {
         var on = saved.indexOf(j.id) !== -1;
         var fav = j.el.querySelector('.jc-fav');
         if (fav) {
           fav.setAttribute('aria-pressed', on ? 'true' : 'false');
           fav.textContent = on ? '★' : '☆';
-          fav.setAttribute('aria-label', on ? 'حيد من المحفوظة' : 'احفظ هاد المباراة');
+          fav.setAttribute('aria-label', on ? '{{t:إزالة من المحفوظة||Retirer des favoris}}' : '{{t:حفظ هذه المباراة||Enregistrer ce concours}}');
         }
       });
 
       var filtered = !!(state.q || state.sector || state.city || state.level);
-      $('count').textContent = res.length ? ('لقينا ' + res.length + ' ' + (res.length === 1 ? 'مباراة' : res.length <= 10 ? 'مباريات' : 'مباراة')) : '';
+      $('count').textContent = res.length ? nJobs(res.length) : '';
       $('reset').hidden = !filtered;
       var empty = $('empty');
       empty.hidden = res.length > 0;
       if (!res.length) {
         if (state.tab === 'saved' && !filtered) {
-          $('emptyTitle').textContent = 'ما حفظتي حتى مباراة';
-          $('emptyText').textContent = 'ضغط على ☆ فشي مباراة باش تلقاها هنا من بعد.';
+          $('emptyTitle').textContent = '{{t:لم تحفظ أي مباراة بعد||Aucun concours enregistré}}';
+          $('emptyText').textContent = '{{t:اضغط ☆ في أي مباراة لتجدها هنا لاحقا.||Appuyez sur ☆ pour retrouver un concours ici.}}';
         } else if (state.tab === 'new' && !filtered) {
-          $('emptyTitle').textContent = 'ما كاين حتى جديد هاد الأيام';
-          $('emptyText').textContent = 'رجع غدا، كنزيدو مباريات جديدة كل نهار.';
+          $('emptyTitle').textContent = '{{t:لا جديد هذه الأيام||Rien de nouveau ces jours-ci}}';
+          $('emptyText').textContent = '{{t:عد قريبا، تضاف مباريات جديدة باستمرار.||Revenez bientôt, de nouveaux concours sont ajoutés régulièrement.}}';
         } else {
-          $('emptyTitle').textContent = 'ما لقينا حتى مباراة بهاد الفلاتر';
-          $('emptyText').textContent = 'جرّب كلمة أخرى، ولا شوف تبويب «الكل»، ولا مسح الفلاتر.';
+          $('emptyTitle').textContent = '{{t:لا توجد مباراة مطابقة||Aucun concours trouvé}}';
+          $('emptyText').textContent = '{{t:جرّب كلمة أخرى، أو افتح تبويب «الكل»، أو امسح التصفية.||Essayez un autre mot, l’onglet « Tous », ou effacez les filtres.}}';
         }
         empty.querySelector('[data-reset]').hidden = !filtered;
       }
       var more = $('moreBtn');
       if (res.length > shown.length) {
         more.hidden = false;
-        more.textContent = 'عرض المزيد (باقي ' + (res.length - shown.length) + ')';
+        more.textContent = '{{t:عرض المزيد (||Afficher plus (}}' + (res.length - shown.length) + ')';
       } else {
         more.hidden = true;
       }
@@ -563,7 +568,7 @@
       return String(t || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
     }
 
-    // الأرقام كتعد من 0 (أنيميشن خفيف)
+    // تعد الأرقام من 0 (أنيميشن خفيف)
     function countUp(el, to) {
       if (!to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
       var t0 = null;
@@ -581,9 +586,9 @@
       var soon = open.filter(function (j) { return j.days !== null && j.days <= 7; });
       var posts = open.reduce(function (n, j) { return n + j.pos; }, 0);
       var cards = [
-        ['📢', open.length, 'مباراة مفتوحة', ''],
-        ['👥', posts, 'منصب للترشيح', 'gold'],
-        ['⏳', soon.length, 'كتسالي قريب', '']
+        ['📢', open.length, '{{t:مباراة مفتوحة||concours ouverts}}', ''],
+        ['👥', posts, '{{t:منصب للترشيح||postes à pourvoir}}', 'gold'],
+        ['⏳', soon.length, '{{t:تنتهي قريبا||bientôt terminés}}', '']
       ];
       $('stats').innerHTML = cards.map(function (c) {
         return '<div class="stat ' + c[3] + '"><span class="ico" aria-hidden="true">' + c[0] + '</span><div><b data-n="' + c[1] + '">0</b><small>' + c[2] + '</small></div></div>';
@@ -592,20 +597,22 @@
 
       var sinceVisit = jobs.filter(function (j) { return j.sinceVisit && !j.expired; }).length;
       if (sinceVisit) {
-        $('newBannerText').textContent = '🆕 تزادو ' + sinceVisit + ' ' + (sinceVisit <= 10 && sinceVisit > 1 ? 'مباريات' : 'مباراة') + ' جديدة من آخر مرة دخلتي';
+        $('newBannerText').textContent = '{{t:🆕 الجديد منذ زيارتك الأخيرة: ||🆕 Depuis votre dernière visite : }}' + nJobs(sinceVisit);
         $('newBanner').hidden = false;
       }
 
-      // ما تفوتهاش: اللي كتسالي ف 7 أيام
+      // لا تفوتها: تنتهي خلال 7 أيام
       soon.sort(function (a, b) { return a.days - b.days; });
       if (soon.length) {
         $('soonList').innerHTML = soon.slice(0, 10).map(function (j) {
           var a = j.el.querySelector('.jc-title a');
           var org = j.el.querySelector('.jc-org');
-          var label = j.days === 0 ? '<b>اليوم</b> آخر نهار' : j.days === 1 ? '<b>1</b> نهار باقي' : '<b>' + j.days + '</b> ' + (j.days <= 10 ? 'أيام باقية' : 'يوم باقي');
+          var label = FR
+            ? (j.days === 0 ? '<b>Auj.</b> dernier jour' : '<b>' + j.days + '</b> ' + (j.days === 1 ? 'jour restant' : 'jours restants'))
+            : (j.days === 0 ? '<b>اليوم</b> آخر يوم' : j.days === 1 ? '<b>1</b> يوم متبق' : j.days === 2 ? '<b>2</b> يومان متبقيان' : '<b>' + j.days + '</b> ' + (j.days <= 10 ? 'أيام متبقية' : 'يوما متبقيا'));
           return '<article class="soon-card ' + (j.days > 3 ? 'mid' : '') + '"><span class="count">⏳ ' + label + '</span>' +
-            '<a href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a>' +
-            '<small>' + esc(org ? org.firstChild.textContent : '') + '</small></article>';
+            '<a dir="auto" href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a>' +
+            '<small dir="auto">' + esc(org ? org.textContent : '') + '</small></article>';
         }).join('');
         $('soonSec').hidden = false;
       }
@@ -616,7 +623,7 @@
       var c = countBy(open, function (j) { return [j.sector]; });
       $('sectorTiles').innerHTML = F.SECTORS.filter(function (s) { return c[s.key]; }).map(function (s) {
         return '<button type="button" class="sector s-' + s.key + '" data-sector="' + s.key + '" aria-pressed="false">' +
-          '<span class="ico" aria-hidden="true">' + s.icon + '</span><b>' + esc(s.label) + '</b><small>' + c[s.key] + ' مباراة</small></button>';
+          '<span class="ico" aria-hidden="true">' + s.icon + '</span><b>' + esc(label(s)) + '</b><small>' + nJobs(c[s.key]) + '</small></button>';
       }).join('');
     }
 
@@ -678,7 +685,7 @@
       ls(SAVED_KEY, JSON.stringify(s.slice(0, 200)));
       render();
     });
-    // روابط قديمة: #search ولا #q كتحل البحث
+    // روابط قديمة: #search أو #q تفتح البحث
     function focusSearchFromHash() {
       var h = (location.hash || '').toLowerCase();
       if (h === '#saved') { state.tab = 'saved'; visible = PAGE_SIZE; render(); return; }
@@ -688,7 +695,7 @@
       }
     }
     window.addEventListener('hashchange', focusSearchFromHash);
-    // القائمة التحتانية: "المحفوظة" وهي فنفس الصفحة
+    // القائمة السفلية: «المحفوظة» في الصفحة نفسها
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('.bottom-nav a[data-nav]');
       if (!a) return;

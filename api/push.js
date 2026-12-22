@@ -9,7 +9,7 @@
 // ولا تقدر تحطهم بيدك فـ VAPID_PUBLIC_KEY و VAPID_PRIVATE_KEY.
 //
 // /api/push?action=key          GET  : المفتاح العمومي (للمتصفح)
-// /api/push?action=subscribe    POST : {subscription, sectors[], saved[], replaces?}
+// /api/push?action=subscribe    POST : {subscription, sectors[], saved[], lang, replaces?}
 // /api/push?action=unsubscribe  POST : {endpoint}
 // /api/push?action=tick         POST : كيشوف واش كاينة مباريات جديدة ولا تذكير بآخر أجل، وكيصيفط
 //   (كيتعيط عليه المتصفح ديال الزوار مرة كل شوية، والسيرفر كيخدمو مرة وحدة كل 5 دقايق على الأكثر)
@@ -188,22 +188,29 @@ function planMessages(listed, sentIds, subs, nowTs, remindedToday) {
   const newReminders = [];
 
   for (const s of subs) {
+    // العناوين الصغيرة بلغة المشترك. عنوان المباراة يبقى كما نشر
+    const fr = s.rec.lang === 'fr';
+    const T = (ar, french) => (fr ? french : ar);
+    const jobUrl = (j) => (fr ? '/fr' : '') + '/job/' + encodeURIComponent(j.id);
+    const extra = fr ? { lang: 'fr' } : {};
     const sectors = Array.isArray(s.rec.sectors) ? s.rec.sectors : [];
     const mine = freshInfo.filter((f) => !sectors.length || sectors.indexOf(f.sector) !== -1);
     if (mine.length === 1) {
       const j = mine[0].job;
       messages.push({ key: s.key, sub: s.rec.sub, payload: {
-        title: JobFacets.kindOf(j) === 'results' ? '📋 لائحة جديدة' : '🆕 مباراة جديدة',
+        title: JobFacets.kindOf(j) === 'results' ? T('📋 لائحة جديدة', '📋 Nouvelle liste') : T('🆕 مباراة جديدة', '🆕 Nouveau concours'),
         body: shortTitle(j.title, 140),
-        url: '/job/' + encodeURIComponent(j.id),
-        tag: 'new-' + j.id
+        url: jobUrl(j),
+        tag: 'new-' + j.id,
+        ...extra
       } });
     } else if (mine.length > 1) {
       messages.push({ key: s.key, sub: s.rec.sub, payload: {
-        title: '🆕 ' + mine.length + ' إعلانات جداد',
+        title: T('🆕 إعلانات جديدة: ' + mine.length, '🆕 ' + mine.length + ' nouvelles annonces'),
         body: mine.map((m) => '• ' + shortTitle(m.job.title, 60)).join('\n'),
-        url: '/?source=push',
-        tag: 'new-batch'
+        url: (fr ? '/fr' : '/') + '?source=push',
+        tag: 'new-batch',
+        ...extra
       } });
     }
 
@@ -217,10 +224,11 @@ function planMessages(listed, sentIds, subs, nowTs, remindedToday) {
       if (remindSet.has(mark)) continue;
       newReminders.push(mark);
       messages.push({ key: s.key, sub: s.rec.sub, urgency: 'high', ttl: 6 * 3600, payload: {
-        title: d === 0 ? '⏰ اليوم آخر أجل!' : '⏳ باقي جوج أيام على آخر أجل',
+        title: d === 0 ? T('⏰ اليوم آخر أجل!', '⏰ Dernier jour pour postuler !') : T('⏳ بقي يومان على آخر أجل', '⏳ Plus que 2 jours pour postuler'),
         body: shortTitle(j.title, 140),
-        url: '/job/' + encodeURIComponent(j.id),
-        tag: 'remind-' + id
+        url: jobUrl(j),
+        tag: 'remind-' + id,
+        ...extra
       } });
     }
   }
@@ -304,6 +312,7 @@ async function handler(req, res) {
       const key = subKey(sub.endpoint);
       let sectors = cleanList(body.sectors, (s) => SECTOR_KEYS.indexOf(s) !== -1, SECTOR_KEYS.length);
       let saved = cleanList(body.saved, (s) => ID_RE.test(s), MAX_SAVED);
+      let lang = body.lang === 'fr' ? 'fr' : 'ar';
       const cmds = [];
       // المتصفح بدل الاشتراك: كنحتفظو بالاختيارات القديمة
       if (body.replaces && !body.sectors && !body.saved) {
@@ -311,13 +320,13 @@ async function handler(req, res) {
         const old = await redis(cfg, [['HGET', 'push:subs', oldKey]]);
         try {
           const rec = JSON.parse(old[0] || 'null');
-          if (rec) { sectors = rec.sectors || []; saved = rec.saved || []; }
+          if (rec) { sectors = rec.sectors || []; saved = rec.saved || []; lang = rec.lang === 'fr' ? 'fr' : 'ar'; }
         } catch (e) { /* لا شيء */ }
         cmds.push(['HDEL', 'push:subs', oldKey]);
       }
       const [total, exists] = await redis(cfg, [['HLEN', 'push:subs'], ['HEXISTS', 'push:subs', key]]);
       if (!exists && Number(total) >= MAX_SUBS) return res.status(503).json({ error: 'Full' });
-      const rec = { sub, sectors, saved, at: new Date().toISOString().slice(0, 10) };
+      const rec = { sub, sectors, saved, lang, at: new Date().toISOString().slice(0, 10) };
       cmds.push(['HSET', 'push:subs', key, JSON.stringify(rec)]);
       await redis(cfg, cmds);
       return res.json({ ok: true });

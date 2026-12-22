@@ -11,20 +11,23 @@
 'use strict';
 
 var KILL_SWITCH = false;
-var VERSION = 'v2';
+var VERSION = 'v3';
 var PAGES = 'mm-pages-' + VERSION;
 var ASSETS = 'mm-assets-' + VERSION;
 var MAX_PAGES = 60;
 var OFFLINE_URL = '/offline';
 var PRECACHE = [
   OFFLINE_URL,
+  '/fr' + OFFLINE_URL,
   '/ui.css',
   '/ui.js',
   '/app.js',
   '/favicon-96.png',
   '/favicon-192.png',
   '/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2',
-  '/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2'
+  '/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2',
+  '/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2',
+  '/fonts/ibm-plex-sans-arabic-latin-700-normal.woff2'
 ];
 
 self.addEventListener('install', function (event) {
@@ -81,7 +84,7 @@ function pageResponse(request) {
     return caches.open(PAGES).then(function (cache) {
       return cache.match(request, { ignoreSearch: false }).then(function (hit) {
         if (hit) return hit;
-        return caches.match(OFFLINE_URL);
+        return caches.match((/^\/fr(\/|$)/.test(new URL(request.url).pathname) ? '/fr' : '') + OFFLINE_URL);
       });
     });
   });
@@ -147,11 +150,12 @@ self.addEventListener('push', function (event) {
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data && event.data.text() }; }
   var title = data.title || 'Mobaratmaroc';
   var options = {
-    body: data.body || 'كاينة مباراة جديدة',
+    body: data.body || 'مباراة جديدة',
     icon: '/favicon-192.png',
     badge: '/favicon-96.png',
-    dir: 'rtl',
-    lang: 'ar',
+    // عناوين المباريات بالعربية، لذلك يحدد المتصفح اتجاه النص من محتواه
+    dir: data.lang === 'fr' ? 'auto' : 'rtl',
+    lang: data.lang === 'fr' ? 'fr' : 'ar',
     tag: data.tag || undefined,
     renotify: !!data.tag,
     data: { url: data.url || '/' }

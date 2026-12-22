@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Mobaratmaroc - مباريات المغرب",
   "short_name": "Mobaratmaroc",
-  "description": "كل مباريات التوظيف فالمغرب فبلاصة وحدة: الشروط، الوثائق، آخر أجل والرابط الرسمي. كيوصلك إشعار ملي تخرج مباراة جديدة.",
+  "description": "كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي، مع إشعار عند صدور مباراة جديدة.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/?source=app",
@@ -20,12 +20,12 @@
   ],
   "shortcuts": [
     { "name": "المباريات المحفوظة", "short_name": "المحفوظة", "url": "/?tab=saved&source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
-    { "name": "قلّب على مباراة", "short_name": "قلّب", "url": "/?source=app#q", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
+    { "name": "البحث عن مباراة", "short_name": "بحث", "url": "/?source=app#q", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
     { "name": "نصائح للمباريات", "short_name": "نصائح", "url": "/articles?source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] },
-    { "name": "صاوب CV", "short_name": "CV", "url": "/cv?source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] }
+    { "name": "إنشاء السيرة الذاتية", "short_name": "CV", "url": "/cv?source=app", "icons": [{ "src": "/favicon-96.png", "sizes": "96x96" }] }
   ],
   "screenshots": [
-    { "src": "/screenshots/home.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "كل المباريات المفتوحة فبلاصة وحدة" },
+    { "src": "/screenshots/home.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "كل المباريات المفتوحة في مكان واحد" },
     { "src": "/screenshots/job.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "تفاصيل المباراة وآخر أجل" }
   ]
 }
