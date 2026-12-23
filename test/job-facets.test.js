@@ -11,6 +11,7 @@ test('sectorOf picks the sector from org, category then title', () => {
   assert.equal(F.sectorOf({ org: 'المركز الاستشفائي الجامعي محمد السادس بوجدة' }).key, 'health');
   assert.equal(F.sectorOf({ org: 'المندوبية العامة لإدارة السجون وإعادة الإدماج' }).key, 'security');
   assert.equal(F.sectorOf({ org: 'جماعة ميسور - إقليم بولمان' }).key, 'interior');
+  assert.equal(F.sectorOf({ org: 'شركة مراكش الجهة للرياضة', category: 'المؤسسات والمقاولات العمومية' }).key, 'enterprise');
   assert.equal(F.sectorOf({ org: 'بعثة الاتحاد الأوروبي بالمغرب', category: 'أخرى' }).key, 'other');
 });
 

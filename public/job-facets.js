@@ -33,7 +33,7 @@
     { key: 'edu', label: 'التعليم والتكوين', fr: 'Enseignement et formation', icon: '🎓', re: /التعليم|التربيه|جامعه|الجامعه|الاكاديميه|التكوين المهني|المدرسه الوطنيه|استاذ/ },
     { key: 'security', label: 'الأمن والسجون', fr: 'Sécurité et prisons', icon: '🛡️', re: /السجون|الامن|الدرك|الوقايه المدنيه|القوات المسلحه|المياه والغابات/ },
     { key: 'finance', label: 'المالية والاقتصاد', fr: 'Finances et économie', icon: '💰', re: /الماليه|الاقتصاد|الضرائب|الجمارك|صندوق الايداع|الخزينه/ },
-    { key: 'interior', label: 'الداخلية والجماعات', fr: 'Intérieur et communes', icon: '🏛️', re: /الداخليه|الجماعات|جماعه|الاقليمي|عماله|اقليم|جهه|ولايه|المجالس|المجلس/ },
+    { key: 'interior', label: 'الداخلية والجماعات', fr: 'Intérieur et communes', icon: '🏛️', re: /الداخليه|الجماعات|جماعه|الاقليمي|عماله|اقليم|جهه(?! للرياضه)|ولايه|المجالس|المجلس/ },
     { key: 'enterprise', label: 'المؤسسات والمقاولات العمومية', fr: 'Établissements et entreprises publics', icon: '🏭', re: /الشركه|المقاولات|المكتب الوطني|مكتب|الوكاله|مؤسسه|غرفه|office national|agence|\boncf\b|\bonee\b|\bocp\b/ },
     { key: 'public', label: 'إدارات عمومية أخرى', fr: 'Autres administrations', icon: '🏢', re: /وزاره|المندوبيه|الاداره|الامانه|التخطيط|عموميه|حكوميه/ },
     { key: 'other', label: 'أخرى (دولية وخاصة)', fr: 'Autres (international et privé)', icon: '🌍', re: /$^/ }
