@@ -11,6 +11,7 @@ test('sectorOf picks the sector from org, category then title', () => {
   assert.equal(F.sectorOf({ org: 'المركز الاستشفائي الجامعي محمد السادس بوجدة' }).key, 'health');
   assert.equal(F.sectorOf({ org: 'المندوبية العامة لإدارة السجون وإعادة الإدماج' }).key, 'security');
   assert.equal(F.sectorOf({ org: 'جماعة ميسور - إقليم بولمان' }).key, 'interior');
+  assert.equal(F.sectorOf({ org: 'شركة مراكش الجهة للرياضة', category: 'المؤسسات والمقاولات العمومية' }).key, 'enterprise');
   assert.equal(F.sectorOf({ org: 'بعثة الاتحاد الأوروبي بالمغرب', category: 'أخرى' }).key, 'other');
 });
 
@@ -26,6 +27,7 @@ test('citiesOf matches whole city names only', () => {
 
 test('levelsOf reads diploma words and salary scales', () => {
   const keys = (job) => F.levelsOf(job).map((l) => l.key);
+  assert.deepEqual(keys({ title: 'مسؤول (باك+5) وإطار (باك+3)' }), ['master', 'licence']);
   assert.deepEqual(keys({ title: 'مباراة لتوظيف محرر قضائي من الدرجة الرابعة - سلم 8' }), ['bac']);
   assert.deepEqual(keys({ title: 'مباراة لتوظيف تقني من الدرجة الثالثة - سلم 9' }), ['bac2']);
   assert.deepEqual(keys({ title: 'منتدب قضائي - سلم 11' }), ['master']);

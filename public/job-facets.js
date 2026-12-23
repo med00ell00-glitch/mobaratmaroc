@@ -33,7 +33,7 @@
     { key: 'edu', label: 'التعليم والتكوين', fr: 'Enseignement et formation', icon: '🎓', re: /التعليم|التربيه|جامعه|الجامعه|الاكاديميه|التكوين المهني|المدرسه الوطنيه|استاذ/ },
     { key: 'security', label: 'الأمن والسجون', fr: 'Sécurité et prisons', icon: '🛡️', re: /السجون|الامن|الدرك|الوقايه المدنيه|القوات المسلحه|المياه والغابات/ },
     { key: 'finance', label: 'المالية والاقتصاد', fr: 'Finances et économie', icon: '💰', re: /الماليه|الاقتصاد|الضرائب|الجمارك|صندوق الايداع|الخزينه/ },
-    { key: 'interior', label: 'الداخلية والجماعات', fr: 'Intérieur et communes', icon: '🏛️', re: /الداخليه|الجماعات|جماعه|الاقليمي|عماله|اقليم|جهه|ولايه|المجالس|المجلس/ },
+    { key: 'interior', label: 'الداخلية والجماعات', fr: 'Intérieur et communes', icon: '🏛️', re: /الداخليه|الجماعات|جماعه|الاقليمي|عماله|اقليم|جهه(?! للرياضه)|ولايه|المجالس|المجلس/ },
     { key: 'enterprise', label: 'المؤسسات والمقاولات العمومية', fr: 'Établissements et entreprises publics', icon: '🏭', re: /الشركه|المقاولات|المكتب الوطني|مكتب|الوكاله|مؤسسه|غرفه|office national|agence|\boncf\b|\bonee\b|\bocp\b/ },
     { key: 'public', label: 'إدارات عمومية أخرى', fr: 'Autres administrations', icon: '🏢', re: /وزاره|المندوبيه|الاداره|الامانه|التخطيط|عموميه|حكوميه/ },
     { key: 'other', label: 'أخرى (دولية وخاصة)', fr: 'Autres (international et privé)', icon: '🌍', re: /$^/ }
@@ -142,8 +142,8 @@
   /* ---------- المستوى الدراسي ---------- */
   var LEVELS = [
     { key: 'doctorat', label: 'دكتوراه', fr: 'Doctorat', re: /دكتوراه|doctorat|استاذ محاضر|استاذ التعليم العالي|طبيب/ },
-    { key: 'master', label: 'ماستر / مهندس', fr: 'Master / ingénieur', re: /ماستر|master|مهندس|ingenieur|ingénieur|(?:^|[^\d])سلم\s*11(?!\d)|السلم\s*11(?!\d)/ },
-    { key: 'licence', label: 'إجازة', fr: 'Licence', re: /اجازه|licence|ليسانس|متصرف|(?:^|[^\d])سلم\s*10(?!\d)|السلم\s*10(?!\d)/ },
+    { key: 'master', label: 'ماستر / مهندس', fr: 'Master / ingénieur', re: /ماستر|باك\s*\+\s*5|bac\s*\+\s*5|master|مهندس|ingenieur|ingénieur|(?:^|[^\d])سلم\s*11(?!\d)|السلم\s*11(?!\d)/ },
+    { key: 'licence', label: 'إجازة', fr: 'Licence', re: /اجازه|باك\s*\+\s*3|bac\s*\+\s*3|licence|ليسانس|متصرف|(?:^|[^\d])سلم\s*10(?!\d)|السلم\s*10(?!\d)/ },
     { key: 'bac2', label: 'باك+2 / تقني متخصص', fr: 'Bac+2 / technicien spécialisé', re: /تقني متخصص|التقني المتخصص|bac\s*\+\s*2|باك\s*\+\s*2|\bdts\b|\bbts\b|\bdut\b|(?:^|[^\d])سلم\s*9(?!\d)|السلم\s*9(?!\d)|تقني من الدرجه الثالثه|تقنيا من الدرجه الثالثه/ },
     { key: 'bac', label: 'باكالوريا', fr: 'Baccalauréat', re: /باكالوريا|البكالوريا|بكالوريا|baccalaur|(?:^|[^\d])سلم\s*8(?!\d)|السلم\s*8(?!\d)|الدرجه الرابعه/ },
     { key: 'nobac', label: 'دون باكالوريا / تأهيل مهني', fr: 'Sans bac / qualification', re: /التاهيل المهني|شهاده الدروس|مستوي السنه|(?:^|[^\d])سلم\s*[67](?!\d)|السلم\s*[67](?!\d)|سائق|حارس/ }
