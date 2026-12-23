@@ -27,6 +27,7 @@ test('citiesOf matches whole city names only', () => {
 
 test('levelsOf reads diploma words and salary scales', () => {
   const keys = (job) => F.levelsOf(job).map((l) => l.key);
+  assert.deepEqual(keys({ title: 'مسؤول (باك+5) وإطار (باك+3)' }), ['master', 'licence']);
   assert.deepEqual(keys({ title: 'مباراة لتوظيف محرر قضائي من الدرجة الرابعة - سلم 8' }), ['bac']);
   assert.deepEqual(keys({ title: 'مباراة لتوظيف تقني من الدرجة الثالثة - سلم 9' }), ['bac2']);
   assert.deepEqual(keys({ title: 'منتدب قضائي - سلم 11' }), ['master']);
