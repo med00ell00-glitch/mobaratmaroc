@@ -122,7 +122,12 @@
   var NATIONAL_RE = /وزاره|المندوبيه|المديريه العامه|الوكاله الوطنيه|المكتب الوطني|الصندوق الوطني|الخزينه العامه|الامانه العامه|المجلس الاعلي|المحكمه الدستوريه|الدرك الملكي|القوات المسلحه|الامن الوطني/;
 
   // كترجع لائحة ديال {key,label}. "national" للمباريات الوطنية اللي ما فيهاش مدينة محددة
+  // "عدة جهات" / "جميع الجهات" / "عدة مدن" بلا أسماء: مباراة وطنية، وما كنقلبوش على مدينة وسط النص
+  var MANY_PLACES_RE = /^(?:عده|جميع|كل) (?:مدن|المدن|جهات|الجهات)(?: (?:المملكه|بالمملكه))?$/;
   function citiesOf(job) {
+    if (MANY_PLACES_RE.test(norm(str(job.city)).trim())) {
+      return [{ key: 'national', label: CITY_LABEL.national, fr: CITY_FR.national }];
+    }
     var hay = norm([str(job.city), str(job.title), str(job.org), str(job.details).slice(0, 1500)].join(' \n '));
     // "الإعلانات الجديدة" صفة وليست مدينة الجديدة
     hay = hay.replace(/([\u0621-\u064a]+) الجديده/g, function (m, w) {

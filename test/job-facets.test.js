@@ -63,3 +63,11 @@ test('home cards carry filter data for every listed job', () => {
   listed.forEach((r) => assert.ok(html.includes('data-id="' + seo.esc(r.job.id) + '"'), 'missing card ' + r.job.id));
   assert.doesNotMatch(html, /data-sector=""/);
 });
+
+test('"عدة جهات" كتعطي وطنية، ماشي مدينة مذكورة وسط النص', () => {
+  const details = 'جهة الداخلة وادي الذهب: لائحة الأطباء فقط.';
+  for (const city of ['عدة جهات بالمملكة', 'جميع الجهات', 'عدة مدن بالمملكة']) {
+    assert.deepEqual(F.citiesOf({ city, details }).map((c) => c.key), ['national']);
+  }
+  assert.ok(F.citiesOf({ city: 'عدة مدن (طنجة، آسفي)' }).some((c) => c.key === 'tanger'));
+});
