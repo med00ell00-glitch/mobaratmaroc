@@ -948,7 +948,9 @@ function renderJobPage(job, ctx) {
   }
   const stepsHtml = listBlock(T('خطوات الترشيح', 'Étapes de la candidature'), job.steps);
   if (stepsHtml) lines.push('    ' + stepsHtml);
-  lines.push('    <div class="apply-box"><p><strong>' + T('يتم الترشيح فقط عبر الموقع الرسمي للجهة المنظمة:', 'La candidature se fait uniquement sur le site officiel de l’organisme :') + '</strong></p><div class="actions">' +
+  lines.push('    <div class="apply-box"><p><strong>' + (applyLinks.length || f.kind === 'results'
+    ? T('يتم الترشيح فقط عبر الموقع الرسمي للجهة المنظمة:', 'La candidature se fait uniquement sur le site officiel de l’organisme :')
+    : T('طريقة الترشيح موضحة في الإعلان أعلاه.', 'La marche à suivre pour postuler est indiquée dans l’annonce ci-dessus.')) + '</strong></p><div class="actions">' +
     applyLinks.map((l) => '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('') +
     '<a class="btn btn-ghost" href="/">' + T('⬅️ مباريات أخرى', 'Autres concours ➡️') + '</a></div></div>');
   lines.push('    </article>');
