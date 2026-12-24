@@ -3,8 +3,7 @@
   var root = document.documentElement;
   var fr = root.lang === 'fr';
   function current() {
-    if (root.getAttribute('data-theme')) return root.getAttribute('data-theme');
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
   }
   function paint() {
     var dark = current() === 'dark';

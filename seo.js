@@ -353,10 +353,12 @@ function publishedDate(j) {
 
 /* ---------- الشريط الفوقاني والفوتر (مشتركين بين كل الصفحات) ---------- */
 
-// كيطبق الوضع الليلي قبل ما تترسم الصفحة (باش ما يبانش وميض أبيض)
+// الموقع فاتح دائما، حتى لو كان الجهاز في الوضع الليلي. الداكن فقط لمن اختاره بزر 🌙
+// (يطبق قبل رسم الصفحة حتى لا يظهر وميض أبيض)
 const THEME_BOOT = '<script>try{var t=localStorage.getItem("mm_theme")||(localStorage.getItem("mm_theme_dark")==="1"?"dark":"");' +
-  'if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)t="dark";' +
-  'if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>';
+  'document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script>' +
+  // darkreader-lock: إضافات المتصفح لا تسوّد الصفحة من تلقاء نفسها
+  '\n  <meta name="darkreader-lock">';
 
 // لغة الزائر محفوظة في المتصفح (mm_lang): إذا فتح رابطا باللغة الأخرى يذهب مباشرة إلى نسخته.
 // في المتصفح وليس في السيرفر، لأن الصفحات مخزنة في CDN لكل الزوار. replace: زر الرجوع يبقى سليما
