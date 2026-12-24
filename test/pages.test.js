@@ -240,3 +240,9 @@ test('the cover comes first in the article and in the articles list', async () =
   const { body: list } = await get('/articles');
   assert.ok(list.includes('src="' + a.image + '"'));
 });
+
+test('جدول عربي فيه روابط طويلة كيبقى من اليمين لليسار', async () => {
+  const { body } = await get('/job/job-20261224-v360');
+  assert.ok(body.includes('class="table-wrap"'));
+  assert.ok(!/class="table-wrap"[^>]*dir="ltr"/.test(body));
+});
