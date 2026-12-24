@@ -578,7 +578,7 @@ function renderTables(job) {
     const head = '<tr>' + t.rows[0].map((c) => '<th>' + esc(c) + '</th>').join('') + '</tr>';
     return '<div class="table-block">' +
       (t.title ? '<h3' + langAttr(t.title) + '>' + esc(t.title) + '</h3>' : '') +
-      '<div class="table-wrap"' + langAttr(t.rows.join(' ')) + '><table class="job-table"><thead>' + head + '</thead><tbody>' + tableBody(t.rows, deadlineCols) + '</tbody></table></div></div>';
+      '<div class="table-wrap"' + langAttr(t.rows.join(' ').replace(/https?:\/\/\S+/g, '')) + '><table class="job-table"><thead>' + head + '</thead><tbody>' + tableBody(t.rows, deadlineCols) + '</tbody></table></div></div>';
   }).join('\n');
 }
 
