@@ -246,3 +246,19 @@ test('جدول عربي فيه روابط طويلة كيبقى من اليمي�
   assert.ok(body.includes('class="table-wrap"'));
   assert.ok(!/class="table-wrap"[^>]*dir="ltr"/.test(body));
 });
+
+test('site is light by default: dark mode only when the visitor chose it', async () => {
+  const boot = (store) => {
+    const attrs = {};
+    const code = /<script>(try\{var t=.*?)<\/script>/.exec(seo.applyChrome('<!--mm:head-->'))[1];
+    // matchMedia تجيب دائما "داكن": جهاز في الوضع الليلي
+    new Function('localStorage', 'document', 'window', 'matchMedia', code)(
+      { getItem: (k) => store[k] || null },
+      { documentElement: { setAttribute: (k, v) => { attrs[k] = v; } } },
+      { matchMedia: true }, () => ({ matches: true }));
+    return attrs['data-theme'];
+  };
+  assert.equal(boot({}), 'light');
+  assert.equal(boot({ mm_theme: 'light' }), 'light');
+  assert.equal(boot({ mm_theme: 'dark' }), 'dark');
+});
