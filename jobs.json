@@ -1,5 +1,64 @@
 [
   {
+    "id": "job-20261225-gg5w",
+    "title": "صندوق التجهيز الجماعي: مباريات توظيف 06 مناصب في عدة تخصصات. آخر أجل للترشيح هو 18 يناير 2027",
+    "category": "أخرى",
+    "positions": 6,
+    "date": "2026-12-25",
+    "updatedAt": "2026-12-25T08:52:15.501Z",
+    "deadline": "2027-01-18",
+    "details": "اعلان التوظيف",
+    "tables": [
+      {
+        "rows": [
+          [
+            "المنصب",
+            "المناصب",
+            "الإعلان",
+            "الترشيح"
+          ],
+          [
+            "مكلف بمكتب الضبط",
+            "1",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/86163078-9a90-424f-be54-f73877331ac3",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/86163078-9a90-424f-be54-f73877331ac3/0"
+          ],
+          [
+            "محلل في قطب العمليات",
+            "2",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/dd1c0682-eb33-45a7-b5c4-6cdbb1da09be",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/dd1c0682-eb33-45a7-b5c4-6cdbb1da09be/0"
+          ],
+          [
+            "إطار عالي في قطب العمليات",
+            "2",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/4472e185-ce9c-47ff-a102-a6477e86f31f",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/4472e185-ce9c-47ff-a102-a6477e86f31f/0"
+          ],
+          [
+            "مدقق",
+            "1",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/b97cd2f2-4257-46d9-9d86-d70982966175",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/b97cd2f2-4257-46d9-9d86-d70982966175/0"
+          ]
+        ],
+        "title": "آخر أجل للترشيح هو 18 يناير 2027"
+      }
+    ],
+    "pdfs": [
+      {
+        "label": "رابط الترشيح للمباراة",
+        "url": "https://bkam.csod.com/ats/careersite/search.aspx?site=11&c=bkam"
+      }
+    ],
+    "images": [
+      {
+        "label": "صورة الإعلان",
+        "url": "/uploads/202612/d551ea3b-6611-466c-a4e4-df7797-3a830925.jpg"
+      }
+    ]
+  },
+  {
     "id": "job-20261224-v360",
     "title": "المجالس الإقليمية بعشر جهات: لوائح المدعوين لمباريات الأطباء والبياطرة والممرضين وتقنيي الصحة يوم 27 دجنبر 2026",
     "org": "المجالس الإقليمية",
