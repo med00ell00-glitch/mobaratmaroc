@@ -417,7 +417,9 @@
     });
     return true;
   }
-  if (!get('mm_lang', '') && doc.querySelector('a[data-lang-set]')) setTimeout(function () { if (!openSheet) langSheet(); }, 900);
+  // صفحة تعمير وثيقة: بلا بطاقات أوتوماتيكية، حيت كتغطي زر التحميل واللي كتبو الزائر ما محفوظش
+  var writing = !!doc.getElementById('docStudio');
+  if (!writing && !get('mm_lang', '') && doc.querySelector('a[data-lang-set]')) setTimeout(function () { if (!openSheet) langSheet(); }, 900);
 
   /* ---------- شكون البطاقة اللي تبان (وحدة فقط، وماشي فأول ثانية) ---------- */
   function autoCards() {
@@ -444,7 +446,7 @@
     showPushButtons(canPush && !(isIOS && !standalone && inApp));
     if (key && hasPush && Notification.permission === 'granted') syncSaved();
     // البطاقة كتبان من بعد 15 ثانية فالصفحة (ولا 6 ثواني من الصفحة الثانية)
-    setTimeout(autoCards, views >= 2 ? 6000 : 15000);
+    if (!writing) setTimeout(autoCards, views >= 2 ? 6000 : 15000);
     // كنعلمو السيرفر يشوف واش كاين جديد (مرة كل 10 دقايق على الأكثر من هاد التليفون)
     if (key && Date.now() - (+get('mm_tick', '0') || 0) > 10 * 60000) {
       set('mm_tick', String(Date.now()));

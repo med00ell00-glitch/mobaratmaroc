@@ -16,6 +16,13 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <!--mm:head-->
   <style>
+    /* رابط الوثائق الجاهزة */
+    .docs-strip { display: flex; align-items: center; gap: 14px; margin-top: 20px; padding: 13px 16px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+    .docs-strip:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .docs-strip > span:first-child { flex: none; width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; font-size: 23px; background: var(--gold-soft); }
+    .docs-strip b { display: block; line-height: 1.5; }
+    .docs-strip small { color: var(--muted); font-size: 13.5px; }
+
     /* ---------- الواجهة ---------- */
     .hero { padding: 34px 0 30px; }
     .hero-grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 28px; align-items: center; }
@@ -258,6 +265,11 @@
       <div class="sec-head"><h2 id="secTitle">{{t:تصفح حسب القطاع||Parcourir par secteur}}</h2></div>
       <div class="scroller sectors" id="sectorTiles"></div>
     </section>
+
+    <a class="docs-strip" href="/documents">
+      <span aria-hidden="true">📝</span>
+      <span><b>{{t:وثائق جاهزة: طلب خطي، تصريح بالشرف، شكاية...||Documents prêts : demande, déclaration sur l’honneur...}}</b><small>{{t:املأ الخانات وحمّل PDF أو Word مجانا||Remplissez puis téléchargez en PDF ou Word, gratuitement}}</small></span>
+    </a>
 
     <div class="sec-head" id="listTop"><h2>{{t:جميع المباريات||Tous les concours}}</h2></div>
 
