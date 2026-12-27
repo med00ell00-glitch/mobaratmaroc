@@ -8,6 +8,7 @@ const documents = require('./documents');
 const tables = require('./tables');
 const presentations = require('./presentations');
 const soutenance = require('./soutenance');
+const formations = require('./formations');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -311,6 +312,13 @@ page('/soutenance', (req) => soutenance.renderHub(baseUrl(req)));
 page('/soutenance/:id', (req, res) => {
   const render = Object.hasOwn(soutenance.PAGES, req.params.id) && soutenance.PAGES[req.params.id];
   return render ? render(baseUrl(req)) : notFound(req, res);
+});
+
+// الإجازة والماستر والدكتوراه: البحث، صفحة لكل شهادة وصفحة لكل جامعة
+page('/formations', (req) => formations.renderHub(baseUrl(req)));
+page('/formations/:id', (req, res) => {
+  const hit = formations.find(req.params.id);
+  return hit ? formations.render(hit, baseUrl(req)) : notFound(req, res);
 });
 
 // صفحة "لا يوجد اتصال" (كتتحفظ فالتليفون وكتبان ملي يطيح الانترنت)
