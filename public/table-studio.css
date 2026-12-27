@@ -1,0 +1,111 @@
+/* صانع الجداول (/tableaux). الأزرار والبطاقات والورقة جايين من cv-builder.css و doc-studio.css */
+.tsize { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 14px; font-size: 15px; }
+.tsize label { display: inline-flex; align-items: center; gap: 7px; }
+.tsize input { width: 74px; padding: 9px; border: 0; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 700; text-align: center; background: #fff; color: #13201b; }
+.cvb.excel { background: linear-gradient(135deg, #1f8a4c, #14653a); color: #fff; box-shadow: 0 6px 18px rgba(20,101,58,.28); }
+.dcard .thumb.land { width: 116px; height: 82px; }
+.dcard .thumb.land > div { width: 1123px; }
+
+.tstudio { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+@media (max-width: 1080px) { .tstudio { grid-template-columns: minmax(0, 1fr); } }
+.tmain { padding: 12px; }
+.tbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tbar .cvb { min-height: 34px; }
+.cvp .cvb:disabled { opacity: .4; cursor: default; transform: none; }
+.tstep { display: inline-flex; align-items: center; gap: 4px; background: #eef4f1; border-radius: 10px; padding: 3px 5px; font-size: 13px; font-weight: 700; color: #0a5c45; }
+.tstep span:not(:empty) { padding-inline: 5px 3px; }
+.tstep b { min-width: 24px; text-align: center; }
+.tstep button { width: 30px; height: 28px; border: 1px solid #cfdcd6; border-radius: 8px; background: #fff; font-size: 17px; font-weight: 800; line-height: 1; cursor: pointer; color: #0a5c45; }
+.tbox { margin-top: 10px; border: 1.5px solid #e3e9e6; border-radius: 12px; padding: 8px 10px 10px; background: #fafcfb; scroll-margin-top: 70px; }
+.ttabs { display: flex; gap: 4px; align-items: center; margin-bottom: 8px; }
+.ttabs button { border: 0; background: none; border-radius: 8px; padding: 6px 13px; font-weight: 800; font-size: 13.5px; color: #475569; cursor: pointer; }
+.ttabs button.on { background: #0a5c45; color: #fff; }
+.ttabs span { margin-inline-start: auto; font-size: 12.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tl { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.tl .cvb { min-height: 34px; padding-inline: 11px; font-size: 12.5px; }
+.tl .cvb.on { background: #e5f2ec; border-color: #12805f; color: #0a5c45; }
+#tTools > label.l:first-child { margin-top: 0; }
+.tsw { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.tsw button, .tsw .cus { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(0,0,0,.16); cursor: pointer; padding: 0; position: relative; }
+.tsw button.no { background: #fff; color: #64748b; font-size: 12px; }
+.tsw .on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #12805f; }
+.tsw .cus { background: conic-gradient(#ec4647, #f2a600, #008a17, #00b894, #257de0, #6a4ce2, #ec4647); overflow: hidden; display: inline-block; }
+.tsw .cus input { position: absolute; inset: -6px; width: 48px; height: 48px; opacity: 0; cursor: pointer; }
+
+/* شبكة الكتابة */
+.twrap { margin-top: 10px; overflow: auto; max-height: 68vh; border: 1px solid #cfdcd6; border-radius: 10px; background: #fff; overscroll-behavior-x: contain; }
+.tg { border-collapse: separate; border-spacing: 0; width: 100%; color: #13201b; font-size: 15px; }
+.tg th, .tg td { border-inline-end: 1px solid #dde6e1; border-bottom: 1px solid #dde6e1; padding: 0; height: 40px; background: #fff; vertical-align: middle; }
+.tg thead th { position: sticky; top: 0; z-index: 3; background: #eaf3ee; vertical-align: top; }
+.tg .rn { position: sticky; inset-inline-start: 0; z-index: 2; width: 40px; min-width: 40px; background: #f1f6f3; }
+.tg thead .rn { z-index: 4; vertical-align: middle; }
+.tg .rn button { width: 100%; min-height: 40px; border: 0; background: none; color: #52665e; font-size: 13px; font-weight: 700; cursor: pointer; }
+.tg .ch { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; min-height: 27px; border: 0; border-bottom: 1px solid #d3e2da; background: #dcebe3; color: #0a5c45; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.tg .ch i { font-style: normal; background: #fff; border-radius: 5px; padding: 0 5px; line-height: 17px; }
+.tg textarea, .tg input { display: block; width: 100%; min-height: 40px; box-sizing: border-box; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; line-height: 1.5; padding: 8px; resize: none; overflow: hidden; margin: 0; border-radius: 0; }
+.tg thead textarea { font-weight: 800; text-align: center; min-height: 38px; }
+.tg td > * { min-height: 40px; }
+.tg input.bad { box-shadow: inset 0 -2px 0 #e0a93a; }
+.tg .ro { display: block; padding: 9px 8px; color: #0a5c45; font-weight: 700; background: #f3faf6; cursor: default; outline: 0; line-height: 1.5; }
+.tg .ck { display: block; width: 100%; border: 0; background: none; font-size: 19px; line-height: 1; cursor: pointer; color: #0f7b4b; }
+.tg .ck.x { color: #b42318; }
+.tg td.on { box-shadow: inset 0 0 0 1.5px #8ab9ee; background-image: linear-gradient(rgba(37,125,224,.1), rgba(37,125,224,.1)); }
+.tg thead th.on { background: #cfe6dc; }
+.tg td > :focus { box-shadow: inset 0 0 0 2px #257de0; }
+.tg thead textarea:focus { box-shadow: inset 0 0 0 2px #257de0; background: #fff; }
+.tg tfoot td { background: #f1f6f3; font-weight: 800; padding: 7px 8px; height: auto; }
+.tpaste { margin-top: 10px; font-size: 14px; }
+.tpaste summary { cursor: pointer; font-weight: 700; color: var(--brand); padding: 4px 0; }
+.tpaste .cvb { margin-top: 10px; }
+.cvp .acc .bd textarea.in[data-text] { min-height: 44px; }
+.acc .bd .tstep { background: #eef4f1; }
+.ddl .row.r3x { grid-template-columns: 1fr 1fr 1fr; }
+.cvp select.in { appearance: auto; }
+.it-card .chc { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
+.it-card .chc label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; max-width: 100%; }
+.it-card .chc span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.it-card .chc input { width: 28px; height: 28px; border: 0; padding: 0; background: none; cursor: pointer; }
+#pv .note { margin: 0 0 10px; }
+@media (max-width: 1080px) { .cvp .tstudio .in { font-size: 16px; } .tg { font-size: 16px; } .twrap { max-height: 62vh; } .cvp .mbar .cvb.sm { padding-inline: 6px; } }
+/* التليفون: الأدوات كتبقى قصيرة باش الجدول يبان، والأزرار كيتزلقو على الجنب */
+@media (max-width: 700px) {
+  #tTools { max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; }
+  .tbox .tl, .tbox .tsw { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: 0 -4px 2px; }
+  .tbox .tl > *, .tbox .tsw > * { flex: none; }
+  .tbox .tl .cvb { white-space: nowrap; }
+  .tstudio .pv-bar .cvb, .tstudio .pages { white-space: nowrap; padding-inline: 9px; }
+}
+@media (max-width: 520px) { .tmain { padding: 10px 8px; } .tl .cvb, .chips button { min-height: 36px; } }
+
+:root[data-theme="dark"] .tbox { background: #0f1915; border-color: var(--line); }
+:root[data-theme="dark"] .ttabs button, :root[data-theme="dark"] .ttabs span { color: var(--muted); }
+:root[data-theme="dark"] .ttabs button.on { background: var(--brand); color: #06231a; }
+:root[data-theme="dark"] .tstep, :root[data-theme="dark"] .acc .bd .tstep { background: var(--brand-soft); color: var(--brand); }
+:root[data-theme="dark"] .tstep button { background: #0f1915; border-color: #2a3c35; color: var(--brand); }
+:root[data-theme="dark"] .tl .cvb.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+/* الشبكة كتبقى بيضاء بالليل: ألوان الخانات خاصها تبان كيفما هي */
+.twrap { color-scheme: only light; }
+
+/* ============ الورقة ============ */
+.sheet.t-tab { color: #111827 !important; line-height: 1.5; }
+.sheet.t-tab.land { width: 1123px; min-height: 794px; }
+.t-tab .tp { position: relative; padding: 48px; overflow: hidden; }
+.t-tab .bk { display: flow-root; }
+.t-tab .top { padding-bottom: 14px; }
+.t-tab .og { font-weight: 700; overflow-wrap: anywhere; }
+.t-tab .tt { text-align: center; font-size: 1.55em; font-weight: 700; line-height: 1.4; padding-top: 8px; overflow-wrap: anywhere; }
+.t-tab .su { text-align: center; font-size: 1.05em; overflow-wrap: anywhere; }
+.t-tab .gap { padding-top: 20px; }
+.t-tab .nt { font-size: .93em; overflow-wrap: anywhere; }
+.t-tab table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.t-tab td { padding: var(--py) 7px; height: var(--rh); vertical-align: middle; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.t-tab td svg { width: 1.15em; height: 1.15em; fill: currentColor; vertical-align: -.2em; }
+.t-tab .chr { display: flex; justify-content: space-between; gap: 16px; }
+.t-tab .chw { position: relative; flex: none; overflow: hidden; }
+.t-tab .chw svg { display: block; }
+.t-tab .cht { position: absolute; line-height: 24px; height: 24px; white-space: nowrap; }
+.t-tab .nochart { border: 1.5px dashed #b8c4be; border-radius: 10px; padding: 34px 16px; text-align: center; color: #6b7a73; font-size: 14px; }
+.t-tab .nochart b { display: block; color: #111827; }
+.t-tab .sg { display: flex; justify-content: space-between; min-height: 120px; padding-top: 34px; }
+.t-tab .sg > div { flex: 1 1 0; text-align: center; font-weight: 700; padding: 0 8px; }
+.t-tab .no { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; color: #6b7a73; direction: ltr; }

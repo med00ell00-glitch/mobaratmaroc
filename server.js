@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const seo = require('./seo');
 const documents = require('./documents');
+const tables = require('./tables');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -287,6 +288,13 @@ page('/documents', (req) => documents.renderHub(baseUrl(req)));
 page('/documents/:id', (req, res) => {
   const doc = documents.find(req.params.id);
   return doc ? documents.renderDocument(doc, baseUrl(req)) : notFound(req, res);
+});
+
+// صانع الجداول والمبيانات: PDF و Word و Excel كيتصاوبو فالمتصفح
+page('/tableaux', (req) => tables.renderHub(baseUrl(req)));
+page('/tableaux/:id', (req, res) => {
+  const table = tables.find(req.params.id);
+  return table ? tables.renderTable(table, baseUrl(req)) : notFound(req, res);
 });
 
 // صفحة "لا يوجد اتصال" (كتتحفظ فالتليفون وكتبان ملي يطيح الانترنت)

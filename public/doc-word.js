@@ -38,7 +38,7 @@
       return new Uint8Array(v.buffer);
     };
     files.forEach(function (x) {
-      var f = { name: enc.encode(x[0]), data: enc.encode(x[1]), at: pos };
+      var f = { name: enc.encode(x[0]), data: typeof x[1] === 'string' ? enc.encode(x[1]) : x[1], at: pos };
       f.crc = crc(f.data);
       parts.push(rec(0x04034B50, 30, f), f.name, f.data);
       pos += 30 + f.name.length + f.data.length;
@@ -55,12 +55,13 @@
   /* ---------- النص ---------- */
   function make(blocks, opt) {
     var ar = opt.lang !== 'fr';
+    // \u200e: باش "06 11 22" ولا "08:00 - 10:00" ما يتقلبوش وسط السطر العربي
     function text(t, st) {
       st = st || {};
       return DocModels.runs(t, opt.lang).map(function (r) {
         var rtl = ar && !r.l;
         return '<w:r><w:rPr>' + (st.b ? '<w:b/><w:bCs/>' : '') + (st.sz ? '<w:sz w:val="' + st.sz + '"/><w:szCs w:val="' + st.sz + '"/>' : '') +
-          (rtl ? '<w:rtl/>' : '') + '</w:rPr><w:t xml:space="preserve">' + esc(r.s) + '</w:t></w:r>';
+          (rtl ? '<w:rtl/>' : '') + '</w:rPr><w:t xml:space="preserve">' + (ar && r.l && /[^A-Za-z\d]/.test(r.s) ? '\u200e' : '') + esc(r.s) + '</w:t></w:r>';
       }).join('');
     }
     // ف Word، "left" فالفقرة العربية هي البداية (يعني اليمين)
@@ -126,5 +127,5 @@
     ]);
   }
 
-  return { make: make, MIME: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
+  return { make: make, zip: zip, MIME: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' };
 });

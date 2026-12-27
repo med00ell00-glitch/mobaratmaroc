@@ -231,7 +231,8 @@ function roundRect(x, y, w, h, r) {
 
 /* ---------- الرسم ---------- */
 class Painter {
-  constructor(sheet, fontKey, pages) {
+  constructor(sheet, fontKey, pages, pageH) {
+    this.pageH = pageH;
     this.sheet = sheet; this.fontKey = fontKey; this.o = sheet.getBoundingClientRect();
     this.pages = Array.from({ length: pages }, () => []);
     this.fonts = {}; this.used = {}; this.alphas = new Map(); this.shadings = []; this.images = [];
@@ -241,7 +242,9 @@ class Painter {
   }
   // كنزيدو الرسم فكل صفحة كيقيسها
   emit(y, h, op) {
-    this.pages.forEach((ops, i) => { if (y + h > i * PAGE_H + 0.01 && y < (i + 1) * PAGE_H - 0.01) ops.push(op); });
+    if (this.hold) { this.hold.push([y, h, op]); return; }
+    const H = this.pageH;
+    this.pages.forEach((ops, i) => { if (y + h > i * H + 0.01 && y < (i + 1) * H - 0.01) ops.push(op); });
   }
   gs(a) {
     if (a >= 0.999) return '';
@@ -262,6 +265,7 @@ class Painter {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return;
     alpha *= parseFloat(cs.opacity);
+    if (el.localName === 'table') this.lines = [];
     if (el.localName === 'svg') return this.svg(el, cs, alpha);
     this.decor(el, cs, alpha);
     if (cs.display === 'list-item') this.marker(el, cs, alpha);
@@ -269,6 +273,8 @@ class Painter {
       if (c.nodeType === 3) this.text(c, cs, alpha);
       else if (c.nodeType === 1) this.walk(c, alpha);
     }
+    // حدود الجدول فالآخر، باش خلفية الخانة اللي حداها ما تغطيهاش
+    if (el.localName === 'table') { const L = this.lines; this.lines = null; L.forEach((o) => this.emit(...o)); }
   }
 
   decor(el, cs, alpha) {
@@ -307,6 +313,7 @@ class Painter {
     const solid = ['Top', 'Right', 'Bottom', 'Left'].map((s) => cs[`border${s}Style`] === 'solid');
     if (!bw.some((w, i) => w && solid[i])) return;
     const bc = ['Top', 'Right', 'Bottom', 'Left'].map((s) => color(cs[`border${s}Color`]));
+    if (this.lines) this.hold = this.lines;
     if (bw.every((w) => w === bw[0]) && solid.every(Boolean)) {
       const w = bw[0];
       this.fill(roundRect(b.x, b.y, b.w, b.h, rad) + roundRect(b.x + w, b.y + w, b.w - 2 * w, b.h - 2 * w, Math.max(0, rad - w)), bc[0], alpha, b.y, b.h, 'f*');
@@ -314,6 +321,7 @@ class Painter {
       const R = [[b.x, b.y, b.w, bw[0]], [b.x + b.w - bw[1], b.y, bw[1], b.h], [b.x, b.y + b.h - bw[2], b.w, bw[2]], [b.x, b.y, bw[3], b.h]];
       R.forEach((r, i) => { if (bw[i] && solid[i]) this.fill(roundRect(...r, 0), bc[i], alpha, r[1], r[3]); });
     }
+    this.hold = null;
   }
 
   bgImage(img, b) {
@@ -358,8 +366,19 @@ class Painter {
   svg(el, cs, alpha) {
     const b = this.box(el), c = color(cs.fill === 'currentcolor' ? cs.color : cs.fill), k = b.w / 24;
     if (!b.w) return;
+    if (el.classList.contains('ch')) return this.chart(el, b, alpha);
     const p = Array.from(el.querySelectorAll('path'), (x) => svgPath(x.getAttribute('d'))).join('');
     this.emit(b.y, b.h, `q\n${this.gs(c[3] * alpha)}${c.slice(0, 3).map(n).join(' ')} rg\n${n(k)} 0 0 ${n(k)} ${n(b.x)} ${n(b.y)} cm\n${p}f\nQ`);
+  }
+
+  // مبيان: كل مسار بلونو وخطو (صانع الجداول)
+  chart(el, b, alpha) {
+    const ops = Array.from(el.querySelectorAll('path'), (p) => {
+      const at = (k) => p.getAttribute(k), rgb = (h) => [1, 3, 5].map((i) => n(parseInt(h.slice(i, i + 2), 16) / 255)).join(' ');
+      const fill = at('fill') !== 'none', stroke = at('stroke');
+      return `q\n${this.gs(alpha * (parseFloat(at('fill-opacity')) || 1))}${fill ? rgb(at('fill')) + ' rg\n' : ''}${stroke ? `${rgb(stroke)} RG ${n(px(at('stroke-width')))} w 1 j ${fill ? 0 : 1} J\n` : ''}${svgPath(at('d'))}${fill ? (stroke ? 'B' : 'f') : 'S'}\nQ`;
+    }).join('\n');
+    this.emit(b.y, b.h, `q\n1 0 0 1 ${n(b.x)} ${n(b.y)} cm\n${ops}\nQ`);
   }
 
   marker(el, cs, alpha) {
@@ -467,7 +486,7 @@ class Painter {
       ops += `${n(sx)} 0 0 -1 ${n(x0 + (x + p.xOffset * fs / 1000) * sx)} ${n(y0 - p.yOffset * fs / 1000)} Tm\n<${hex4(cid)}> Tj\n`;
       x += p.xAdvance * fs / 1000;
     });
-    const c = color(cs.color), top = r.top - this.o.top, i = Math.max(0, Math.min(this.pages.length - 1, Math.floor((top + r.height / 2) / PAGE_H)));
+    const c = color(cs.color), top = r.top - this.o.top, i = Math.max(0, Math.min(this.pages.length - 1, Math.floor((top + r.height / 2) / this.pageH)));
     this.pages[i].push(`q\n${this.gs(c[3] * alpha)}${c.slice(0, 3).map(n).join(' ')} rg\nBT\n/${uf.res} ${n(fs)} Tf\n${ops}ET\nQ`);
   }
 
@@ -511,9 +530,10 @@ function flatten(sheet) {
   }
 }
 
-/* sheet: ورقة ظاهرة فالصفحة بلا تصغير (794px) */
+/* sheet: ورقة ظاهرة فالصفحة بلا تصغير (794px، ولا 1123px إلا كانت بالعرض: opt.land) */
 export async function makePdf(sheet, opt) {
-  const painter = new Painter(sheet, opt.font, opt.pages);
+  const pageH = opt.land ? PAGE_W : PAGE_H, box = opt.land ? '841.89 595.28' : '595.28 841.89';
+  const painter = new Painter(sheet, opt.font, opt.pages, pageH);
   await painter.load();
   flatten(sheet);
   painter.o = sheet.getBoundingClientRect();
@@ -531,8 +551,8 @@ export async function makePdf(sheet, opt) {
   }
   const res = pdf.add(`<</Font<<${fonts.join('')}>>/ExtGState<<${gs.join('')}>>/XObject<<${xo.join('')}>>/Shading<<${sh.join('')}>>>>`);
   for (let i = 0; i < painter.pages.length; i++) {
-    const body = await pdf.stream(`${PT.toFixed(6)} 0 0 ${(-PT).toFixed(6)} 0 ${((i + 1) * PAGE_H * PT).toFixed(3)} cm\n${painter.pages[i].join('\n')}`);
-    kids.push(pdf.add(`<</Type/Page/Parent ${tree} 0 R/MediaBox[0 0 595.28 841.89]/Resources ${res} 0 R/Contents ${body} 0 R>>`));
+    const body = await pdf.stream(`${PT.toFixed(6)} 0 0 ${(-PT).toFixed(6)} 0 ${((i + 1) * pageH * PT).toFixed(3)} cm\n${painter.pages[i].join('\n')}`);
+    kids.push(pdf.add(`<</Type/Page/Parent ${tree} 0 R/MediaBox[0 0 ${box}]/Resources ${res} 0 R/Contents ${body} 0 R>>`));
   }
   pdf.set(tree, `<</Type/Pages/Count ${kids.length}/Kids[${kids.map((k) => k + ' 0 R').join(' ')}]>>`);
   pdf.set(root, `<</Type/Catalog/Pages ${tree} 0 R/Lang(${opt.lang === 'fr' ? 'fr-MA' : 'ar-MA'})/ViewerPreferences<</DisplayDocTitle true${opt.lang === 'fr' ? '' : '/Direction/R2L'}>>>>`);

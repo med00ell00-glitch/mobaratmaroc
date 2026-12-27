@@ -417,8 +417,8 @@
     });
     return true;
   }
-  // صفحة تعمير وثيقة: بلا بطاقات أوتوماتيكية، حيت كتغطي زر التحميل واللي كتبو الزائر ما محفوظش
-  var writing = !!doc.getElementById('docStudio');
+  // صفحة تعمير وثيقة ولا جدول: بلا بطاقات أوتوماتيكية، حيت كتغطي زر التحميل واللي كتبو الزائر ما محفوظش
+  var writing = !!(doc.getElementById('docStudio') || doc.getElementById('tabStudio'));
   if (!writing && !get('mm_lang', '') && doc.querySelector('a[data-lang-set]')) setTimeout(function () { if (!openSheet) langSheet(); }, 900);
 
   /* ---------- شكون البطاقة اللي تبان (وحدة فقط، وماشي فأول ثانية) ---------- */
