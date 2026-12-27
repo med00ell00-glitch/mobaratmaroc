@@ -13,11 +13,11 @@
   var PAGE_H = 1123, PAGE_W = 794;
   var MAX = 4000; // أقصى طول لأي حقل نصي
 
-  var COLORS = ['#0a5c45', '#1e3d59', '#1565c0', '#0e7490', '#6d28d9', '#8e2c48', '#b42318', '#b45309', '#8a6414', '#37474f', '#111827'];
+  var COLORS = ['#1e3d59', '#0a5c45', '#1565c0', '#0e7490', '#6d28d9', '#8e2c48', '#b42318', '#b45309', '#8a6414', '#37474f', '#111827'];
   var FONTS = { plex: 'CV Plex', cairo: 'CV Cairo', amiri: 'CV Amiri' };
   var TPLS = [
-    { id: 'zellige', ar: 'زليج مغربي', fr: 'Zellige', tag: tr('حصري', 'Exclusif') },
-    { id: 'modern', ar: 'عصري', fr: 'Moderne', tag: tr('الأكثر طلبا', 'Populaire') },
+    { id: 'prime', ar: 'احترافي', fr: 'Professionnel', tag: tr('موصى به', 'Recommandé') },
+    { id: 'modern', ar: 'عصري', fr: 'Moderne' },
     { id: 'executive', ar: 'تنفيذي', fr: 'Exécutif' },
     { id: 'creative', ar: 'إبداعي', fr: 'Créatif' },
     { id: 'timeline', ar: 'خط زمني', fr: 'Chronologie' },
@@ -26,22 +26,27 @@
     { id: 'ats', ar: 'بسيط رسمي', fr: 'Sobre (ATS)', tag: tr('للإدارة', 'Administration') }
   ];
   var TPL_IDS = TPLS.map(function (t) { return t.id; });
+  // قوالب تحيدات: اللي كان خدام بيها كيتحل عندو الـ CV بالقالب الجديد بلا ما يضيع والو
+  var OLD_TPLS = { zellige: 'prime' };
   var SIDE_TPLS = { modern: 1, creative: 1, executive: 1 };
   var SEC_KEYS = ['summary', 'exp', 'edu', 'skills', 'langs', 'certs', 'vol', 'interests', 'refs'];
   var SIDE_SECS = { skills: 1, langs: 1, interests: 1, refs: 1 };
 
   var T = {
     ar: { summary: 'نبذة', edu: 'التكوين والدبلومات', exp: 'التجربة المهنية', skills: 'المهارات', langs: 'اللغات', interests: 'الاهتمامات', contact: 'الاتصال', certs: 'الشهادات والتكوينات', vol: 'الأنشطة والعمل التطوعي', refs: 'المراجع', subj: 'الموضوع:', born: 'تاريخ الازدياد', lvl: ['', 'مبتدئ', 'متوسط', 'جيد', 'جيد جدا', 'ممتاز'], llvl: ['', 'مبتدئ', 'متوسط', 'جيد', 'متقدم', 'لغة أم'] },
-    fr: { summary: 'Profil', edu: 'Formation', exp: 'Expérience professionnelle', skills: 'Compétences', langs: 'Langues', interests: "Centres d'intérêt", contact: 'Contact', certs: 'Certifications', vol: 'Activités & bénévolat', refs: 'Références', subj: 'Objet :', born: 'Né(e) le', lvl: ['', 'Débutant', 'Intermédiaire', 'Bon', 'Très bon', 'Expert'], llvl: ['', 'Débutant', 'Intermédiaire', 'Bon', 'Courant', 'Langue maternelle'] }
+    fr: { summary: 'Profil', edu: 'Formation', exp: 'Expérience professionnelle', skills: 'Compétences', langs: 'Langues', interests: "Centres d'intérêt", contact: 'Contact', certs: 'Certifications', vol: 'Activités & bénévolat', refs: 'Références', subj: 'Objet :', born: 'Né(e) le', lvl: ['', 'Débutant', 'Intermédiaire', 'Bon', 'Très bon', 'Expert'], llvl: ['', 'Débutant', 'Intermédiaire', 'Bon', 'Courant', 'Langue maternelle'] },
+    en: { summary: 'Profile', edu: 'Education', exp: 'Work Experience', skills: 'Skills', langs: 'Languages', interests: 'Interests', contact: 'Contact', certs: 'Certifications & Training', vol: 'Activities & Volunteering', refs: 'References', subj: 'Subject:', born: 'Date of birth:', lvl: ['', 'Beginner', 'Intermediate', 'Good', 'Very good', 'Expert'], llvl: ['', 'Beginner', 'Intermediate', 'Good', 'Fluent', 'Native'] }
   };
   var SEC_UI = UI === 'fr'
     ? { summary: 'Profil', exp: 'Expérience', edu: 'Formation', skills: 'Compétences', langs: 'Langues', certs: 'Certifications', vol: 'Activités et bénévolat', interests: 'Centres d’intérêt', refs: 'Références' }
     : { summary: 'النبذة', exp: 'التجربة المهنية', edu: 'التكوين', skills: 'المهارات', langs: 'اللغات', certs: 'الدورات والتكوينات', vol: 'الأنشطة والتطوع', interests: 'الاهتمامات', refs: 'المراجع' };
 
+  // نص حسب لغة الوثيقة
+  function byLang(lang, ar, fr, en) { return lang === 'fr' ? fr : lang === 'en' ? en : ar; }
   function blankItem() { return { a: '', b: '', c: '', d: '' }; }
   function fresh() {
     return {
-      v: 2, doc: 'cv', lang: UI, tpl: 'zellige', color: COLORS[0], font: 'plex', fs: 100, sp: 100, shape: 'round', keepPhoto: false,
+      v: 2, doc: 'cv', lang: UI, tpl: 'prime', color: COLORS[0], font: 'plex', fs: 100, sp: 100, shape: 'round', keepPhoto: false,
       name: '', title: '', phone: '', email: '', city: '', link: '', birth: '', extra: '',
       summary: '', edu: [blankItem()], exp: [blankItem()], certs: [], vol: [],
       skills: [], langs: [], interests: '', refs: '',
@@ -90,8 +95,9 @@
     if (!s || typeof s !== 'object') return o;
     ['name', 'title', 'phone', 'email', 'city', 'link', 'birth', 'extra', 'summary', 'interests', 'refs'].forEach(function (k) { o[k] = str(s[k]); });
     o.doc = s.doc === 'letter' ? 'letter' : 'cv';
-    o.lang = s.lang === 'fr' ? 'fr' : 'ar';
-    o.tpl = TPL_IDS.indexOf(s.tpl) >= 0 ? s.tpl : o.tpl;
+    o.lang = T[s.lang] ? s.lang : 'ar';
+    var tpl = OLD_TPLS[s.tpl] || s.tpl;
+    o.tpl = TPL_IDS.indexOf(tpl) >= 0 ? tpl : o.tpl;
     o.color = isHex(s.color) ? s.color : o.color;
     o.font = FONTS[s.font] ? s.font : 'plex';
     o.fs = clampN(s.fs, 78, 120, 100);
@@ -121,7 +127,30 @@
     return o;
   }
 
-  function save() {
+  /* ---------- تراجع / إعادة (فالذاكرة فقط، كيتمسح ملي تتسد الصفحة) ---------- */
+  var hist = [], hpos = -1, htime = 0, hkey = '';
+  function record(key) {
+    var j = JSON.stringify(state), cur = hist[hpos], now = Date.now();
+    if (cur && cur.j === j && cur.p === photo) return;
+    hist.length = hpos + 1;
+    // الكتابة المتواصلة فنفس الخانة = خطوة وحدة
+    if (key && key === hkey && now - htime < 1500 && hpos > 0) hist[hpos] = { j: j, p: photo };
+    else { hist.push({ j: j, p: photo }); if (hist.length > 80) hist.shift(); hpos = hist.length - 1; }
+    hkey = key || ''; htime = now;
+    histButtons();
+  }
+  function histButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-hist]'), function (b) { b.disabled = b.dataset.hist === 'undo' ? hpos <= 0 : hpos >= hist.length - 1; });
+  }
+  function travel(dir) {
+    var h = hist[hpos + dir]; if (!h) return;
+    hpos += dir; hkey = '';
+    state = sanitize(JSON.parse(h.j)); photo = h.p;
+    closePop(); syncForm(); store(); histButtons();
+  }
+
+  function save(key) { record(key); store(); }
+  function store() {
     try {
       localStorage.setItem(STORE, JSON.stringify(state));
       if (state.keepPhoto && photo) localStorage.setItem(PHOTO_KEY, photo); else localStorage.removeItem(PHOTO_KEY);
@@ -148,46 +177,67 @@
   function ico(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ICON[k] + '"/></svg>'; }
 
   /* ---------- رسم الـ CV ---------- */
+  // فالمعاينة: كل نص عندو عنوان (data-e) باش يتكتب نيشان فوق الورقة. فالـ PDF والصور المصغرة: بلا والو.
+  var EDIT = false;
+  function ghost(path) {
+    var p = path.split('.'), l = state.lang, k = p.length === 3 ? p[0] + '.' + p[2] : path;
+    var G = {
+      name: ['الاسم الكامل', 'Prénom Nom', 'Full name'], title: ['المنصب أو التخصص', 'Poste ou spécialité', 'Job title'],
+      phone: ['الهاتف', 'Téléphone', 'Phone'], email: ['البريد الإلكتروني', 'E-mail', 'Email'], city: ['المدينة', 'Ville', 'City'],
+      summary: ['اكتب هنا نبذة من جملتين أو ثلاث عن مسارك وما تبحث عنه', 'Présentez-vous ici en 2 à 3 phrases', 'Introduce yourself here in 2 to 3 sentences'],
+      'exp.a': ['المنصب', 'Poste', 'Position'], 'exp.b': ['المؤسسة، المدينة', 'Organisme, ville', 'Organisation, city'], 'exp.c': ['المدة', 'Période', 'Dates'], 'exp.d': ['المهام، كل مهمة في سطر', 'Missions, une par ligne', 'Tasks, one per line'],
+      'edu.a': ['الشهادة', 'Diplôme', 'Degree'], 'edu.b': ['المؤسسة، المدينة', 'Établissement, ville', 'School, city'], 'edu.c': ['السنة', 'Année', 'Year'], 'edu.d': ['تفاصيل', 'Détails', 'Details'],
+      'skills.n': ['مهارة', 'Compétence', 'Skill'], 'langs.n': ['لغة', 'Langue', 'Language'],
+      'letter.to': ['المرسل إليه', 'Destinataire', 'Recipient'], 'letter.org': ['المؤسسة', 'Organisme', 'Organisation'], 'letter.place': ['المدينة', 'Ville', 'City'], 'letter.date': ['التاريخ', 'Date', 'Date'],
+      'letter.subject': ['موضوع الرسالة', 'Objet de la lettre', 'Subject of the letter'], 'letter.body': ['اكتب نص الرسالة هنا', 'Écrivez votre lettre ici', 'Write your letter here']
+    }[k];
+    return G ? byLang(l, G[0], G[1], G[2]) : '';
+  }
+  function at(path) { return EDIT ? ' data-e="' + path + '" data-ph="' + esc(ghost(path)) + '"' : ''; }
+  // خانة خاوية: كتبان غير فالمعاينة كنص رمادي "اكتب هنا"
+  function show(v) { return v || EDIT; }
+
   function contactsHtml(s) {
     var t = T[s.lang];
-    return ['phone', 'email', 'city', 'link', 'birth', 'extra'].filter(function (k) { return s[k]; }).map(function (k) {
-      var v = k === 'birth' ? t.born + ' ' + s[k] : s[k];
-      return '<span>' + ico(k) + '<span class="v">' + esc(v) + '</span></span>';
+    return ['phone', 'email', 'city', 'link', 'birth', 'extra'].filter(function (k) { return s[k] || (EDIT && (k === 'phone' || k === 'email' || k === 'city')); }).map(function (k) {
+      return '<span' + (s[k] ? '' : ' class="gh"') + '>' + ico(k) + '<span class="v">' + (k === 'birth' ? esc(t.born) + ' ' : '') + '<mm-v' + at(k) + '>' + esc(s[k]) + '</mm-v></span></span>';
     }).join('');
   }
-  function descHtml(d) {
+  function descHtml(d, path) {
     var ls = String(d || '').split(/\n+/).map(function (x) { return x.replace(/^\s*[-•·*]\s*/, '').trim(); }).filter(Boolean);
-    if (!ls.length) return '';
-    if (ls.length === 1 && !/^\s*[-•·*]/.test(d)) return '<div class="it-d">' + esc(ls[0]) + '</div>';
-    return '<div class="it-d"><ul>' + ls.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    if (!ls.length) return EDIT && /^exp/.test(path) ? '<div class="it-d gh"' + at(path) + '></div>' : '';
+    if (ls.length === 1 && !/^\s*[-•·*]/.test(d)) return '<div class="it-d"' + at(path) + '>' + esc(ls[0]) + '</div>';
+    return '<div class="it-d"' + at(path) + '><ul>' + ls.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
   }
-  function itemsHtml(arr) {
-    return arr.filter(function (it) { return it.a || it.b || it.c || it.d; }).map(function (it) {
-      return '<div class="it"><div class="it-h"><span>' + esc(it.a) + '</span>' + (it.c ? '<span class="it-p">' + esc(it.c) + '</span>' : '') + '</div>' +
-        (it.b ? '<div class="it-s">' + esc(it.b) + '</div>' : '') + descHtml(it.d) + '</div>';
+  function itemsHtml(arr, k) {
+    var g = EDIT && (k === 'exp' || k === 'edu');
+    return arr.map(function (it, i) {
+      var p = k + '.' + i + '.', filled = it.a || it.b || it.c || it.d;
+      if (!filled && !g) return '';
+      return '<div class="it' + (filled ? '' : ' gh') + '"><div class="it-h"><span' + at(p + 'a') + '>' + esc(it.a) + '</span>' + (it.c || g ? '<span class="it-p' + (it.c ? '' : ' gh') + '"' + at(p + 'c') + '>' + esc(it.c) + '</span>' : '') + '</div>' +
+        (it.b || g ? '<div class="it-s' + (it.b ? '' : ' gh') + '"' + at(p + 'b') + '>' + esc(it.b) + '</div>' : '') + descHtml(it.d, p + 'd') + '</div>';
     }).join('');
   }
-  function levelsHtml(arr, names, asBars) {
-    var items = arr.filter(function (x) { return x.n; });
-    if (!items.length) return '';
-    var withLvl = items.some(function (x) { return x.l > 0; });
-    if (!withLvl && !asBars) return '<div class="tags">' + items.map(function (x) { return '<span>' + esc(x.n) + '</span>'; }).join('') + '</div>';
-    return items.map(function (x) {
-      return '<div class="sk"><div class="sk-n"><span>' + esc(x.n) + '</span>' + (x.l ? '<em>' + esc(names[x.l]) + '</em>' : '') + '</div>' +
+  function levelsHtml(arr, names, asBars, k) {
+    if (!arr.some(function (x) { return x.n; })) return EDIT ? '<div class="tags gh"><span' + at(k + '.0.n') + '></span></div>' : '';
+    var withLvl = arr.some(function (x) { return x.n && x.l > 0; });
+    if (!withLvl && !asBars) return '<div class="tags">' + arr.map(function (x, i) { return x.n || EDIT ? '<span' + (x.n ? '' : ' class="gh"') + at(k + '.' + i + '.n') + '>' + esc(x.n) + '</span>' : ''; }).join('') + '</div>';
+    return arr.map(function (x, i) {
+      if (!x.n && !EDIT) return '';
+      return '<div class="sk' + (x.n ? '' : ' gh') + '"><div class="sk-n"><span' + at(k + '.' + i + '.n') + '>' + esc(x.n) + '</span>' + (x.l ? '<em>' + esc(names[x.l]) + '</em>' : '') + '</div>' +
         (x.l ? '<div class="bar"><i style="width:' + (x.l * 20) + '%"></i></div>' : '') + '</div>';
     }).join('');
   }
   function sectionHtml(s, k) {
-    var t = T[s.lang], body = '';
+    var t = T[s.lang], body = '', empty = false;
     if (s.hidden[k]) return '';
-    if (k === 'summary') body = s.summary ? '<p class="txt">' + esc(s.summary) + '</p>' : '';
-    else if (k === 'exp' || k === 'edu' || k === 'vol' || k === 'certs') body = itemsHtml(s[k]);
-    else if (k === 'skills') body = levelsHtml(s.skills, t.lvl, false);
-    else if (k === 'langs') body = levelsHtml(s.langs, t.llvl, true);
-    else if (k === 'interests') { var i = lines(s.interests); body = i.length ? '<p class="txt">' + i.map(esc).join(' · ') + '</p>' : ''; }
-    else if (k === 'refs') body = s.refs ? '<p class="ref">' + esc(s.refs) + '</p>' : '';
+    if (k === 'summary') { empty = !s.summary; body = show(s.summary) ? '<p class="txt"' + at(k) + '>' + esc(s.summary) + '</p>' : ''; }
+    else if (k === 'exp' || k === 'edu' || k === 'vol' || k === 'certs') { empty = !s[k].some(function (x) { return x.a || x.b || x.c || x.d; }); body = itemsHtml(s[k], k); }
+    else if (k === 'skills' || k === 'langs') { empty = !s[k].some(function (x) { return x.n; }); body = levelsHtml(s[k], k === 'langs' ? t.llvl : t.lvl, k === 'langs', k); }
+    else if (k === 'interests') { var i = lines(s.interests); body = i.length ? '<p class="txt"' + at(k) + '>' + i.map(esc).join(' · ') + '</p>' : ''; }
+    else if (k === 'refs') body = s.refs ? '<p class="ref"' + at(k) + '>' + esc(s.refs) + '</p>' : '';
     if (!body) return '';
-    return '<section class="sec sec-' + k + '"><h2>' + esc(t[k]) + '</h2>' + body + '</section>';
+    return '<section class="sec sec-' + k + (empty ? ' gh' : '') + '"><h2>' + esc(t[k]) + '</h2>' + body + '</section>';
   }
   function nameHtml(s, split) {
     var n = esc(s.name);
@@ -196,8 +246,10 @@
     if (p.length < 2) return n;
     return esc(p[0]) + ' <b>' + esc(p.slice(1).join(' ')) + '</b>';
   }
+  function nmTag(s, split) { return '<h1 class="nm' + (s.name ? '' : ' gh') + '"' + at('name') + '>' + nameHtml(s, split) + '</h1>'; }
+  function ttlTag(s, always) { return s.title || EDIT || always ? '<div class="ttl' + (s.title ? '' : ' gh') + '"' + at('title') + '>' + esc(s.title) + '</div>' : ''; }
   function hasContent(s) {
-    return !!(s.name || s.title || s.summary || s.phone || s.email || itemsHtml(s.edu) || itemsHtml(s.exp) || s.skills.length || s.langs.length);
+    return !!(s.name || s.title || s.summary || s.phone || s.email || s.edu.concat(s.exp).some(function (x) { return x.a || x.b || x.c || x.d; }) || s.skills.length || s.langs.length);
   }
 
   function cvHtml(s, tpl, pic) {
@@ -211,17 +263,17 @@
       var mainKeys = secs.filter(function (k) { return !SIDE_SECS[k]; });
       var contactSec = ct ? '<section class="sec sec-contact"><h2>' + esc(t.contact) + '</h2><div class="ct">' + ct + '</div></section>' : '';
       if (tpl === 'executive') {
-        return '<div class="pg"><header class="hd">' + ph + '<div><h1 class="nm">' + esc(s.name) + '</h1><div class="ttl">' + esc(s.title) + '</div><div class="ct">' + ct + '</div></div></header>' +
+        return '<div class="pg"><header class="hd">' + ph + '<div>' + nmTag(s) + ttlTag(s, true) + '<div class="ct">' + ct + '</div></div></header>' +
           '<div class="body"><div class="main">' + all(mainKeys) + '</div><aside class="side">' + all(sideKeys) + '</aside></div></div>';
       }
       if (tpl === 'creative') {
-        return '<div class="pg"><div class="main"><h1 class="nm">' + nameHtml(s, true) + '</h1>' + (s.title ? '<div class="ttl">' + esc(s.title) + '</div>' : '') + all(mainKeys) + '</div>' +
+        return '<div class="pg"><div class="main">' + nmTag(s, true) + ttlTag(s) + all(mainKeys) + '</div>' +
           '<aside class="side">' + (ph || '<div class="nopic"></div>') + contactSec + all(sideKeys) + '</aside></div>';
       }
-      return '<div class="pg"><aside class="side">' + ph + contactSec + all(sideKeys) + '</aside><div class="main"><h1 class="nm">' + esc(s.name) + '</h1><div class="ttl">' + esc(s.title) + '</div>' + all(mainKeys) + '</div></div>';
+      return '<div class="pg"><aside class="side">' + ph + contactSec + all(sideKeys) + '</aside><div class="main">' + nmTag(s) + ttlTag(s, true) + all(mainKeys) + '</div></div>';
     }
-    var head = '<header class="hd">' + ph + '<div><h1 class="nm">' + nameHtml(s, tpl === 'timeline') + '</h1>' + (s.title ? '<div class="ttl">' + esc(s.title) + '</div>' : '') + '<div class="ct">' + ct + '</div></div></header>';
-    if (tpl === 'elegant') head = '<header class="hd">' + ph + '<h1 class="nm">' + esc(s.name) + '</h1>' + (s.title ? '<div class="ttl">' + esc(s.title) + '</div>' : '') + '<div class="ct">' + ct + '</div></header>';
+    var inner = nmTag(s, tpl === 'timeline') + ttlTag(s) + '<div class="ct">' + ct + '</div>';
+    var head = '<header class="hd">' + ph + (tpl === 'elegant' ? inner : '<div>' + inner + '</div>') + '</header>';
     // فالقوالب ديال عمود واحد: المهارات واللغات جنب لجنب باش يبقى الـ CV فصفحة وحدة
     var body = '', pairKeys = secs.filter(function (x) { return x === 'skills' || x === 'langs'; }), pairs = '';
     secs.forEach(function (k) {
@@ -230,23 +282,23 @@
         if (k === pairKeys[pairKeys.length - 1] && pairs) { body += pairs.split('<section').length > 2 ? '<div class="cols">' + pairs + '</div>' : pairs; }
       } else body += sectionHtml(s, k);
     });
-    if (tpl === 'zellige') return '<div class="pg"><div class="zband"></div>' + head + '<div class="zband b"></div><div class="cnt">' + body + '</div></div>';
+    if (tpl === 'prime') return '<div class="pg">' + head + '<div class="cnt">' + body + '</div></div>';
     return '<div class="pg">' + head + body + '</div>';
   }
 
   function letterHtml(s) {
     var L = s.letter, t = T[s.lang];
-    var ct = ['phone', 'email', 'city'].filter(function (k) { return s[k]; }).map(function (k) { return '<span>' + ico(k) + '<span class="v">' + esc(s[k]) + '</span></span>'; }).join('');
-    var dateLine = [L.place, L.date].filter(Boolean).join(s.lang === 'fr' ? ', le ' : ' في ');
-    return '<div class="pg"><header class="lh"><div><h1 class="nm">' + esc(s.name) + '</h1>' + (s.title ? '<div class="ttl">' + esc(s.title) + '</div>' : '') + '</div><div class="ct">' + ct + '</div></header>' +
-      '<div class="lb"><div class="meta"><div class="to">' + esc([L.to, L.org].filter(Boolean).join('\n')) + '</div><div class="dt">' + esc(dateLine) + '</div></div>' +
-      (L.subject ? '<div class="subj"><b>' + esc(t.subj) + '</b> ' + esc(L.subject) + '</div>' : '') +
-      '<div class="body">' + esc(L.body) + '</div><div class="sig">' + esc(s.name) + '<small>' + (s.lang === 'fr' ? 'Signature' : 'الإمضاء') + '</small></div></div></div>';
+    var ct = ['phone', 'email', 'city'].filter(function (k) { return show(s[k]); }).map(function (k) { return '<span' + (s[k] ? '' : ' class="gh"') + '>' + ico(k) + '<span class="v"><mm-v' + at(k) + '>' + esc(s[k]) + '</mm-v></span></span>'; }).join('');
+    var v = function (k) { return show(L[k]) ? '<mm-v' + (L[k] ? '' : ' class="gh"') + at('letter.' + k) + '>' + esc(L[k]) + '</mm-v>' : ''; };
+    return '<div class="pg"><header class="lh"><div>' + nmTag(s) + ttlTag(s) + '</div><div class="ct">' + ct + '</div></header>' +
+      '<div class="lb"><div class="meta"><div class="to">' + [v('to'), v('org')].filter(Boolean).join('\n') + '</div><div class="dt">' + [v('place'), v('date')].filter(Boolean).join(byLang(s.lang, ' في ', ', le ', ', ')) + '</div></div>' +
+      (show(L.subject) ? '<div class="subj' + (L.subject ? '' : ' gh') + '"><b>' + esc(t.subj) + '</b> ' + v('subject') + '</div>' : '') +
+      '<div class="body' + (L.body ? '' : ' gh') + '"' + at('letter.body') + '>' + esc(L.body) + '</div><div class="sig">' + esc(s.name) + '<small>' + byLang(s.lang, 'الإمضاء', 'Signature', 'Signature') + '</small></div></div></div>';
   }
 
   function applySheet(sheet, s, tpl) {
     sheet.className = 'sheet t-' + tpl;
-    sheet.dir = s.lang === 'fr' ? 'ltr' : 'rtl';
+    sheet.dir = s.lang === 'ar' ? 'rtl' : 'ltr';
     sheet.lang = s.lang;
     sheet.style.setProperty('--ac', s.color);
     sheet.style.setProperty('--ff', '"' + FONTS[s.font] + '"');
@@ -277,26 +329,57 @@
   /* ---------- المعاينة الكبيرة ---------- */
   var pages = 1;
   function render() {
-    var sheet = SHEET, s = state;
-    if (s.doc === 'letter') {
-      applySheet(sheet, s, 'letter');
-      sheet.innerHTML = (s.name || s.letter.body) ? letterHtml(s) : '<div class="empty">' + tr('ابدأ بكتابة الاسم ثم اضغط «رسالة جاهزة»', 'Saisissez votre nom puis cliquez sur « Lettre prête »') + '</div>';
-    } else {
-      applySheet(sheet, s, s.tpl);
-      sheet.innerHTML = hasContent(s) ? cvHtml(s, s.tpl, photo) : '<div class="empty">' + tr('تظهر المعاينة هنا مباشرة عندما تبدأ الكتابة ✍️<br>أو اضغط <b>«مثال جاهز»</b> لترى النتيجة.', 'L’aperçu s’affiche ici dès que vous écrivez ✍️<br>ou cliquez sur <b>« Exemple »</b> pour voir le résultat.') + '</div>';
-    }
+    var s = state;
+    EDIT = true;
+    try {
+      applySheet(SHEET, s, s.doc === 'letter' ? 'letter' : s.tpl);
+      SHEET.innerHTML = s.doc === 'letter' ? letterHtml(s) : cvHtml(s, s.tpl, photo);
+    } finally { EDIT = false; }
+    SHEET.classList.add('live');
+    if (!isPhone()) Array.prototype.forEach.call(SHEET.querySelectorAll('[data-e]'), function (n) {
+      n.contentEditable = 'true'; n.spellcheck = false;
+      n.setAttribute('role', 'textbox'); n.setAttribute('aria-label', n.dataset.ph || n.dataset.e);
+    });
     layout();
     renderScore();
     scheduleThumbs();
   }
+  /* تقسيم الصفحات: حتى سطر ولا عنوان ما يتقسم بين جوج صفحات. كترجع عدد الصفحات. */
+  function paginate(sheet) {
+    var pg = sheet.querySelector('.pg');
+    if (!pg) return 1;
+    Array.prototype.forEach.call(sheet.querySelectorAll('[data-pb]'), function (n) { n.style.marginTop = ''; n.removeAttribute('data-pb'); });
+    sheet.style.minHeight = PAGE_H + 'px'; pg.style.minHeight = '';
+    var box = sheet.getBoundingClientRect(), k = box.width / PAGE_W;
+    if (!k) return 1; // المعاينة مخبية
+    var count = function () { return Math.max(1, Math.ceil((pg.scrollHeight - 2) / PAGE_H)); };
+    var FOOT = 30, HEAD = 40, SEL = '.sec > h2, .it, .it-h, .it-s, .it-d, .it-d li, .sk, .tags span, .txt, .ref, .meta, .subj, .sig, .ln-p';
+    for (var b = 1; b < count() && b < 20; b++) {
+      var line = b * PAGE_H, list = sheet.querySelectorAll(SEL), prevH2 = null;
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i], r = n.getBoundingClientRect(), top = (r.top - box.top) / k, bot = (r.bottom - box.top) / k;
+        if (n.localName === 'h2') { prevH2 = n; if (bot + 34 <= line - FOOT || top >= line + HEAD - 2) continue; }
+        else if (bot <= line - FOOT || top >= line + HEAD - 2) { prevH2 = null; continue; }
+        // عنصر طويل: كنقسموه من الداخل
+        if (bot - top > 260 && n.localName !== 'h2') continue;
+        if (n.classList.contains('it') || n.localName === 'h2' || !n.closest('.it') || (n.closest('.it').getBoundingClientRect().height / k > 260)) {
+          var t = prevH2 && n !== prevH2 && prevH2.parentNode.contains(n) && prevH2.nextElementSibling && (prevH2.nextElementSibling === n || prevH2.nextElementSibling.firstElementChild === n) ? prevH2 : n;
+          var tt = (t.getBoundingClientRect().top - box.top) / k, mt = parseFloat(getComputedStyle(t).marginTop) || 0;
+          if (tt < line + HEAD - 2 && tt > (b - 1) * PAGE_H + HEAD) { t.style.marginTop = (mt + line + HEAD - tt) + 'px'; t.setAttribute('data-pb', ''); }
+        }
+        prevH2 = null;
+      }
+    }
+    var c = count();
+    sheet.style.minHeight = pg.style.minHeight = c * PAGE_H + 'px';
+    return c;
+  }
   function layout() {
-    var sheet = SHEET, host = $('sheetHost'), pg = sheet.querySelector('.pg'), box = $('pvScale'), stage = $('pvStage');
-    sheet.style.minHeight = PAGE_H + 'px';
-    if (pg) pg.style.minHeight = '';
-    var h = pg ? pg.scrollHeight : PAGE_H;
-    pages = Math.max(1, Math.ceil((h - 2) / PAGE_H));
-    sheet.style.minHeight = pages * PAGE_H + 'px';
-    if (pg) pg.style.minHeight = pages * PAGE_H + 'px';
+    var sheet = SHEET, host = $('sheetHost'), box = $('pvScale'), stage = $('pvStage');
+    // الخانات الخاوية (الرمادية) ما كتطلعش فالـ PDF: إلا فاتو صفحة كنخبيوهم
+    sheet.classList.remove('noghost');
+    pages = paginate(sheet);
+    if (pages > 1) { sheet.classList.add('noghost'); pages = paginate(sheet); }
     var avail = Math.max(240, stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft || 0));
     var k = Math.min(1, avail / PAGE_W);
     host.style.transform = 'scale(' + k + ')';
@@ -310,7 +393,7 @@
       box.appendChild(b);
     }
     var pc = $('pgCount');
-    pc.textContent = pages === 1 ? tr('✓ صفحة واحدة', '✓ 1 page') : '⚠ ' + (UI === 'fr' ? pages + ' pages' : pages === 2 ? 'صفحتان' : pages + ' صفحات');
+    pc.textContent = pages === 1 ? tr('✓ صفحة واحدة', '✓ 1 page') : '' + (UI === 'fr' ? pages + ' pages' : pages === 2 ? 'صفحتان' : pages + ' صفحات');
     pc.classList.toggle('warn', pages > 1);
     $('fitBtn').hidden = pages === 1 || state.doc !== 'cv';
   }
@@ -338,7 +421,7 @@
     chk(s.title, 8, tr('اكتب المنصب الذي تبحث عنه (مثال: تقني في المعلوميات)', 'Indiquez le poste recherché (ex. : technicien informatique)'));
     chk(s.phone && s.email, 10, tr('أضف الهاتف والبريد الإلكتروني ليتواصلوا معك', 'Ajoutez votre téléphone et votre e-mail'));
     chk(s.city, 4, tr('أضف المدينة', 'Ajoutez votre ville'));
-    chk(s.summary.length >= 80, 12, tr('اكتب نبذة من جملتين أو ثلاث (توجد أفكار جاهزة 💡)', 'Écrivez un profil de 2 à 3 phrases (idées prêtes 💡)'));
+    chk(s.summary.length >= 80, 12, tr('اكتب نبذة من جملتين أو ثلاث (توجد جمل جاهزة)', 'Écrivez un profil de 2 à 3 phrases (phrases prêtes)'));
     chk(filledEdu.length, 14, tr('أضف شهاداتك', 'Ajoutez vos diplômes'));
     chk(filledEdu.some(function (x) { return x.c; }), 4, tr('أضف سنوات الحصول على الشهادات', 'Ajoutez les années de vos diplômes'));
     chk(filledExp.length, 12, tr('أضف تجربة أو تدريبا (التداريب تحتسب أيضا)', 'Ajoutez une expérience ou un stage (les stages comptent)'));
@@ -351,8 +434,8 @@
     ring.style.setProperty('--p', p);
     ring.style.setProperty('--c', p >= 80 ? '#12a374' : p >= 50 ? '#d69e2e' : '#c1272d');
     ring.querySelector('b').textContent = p + '%';
-    $('scoreTitle').textContent = p >= 90 ? tr('سيرة ذاتية احترافية! 🔥', 'CV professionnel ! 🔥') : p >= 70 ? tr('جيد جدا، اقتربت من النهاية', 'Très bien, vous y êtes presque') : p >= 40 ? tr('واصل، أنت في الطريق الصحيح', 'Continuez, vous êtes sur la bonne voie') : tr('جودة سيرتك الذاتية', 'Qualité de votre CV');
-    $('scoreTips').innerHTML = tips.length ? tips.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li class="ok">' + tr('كل شيء مكتمل. حمّل ملف PDF، وبالتوفيق 🤲', 'Tout est complet. Téléchargez le PDF et bonne chance 🤲') + '</li>';
+    $('scoreTitle').textContent = p >= 90 ? tr('سيرة ذاتية احترافية!', 'CV professionnel !') : p >= 70 ? tr('جيد جدا، اقتربت من النهاية', 'Très bien, vous y êtes presque') : p >= 40 ? tr('واصل، أنت في الطريق الصحيح', 'Continuez, vous êtes sur la bonne voie') : tr('جودة سيرتك الذاتية', 'Qualité de votre CV');
+    $('scoreTips').innerHTML = tips.length ? tips.slice(0, 3).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li class="ok">' + tr('كل شيء مكتمل. حمّل ملف PDF، وبالتوفيق', 'Tout est complet. Téléchargez le PDF et bonne chance') + '</li>';
     // علامة ✓ على الأقسام الكاملة
     mark('accInfo', s.name && s.title && s.phone);
     mark('accSum', s.summary.length >= 80);
@@ -381,63 +464,32 @@
   var SAMPLE_PIC = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9e4"/><stop offset="1" stop-color="#b9cdc4"/></linearGradient></defs><rect width="120" height="150" fill="url(#g)"/><circle cx="60" cy="58" r="26" fill="#7d958a"/><path d="M14 150c4-34 24-50 46-50s42 16 46 50z" fill="#7d958a"/></svg>');
 
   function sampleState(lang, base) {
-    var fr = lang === 'fr', s = fresh();
+    var x = function (ar, fr, en) { return byLang(lang, ar, fr, en); }, s = fresh();
     if (base) { s.tpl = base.tpl; s.color = base.color; s.font = base.font; s.shape = base.shape === 'none' ? 'round' : base.shape; s.order = base.order.slice(); }
     s.lang = lang;
-    s.name = fr ? 'Prénom Nom' : 'الاسم والنسب';
-    s.title = fr ? 'Technicienne spécialisée en développement informatique' : 'تقنية متخصصة في التنمية المعلوماتية';
-    s.phone = '06 00 00 00 00'; s.email = 'nom@exemple.ma'; s.city = fr ? 'Rabat, Maroc' : 'الرباط، المغرب';
-    s.summary = fr ? "Technicienne spécialisée rigoureuse, deux ans d'expérience en développement web et en support informatique. Motivée pour mettre mes compétences au service de l'administration publique et de la modernisation des services aux citoyens."
-      : 'تقنية متخصصة منضبطة، لدي سنتان من التجربة في تطوير مواقع الويب والدعم المعلوماتي. أطمح إلى وضع كفاءاتي في خدمة الإدارة العمومية وتحديث الخدمات المقدمة للمواطنين.';
+    s.name = x('الاسم والنسب', 'Prénom Nom', 'First Last');
+    s.title = x('تقنية متخصصة في التنمية المعلوماتية', 'Technicienne spécialisée en développement informatique', 'Software Development Technician');
+    s.phone = '06 00 00 00 00'; s.email = 'nom@exemple.ma'; s.city = x('الرباط، المغرب', 'Rabat, Maroc', 'Rabat, Morocco');
+    s.summary = x('تقنية متخصصة منضبطة، لدي سنتان من التجربة في تطوير مواقع الويب والدعم المعلوماتي. أطمح إلى وضع كفاءاتي في خدمة مؤسسة طموحة والمساهمة في تحديث خدماتها.',
+      "Technicienne spécialisée rigoureuse, deux ans d'expérience en développement web et en support informatique. Motivée pour mettre mes compétences au service d'une structure ambitieuse et de la modernisation de ses services.",
+      'Thorough technician with two years of experience in web development and IT support. Motivated to put my skills at the service of an ambitious organisation and help modernise its services.');
     s.exp = [
-      { a: fr ? 'Développeuse web' : 'مطورة ويب', b: fr ? 'Agence web (exemple), Rabat' : 'وكالة رقمية (مثال)، الرباط', c: '2024 - 2026', d: fr ? '- Développement de 12 sites web pour des clients publics et privés\n- Maintenance des bases de données MySQL\n- Formation des utilisateurs' : '- تطوير 12 موقع ويب لفائدة زبناء من القطاع العام والخاص\n- صيانة قواعد البيانات MySQL\n- تكوين المستعملين' },
-      { a: fr ? 'Stagiaire support informatique' : 'متدربة في الدعم المعلوماتي', b: fr ? 'Commune (exemple)' : 'جماعة ترابية (مثال)', c: '2023', d: fr ? '- Installation et dépannage du parc informatique (80 postes)' : '- تركيب وإصلاح الحواسيب (80 جهازا)' }
+      { a: x('مطورة ويب', 'Développeuse web', 'Web Developer'), b: x('وكالة رقمية (مثال)، الرباط', 'Agence web (exemple), Rabat', 'Web agency (example), Rabat'), c: '2024 - 2026', d: x('- تطوير مواقع ويب لفائدة زبناء من القطاعين العام والخاص\n- صيانة قواعد البيانات MySQL\n- تكوين المستعملين', '- Développement de sites web pour des clients publics et privés\n- Maintenance des bases de données MySQL\n- Formation des utilisateurs', '- Built websites for public and private clients\n- Maintained MySQL databases\n- Trained users') },
+      { a: x('متدربة في الدعم المعلوماتي', 'Stagiaire support informatique', 'IT Support Intern'), b: x('مؤسسة (مثال)', 'Organisme (exemple)', 'Organisation (example)'), c: '2023', d: x('- تركيب الحواسيب وإصلاحها', '- Installation et dépannage du parc informatique', '- Installed and repaired computers') }
     ];
     s.edu = [
-      { a: fr ? 'Diplôme de Technicien Spécialisé en Développement Informatique' : 'دبلوم تقني متخصص في التنمية المعلوماتية', b: fr ? 'ISTA - OFPPT, Rabat' : 'معهد التكنولوجيا التطبيقية (OFPPT)، الرباط', c: '2021 - 2023', d: fr ? 'Mention Très bien' : 'ميزة حسن جدا' },
-      { a: fr ? 'Baccalauréat Sciences Physiques' : 'باكالوريا علوم فيزيائية', b: fr ? 'Lycée qualifiant, Rabat' : 'ثانوية تأهيلية، الرباط', c: '2021', d: '' }
+      { a: x('دبلوم تقني متخصص في التنمية المعلوماتية', 'Diplôme de Technicien Spécialisé en Développement Informatique', 'Specialised Technician Diploma in Software Development'), b: x('معهد متخصص (مثال)، الرباط', 'Institut spécialisé (exemple), Rabat', 'Specialised institute (example), Rabat'), c: '2021 - 2023', d: x('ميزة حسن جدا', 'Mention Très bien', 'With high honours') },
+      { a: x('باكالوريا علوم فيزيائية', 'Baccalauréat Sciences Physiques', 'Baccalaureate in Physical Sciences'), b: x('ثانوية تأهيلية، الرباط', 'Lycée qualifiant, Rabat', 'Secondary school, Rabat'), c: '2021', d: '' }
     ];
-    s.certs = [{ a: fr ? 'Certification Cisco CCNA 1' : 'شهادة Cisco CCNA 1', b: 'Cisco Networking Academy', c: '2023', d: '' }];
-    s.skills = [{ n: 'HTML / CSS / JavaScript', l: 5 }, { n: 'PHP & MySQL', l: 4 }, { n: fr ? 'Réseaux informatiques' : 'الشبكات المعلوماتية', l: 3 }, { n: 'Microsoft Office', l: 5 }, { n: fr ? "Travail d'équipe" : 'العمل الجماعي', l: 4 }];
-    s.langs = [{ n: fr ? 'Arabe' : 'العربية', l: 5 }, { n: fr ? 'Français' : 'الفرنسية', l: 4 }, { n: fr ? 'Anglais' : 'الإنجليزية', l: 3 }];
-    s.interests = fr ? 'Lecture, Bénévolat associatif, Randonnée' : 'القراءة، العمل الجمعوي، المشي في الجبال';
+    s.certs = [{ a: x('تكوين في الشبكات المعلوماتية', 'Formation en réseaux informatiques', 'Computer networking course'), b: x('مركز تكوين (مثال)', 'Centre de formation (exemple)', 'Training centre (example)'), c: '2023', d: '' }];
+    s.skills = [{ n: 'HTML / CSS / JavaScript', l: 5 }, { n: 'PHP & MySQL', l: 4 }, { n: x('الشبكات المعلوماتية', 'Réseaux informatiques', 'Computer networks'), l: 3 }, { n: 'Microsoft Office', l: 5 }, { n: x('العمل الجماعي', "Travail d'équipe", 'Teamwork'), l: 4 }];
+    s.langs = [{ n: x('العربية', 'Arabe', 'Arabic'), l: 5 }, { n: x('الفرنسية', 'Français', 'French'), l: 4 }, { n: x('الإنجليزية', 'Anglais', 'English'), l: 3 }];
+    s.interests = x('القراءة، العمل الجمعوي، المشي في الجبال', 'Lecture, Bénévolat associatif, Randonnée', 'Reading, Volunteering, Hiking');
     return s;
   }
 
-  var LIB = {
-    it: { ar: 'المعلوميات', fr: 'Informatique',
-      sum: { ar: ['تقني متخصص في المعلوميات، متمكن من تطوير التطبيقات وصيانة الشبكات، أبحث عن فرصة للمساهمة في التحول الرقمي للإدارة العمومية.', 'خريج في التنمية المعلوماتية، شغوف بحل المشاكل التقنية والتعلم المستمر، وقادر على العمل بفعالية ضمن فريق.'], fr: ["Technicien spécialisé en informatique, maîtrisant le développement d'applications et la maintenance réseau, souhaitant contribuer à la transformation digitale de l'administration.", "Diplômé en développement informatique, passionné par la résolution de problèmes techniques et l'apprentissage continu."] },
-      task: { ar: ['تطوير وصيانة تطبيقات الويب', 'تركيب وإصلاح الحواسيب والطابعات', 'إدارة الشبكة المحلية وحسابات المستخدمين', 'تكوين ومساعدة الموظفين في استعمال البرامج', 'حماية المعطيات وأخذ نسخ احتياطية'], fr: ["Développement et maintenance d'applications web", 'Installation et dépannage du parc informatique', 'Administration du réseau local et des comptes utilisateurs', 'Assistance et formation des utilisateurs', 'Sauvegarde et sécurité des données'] },
-      sk: { ar: ['HTML / CSS / JavaScript', 'PHP & MySQL', 'Python', 'الشبكات (Cisco)', 'Windows Server', 'Microsoft Office', 'الأمن المعلوماتي', 'حل المشاكل'], fr: ['HTML / CSS / JavaScript', 'PHP & MySQL', 'Python', 'Réseaux (Cisco)', 'Windows Server', 'Microsoft Office', 'Sécurité informatique', 'Résolution de problèmes'] } },
-    health: { ar: 'الصحة والتمريض', fr: 'Santé',
-      sum: { ar: ['ممرض(ة) متعدد(ة) الاختصاصات، لدي تجربة في المستعجلات والعلاجات الأساسية، أتميز بالصبر وحسن التعامل مع المرضى.', 'خريج(ة) المعهد العالي للمهن التمريضية وتقنيات الصحة، متحمس(ة) للعمل في المستشفيات العمومية والمساهمة في تحسين جودة العلاج.'], fr: ['Infirmier(ère) polyvalent(e) avec une expérience aux urgences et en soins de base, reconnu(e) pour mon écoute et ma patience.', "Lauréat(e) de l'ISPITS, motivé(e) à servir dans les hôpitaux publics et à améliorer la qualité des soins."] },
-      task: { ar: ['تقديم العلاجات التمريضية وتتبع حالة المرضى', 'تحضير وإعطاء الأدوية حسب الوصفة', 'استقبال وتوجيه المرضى في المستعجلات', 'تحسيس المواطنين في حملات التلقيح', 'ملء الملفات الطبية وتتبعها'], fr: ['Réalisation des soins infirmiers et suivi des patients', 'Préparation et administration des traitements', 'Accueil et orientation des patients aux urgences', 'Participation aux campagnes de vaccination', 'Tenue et suivi des dossiers médicaux'] },
-      sk: { ar: ['العلاجات الأساسية', 'الإسعافات الأولية', 'تتبع العلامات الحيوية', 'التعقيم والنظافة', 'التواصل مع المرضى', 'العمل تحت الضغط'], fr: ['Soins de base', 'Premiers secours', 'Surveillance des constantes', 'Hygiène et asepsie', 'Communication avec les patients', 'Gestion du stress'] } },
-    teach: { ar: 'التعليم', fr: 'Enseignement',
-      sum: { ar: ['أستاذ(ة) متحمس(ة)، لدي تجربة في الدعم والتقوية، أؤمن بالتعلم النشيط وأجيد التواصل مع التلاميذ بطريقة بسيطة وواضحة.', 'حاصل(ة) على الإجازة مع رغبة قوية في مزاولة مهنة التدريس والمساهمة في تحسين جودة المدرسة العمومية.'], fr: ['Enseignant(e) motivé(e), expérimenté(e) en soutien scolaire, adepte des pédagogies actives et d\'une communication claire avec les élèves.', 'Titulaire d\'une licence, animé(e) par la vocation d\'enseigner et de contribuer à la qualité de l\'école publique.'] },
-      task: { ar: ['تحضير الدروس والجذاذات', 'تقديم حصص الدعم والتقوية', 'تقويم التلاميذ وتتبع تقدمهم', 'تنشيط أندية تربوية', 'التواصل مع أولياء الأمور'], fr: ['Préparation des cours et fiches pédagogiques', 'Animation de séances de soutien scolaire', 'Évaluation et suivi des élèves', "Animation d'un club éducatif", 'Communication avec les parents'] },
-      sk: { ar: ['التخطيط البيداغوجي', 'تدبير القسم', 'التقويم التربوي', 'استعمال التكنولوجيا في التعليم', 'التواصل', 'الصبر'], fr: ['Planification pédagogique', 'Gestion de classe', 'Évaluation', 'Numérique éducatif', 'Communication', 'Patience'] } },
-    admin: { ar: 'الإدارة والتسيير', fr: 'Administration',
-      sum: { ar: ['متصرف(ة) منظم(ة) ودقيق(ة)، متمكن(ة) من تدبير الملفات الإدارية والتواصل مع المرتفقين، أطمح إلى المساهمة في تحسين الخدمة العمومية.', 'خريج(ة) في التسيير، لدي قدرة على التنظيم وتسيير الوقت وإعداد التقارير بجودة عالية.'], fr: ['Profil administratif organisé et rigoureux, maîtrisant la gestion des dossiers et l\'accueil des usagers.', 'Diplômé(e) en gestion, doté(e) d\'un sens aigu de l\'organisation et de la rédaction de rapports.'] },
-      task: { ar: ['تدبير البريد الوارد والصادر', 'إعداد التقارير والمراسلات الإدارية', 'استقبال وتوجيه المرتفقين', 'أرشفة الوثائق ورقيا ورقميا', 'تتبع ملفات الموارد البشرية'], fr: ['Gestion du courrier arrivée/départ', 'Rédaction de rapports et correspondances', 'Accueil et orientation des usagers', 'Archivage physique et numérique', 'Suivi des dossiers RH'] },
-      sk: { ar: ['التحرير الإداري', 'Microsoft Excel', 'تدبير الأرشيف', 'الاستقبال والتواصل', 'تنظيم الوقت', 'السرية والأمانة'], fr: ['Rédaction administrative', 'Microsoft Excel', 'Gestion des archives', 'Accueil et communication', 'Gestion du temps', 'Discrétion'] } },
-    eng: { ar: 'الهندسة والتقنيات', fr: 'Génie & technique',
-      sum: { ar: ['تقني في الهندسة المدنية، لدي تجربة في تتبع الأوراش ومراقبة جودة الأشغال، متمكن من AutoCAD وقراءة التصاميم.', 'مهندس دولة، قادر على تسيير المشاريع من الدراسة إلى التنفيذ، مع احترام الآجال والميزانية.'], fr: ['Technicien en génie civil, expérimenté en suivi de chantiers et contrôle qualité, maîtrisant AutoCAD et la lecture de plans.', "Ingénieur d'État capable de piloter des projets de l'étude à la réalisation, dans le respect des délais et budgets."] },
-      task: { ar: ['تتبع الأوراش ومراقبة جودة الأشغال', 'إنجاز التصاميم بـ AutoCAD', 'إعداد المتريات والتكاليف', 'تحرير محاضر الورش', 'التنسيق مع المقاولات ومكاتب الدراسات'], fr: ['Suivi de chantier et contrôle qualité', 'Réalisation de plans sur AutoCAD', 'Établissement des métrés et devis', 'Rédaction des PV de chantier', 'Coordination avec entreprises et BET'] },
-      sk: { ar: ['AutoCAD', 'Robot / Covadis', 'تتبع الأوراش', 'المتريات', 'السلامة في الورش', 'MS Project'], fr: ['AutoCAD', 'Robot / Covadis', 'Suivi de chantier', 'Métrés', 'Sécurité chantier', 'MS Project'] } },
-    fin: { ar: 'المحاسبة والمالية', fr: 'Finance & comptabilité',
-      sum: { ar: ['محاسب(ة) دقيق(ة)، متمكن(ة) من المحاسبة العامة والتصريحات الضريبية، أطمح إلى العمل في المالية العمومية.', 'خريج(ة) في التدبير المالي والمحاسباتي، لدي حس تحليلي وقدرة على تتبع الميزانية.'], fr: ['Comptable rigoureux(se), maîtrisant la comptabilité générale et les déclarations fiscales.', 'Diplômé(e) en gestion financière et comptable, doté(e) d\'un esprit d\'analyse et du suivi budgétaire.'] },
-      task: { ar: ['تسجيل العمليات المحاسبية', 'إعداد التصريحات الضريبية (TVA، IR)', 'تتبع تنفيذ الميزانية', 'المقاربة البنكية', 'إعداد القوائم التركيبية'], fr: ['Saisie des opérations comptables', 'Déclarations fiscales (TVA, IR)', "Suivi de l'exécution budgétaire", 'Rapprochements bancaires', 'Préparation des états de synthèse'] },
-      sk: { ar: ['المحاسبة العامة', 'الجبايات', 'Sage / Excel', 'المالية العمومية', 'التحليل المالي', 'الدقة'], fr: ['Comptabilité générale', 'Fiscalité', 'Sage / Excel', 'Finances publiques', 'Analyse financière', 'Rigueur'] } },
-    any: { ar: 'عام / خريج جديد', fr: 'Général / jeune diplômé',
-      sum: { ar: ['خريج(ة) جديد(ة) متحمس(ة)، لدي قدرة كبيرة على التعلم والتأقلم، أبحث عن أول فرصة لإبراز كفاءاتي في خدمة الإدارة العمومية.', 'شخص جدي ومسؤول، أحب العمل الجماعي واحترام الوقت، ومستعد للتكوين والتطور باستمرار.'], fr: ["Jeune diplômé(e) motivé(e), doté(e) d'une grande capacité d'apprentissage, à la recherche d'une première opportunité au service de l'administration publique.", 'Personne sérieuse et responsable, appréciant le travail en équipe et la ponctualité.'] },
-      task: { ar: ['المشاركة في تنظيم أنشطة جمعوية', 'استقبال الزبناء وتوجيههم', 'إعداد جداول Excel لتتبع العمل', 'العمل وسط فريق لتحقيق الأهداف'], fr: ["Participation à l'organisation d'activités associatives", 'Accueil et orientation de la clientèle', 'Tableaux de suivi sur Excel', "Travail en équipe pour atteindre les objectifs"] },
-      sk: { ar: ['Microsoft Office', 'التواصل', 'العمل الجماعي', 'تنظيم الوقت', 'التأقلم', 'روح المسؤولية'], fr: ['Microsoft Office', 'Communication', "Travail d'équipe", 'Gestion du temps', 'Adaptabilité', 'Sens des responsabilités'] } }
-  };
-  var LETTER_TPL = {
-    ar: 'السيد المحترم،\n\nيشرفني أن أتقدم إلى سيادتكم بطلب الترشيح لاجتياز مباراة {poste}، المعلن عنها من طرف {org}.\n\nأنا حاصل(ة) على {diplome}، وقد مكنني تكويني وتجربتي من اكتساب كفاءات أساسية مرتبطة بمجال {domaine}، إلى جانب روح المسؤولية والانضباط والقدرة على العمل ضمن فريق.\n\nإن رغبتي في الالتحاق بإدارتكم نابعة من إيماني بأهمية الخدمة العمومية، واستعدادي التام لوضع مؤهلاتي في خدمة أهدافكم.\n\nتجدون رفقته ملف الترشيح كاملا. وفي انتظار ردكم الإيجابي، تقبلوا سيادتكم فائق عبارات التقدير والاحترام.',
-    fr: "Madame, Monsieur,\n\nJ'ai l'honneur de solliciter de votre haute bienveillance ma candidature au concours de recrutement de {poste}, organisé par : {org}.\n\nTitulaire d'un {diplome}, ma formation et mon expérience m'ont permis d'acquérir des compétences solides dans le domaine : {domaine}, ainsi qu'un grand sens des responsabilités, de la rigueur et du travail en équipe.\n\nIntégrer votre administration représente pour moi l'opportunité de mettre mes compétences au service de l'intérêt général.\n\nVous trouverez ci-joint mon dossier de candidature complet. Dans l'attente d'une suite favorable, je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées."
-  };
+  // الجمل الجاهزة والرسائل: cv-phrases.js
+  var LIB = window.MM_CV.LIB, LETTERS = window.MM_CV.LETTERS;
 
   /* ---------- الفورم ---------- */
   var LBL = UI === 'fr' ? {
@@ -467,7 +519,7 @@
         var attr = ' class="in" data-list="' + kind + '" data-i="' + i + '" data-f="' + key + '" placeholder="' + esc(P[idx]) + '"';
         return big ? '<textarea' + attr + '>' + esc(it[key]) + '</textarea>' : '<input' + attr + ' value="' + esc(it[key]) + '">';
       };
-      var tasksIdea = kind === 'exp' ? '<div class="l-row"><label class="l">' + L[3] + '</label><button type="button" class="idea-btn" data-idea="task" data-i="' + i + '">' + tr('💡 مهام جاهزة', '💡 Missions prêtes') + '</button></div><div class="ideabox" data-for="task-' + i + '"></div>' : '<label class="l">' + L[3] + '</label>';
+      var tasksIdea = kind === 'exp' ? '<div class="l-row"><label class="l">' + L[3] + '</label><button type="button" class="idea-btn" data-idea="task" data-i="' + i + '">' + tr('مهام جاهزة', 'Missions prêtes') + '</button></div><div class="ideabox" data-for="task-' + i + '"></div>' : '<label class="l">' + L[3] + '</label>';
       return '<div class="it-card"><div class="it-bar"><strong>' + (esc(it.a) || '#' + (i + 1)) + '</strong>' +
         '<button type="button" class="ib" data-act="up" data-k="' + kind + '" data-i="' + i + '" aria-label="' + tr('إلى الأعلى', 'Monter') + '">↑</button>' +
         '<button type="button" class="ib" data-act="down" data-k="' + kind + '" data-i="' + i + '" aria-label="' + tr('إلى الأسفل', 'Descendre') + '">↓</button>' +
@@ -492,7 +544,7 @@
       return '<li class="' + (state.hidden[k] ? 'off' : '') + '"><span>' + SEC_UI[k] + '</span>' +
         '<button type="button" class="ib" data-ord="up" data-i="' + i + '" aria-label="' + tr('إلى الأعلى', 'Monter') + '">↑</button>' +
         '<button type="button" class="ib" data-ord="down" data-i="' + i + '" aria-label="' + tr('إلى الأسفل', 'Descendre') + '">↓</button>' +
-        '<button type="button" class="ib" data-ord="eye" data-i="' + i + '" aria-label="' + tr('إظهار أو إخفاء', 'Afficher ou masquer') + '">' + (state.hidden[k] ? '🙈' : '👁') + '</button></li>';
+        '<button type="button" class="ib" data-ord="eye" style="width:auto;padding:0 10px;font:inherit;font-size:12.5px" data-i="' + i + '" aria-label="' + tr('إظهار أو إخفاء', 'Afficher ou masquer') + '">' + (state.hidden[k] ? tr('إظهار', 'Afficher') : tr('إخفاء', 'Masquer')) + '</button></li>';
     }).join('');
   }
   function syncDesign() {
@@ -517,7 +569,7 @@
   function photoPrev() {
     var p = $('phPrev');
     p.style.backgroundImage = photo ? 'url("' + photo + '")' : '';
-    p.textContent = photo ? '' : '👤';
+    p.innerHTML = photo ? '' : '<svg viewBox="0 0 24 24" width="30" fill="#94a3b8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8z"/></svg>';
     $('phDel').hidden = !photo;
   }
 
@@ -535,7 +587,7 @@
     else if (n.id === 'spR') { state.sp = clampN(n.value, 60, 140, 100); $('spV').textContent = state.sp + '%'; }
     else if (n.id === 'colorPick') { if (isHex(n.value)) { state.color = n.value.toLowerCase(); Array.prototype.forEach.call($('colorSw').querySelectorAll('button'), function (b) { b.classList.remove('on'); }); } }
     else return;
-    render(); save();
+    render(); save(d.k || (d.list && d.list + d.i + d.f) || (d.lvl && d.lvl + d.i) || (d.lt && 'l' + d.lt) || n.id);
   }
 
   function move(arr, i, dir) {
@@ -546,6 +598,7 @@
   function onClick(e) {
     var b = e.target.closest('button, [data-tpl]'); if (!b) return;
     var d = b.dataset;
+    if (d.hist) { travel(d.hist === 'undo' ? -1 : 1); return; }
     if (d.act) {
       var arr = state[d.k], i = Number(d.i);
       if (d.act === 'del') { arr.splice(i, 1); if (!arr.length && (d.k === 'edu' || d.k === 'exp')) arr.push(blankItem()); }
@@ -578,7 +631,7 @@
     if (d.idea) { toggleIdeas(b, d.idea, d.i); return; }
     if (d.pick !== undefined) { pickIdea(b); return; }
     switch (b.id) {
-      case 'pdfBtn': case 'pdfBtn2': case 'pdfBtnM': printDoc(); break;
+      case 'pdfBtn': case 'pdfBtn2': case 'pdfBtnM': downloadPdf(); break;
       case 'fitBtn': fitOnePage(); break;
       case 'sampleBtn': loadSample(); break;
       case 'clearBtn': clearAll(); break;
@@ -587,7 +640,7 @@
       case 'letterFill': fillLetter(); break;
       case 'phDel': photo = ''; $('photo').value = ''; photoPrev(); render(); save(); break;
       case 'pvOpen': document.body.classList.add('pv-open'); layout(); break;
-      case 'pvClose': document.body.classList.remove('pv-open'); break;
+      case 'pvClose': closePop(); document.body.classList.remove('pv-open'); break;
       case 'resetSize': state.fs = 100; state.sp = 100; syncDesign(); render(); save(); break;
     }
   }
@@ -603,7 +656,7 @@
     var lang = state.lang, sec = LIB[ideaSector];
     var opts = Object.keys(LIB).map(function (k) { return '<option value="' + k + '"' + (k === ideaSector ? ' selected' : '') + '>' + LIB[k][UI] + '</option>'; }).join('');
     var list = kind === 'sum' ? sec.sum[lang] : kind === 'task' ? sec.task[lang] : sec.sk[lang];
-    box.innerHTML = '<div class="ideas"><div class="ih">💡 ' + tr('المجال:', 'Domaine :') + ' <select data-sector="' + kind + '" data-i="' + (i || '') + '">' + opts + '</select></div>' +
+    box.innerHTML = '<div class="ideas"><div class="ih">' + tr('المجال:', 'Domaine :') + ' <select data-sector="' + kind + '" data-i="' + (i || '') + '">' + opts + '</select></div>' +
       '<div class="il' + (kind === 'sk' ? ' chipz' : '') + '">' + list.map(function (x, n) { return '<button type="button" data-pick="' + n + '" data-kind="' + kind + '" data-i="' + (i || '') + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<div class="hint">' + tr('اضغط على جملة لإضافتها، ثم عدّلها لتناسبك.', 'Cliquez sur une phrase pour l’ajouter, puis adaptez-la.') + '</div></div>';
   }
@@ -658,23 +711,208 @@
     img.src = url;
   }
 
-  /* PDF عبر نافذة الطباعة */
+  /* ---------- الكتابة نيشان فوق الورقة ---------- */
+  var phoneMq = window.matchMedia ? matchMedia('(max-width: 1080px)') : { matches: false };
+  function isPhone() { return phoneMq.matches; }
+  function isMulti(path) { return path === 'summary' || path === 'refs' || path === 'letter.body' || path === 'letter.to' || /\.d$/.test(path); }
+  function getField(path) {
+    var p = path.split('.');
+    if (p.length === 1) return state[path];
+    if (p.length === 2) return state.letter[p[1]];
+    var it = state[p[0]][Number(p[1])];
+    return it ? it[p[2]] : '';
+  }
+  function setField(path, v) {
+    var p = path.split('.'), form;
+    v = str(v);
+    if (p.length === 1) { state[path] = v; form = document.querySelectorAll('[data-k="' + path + '"]'); }
+    else if (p.length === 2) { state.letter[p[1]] = v; form = document.querySelectorAll('[data-lt="' + p[1] + '"]'); }
+    else {
+      var kind = p[0], i = Number(p[1]);
+      if (p[2] === 'n') {
+        if (!state[kind][i]) { state[kind][i] = { n: '', l: 0 }; levelsForm(kind); }
+        state[kind][i].n = v = v.slice(0, 120);
+        form = document.querySelectorAll('[data-lvl="' + kind + '"][data-i="' + i + '"]');
+      } else {
+        if (!state[kind][i]) return;
+        state[kind][i][p[2]] = v;
+        form = document.querySelectorAll('[data-list="' + kind + '"][data-i="' + i + '"][data-f="' + p[2] + '"]');
+        if (p[2] === 'a' && form[0]) form[0].closest('.it-card').querySelector('strong').textContent = v || '#' + (i + 1);
+      }
+    }
+    Array.prototype.forEach.call(form, function (n) { if (n.tagName !== 'BUTTON') n.value = v; });
+    save('e' + path);
+  }
+  // كنقراو النص فقط، وأي تنسيق ولا HTML ملصوق ما كيدوزش
+  function readEditable(el) {
+    var out = '';
+    (function walk(n) {
+      Array.prototype.forEach.call(n.childNodes, function (c) {
+        if (c.nodeType === 3) out += c.data;
+        else if (c.localName === 'br') { if (c.nextSibling) out += '\n'; }
+        else if (c.nodeType === 1) {
+          if (/^(div|p|li|ul)$/.test(c.localName) && out && !/\n$/.test(out)) out += '\n';
+          walk(c);
+        }
+      });
+    })(el);
+    out = out.replace(/\u00a0/g, ' ').replace(/\n+$/, '');
+    var path = el.dataset.e;
+    if (path === 'interests') return out.replace(/\s*·\s*/g, state.lang === 'ar' ? '، ' : ', ').replace(/\n/g, ' ');
+    if (!isMulti(path)) return out.replace(/\s*\n\s*/g, ' ');
+    if (/\.d$/.test(path) && el.querySelector('li')) return out.split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return '- ' + x.trim(); }).join('\n');
+    return out;
+  }
+  function editableOf(e) { return e.target && e.target.closest ? e.target.closest('[data-e]') : null; }
+  function insertText(txt) { document.execCommand('insertText', false, txt); }
+  function bindPaper() {
+    var editing = false;
+    SHEET.addEventListener('input', function (e) {
+      var el = editableOf(e); if (!el) return;
+      if (!el.textContent.trim() && !el.querySelector('li')) el.textContent = '';
+      Array.prototype.forEach.call(el.querySelectorAll('[style]'), function (n) { n.removeAttribute('style'); });
+      setField(el.dataset.e, readEditable(el));
+      layout(); renderScore(); scheduleThumbs();
+    });
+    SHEET.addEventListener('focusin', function (e) { if (editableOf(e)) editing = true; });
+    SHEET.addEventListener('focusout', function (e) {
+      if (!editing || (e.relatedTarget && SHEET.contains(e.relatedTarget))) return;
+      editing = false;
+      setTimeout(function () { if (!editing) render(); }, 0);
+    });
+    SHEET.addEventListener('beforeinput', function (e) { if (/^format/.test(e.inputType) || e.inputType === 'insertFromDrop') e.preventDefault(); });
+    SHEET.addEventListener('paste', function (e) {
+      var el = editableOf(e); if (!el) return;
+      e.preventDefault();
+      var txt = (e.clipboardData ? e.clipboardData.getData('text/plain') : '').replace(/\r/g, '').slice(0, MAX);
+      if (!isMulti(el.dataset.e)) { insertText(txt.replace(/\s*\n\s*/g, ' ')); return; }
+      txt.split(/\n/).forEach(function (l, i) { if (i) document.execCommand('insertParagraph'); if (l) insertText(l); });
+    });
+    SHEET.addEventListener('keydown', function (e) {
+      var el = editableOf(e); if (!el) return;
+      if (e.key === 'Escape') { el.blur(); return; }
+      if (e.key !== 'Enter' || e.isComposing || isMulti(el.dataset.e)) return;
+      e.preventDefault();
+      var p = el.dataset.e.split('.');
+      if (p[2] === 'n' && el.textContent.trim()) { // Enter = مهارة/لغة جديدة
+        var i = Number(p[1]) + 1;
+        state[p[0]].splice(i, 0, { n: '', l: 0 });
+        levelsForm(p[0]); render();
+        var next = SHEET.querySelector('[data-e="' + p[0] + '.' + i + '.n"]'); if (next) next.focus();
+      } else el.blur();
+    });
+    // فالتليفون: الكتابة فوق الورقة صغيرة بزاف، كتحل خانة كبيرة الفوق والورقة كتتبدل تحتها مباشرة
+    SHEET.addEventListener('click', function (e) {
+      if (!isPhone()) return;
+      var el = editableOf(e), best = 34;
+      // الكتابة صغيرة فالتليفون: كناخدو أقرب نص للأصبع
+      if (!el) visibleFields().forEach(function (n) {
+        var r = n.getBoundingClientRect(), dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom), d = Math.sqrt(dx * dx / 9 + dy * dy);
+        if (d < best) { best = d; el = n; }
+      });
+      if (el) openPop(el.dataset.e);
+    });
+    if (phoneMq.addEventListener) phoneMq.addEventListener('change', function () { closePop(); render(); });
+  }
+  function visibleFields() { return Array.prototype.filter.call(SHEET.querySelectorAll('[data-e]'), function (n) { return n.getClientRects().length; }); }
+  function nextField() {
+    var now = $('edPopIn').dataset.path, list = visibleFields().map(function (n) { return n.dataset.e; }), i = list.indexOf(now);
+    if (i >= 0 && i < list.length - 1) openPop(list[i + 1]); else closePop();
+  }
+  function openPop(path) {
+    var pop = $('edPop'), multi = isMulti(path), p = path.split('.');
+    var label = { name: tr('الاسم الكامل', 'Nom complet'), title: tr('المنصب أو التخصص', 'Poste ou spécialité'), phone: tr('الهاتف', 'Téléphone'), email: tr('البريد الإلكتروني', 'E-mail'), city: tr('المدينة', 'Ville'), link: tr('رابط', 'Lien'), birth: tr('تاريخ الازدياد', 'Date de naissance'), extra: tr('معلومة أخرى', 'Autre information'),
+      'letter.to': tr('إلى', 'À'), 'letter.org': tr('المؤسسة', 'Organisme'), 'letter.place': tr('المدينة', 'Ville'), 'letter.date': tr('التاريخ', 'Date'), 'letter.subject': tr('الموضوع', 'Objet'), 'letter.body': tr('نص الرسالة', 'Texte de la lettre') }[path] ||
+      (p.length === 3 && LBL[p[0]] ? LBL[p[0]]['abcd'.indexOf(p[2])] : SEC_UI[p[0]]);
+    var old = $('edPopIn'), n = document.createElement(multi ? 'textarea' : 'input');
+    n.id = 'edPopIn'; n.className = 'in'; n.dataset.path = path; n.value = getField(path) || '';
+    n.setAttribute('aria-label', label);
+    n.dir = path === 'phone' || path === 'email' || path === 'link' ? 'ltr' : state.lang === 'ar' ? 'rtl' : 'ltr';
+    if (path === 'phone') n.type = 'tel'; if (path === 'email') n.type = 'email';
+    old.parentNode.replaceChild(n, old);
+    $('edPopLb').textContent = label;
+    pop.hidden = false; document.body.classList.add('ed-pop');
+    n.focus();
+    var t = SHEET.querySelector('[data-e="' + path + '"]');
+    if (t) { var y = t.getBoundingClientRect().top - pop.getBoundingClientRect().bottom - 40; $('pv').scrollTop += y; }
+  }
+  function closePop() { var pop = $('edPop'); if (pop) { pop.hidden = true; document.body.classList.remove('ed-pop'); } }
+
+  /* ---------- PDF: ملف حقيقي كيتحمل نيشان، كيتصاوب داخل المتصفح (cv-pdf/) ---------- */
+  function fileName() { return (state.doc === 'letter' ? byLang(state.lang, 'رسالة-', 'Lettre-', 'Cover-Letter-') : 'CV-') + (state.name || 'cv').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, ''); }
+  // ورقة نقية (بلا الخانات الرمادية) بالقياس الحقيقي، خارج الشاشة
+  function cleanPaper() {
+    var host = document.createElement('div');
+    host.setAttribute('aria-hidden', 'true');
+    host.style.cssText = 'position:fixed;top:0;left:-3000px;width:' + PAGE_W + 'px;pointer-events:none';
+    document.body.appendChild(host);
+    var css = 0;
+    if (host.attachShadow) {
+      var root = host.attachShadow({ mode: 'open' });
+      root.innerHTML = '<link rel="stylesheet" href="/cv-builder.css"><div class="sheet"></div>';
+      css = new Promise(function (ok, no) { root.firstChild.onload = ok; root.firstChild.onerror = no; });
+      host._paper = root.lastChild;
+    }
+    var sheet = makePaper(host), fam = '"' + FONTS[state.font] + '"';
+    applySheet(sheet, state, state.doc === 'letter' ? 'letter' : state.tpl);
+    sheet.innerHTML = state.doc === 'letter' ? letterHtml(state) : cvHtml(state, state.tpl, photo);
+    // الرسالة: كل فقرة بوحدها باش تتقسم مزيان بين الصفحات
+    var body = sheet.querySelector('.t-letter .body, .body');
+    if (state.doc === 'letter' && body) body.innerHTML = state.letter.body.split('\n').map(function (l) { return '<div class="ln-p">' + (esc(l) || '&nbsp;') + '</div>'; }).join('');
+    var fonts = document.fonts ? Promise.all([400, 700].map(function (w) { return document.fonts.load(w + ' 16px ' + fam, 'aأ'); })) : 0;
+    var img = sheet.querySelector('img');
+    return Promise.all([css, fonts, img && img.decode ? img.decode() : 0]).then(function () {
+      return { host: host, sheet: sheet, pages: paginate(sheet) };
+    }).catch(function (e) { host.remove(); throw e; });
+  }
+  var busy = false;
+  function downloadPdf() {
+    if (busy) return;
+    if (!state.name) {
+      toast(tr('أدخل الاسم على الأقل قبل التحميل', 'Saisissez au moins votre nom avant de télécharger'));
+      if (document.body.classList.contains('pv-open')) openPop('name'); else { $('accInfo').open = true; var nm = $('name'); if (nm) nm.focus(); }
+      return;
+    }
+    busy = true; document.body.classList.add('pdf-busy');
+    toast(tr('جار تحضير ملف PDF...', 'Préparation du PDF...'));
+    var name = fileName(), paper;
+    Promise.all([import('/cv-pdf/cv-pdf.mjs'), cleanPaper()]).then(function (x) {
+      paper = x[1];
+      return x[0].makePdf(paper.sheet, { font: state.font, pages: paper.pages, title: name, lang: state.lang });
+    }).then(function (data) {
+      return giveFile(new Blob([data], { type: 'application/pdf' }), name + '.pdf');
+    }).then(function () {
+      toast(tr('تم تحميل ملف PDF', 'PDF téléchargé'));
+    }).catch(function (e) {
+      if (window.console) console.warn('PDF', e);
+      return printDoc(); // متصفح قديم ولا بلا انترنت: نافذة الطباعة ديال قبل
+    }).then(function () {
+      if (paper) paper.host.remove();
+      busy = false; document.body.classList.remove('pdf-busy');
+    });
+  }
+  function giveFile(blob, name) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  }
+
+  /* الاحتياط: نافذة الطباعة */
   function printDoc() {
-    if (!state.name) { toast(tr('أدخل الاسم على الأقل قبل التحميل', 'Saisissez au moins votre nom avant de télécharger')); var nm = $('name'); if (nm) { $('accInfo').open = true; nm.focus(); } return; }
-    var root = $('printRoot');
-    var sheet = SHEET.cloneNode(true);
-    // 1123px أكبر شوية من 297mm: كنحددو الطول بالـ mm باش ما تخرجش صفحة خاوية
-    var hmm = (pages * 297 - 0.6) + 'mm';
-    sheet.style.minHeight = '0'; sheet.style.height = hmm;
-    var pg = sheet.querySelector('.pg'); if (pg) pg.style.minHeight = hmm;
-    root.innerHTML = ''; root.appendChild(sheet);
-    var old = document.title;
-    document.title = (state.doc === 'letter' ? 'Lettre-' : 'CV-') + (state.name || 'cv').replace(/[^\p{L}\p{N}]+/gu, '-');
-    var go = function () {
+    return cleanPaper().then(function (paper) {
+      var root = $('printRoot'), sheet = paper.sheet.cloneNode(true);
+      paper.host.remove();
+      // 1123px أكبر شوية من 297mm: كنحددو الطول بالـ mm باش ما تخرجش صفحة خاوية
+      var hmm = (paper.pages * 297 - 0.6) + 'mm';
+      sheet.style.minHeight = '0'; sheet.style.height = hmm;
+      var pg = sheet.querySelector('.pg'); if (pg) pg.style.minHeight = hmm;
+      root.innerHTML = ''; root.appendChild(sheet);
+      var old = document.title;
+      document.title = fileName();
       window.print();
       setTimeout(function () { document.title = old; root.innerHTML = ''; }, 800);
-    };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+    }).catch(function () { toast(tr('تعذر إنشاء الملف، حاول مرة أخرى', 'Le fichier n’a pas pu être créé, réessayez')); });
   }
 
   function loadSample() {
@@ -682,7 +920,7 @@
     var keep = state;
     state = sampleState(keep.lang, keep);
     state.doc = keep.doc; state.fs = keep.fs; state.sp = keep.sp;
-    state.letter = { to: keep.lang === 'fr' ? 'Monsieur le Directeur des Ressources Humaines' : 'السيد مدير الموارد البشرية', org: keep.lang === 'fr' ? 'Administration (exemple)' : 'الإدارة (مثال)', place: keep.lang === 'fr' ? 'Rabat' : 'الرباط', date: today(), subject: '', body: '' };
+    state.letter = { to: byLang(keep.lang, 'السيد مدير الموارد البشرية', 'Monsieur le Directeur des Ressources Humaines', 'Human Resources Manager'), org: byLang(keep.lang, 'المؤسسة (مثال)', 'Organisme (exemple)', 'Organisation (example)'), place: byLang(keep.lang, 'الرباط', 'Rabat', 'Rabat'), date: today(), subject: '', body: '' };
     syncForm(); fillLetter(true); save();
     toast(tr('✓ أضيف مثال جاهز، عوضه بمعلوماتك', '✓ Exemple ajouté, remplacez-le par vos informations'));
   }
@@ -691,18 +929,22 @@
     return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
   }
   function fillLetter(silent) {
-    var s = state, L = s.letter, fr = s.lang === 'fr';
-    var edu = s.edu.filter(function (x) { return x.a; })[0];
-    var poste = s.title || (fr ? '[intitulé du poste]' : '[اسم المنصب]');
-    var sk = s.skills.filter(function (x) { return x.n; }).slice(0, 3).map(function (x) { return x.n; }).join(fr ? ', ' : '، ');
-    var body = LETTER_TPL[s.lang].split('{poste}').join(poste).split('{org}').join(L.org || (fr ? '[votre administration]' : '[اسم الإدارة]'))
-      .split('{diplome}').join(edu ? edu.a : (fr ? '[votre diplôme]' : '[شهادتك]'))
-      .split('{domaine}').join(sk || (fr ? '[votre domaine]' : '[مجالك]'));
+    var s = state, L = s.letter, kind = $('ltKind').value;
+    var x = function (ar, fr, en) { return byLang(s.lang, ar, fr, en); };
+    var edu = s.edu.filter(function (e) { return e.a; })[0];
+    var poste = s.title || x('[اسم المنصب]', '[intitulé du poste]', '[job title]');
+    var sk = s.skills.filter(function (e) { return e.n; }).slice(0, 3).map(function (e) { return e.n; }).join(x('، ', ', ', ', '));
+    var body = (LETTERS[kind] || LETTERS.concours)[s.lang].split('{poste}').join(poste).split('{org}').join(L.org || x('[اسم المؤسسة]', '[nom de l’organisme]', '[organisation]'))
+      .split('{diplome}').join(edu ? edu.a : x('[شهادتك]', '[votre diplôme]', '[your degree]'))
+      .split('{domaine}').join(sk || x('[مهاراتك]', '[vos compétences]', '[your skills]'));
     if (!silent && L.body && !confirm(tr('ستعوض الرسالة الجاهزة النص الذي كتبته. هل تريد المتابعة؟', 'La lettre prête remplacera votre texte. Continuer ?'))) return;
     L.body = body;
-    if (!L.subject) L.subject = fr ? 'Candidature au concours de ' + poste : 'طلب الترشيح لمباراة ' + poste;
+    var autoSubj = L.subject && L.subject.slice(-poste.length) === poste;
+    if (!L.subject || autoSubj) L.subject = kind === 'stage' ? x('طلب تدريب: ', 'Demande de stage : ', 'Internship application: ') + poste
+      : kind === 'company' ? x('الترشيح لمنصب ', 'Candidature au poste de ', 'Application for the position of ') + poste
+        : x('طلب الترشيح لمباراة ', 'Candidature au concours de ', 'Application for the recruitment competition: ') + poste;
     if (!L.date) L.date = today();
-    if (!L.to) L.to = fr ? 'Monsieur le Directeur' : 'السيد المدير المحترم';
+    if (!L.to) L.to = x('السيد المدير المحترم', 'Monsieur le Directeur', 'The Manager');
     Array.prototype.forEach.call(document.querySelectorAll('[data-lt]'), function (n) { n.value = L[n.dataset.lt] || ''; });
     render(); save();
   }
@@ -712,7 +954,7 @@
     state = fresh(); Object.keys(keep).forEach(function (k) { state[k] = keep[k]; });
     photo = ''; $('photo').value = '';
     try { localStorage.removeItem(STORE); localStorage.removeItem(OLD_STORE); localStorage.removeItem(PHOTO_KEY); } catch (e) {}
-    syncForm(); toast(tr('✓ تم مسح كل شيء', '✓ Tout est effacé'));
+    syncForm(); record(); toast(tr('✓ تم مسح كل شيء', '✓ Tout est effacé'));
   }
   function exportJson() {
     var blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
@@ -743,7 +985,7 @@
   function buildFan() {
     var fan = $('fan'); if (!fan) return;
     var cards = fan.querySelectorAll('.fc .mini');
-    var combos = [['modern', '#1e3d59'], ['creative', '#b45309'], ['zellige', '#0a5c45']];
+    var combos = [['modern', '#1e3d59'], ['creative', '#b45309'], ['prime', '#0a5c45']];
     Array.prototype.forEach.call(cards, function (host, i) {
       var s = sampleState(UI), mini = makePaper(host); s.color = combos[i][1];
       applySheet(mini, s, combos[i][0]);
@@ -759,9 +1001,21 @@
     root.addEventListener('input', onInput);
     root.addEventListener('change', onChange);
     root.addEventListener('click', onClick);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.body.classList.remove('pv-open'); });
+    bindPaper();
+    $('edPop').addEventListener('input', function (e) { if (e.target.id === 'edPopIn') { setField(e.target.dataset.path, e.target.value); render(); } });
+    $('edPop').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); nextField(); } });
+    $('edPopNext').addEventListener('click', nextField);
+    $('edPopOk').addEventListener('click', closePop);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('edPop').hidden) closePop(); else document.body.classList.remove('pv-open'); }
+      // Ctrl+Z / Ctrl+Y داخل الاستوديو
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && $('studio').contains(e.target)) {
+        var k = e.key.toLowerCase();
+        if (k === 'z' || k === 'y') { e.preventDefault(); travel(k === 'y' || e.shiftKey ? 1 : -1); }
+      }
+    });
+    if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent)) $('inAppNote').hidden = false;
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
-    syncForm();
+    syncForm(); record();
     // فالتليفون: شريط "المعاينة / PDF" كيبان غير ملي توصل للاستوديو
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { document.body.classList.toggle('in-studio', en[0].isIntersecting); }).observe($('studio'));

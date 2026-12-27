@@ -147,7 +147,7 @@ test('CV builder page renders', async () => {
   assertHtmlPage(res, body);
   assert.ok(body.includes('/cv-builder.js'), 'CV builder script missing');
   assert.ok(body.includes('/cv-builder.css'), 'CV builder styles missing');
-  for (const asset of ['/cv-builder.js', '/cv-builder.css', '/fonts/amiri-arabic-400-normal.woff2', '/fonts/cairo-latin-700-normal.woff2']) {
+  for (const asset of ['/cv-builder.js', '/cv-builder.css', '/fonts/amiri-arabic-400-normal.woff2', '/fonts/cairo-latin-700-normal.woff2', '/cv-phrases.js', '/cv-pdf/cv-pdf.mjs', '/cv-pdf/harfbuzz.mjs', '/cv-pdf/harfbuzz-core.js', '/cv-pdf/harfbuzz.wasm', '/cv-pdf/fonts/ibm-plex-sans-arabic-arabic-400-normal.ttf']) {
     const a = await get(asset);
     assert.equal(a.res.status, 200, asset);
   }
@@ -261,4 +261,20 @@ test('site is light by default: dark mode only when the visitor chose it', async
   assert.equal(boot({}), 'light');
   assert.equal(boot({ mm_theme: 'light' }), 'light');
   assert.equal(boot({ mm_theme: 'dark' }), 'dark');
+});
+
+test('CV phrases exist in Arabic, French and English for every field', () => {
+  const box = { window: {} };
+  const file = require('node:path').join(__dirname, '..', 'public', 'cv-phrases.js');
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(file, 'utf8'), box);
+  const { LIB, LETTERS } = box.window.MM_CV;
+  for (const [id, f] of Object.entries(LIB)) {
+    for (const kind of ['sum', 'task', 'sk']) {
+      assert.ok(f[kind].ar.length >= 3, id + ' ' + kind);
+      for (const l of ['fr', 'en']) assert.equal(f[kind][l].length, f[kind].ar.length, `${id} ${kind} ${l}`);
+    }
+  }
+  for (const [id, t] of Object.entries(LETTERS)) {
+    for (const l of ['ar', 'fr', 'en']) for (const v of ['{poste}', '{org}', '{diplome}', '{domaine}']) assert.ok(t[l].includes(v), `${id} ${l} ${v}`);
+  }
 });
