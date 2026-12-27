@@ -56,9 +56,16 @@
   const STOP = new Set('de du des la le les l d en et a au aux un une of and in the for في و من الى على او'.split(' '));
   // كلمات كيكتبوها الناس بشكل آخر
   const SAME = { ijaza: 'الاجازه', ijasa: 'الاجازه', doctora: 'doctorat', doctorate: 'doctorat', phd: 'doctorat', doktora: 'doctorat', mastere: 'master', masters: 'master', bachelor: 'licence', pro: 'professionnelle', ia: 'intelligence artificielle', ai: 'intelligence artificielle', rh: 'ressources humaines', grh: 'ressources humaines', droit: 'droit', casa: 'casablanca', fez: 'fes', marrakesh: 'marrakech', tangier: 'tanger', tetuan: 'tetouan', psycho: 'psycholog', compta: 'comptab', eco: 'econom', info: 'informati', 'ليسانس': 'الاجازه', 'كازا': 'الدار البيضاء', 'اعلاميات': 'المعلوميات' };
+  // أغلب العناوين بالفرنسية: كلمة عربية (بلا «ال») كتلقى حتى المقابل ديالها فالعنوان
+  const AR_FR = { 'محاسبه': ['comptab', 'accounting'], 'تسويق': ['marketing'], 'تمريض': ['infirmier', 'nursing'], 'ممرض': ['infirmier'], 'قباله': ['sage femme', 'maieuti'], 'طب': ['medecin', 'medica'], 'صيدله': ['pharmac'], 'ترويض': ['kinesither', 'readaptation'], 'تدقيق': ['audit'], 'ماليه': ['financ'], 'تمويل': ['financ'], 'بنوك': ['banque', 'bancaire', 'banking'], 'تامين': ['assurance', 'actuaria'], 'لوجستيك': ['logisti'], 'نقل': ['transport'], 'سياحه': ['touris'], 'موارد': ['ressources'], 'بشريه': ['humaines'], 'خاص': ['prive'], 'عام': ['public'], 'جنائي': ['penal', 'criminel'], 'ضرائب': ['fiscal'], 'جبايات': ['fiscal'], 'تجاره': ['commerc'], 'شبكات': ['reseau', 'network'], 'برمجه': ['logiciel', 'programmation', 'software'], 'برمجيات': ['logiciel', 'software'], 'امن': ['securite', 'security', 'cyber'], 'سيبراني': ['cyber'], 'بيانات': ['donnees', 'data'], 'معطيات': ['donnees', 'data'], 'اليات': ['robotique'], 'روبوت': ['robot'], 'كهرباء': ['electri'], 'الكترونيك': ['electroni'], 'ميكانيك': ['mecani'], 'مدنيه': ['civil'], 'بناء': ['genie civil', 'construction', 'batiment'], 'معماريه': ['architectur'], 'طاقات': ['energie', 'energy'], 'متجدده': ['renouvelable', 'renewable'], 'احصاء': ['statisti'], 'ترجمه': ['traduct', 'translation'], 'انجليزيه': ['anglais', 'english'], 'فرنسيه': ['francais'], 'اسبانيه': ['espagnol', 'hispan'], 'المانيه': ['allemand', 'german'], 'امازيغيه': ['amazigh'], 'صحافه': ['journalis'], 'رياضه': ['sport'], 'تغذيه': ['nutrition', 'aliment'], 'فلاحه': ['agricol', 'agronom', 'agricult'], 'جيولوجيا': ['geolog'], 'كيمياء': ['chimi', 'chemi'], 'بيولوجيا': ['biolog'], 'هندسه': ['ingenierie', 'genie', 'engineering'], 'تدبير': ['gestion', 'management'], 'اداره': ['gestion', 'management', 'administration'], 'اعمال': ['affaires', 'business'], 'اقتصاد': ['econom'] };
+  // واش الكلمة كاينة فالنص: القصيرة خاصها تبدا كلمة (ولو مسبوقة بـ «و» أو «ال»)، و«طب» خاصها تكون كلمة كاملة باش ما تجيبش «طبيعة»
+  const at = (key, x) => (x.length < 4 ? [' ', ' و', ' ال', ' وال'].some((p) => (key + ' ').includes(p + x + (x === 'طب' ? ' ' : ''))) : key.includes(x));
+  const has = (key, x) => at(key, x) || (Object.hasOwn(AR_FR, x) ? AR_FR[x] : []).some((y) => key.includes(' ' + y));
   function words(q) {
     return fold(q).split(' ').filter((w) => w && !STOP.has(w)).map((w) => {
-      w = SAME[w] || w;
+      w = Object.hasOwn(SAME, w) ? SAME[w] : w;
+      const bare = [w.replace(/^و?ال/, ''), w.replace(/^و/, '')].find((x) => Object.hasOwn(AR_FR, x));
+      if (bare) return bare;
       if (/^[\u0621-\u064a]/.test(w)) return w.length > 4 ? w.replace(/^(وال|بال|لل|ال)/, '') : w;
       return w.length > 5 ? w.replace(/e?s$/, '') : w;
     });
@@ -74,19 +81,19 @@
       return row;
     });
   }
-  // o: { q, d, f, u, v } — كلها اختيارية. النتائج اللي فيها الكلمة فالعنوان هي الأولى
+  // o: { q, d, f, u, v } — كلها اختيارية. النتائج اللي فيها كل الكلمات فالعنوان هي الأولى، ومن بعد اللي فيها شي وحدة
   function search(rows, o) {
-    const w = words(o.q), first = [], rest = [];
-    const has = (key, x) => key.includes(x.length < 4 ? ' ' + x : x);
+    const w = words(o.q), best = [], some = [], rest = [];
     rows.forEach((r) => {
       if (o.d && r.d !== o.d) return;
       if (o.f != null && !r.f.includes(o.f)) return;
       if (o.u != null && r.u !== o.u) return;
       if (o.v != null && r.c !== o.v) return;
       if (!w.every((x) => has(r.k2, x))) return;
-      (w.length && w.some((x) => has(r.k1, x)) ? first : rest).push(r);
+      const n = w.filter((x) => has(r.k1, x)).length;
+      (w.length && n === w.length ? best : n ? some : rest).push(r);
     });
-    return first.concat(rest);
+    return best.concat(some, rest);
   }
 
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -99,5 +106,5 @@
     return x > 2026 ? '<span class="fx ok">' + tr('معتمد إلى نهاية ' + y, 'Accrédité jusqu’à fin ' + y) + '</span>'
       : '<span class="fx">' + tr('اعتماد منشور إلى نهاية ' + y + '، تأكد من التجديد', 'Accréditation publiée jusqu’à fin ' + y + ', renouvellement à vérifier') + '</span>';
   }
-  return { TYPES, DIPLOMAS, FIELDS, fold, words, prepare, search, esc, title, accred };
+  return { TYPES, DIPLOMAS, FIELDS, fold, words, has, prepare, search, esc, title, accred };
 });

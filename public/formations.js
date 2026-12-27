@@ -12,7 +12,7 @@
     const run = () => {
       const w = C.words(q.value);
       let n = 0;
-      items.forEach((x) => { const ok = (!d || x.d === d) && w.every((z) => x.k.includes(z.length < 4 ? ' ' + z : z)); x.el.hidden = !ok; if (ok) n++; });
+      items.forEach((x) => { const ok = (!d || x.d === d) && w.every((z) => C.has(x.k, z)); x.el.hidden = !ok; if (ok) n++; });
       $$('.fm-g', uni).forEach((g) => { g.hidden = !$('.fm-p:not([hidden])', g); });
       $$('.fm-e', uni).forEach((g) => { const c = $$('.fm-p:not([hidden])', g).length; g.hidden = !c; $('.fm-n', g).textContent = c; });
       chips.forEach((b) => b.setAttribute('aria-pressed', b.dataset.ud === d));
