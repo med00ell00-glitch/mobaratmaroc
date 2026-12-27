@@ -147,7 +147,7 @@ test('CV builder page renders', async () => {
   assertHtmlPage(res, body);
   assert.ok(body.includes('/cv-builder.js'), 'CV builder script missing');
   assert.ok(body.includes('/cv-builder.css'), 'CV builder styles missing');
-  for (const asset of ['/cv-builder.js', '/cv-builder.css', '/fonts/amiri-arabic-400-normal.woff2', '/fonts/cairo-latin-700-normal.woff2', '/cv-phrases.js', '/cv-pdf/cv-pdf.mjs', '/cv-pdf/harfbuzz.mjs', '/cv-pdf/harfbuzz-core.js', '/cv-pdf/harfbuzz.wasm', '/cv-pdf/fonts/ibm-plex-sans-arabic-arabic-400-normal.ttf']) {
+  for (const asset of ['/cv-builder.js', '/cv-builder.css', '/fonts/amiri-arabic-400-normal.woff2', '/fonts/cairo-latin-700-normal.woff2', '/cv-phrases.js', '/cv-pdf/cv-pdf.mjs', '/cv-pdf/harfbuzz.mjs', '/cv-pdf/harfbuzz-core.mjs', '/cv-pdf/harfbuzz.wasm', '/cv-pdf/fonts/ibm-plex-sans-arabic-arabic-400-normal.ttf']) {
     const a = await get(asset);
     assert.equal(a.res.status, 200, asset);
   }
