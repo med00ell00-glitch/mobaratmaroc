@@ -4,6 +4,7 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const seo = require('./seo');
+const documents = require('./documents');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -280,6 +281,13 @@ app.get('/job-details.html', (req, res) => {
 // أداة إنشاء السيرة الذاتية
 page('/cv', (req) => staticPage(req, 'cv.html', '/cv', false));
 app.get('/cv.html', (req, res) => res.redirect(301, '/cv'));
+
+// الوثائق الجاهزة (طلبات، شكايات، محاضر...): PDF و Word كيتصاوبو فالمتصفح
+page('/documents', (req) => documents.renderHub(baseUrl(req)));
+page('/documents/:id', (req, res) => {
+  const doc = documents.find(req.params.id);
+  return doc ? documents.renderDocument(doc, baseUrl(req)) : notFound(req, res);
+});
 
 // صفحة "لا يوجد اتصال" (كتتحفظ فالتليفون وكتبان ملي يطيح الانترنت)
 page('/offline', (req) => seo.renderOfflinePage(baseUrl(req)), (res) => {
