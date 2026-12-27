@@ -474,3 +474,11 @@ body.pdf-busy #pdfBtn, body.pdf-busy #pdfBtn2, body.pdf-busy #pdfBtnM { opacity:
   #printRoot { display: block !important; }
   #printRoot .sheet { box-shadow: none !important; transform: none !important; position: static !important; }
 }
+
+/* داخل تطبيق (save-file.js): الملف جاهز، وكيفاش يتحفظ */
+.note .r, .savebox .r { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.savebox { position: fixed; z-index: 310; inset-inline: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; padding: 18px 16px; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 18px 50px rgba(0, 0, 0, .35); }
+.savebox b { font-size: 17px; }
+.savebox p { margin: 6px 0 0; font-size: 14px; line-height: 1.7; color: var(--muted); }
+/* أول زيارة: اختيار اللغة ما خاصوش يتغطى بشريط التحميل */
+body:has(.mm-sheet) .mbar { display: none; }

@@ -253,10 +253,8 @@
     return (doc.n[li] + ' ' + (spec.name ? get('name') : '')).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 90);
   }
   function give(data, type, ext) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = fileName() + ext;
-    document.body.appendChild(a); a.click(); a.remove(); dirty = false;
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    if (!window.MMSave.give(new Blob([data], { type: type }), fileName() + ext)) return;
+    dirty = false; toast(ext === '.pdf' ? tr('تم تحميل ملف PDF', 'PDF téléchargé') : tr('تم تحميل ملف Word', 'Fichier Word téléchargé'));
   }
   // ورقة بالقياس الحقيقي، خارج الشاشة
   function cleanPaper() {
@@ -281,13 +279,13 @@
       return x[0].makePdf(pp.sheet, { font: st.font, pages: pp.pages, title: fileName(), lang: st.lang });
     }).then(function (data) {
       give(data, 'application/pdf', '.pdf');
-      toast(tr('تم تحميل ملف PDF', 'PDF téléchargé'));
     }).catch(function (e) {
       if (window.console) console.warn('PDF', e);
       return printDoc(); // متصفح قديم: نافذة الطباعة
     }).then(function () { if (pp) pp.host.remove(); busy = false; document.body.classList.remove('pdf-busy'); });
   }
   function printDoc() {
+    if (window.MMSave.noPrint()) return;
     return cleanPaper().then(function (p) {
       var out = $('printRoot'), s = p.sheet.cloneNode(true), old = document.title;
       p.host.remove();
@@ -301,7 +299,6 @@
   function word() {
     try {
       give(window.DocWord.make(blocks(), { lang: st.lang, font: st.font, title: doc.n[st.lang === 'fr' ? 1 : 0] }), window.DocWord.MIME, '.docx');
-      toast(tr('تم تحميل ملف Word', 'Fichier Word téléchargé'));
     } catch (e) {
       if (window.console) console.warn('Word', e);
       toast(tr('تعذر إنشاء الملف، حاول مرة أخرى', 'Le fichier n’a pas pu être créé, réessayez'));
@@ -337,7 +334,6 @@
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('pagehide', function () { fresh(); buildForm(); render(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.body.classList.remove('pv-open'); });
-  if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent)) $('inAppNote').hidden = false;
   var rs; window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(render, 120); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { document.body.classList.toggle('in-studio', en[0].isIntersecting); }).observe(root);
   else document.body.classList.add('in-studio');

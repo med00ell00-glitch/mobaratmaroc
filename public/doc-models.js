@@ -332,7 +332,7 @@
         'attach', 'greet', END),
       build: function (o) {
         return request(o, o.t('طلب عمل: ', 'Demande d’emploi : ') + o.v('post'), [
-          o.t('يشرفني أن أتقدم إلى سيادتكم بهذا الطلب قصد العمل في مؤسستكم في منصب ' + o.v('post') + '.', 'J’ai l’honneur de vous présenter ma candidature au poste de ' + o.v('post') + ' au sein de votre établissement.'),
+          o.t('يشرفني أن أتقدم إلى سيادتكم بهذا الطلب قصد العمل في مؤسستكم في منصب ' + o.v('post') + '.', 'J’ai l’honneur de vous présenter ma candidature au poste ' + o.de('post') + ' au sein de votre établissement.'),
           o.t('وأحيطكم علما بأنني ' + o.g('حاصل', 'حاصلة', 'حاصل(ة)') + ' على ' + o.v('diploma') + (o.has('exp') ? '، ولدي تجربة: ' + o.v('exp') : '') + '.', 'Je suis titulaire du diplôme suivant : ' + o.v('diploma') + '.' + (o.has('exp') ? ' Mon expérience : ' + o.v('exp') + '.' : '')),
           o.t('وأبقى رهن إشارتكم لإجراء مقابلة في الموعد الذي يناسبكم.', 'Je reste à votre disposition pour un entretien à la date qui vous conviendra.')
         ]);
@@ -375,7 +375,7 @@
         'greet', END),
       build: function (o) {
         return request(o, o.t('متابعة ترشيح: ', 'Suivi de candidature : ') + o.v('post'), [
-          o.t('أشكركم على الاهتمام الذي أوليتموه لترشيحي لمنصب ' + o.v('post') + '، وعلى الوقت الذي خصصتموه له. وكانت آخر خطوة هي ' + o.v('step') + ' بتاريخ ' + o.v('sdate') + '.', 'Je vous remercie de l’attention portée à ma candidature au poste de ' + o.v('post') + '. La dernière étape a été ' + o.v('step') + ', le ' + o.v('sdate') + '.'),
+          o.t('أشكركم على الاهتمام الذي أوليتموه لترشيحي لمنصب ' + o.v('post') + '، وعلى الوقت الذي خصصتموه له. وكانت آخر خطوة هي ' + o.v('step') + ' بتاريخ ' + o.v('sdate') + '.', 'Je vous remercie de l’attention portée à ma candidature au poste ' + o.de('post') + '. La dernière étape a été ' + o.v('step') + ', le ' + o.v('sdate') + '.'),
           o.t('وما زلت ' + o.g('مهتما', 'مهتمة', 'مهتما(ة)') + ' بهذا المنصب، وأكون لكم ' + o.g('شاكرا', 'شاكرة', 'شاكرا(ة)') + ' لو تفضلتم بإخباري بمآل ترشيحي.', 'Ce poste m’intéresse toujours, et je vous serais reconnaissant' + o.g('', 'e', '(e)') + ' de bien vouloir m’informer de la suite donnée à ma candidature.'),
           o.t('وأبقى رهن إشارتكم لتقديم أي معلومة إضافية.', 'Je reste à votre disposition pour tout complément d’information.')
         ]);
@@ -428,7 +428,7 @@
         'attach', 'greet', END),
       build: function (o) {
         return request(o, o.t('طلب الإشراف على ', 'Demande d’encadrement : ') + o.v('kind'), [
-          o.t('يشرفني أن ألتمس منكم الإشراف على ' + o.v('kind') + ' الذي أعتزم إنجازه في الموضوع التالي: ' + o.v('subject') + '.', 'J’ai l’honneur de solliciter votre encadrement pour mon travail de recherche (' + o.v('kind') + ') sur le sujet suivant : ' + o.v('subject') + '.'),
+          o.t('يشرفني أن ألتمس منكم الإشراف على عملي الجامعي (' + o.v('kind') + ') الذي أعتزم إنجازه في الموضوع التالي: ' + o.v('subject') + '.', 'J’ai l’honneur de solliciter votre encadrement pour mon travail de recherche (' + o.v('kind') + ') sur le sujet suivant : ' + o.v('subject') + '.'),
           o.text('body', 3),
           o.t('وأبقى رهن إشارتكم لمناقشة الموضوع وتعديله حسب توجيهاتكم.', 'Je reste à votre disposition pour échanger sur ce sujet et l’adapter selon vos orientations.')
         ]);
@@ -502,7 +502,7 @@
         'attach', 'greet', END),
       build: function (o) {
         return request(o, o.t('طلب مراجعة بخصوص مباراة ', 'Demande de réexamen, concours : ') + o.v('post'), [
-          o.t('يشرفني أن أحيط سيادتكم علما بأنني ' + o.g('ترشحت', 'ترشحت', 'ترشحت') + ' للمباراة المذكورة أعلاه' + (o.has('num') ? ' تحت رقم ' + o.v('num') : '') + '.', 'J’ai l’honneur de vous informer que je me suis ' + o.g('présenté', 'présentée', 'présenté(e)') + ' au concours cité en objet' + (o.has('num') ? ', sous le numéro ' + o.v('num') : '') + '.'),
+          o.t('يشرفني أن أحيط سيادتكم علما بأنني ' + o.g('ترشحت', 'ترشحت', 'ترشحت') + ' للمباراة المذكورة أعلاه' + (o.has('num') ? ' تحت رقم ' + o.v('num') : '') + '.', 'J’ai l’honneur de vous informer que j’ai présenté ma candidature au concours cité en objet' + (o.has('num') ? ', sous le numéro ' + o.v('num') : '') + '.'),
           o.t('وألتمس من سيادتكم التفضل ب' + 'النظر في طلبي الرامي إلى ' + o.v('what') + '.', 'Je sollicite de votre bienveillance ' + o.v('what') + '.')
         ]);
       }
@@ -519,8 +519,8 @@
         f('subst', { l: ['من سيعوضك؟ (اختياري)', 'Remplaçant(e) (facultatif)'], opt: 1 }),
         'attach', 'greet', END),
       build: function (o) {
-        return request(o, o.t('طلب ', 'Demande de ') + o.v('kind'), [
-          o.t('يشرفني أن ألتمس من سيادتكم الموافقة على استفادتي من ' + o.v('kind') + '، مدتها ' + o.v('days') + '، ابتداء من ' + o.v('start') + ' إلى غاية ' + o.v('end') + '.', 'J’ai l’honneur de solliciter votre accord pour bénéficier d’un ' + o.v('kind') + ' d’une durée de ' + o.v('days') + ', du ' + o.v('start') + ' au ' + o.v('end') + '.'),
+        return request(o, o.t('طلب ' + o.v('kind'), 'Demande ' + o.de('kind')), [
+          o.t('يشرفني أن ألتمس من سيادتكم الموافقة على استفادتي من ' + o.v('kind') + '، مدتها ' + o.v('days') + '، ابتداء من ' + o.v('start') + ' إلى غاية ' + o.v('end') + '.', 'J’ai l’honneur de solliciter votre accord pour une absence (' + o.v('kind') + ') d’une durée de ' + o.v('days') + ', du ' + o.v('start') + ' au ' + o.v('end') + '.'),
           o.has('why') && o.t('وذلك للسبب التالي: ' + o.v('why') + '.', 'Motif de la demande : ' + o.v('why') + '.'),
           o.has('subst') && o.t('وسيتولى القيام بمهامي خلال هذه المدة: ' + o.v('subst') + '.', 'Pendant cette période, mes tâches seront assurées par : ' + o.v('subst') + '.')
         ], 1);
@@ -564,7 +564,7 @@
         'greet', END),
       build: function (o) {
         return request(o, o.t('طلب استقالة', 'Démission'), [
-          o.t('يؤسفني أن أخبركم بقراري تقديم استقالتي من منصب ' + o.v('job') + ' الذي أشغله حاليا' + (o.has('why') ? '، وذلك للسبب التالي: ' + o.v('why') : '') + '.', 'Je vous informe de ma décision de démissionner du poste de ' + o.v('job') + ' que j’occupe actuellement' + (o.has('why') ? ', pour le motif suivant : ' + o.v('why') : '') + '.'),
+          o.t('يؤسفني أن أخبركم بقراري تقديم استقالتي من منصب ' + o.v('job') + ' الذي أشغله حاليا' + (o.has('why') ? '، وذلك للسبب التالي: ' + o.v('why') : '') + '.', 'Je vous informe de ma décision de démissionner du poste ' + o.de('job') + ' que j’occupe actuellement' + (o.has('why') ? ', pour le motif suivant : ' + o.v('why') : '') + '.'),
           o.t('وسيكون آخر يوم عمل لي هو ' + o.v('last') + '، بعد احترام أجل الإخطار المعمول به. وألتزم بتسليم مهامي والوثائق التي بحوزتي في أحسن الظروف.', 'Mon dernier jour de travail sera le ' + o.v('last') + ', dans le respect du préavis applicable. Je m’engage à transmettre mes dossiers dans de bonnes conditions.'),
           o.t('وألتمس منكم تسليمي شهادة العمل وتصفية مستحقاتي. وأشكركم على ثقتكم.', 'Je vous prie de me remettre mon certificat de travail et de procéder au règlement de mes droits. Je vous remercie de la confiance que vous m’avez accordée.')
         ], 1);
@@ -785,6 +785,9 @@
   }
   function clean(s) { return String(s === undefined || s === null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000B-\u001F\u007F\uFFFE\uFFFF]/g, ' '); }
 
+  // de + حرف علة ==> d’ (ماعدا onze و oui). نفس القاعدة فـ cv-phrases.js
+  function elide(s) { return /^(?:[aeiouàâäéèêëîïôöûüœæ]|h(?:ôt|ôpi|omme|uissier|ygi|istor|ydr))/i.test(s) && !/^(?:onz|oui)/i.test(s); }
+
   function find(id) { return DOCS.filter(function (d) { return d.id === id; })[0] || null; }
 
   /* values: {key: string}، lang: 'ar' | 'fr'، sex: '' | 'm' | 'f' */
@@ -804,7 +807,7 @@
     // سطور كتولي جملة وحدة: "كذا، وكذا" / "ceci, cela et ceci"
     var join = function (s) {
       var L = s.split('\n').map(function (x) { return x.replace(/^\s*[-•*]\s+/, '').replace(/[.،,;\s]+$/, '').trim(); }).filter(Boolean);
-      return L.reduce(function (a, x, i) { return !i ? x : a + (fr ? (i === L.length - 1 ? ' et ' : ', ') : /^و/.test(x) ? '، ' : '، و') + x; }, '');
+      return L.reduce(function (a, x, i) { return !i ? x : a + (fr ? (i < L.length - 1 ? ', ' : / et /.test(s) ? ' ainsi que ' : ' et ') : /^و/.test(x) ? '، ' : '، و') + x; }, '');
     };
     var o = {
       fr: fr,
@@ -814,6 +817,8 @@
       knows: function (k) { return !!spec[k]; },
       has: function (k) { return spec[k] && spec[k].type === 'check' ? values[k] === '1' : !!val(k); },
       v: function (k) { var s = inline(k), x = spec[k] || {}; return s ? wrap(s) : dots(x.type === 'date' ? 18 : x.type === 'time' ? 8 : k === 'city' ? 14 : x.wide ? 44 : 26); },
+      // "de comptable" / "d’ingénieur"
+      de: function (k) { return (elide(inline(k)) ? 'd’' : 'de ') + o.v(k); },
       // بلا أداة فالموضوع: "un prêt" ==> "prêt"
       bare: function (k) { var s = o.v(k); return fr ? s.replace(/^(\u0001)(?:une?|le|la|les|des)\s+|^(\u0001)l’/i, '$1$2') : s; },
       or: function (k, d) { var s = inline(k); return s ? wrap(s) : d; },
@@ -846,7 +851,13 @@
         return R;
       }
     };
-    return doc.build(o).filter(function (b) { return b.k !== 'p' || b.t; });
+    return doc.build(o).filter(function (b) {
+      // نقطة وحدة إلا الزائر سالا كلامو بنقطة
+      if (b.k === 'p' && b.t) b.t = b.t.replace(/([.؟!?])(\u0002)\./g, '$1$2');
+      // الترقيم كيديروه حنا: "1- كذا" كتولي "كذا"
+      if (b.k === 'ol') b.items = b.items.map(function (s) { return s.replace(/^(\u0001)\d{1,2}\s*[-.):]\s+/, '$1'); });
+      return b.k !== 'p' || b.t;
+    });
   }
 
   /* نص ==> أجزاء: {s, v: كتبها الزائر, e: خانة خاوية, l: لاتيني/أرقام (اتجاهها من اليسار)} */
@@ -867,5 +878,5 @@
     return out;
   }
 
-  return { GROUPS: GROUPS, DOCS: DOCS, find: find, build: build, runs: runs, dateText: dateText };
+  return { GROUPS: GROUPS, DOCS: DOCS, find: find, build: build, runs: runs, elide: elide, dateText: dateText };
 });

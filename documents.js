@@ -41,7 +41,7 @@ ${o.body}
   </main>
   <!--mm:footer:${o.nav || 'docs'}-->
   <div id="printRoot"></div>
-${(o.js || ['doc-models.js', 'doc-word.js', 'doc-studio.js']).map((f) => `  <script src="/${f}" defer></script>\n`).join('')}</body>
+${['save-file.js'].concat(o.js || ['doc-models.js', 'doc-word.js', 'doc-studio.js']).map((f) => `  <script src="/${f}" defer></script>\n`).join('')}</body>
 </html>
 `);
   const pick = (re) => (re.exec(html) || [])[1] || '';

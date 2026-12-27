@@ -661,5 +661,7 @@
       en: 'Dear Sir or Madam,\n\nAs part of my studies ({diplome}), I would like to apply for an internship as {poste} at {org}.\n\nI already have a basic knowledge of {domaine}, which I would like to develop through practical work and by learning from your team.\n\nI will respect your organisation\'s rules and carry out the tasks entrusted to me with care.\n\nThank you for considering my application. I look forward to your reply.\n\nYours faithfully,'
     }
   };
-  window.MM_CV = { LIB: LIB, LETTERS: LETTERS };
+  // "de comptable" / "d’ingénieur". نفس القاعدة فـ doc-models.js
+  function elide(s) { return /^(?:[aeiouàâäéèêëîïôöûüœæ]|h(?:ôt|ôpi|omme|uissier|ygi|istor|ydr))/i.test(s) && !/^(?:onz|oui)/i.test(s); }
+  window.MM_CV = { LIB: LIB, LETTERS: LETTERS, elide: elide };
 })();
