@@ -212,9 +212,16 @@ img { max-width: 100%; height: auto; }
     color: var(--muted); text-decoration: none; font-size: 11.5px; font-weight: 600; padding: 5px 2px; border-radius: 12px;
     transition: color .2s, background .2s;
   }
-  .bottom-nav a span { font-size: 20px; line-height: 1.2; transition: transform .2s; }
-  .bottom-nav a:active span { transform: scale(.86); }
-  .bottom-nav a[aria-current="page"] { color: var(--brand); background: var(--brand-soft); }
+  /* الأيقونة وسط كبسولة كتتلون فالخانة المفتوحة */
+  .bottom-nav .tab-ic { position: relative; display: grid; place-items: center; width: 54px; height: 30px; border-radius: 999px; transition: transform .2s, background .2s; }
+  .bottom-nav a:active .tab-ic { transform: scale(.86); }
+  .bottom-nav a[aria-current] { color: var(--brand); }
+  .bottom-nav a[aria-current] .tab-ic { background: var(--brand-soft); }
+  .bottom-nav a[aria-current] .ic { fill: color-mix(in srgb, currentColor 22%, transparent); }
+  .bottom-nav .tab-ic[data-n]::after {
+    content: attr(data-n); position: absolute; top: -4px; inset-inline-end: -1px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+    background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 17px; text-align: center; box-shadow: 0 0 0 2px var(--card);
+  }
 }
 
 /* ---------- عام ---------- */
@@ -349,13 +356,96 @@ a, button { -webkit-tap-highlight-color: transparent; }
 /* فالتطبيق المثبت: بلا خط زرق ملي كتضغط، والنص ما كيتختارش فالقوائم */
 .is-app .bottom-nav, .is-app .topbar { -webkit-user-select: none; user-select: none; }
 
-/* انتقال ناعم بين الصفحات (Chrome و Safari الجداد) */
+/* ---------- الموقع بحال تطبيق فالتليفون ---------- */
+.ic { display: block; flex: none; }
+.tb-back, .tb-title, .tb-share { display: none; }
+a, button, select, label { touch-action: manipulation; }
+
+/* الخدمات: أيقونة ملونة وتحتها السمية */
+.svc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 6px; }
+.svc-home { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sv { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--text); text-decoration: none; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.35; }
+.sv > span { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 17px; color: var(--sv); background: color-mix(in srgb, var(--sv) 13%, var(--card)); transition: transform .15s; }
+.sv:active > span { transform: scale(.9); }
+.svc-home .sv { font-size: 11.5px; }
+@media (max-width: 370px) { .svc-home .sv { font-size: 10px; letter-spacing: -.1px; } }
+.sv-green { --sv: #0f7a5c; } .sv-blue { --sv: #2f6fde; } .sv-orange { --sv: #c2551b; }
+.sv-red { --sv: #d0394f; } .sv-violet { --sv: #6d4bd8; } .sv-gold { --sv: #a87a14; }
+:root[data-theme="dark"] .sv { --sv: #46d6a5; }
+:root[data-theme="dark"] .sv-blue { --sv: #7cb0ff; } :root[data-theme="dark"] .sv-orange { --sv: #ff9d66; }
+:root[data-theme="dark"] .sv-red { --sv: #ff8c9b; } :root[data-theme="dark"] .sv-violet { --sv: #b6a0ff; } :root[data-theme="dark"] .sv-gold { --sv: #e3b955; }
+
+/* القائمة الكاملة: كتطلع من التحت */
+.mm-menu:not([open]) { display: none; }
+.mm-menu {
+  position: fixed; inset: auto 0 0; z-index: 90; width: 100%; max-width: 560px; margin: 0 auto; padding: 0; border: 0; overflow: hidden;
+  background: var(--card); color: var(--text); border-radius: 26px 26px 0 0; box-shadow: 0 -12px 50px rgba(6, 30, 22, .3);
+  transition: transform .22s ease; animation: mn-up .3s cubic-bezier(.2, .85, .3, 1);
+}
+.mm-menu::backdrop { background: rgba(4, 20, 15, .5); animation: mn-in .25s ease; }
+@keyframes mn-up { from { transform: translateY(100%); } }
+@keyframes mn-in { from { opacity: 0; } }
+html:has(.mm-menu[open]) { overflow: hidden; }
+.mn-in { max-height: 86vh; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(18px + env(safe-area-inset-bottom)); }
+.mn-grab { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; min-height: 58px; padding-top: 10px; margin-bottom: 8px; background: var(--card); font-size: 18px; }
+.mn-grab i { position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 9px; background: var(--line); }
+.mn-grab .mm-x { top: 15px; inset-inline-end: 0; width: 36px; height: 36px; }
+.mn-group { margin-top: 16px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.mn-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: 15.5px; font-weight: 600; text-align: start; text-decoration: none; cursor: pointer; }
+.mn-row + .mn-row { border-top: 1px solid var(--line); }
+.mn-row:active { background: var(--gray-soft); }
+.mn-row .ic { color: var(--brand); }
+.mn-row > span { flex: 1; }
+.mn-switch { position: relative; flex: none; width: 46px; height: 28px; border-radius: 999px; background: var(--gray-soft); border: 1px solid var(--line); transition: background .2s; }
+.mn-switch::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: inset-inline-start .2s; }
+[aria-checked="true"] > .mn-switch { background: var(--brand); }
+[aria-checked="true"] > .mn-switch::after { inset-inline-start: 20px; }
+.mm-menu .f-social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.mm-menu .f-soc { display: grid; place-items: center; min-height: 46px; border-radius: 14px; color: #fff; text-decoration: none; font-weight: 700; font-size: 14.5px; }
+.mm-menu .f-fb { background: #1877f2; } .mm-menu .f-wa { background: #17803f; }
+.mn-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; font-size: 13.5px; }
+.mn-links a { color: var(--muted); padding: 8px 0; text-decoration: none; }
+@media (min-width: 761px) { .mm-menu { display: none; } }
+
+/* خط صغير فوق: الصفحة جاية */
+.is-loading body::after { content: ""; position: fixed; z-index: 100; top: env(safe-area-inset-top); left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #f3cf74, transparent); background-size: 45% 100%; background-repeat: no-repeat; animation: mm-bar 1s linear infinite; }
+@keyframes mm-bar { from { background-position: -80% 0; } to { background-position: 180% 0; } }
+
+@media (max-width: 760px) {
+  .tb-theme { display: none; }
+  /* الصفحات الداخلية: زر الرجوع فبلاصة اللوغو، والعنوان كيبان ملي كنفوتوه */
+  .topbar:not(.is-home) .tb-back, [data-view] .topbar .tb-back {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px; margin-inline: -6px -4px; border-radius: 50%; color: #fff;
+  }
+  .tb-back:active { background: rgba(255, 255, 255, .16); }
+  [dir="ltr"] .tb-back .ic { transform: scaleX(-1); }
+  .topbar:not(.is-home) .brand img, [data-view] .topbar .brand img { display: none; }
+  .tb-share:not([hidden]) { display: inline-flex; }
+  .icon-btn .ic { width: 20px; height: 20px; }
+  .topbar.show-title .brand { display: none; }
+  .topbar.show-title .tb-title { display: block; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 700; font-size: 15px; animation: rise .2s ease; }
+  /* فالتطبيق المثبت: الروابط كلها فالقائمة، الفوتر ما محتاجينوش كامل */
+  .is-app .site-footer nav { display: none; }
+}
+
+/* انتقال ناعم بين الصفحات: التفعيل (@view-transition) فـ seo.js headAssets (Chrome و Safari الجداد) */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: mm-fade-out .16s ease both; }
   ::view-transition-new(root) { animation: mm-fade-in .22s ease both; }
   @keyframes mm-fade-out { to { opacity: 0; } }
   @keyframes mm-fade-in { from { opacity: 0; transform: translateY(6px); } }
   .topbar { view-transition-name: topbar; }
   .bottom-nav { view-transition-name: bottomnav; }
+
+  /* تليفون: الصفحة كتدخل من الجنب بحال التطبيقات، والرجوع بالعكس */
+  @media (max-width: 760px) {
+    :root { --mm-side: 1; }
+    :root[dir="rtl"] { --mm-side: -1; }
+    :root:active-view-transition-type(mm-fwd)::view-transition-new(root) { animation: mm-from .28s cubic-bezier(.2, .8, .3, 1) both; }
+    :root:active-view-transition-type(mm-fwd)::view-transition-old(root) { animation: mm-under .28s ease both; }
+    :root:active-view-transition-type(mm-back)::view-transition-old(root) { animation: mm-from .24s ease reverse both; z-index: 1; }
+    :root:active-view-transition-type(mm-back)::view-transition-new(root) { animation: mm-under .24s ease reverse both; }
+  }
+  @keyframes mm-from { from { transform: translateX(calc(var(--mm-side) * 100%)); } }
+  @keyframes mm-under { to { transform: translateX(calc(var(--mm-side) * -22%)); opacity: .7; } }
 }

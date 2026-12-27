@@ -398,6 +398,122 @@
     }
   });
 
+  /* ---------- القائمة الكاملة (تليفون) ---------- */
+  var menu = doc.getElementById('mmMenu');
+  function closeMenu() {
+    if (!menu || !menu.open) return;
+    menu.style.transform = '';
+    if (menu.close) menu.close(); else menu.removeAttribute('open');
+  }
+  function openMenu() {
+    closeSheet('replaced');
+    if (menu.showModal) menu.showModal(); else menu.setAttribute('open', '');
+    menu.querySelector('.mn-in').scrollTop = 0;
+  }
+  if (menu) {
+    doc.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t.closest) return;
+      if (t.closest('.bottom-nav [data-nav="menu"]')) { e.preventDefault(); openMenu(); return; }
+      // برا القائمة (الخلفية)، زر الإغلاق، أو أي اختيار من غير مفتاح الوضع الليلي
+      if (t === menu || (menu.contains(t) && t.closest('a, button') && !t.closest('[data-theme-switch]'))) closeMenu();
+    });
+    // نجبدوها لتحت باش تسد
+    var dragY = null, dragged = 0;
+    menu.addEventListener('touchstart', function (e) {
+      dragY = menu.querySelector('.mn-in').scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null;
+      dragged = 0;
+    }, { passive: true });
+    menu.addEventListener('touchmove', function (e) {
+      if (dragY === null) return;
+      dragged = e.touches[0].clientY - dragY;
+      if (dragged < 0) { dragY = null; dragged = 0; }
+      menu.style.transition = 'none';
+      menu.style.transform = dragged > 0 ? 'translateY(' + dragged + 'px)' : '';
+    }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (ev) {
+      menu.addEventListener(ev, function () {
+        menu.style.transition = '';
+        if (dragged > 90) closeMenu(); else menu.style.transform = '';
+        dragY = null; dragged = 0;
+      });
+    });
+    window.addEventListener('pagehide', closeMenu);
+  }
+
+  /* ---------- الشريط الفوقاني (تليفون): الرجوع، المشاركة، والعنوان ملي كنهبطو ---------- */
+  var sameSite = doc.referrer.indexOf(location.origin + '/') === 0;
+  doc.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target;
+    if (!t) return;
+    if (t.closest('[data-back]')) {
+      // جا من صفحة أخرى فالموقع: كنرجعو لبلاصتو. جا من Google: كيمشي للرئيسية
+      if ((history.state && history.state.pushed) || (sameSite && history.length > 1)) { e.preventDefault(); history.back(); }
+    } else if (t.closest('[data-share]')) {
+      var link = doc.querySelector('link[rel="canonical"]');
+      var h = doc.querySelector('h1');
+      navigator.share({ title: doc.title, text: h ? h.textContent.trim() : doc.title, url: lang === 'fr' || !link ? location.href.split('#')[0] : link.href }).catch(function () {});
+      track('native_share');
+    }
+  });
+  if (navigator.share && /^(\/fr)?\/(job|articles)\/./.test(location.pathname)) {
+    var shareBtn = doc.querySelector('.tb-share');
+    if (shareBtn) shareBtn.hidden = false;
+  }
+  var pageH1 = doc.querySelector('h1');
+  var tbTitle = doc.querySelector('.topbar:not(.is-home) .tb-title');
+  if (pageH1 && tbTitle && 'IntersectionObserver' in window) {
+    tbTitle.textContent = pageH1.textContent.trim();
+    tbTitle.dir = 'auto';
+    new IntersectionObserver(function (list) {
+      var x = list[list.length - 1];
+      doc.querySelector('.topbar').classList.toggle('show-title', !x.isIntersecting && x.boundingClientRect.top < 60);
+    }, { rootMargin: '-56px 0px 0px 0px' }).observe(pageH1);
+  }
+
+  /* ---------- التنقل السريع: كنجيبو الصفحة مع اللمسة، وخط صغير كيبين أن الصفحة جاية ---------- */
+  function pageLink(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download') || a.origin !== location.origin || a.closest('[data-back]')) return null;
+    return a.pathname + a.search === location.pathname + location.search ? null : a;
+  }
+  var warmTimer, barTimer;
+  doc.addEventListener('touchstart', function (e) {
+    clearTimeout(warmTimer);
+    var a = pageLink(e);
+    var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    // 60ms: باش التمرير بالصبع ما يجيب والو
+    if (a && sw && navigator.onLine) warmTimer = setTimeout(function () { sw.postMessage({ type: 'warm', url: a.href }); }, 60);
+  }, { passive: true });
+  doc.addEventListener('touchmove', function () { clearTimeout(warmTimer); }, { passive: true });
+  function stopBar() { clearTimeout(barTimer); root.classList.remove('is-loading'); }
+  doc.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    var a = pageLink(e);
+    if (!a || /\.ics$/.test(a.pathname)) return;
+    clearTimeout(barTimer);
+    barTimer = setTimeout(function () { root.classList.add('is-loading'); }, 120);
+    setTimeout(stopBar, 12000);
+  });
+  window.addEventListener('pageshow', stopBar);
+  window.addEventListener('pagehide', stopBar);
+
+  /* ---------- عدد المحفوظة فوق ⭐ فالقائمة التحتانية ---------- */
+  var savedTab = doc.querySelector('.bottom-nav [data-nav="saved"] .tab-ic');
+  function paintSaved() { if (savedTab) { var n = getJson('mm_saved', []).length; if (n) savedTab.setAttribute('data-n', n > 99 ? '99+' : n); else savedTab.removeAttribute('data-n'); } }
+  paintSaved();
+  window.addEventListener('pageshow', paintSaved);
+  window.addEventListener('storage', paintSaved);
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-save-job], .jc-fav');
+    if (!b) return;
+    setTimeout(function () {
+      paintSaved();
+      if (navigator.vibrate) navigator.vibrate(12);
+      toast(b.getAttribute('aria-pressed') === 'true' ? T('⭐ حُفظت المباراة', '⭐ Concours enregistré') : T('أزيلت من المحفوظة', 'Retiré des favoris'), 1800);
+    }, 0);
+  });
+
   /* ---------- اختيار اللغة في أول زيارة ---------- */
   function langSheet() {
     var s = sheet('<div class="mm-sheet-head"><img src="/favicon-96.png" alt="" width="52" height="52">' +
@@ -419,11 +535,11 @@
   }
   // صفحة تعمير وثيقة ولا جدول: بلا بطاقات أوتوماتيكية، حيت كتغطي زر التحميل واللي كتبو الزائر ما محفوظش
   var writing = !!(doc.getElementById('docStudio') || doc.getElementById('tabStudio'));
-  if (!writing && !get('mm_lang', '') && doc.querySelector('a[data-lang-set]')) setTimeout(function () { if (!openSheet) langSheet(); }, 900);
+  if (!writing && !get('mm_lang', '') && doc.querySelector('a[data-lang-set]')) setTimeout(function () { if (!openSheet && !(menu && menu.open)) langSheet(); }, 900);
 
   /* ---------- شكون البطاقة اللي تبان (وحدة فقط، وماشي فأول ثانية) ---------- */
   function autoCards() {
-    if (openSheet || doc.hidden || !get('mm_lang', '')) return;
+    if (openSheet || (menu && menu.open) || doc.hidden || !get('mm_lang', '')) return;
     var askedThisSession = false;
     try { askedThisSession = sessionStorage.getItem('mm_card_shown') === '1'; } catch (e) {}
     if (askedThisSession) return;

@@ -70,9 +70,30 @@ function trimPages() {
   });
 }
 
+// صفحة كنجيبوها ملي الزائر كيحط صبعو على الرابط، قبل ما يكمل الضغطة (app.js كيصيفط "warm").
+// كتخدم مرة وحدة وفظرف 10 ثواني، باش المحتوى يبقى ديما جديد
+var warm = null;
+self.addEventListener('message', function (event) {
+  var d = event.data || {};
+  if (KILL_SWITCH || d.type !== 'warm' || !d.url) return;
+  var url = new URL(d.url, self.location.origin);
+  if (skip(url)) return;
+  url.hash = '';
+  if (warm && warm.url === url.href && Date.now() - warm.at < 10000) return;
+  warm = { url: url.href, at: Date.now(), resp: fetch(url.href, { headers: { Accept: 'text/html' } }).catch(function () { return null; }) };
+  event.waitUntil(warm.resp);
+});
+function fetchPage(request) {
+  var w = warm;
+  warm = null;
+  if (!w || w.url !== request.url.split('#')[0] || Date.now() - w.at > 10000) return fetch(request);
+  // جواب فيه تحويل ما كيتقبلش فالتنقل: كنعاودو الطلب عادي
+  return w.resp.then(function (r) { return r && r.ok && !r.redirected ? r : fetch(request); });
+}
+
 // صفحة: الانترنت أولا، ومن بعد النسخة المحفوظة، ومن بعد صفحة "ما كاينش الانترنت"
 function pageResponse(request) {
-  return fetch(request).then(function (resp) {
+  return fetchPage(request).then(function (resp) {
     if (resp && resp.ok && resp.type === 'basic') {
       var copy = resp.clone();
       caches.open(PAGES).then(function (cache) {
