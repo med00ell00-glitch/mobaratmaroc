@@ -22,6 +22,7 @@
   });
   $('qzShow').addEventListener('click', function () { $('qzA').hidden = false; this.hidden = true; });
   $('ckPrint').addEventListener('click', function () {
+    if (window.MMSave.noPrint()) return;
     var out = $('printRoot');
     out.innerHTML = '<div style="font-family:var(--font);padding:14mm;color:#111"><h1 style="font-size:20px;margin:0 0 8px">' + document.querySelector('h1').textContent + '</h1>' + Array.prototype.map.call(root.querySelectorAll('.ck'), function (s) {
       return '<div style="break-inside:avoid;margin-bottom:10px"><h2 style="font-size:15px;margin:0 0 3px">' + s.querySelector('h2').textContent + '</h2>' + Array.prototype.map.call(s.querySelectorAll('label'), function (l) { return '<div style="font-size:12.5px;line-height:1.75">' + (l.querySelector('input').checked ? '☑ ' : '☐ ') + l.textContent + '</div>'; }).join('') + '</div>';

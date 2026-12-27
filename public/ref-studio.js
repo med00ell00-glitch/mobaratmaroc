@@ -52,10 +52,9 @@
   var para = function (r) { return '<p dir="' + dir(r) + '">' + html(R.format(r, st.style)) + '</p>'; };
   function word() {
     try {
-      var ar = st.list.filter(function (r) { return R.langOf(r) === 'ar'; }).length * 2 >= st.list.length, a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([window.ThesisWord.list(ar ? 'لائحة المراجع' : 'Références bibliographiques', st.list.map(function (r) { return R.format(r, st.style); }), { lang: ar ? 'ar' : 'fr' })], { type: window.ThesisWord.MIME }));
-      a.download = (ar ? 'لائحة-المراجع' : 'references') + '.docx'; document.body.appendChild(a); a.click(); a.remove(); dirty = false;
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); toast(tr('تم تحميل ملف Word', 'Fichier Word téléchargé'));
+      var ar = st.list.filter(function (r) { return R.langOf(r) === 'ar'; }).length * 2 >= st.list.length;
+      var data = window.ThesisWord.list(ar ? 'لائحة المراجع' : 'Références bibliographiques', st.list.map(function (r) { return R.format(r, st.style); }), { lang: ar ? 'ar' : 'fr' });
+      if (window.MMSave.give(new Blob([data], { type: window.ThesisWord.MIME }), (ar ? 'لائحة-المراجع' : 'references') + '.docx')) { dirty = false; toast(tr('تم تحميل ملف Word', 'Fichier Word téléchargé')); }
     } catch (e) { if (window.console) console.warn('Word', e); toast(tr('تعذر إنشاء الملف، حاول مرة أخرى', 'Le fichier n’a pas pu être créé, réessayez')); }
   }
   var tt, dirty = false;
@@ -85,5 +84,4 @@
   });
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('pagehide', function () { reset(); dirty = false; all(); });
-  if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent)) $('inAppNote').hidden = false;
 })();

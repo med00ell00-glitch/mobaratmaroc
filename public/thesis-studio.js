@@ -171,12 +171,9 @@
   function word() {
     try {
       clearTimeout(rt); render();
-      var data = window.ThesisWord.make(T.build(st), st, function (id) { return pageNo[id] || ''; }), a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([data], { type: window.ThesisWord.MIME }));
-      a.download = (T.type(st.type).n[st.lang === 'fr' ? 1 : 0] + ' ' + T.lines(st.v.by).slice(0, 1).join('')).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 90) + '.docx';
-      document.body.appendChild(a); a.click(); a.remove(); dirty = false;
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-      toast(tr('تم تحميل ملف Word', 'Fichier Word téléchargé'));
+      var data = window.ThesisWord.make(T.build(st), st, function (id) { return pageNo[id] || ''; });
+      var name = (T.type(st.type).n[st.lang === 'fr' ? 1 : 0] + ' ' + T.lines(st.v.by).slice(0, 1).join('')).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 90) + '.docx';
+      if (window.MMSave.give(new Blob([data], { type: window.ThesisWord.MIME }), name)) { dirty = false; toast(tr('تم تحميل ملف Word', 'Fichier Word téléchargé')); }
     } catch (e) { if (window.console) console.warn('Word', e); toast(tr('تعذر إنشاء الملف، حاول مرة أخرى', 'Le fichier n’a pas pu être créé, réessayez')); }
   }
   function logo(file) {
@@ -243,7 +240,6 @@
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('pagehide', function () { reset(); buildAll(); render(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.body.classList.remove('pv-open'); });
-  if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent)) $('inAppNote').hidden = false;
   var rs; window.addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(scale, 120); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { document.body.classList.toggle('in-studio', en[0].isIntersecting); }).observe(root);
   else document.body.classList.add('in-studio');
