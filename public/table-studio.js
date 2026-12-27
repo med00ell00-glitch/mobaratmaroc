@@ -494,8 +494,7 @@
   /* ==================== التحميل ==================== */
   function fileName() { return ((st.title || tp.n[st.lang === 'fr' ? 1 : 0]).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'tableau').slice(0, 90); }
   function give(data, type, name) {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+    return window.MMSave.give(new Blob([data], { type: type }), name);
   }
   function fonts() { var f = '"' + FONTS[st.font] + '"'; return document.fonts ? Promise.all([400, 700].map(function (w) { return document.fonts.load(w + ' 16px ' + f, 'aأ'); })) : Promise.resolve(); }
   function cleanPaper() {
@@ -505,10 +504,11 @@
     var css = new Promise(function (ok) { sheet = paper(host, 'open', ok); }); dress(sheet, st);
     return Promise.all([css, fonts()]).then(function () { return { host: host, sheet: sheet, pages: build(sheet, st, false) }; }).catch(function (e) { host.remove(); throw e; });
   }
+  // job كيرجع false إلا الملف مازال ما وصلش للزائر (داخل تطبيق)
   function run(label, done, job) {
     if (busy) return;
     busy = true; document.body.classList.add('pdf-busy'); toast(label);
-    Promise.resolve().then(job).then(function () { dirty = false; toast(done); }, function (e) {
+    Promise.resolve().then(job).then(function (ok) { if (ok !== false) { dirty = false; toast(done); } }, function (e) {
       if (window.console) console.warn('file', e);
       toast(tr('تعذر إنشاء الملف، حاول مرة أخرى', 'Le fichier n’a pas pu être créé, réessayez'));
     }).then(function () { busy = false; document.body.classList.remove('pdf-busy'); });
@@ -518,10 +518,11 @@
       var pp;
       return Promise.all([import('/cv-pdf/cv-pdf.mjs'), cleanPaper()]).then(function (x) {
         pp = x[1]; return x[0].makePdf(pp.sheet, { font: st.font, pages: pp.pages, title: fileName(), lang: st.lang, land: st.ori === 'l' });
-      }).then(function (data) { pp.host.remove(); give(data, 'application/pdf', fileName() + '.pdf'); }, function (e) { if (pp) pp.host.remove(); if (window.console) console.warn('PDF', e); return printDoc(); });
+      }).then(function (data) { pp.host.remove(); return give(data, 'application/pdf', fileName() + '.pdf'); }, function (e) { if (pp) pp.host.remove(); if (window.console) console.warn('PDF', e); return printDoc(); });
     });
   }
   function printDoc() { // متصفح قديم: نافذة الطباعة
+    if (window.MMSave.noPrint()) return false;
     return cleanPaper().then(function (p) {
       var out = $('printRoot'), s = p.sheet.cloneNode(true), old = document.title, css = document.createElement('style'); p.host.remove();
       css.textContent = '@page{size:A4 ' + (st.ori === 'l' ? 'landscape' : 'portrait') + ';margin:0}#printRoot .tp{break-after:page;overflow:hidden}#printRoot .tp:last-child{break-after:auto}'; s.style.minHeight = '0';
@@ -539,11 +540,11 @@
   function word() {
     run(tr('جار تحضير ملف Word...', 'Préparation du fichier Word...'), tr('تم تحميل ملف Word', 'Fichier Word téléchargé'), function () {
       var W = dims(st).w - 2 * PAD;
-      return fonts().then(function () { return Promise.all(st.charts.map(function (ch) { return picture(ch, ch.size === 's' ? (W - 16) / 2 : W); })); }).then(function (p) { give(F.docx(st, p), F.DOCX, fileName() + '.docx'); });
+      return fonts().then(function () { return Promise.all(st.charts.map(function (ch) { return picture(ch, ch.size === 's' ? (W - 16) / 2 : W); })); }).then(function (p) { return give(F.docx(st, p), F.DOCX, fileName() + '.docx'); });
     });
   }
-  function excel() { run(tr('جار تحضير ملف Excel...', 'Préparation du fichier Excel...'), tr('تم تحميل ملف Excel', 'Fichier Excel téléchargé'), function () { give(F.xlsx(st), F.XLSX, fileName() + '.xlsx'); }); }
-  function png(ch) { run(tr('جار تحضير الصورة...', 'Préparation de l’image...'), tr('تم تحميل الصورة', 'Image téléchargée'), function () { return fonts().then(function () { return picture(ch, 698); }).then(function (p) { give(p.png, 'image/png', (ch.n.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'graphique') + '.png'); }); }); }
+  function excel() { run(tr('جار تحضير ملف Excel...', 'Préparation du fichier Excel...'), tr('تم تحميل ملف Excel', 'Fichier Excel téléchargé'), function () { return give(F.xlsx(st), F.XLSX, fileName() + '.xlsx'); }); }
+  function png(ch) { run(tr('جار تحضير الصورة...', 'Préparation de l’image...'), tr('تم تحميل الصورة', 'Image téléchargée'), function () { return fonts().then(function () { return picture(ch, 698); }).then(function (p) { return give(p.png, 'image/png', (ch.n.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'graphique') + '.png'); }); }); }
   var tt;
   function toast(s) { var n = $('docToast'); n.textContent = s; n.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { n.classList.remove('on'); }, 3800); }
 
@@ -588,7 +589,6 @@
   // تنبيه قبل ما يضيع اللي كتبو، ومسح ملي كيخرج من الصفحة (حتى بزر الرجوع ما يرجعوش)
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('pagehide', function () { fresh(); all(); clearTimeout(rt); render(); $('pasteIn').value = ''; dirty = false; });
-  if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent)) $('inAppNote').hidden = false;
   var rs, lastW = window.innerWidth;
   window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rs); rs = setTimeout(render, 120); }); // لوحة المفاتيح ديال التليفون كتبدل غير الطول
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { document.body.classList.toggle('in-studio', en[0].isIntersecting); }).observe(root);

@@ -192,10 +192,9 @@
 
   /* ---------- التحميل ---------- */
   function title() { var t = D.val(st, st.slides[0], 'title'); return t.g || !t.t ? doc.n[li()] : t.t.replace(/\s+/g, ' '); }
-  function give(data, type, ext) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = (title().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80) || 'presentation') + ext;
-    document.body.appendChild(a); a.click(); a.remove(); dirty = false; setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+  function give(data, type, ext, done) {
+    var name = (title().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80) || 'presentation') + ext;
+    if (window.MMSave.give(new Blob([data], { type: type }), name)) { dirty = false; toast(done + rest()); }
   }
   function rest() { // شحال من شريحة باقي فيها الإرشاد
     var n = st.slides.filter(function (s) { return D.guides(st, s); }).length;
@@ -203,7 +202,7 @@
   }
   var fail = function (e) { if (window.console) console.warn('deck', e); toast(tr('تعذر إنشاء الملف، حاول مرة أخرى', 'Le fichier n’a pas pu être créé, réessayez')); };
   function pptx() {
-    loadFonts(st.font).then(function () { var f = window.DeckPptx.make(st, measurer(st.font), { title: title() }); give(f.data, window.DeckPptx.MIME, '.pptx'); toast(tr('تم تحميل ملف PowerPoint', 'Fichier PowerPoint téléchargé') + rest()); }).catch(fail);
+    loadFonts(st.font).then(function () { var f = window.DeckPptx.make(st, measurer(st.font), { title: title() }); give(f.data, window.DeckPptx.MIME, '.pptx', tr('تم تحميل ملف PowerPoint', 'Fichier PowerPoint téléchargé')); }).catch(fail);
   }
   function sheets() { return st.slides.map(function (_, i) { return D.html(D.build(st, i, measurer(st.font)), st, measurer(st.font)).replace('class="dk"', 'class="dk" data-page="' + i + '"'); }).join(''); }
   function pdf() {
@@ -213,9 +212,10 @@
     Promise.all([import('/cv-pdf/cv-pdf.mjs'), loadFonts(st.font)]).then(function (x) {
       host.innerHTML = '<div style=\'--dkf:"' + FONTS[st.font] + '"\'><div class="pg">' + sheets() + '</div></div>'; document.body.appendChild(host);
       return Promise.all(Array.prototype.map.call(host.querySelectorAll('img'), function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { return x[0].makePdf(host.firstChild, { font: st.font, pages: st.slides.length, title: title(), lang: st.lang, size: [D.W, D.H] }); });
-    }).then(function (data) { give(data, 'application/pdf', '.pdf'); toast(tr('تم تحميل ملف PDF', 'PDF téléchargé') + rest()); })
+    }).then(function (data) { give(data, 'application/pdf', '.pdf', tr('تم تحميل ملف PDF', 'PDF téléchargé')); })
       .catch(function (e) { // متصفح قديم: نافذة الطباعة
         if (window.console) console.warn('PDF', e);
+        if (window.MMSave.noPrint()) return;
         var out = $('printRoot'); out.innerHTML = '<style>@page{size:1280px 720px;margin:0}#printRoot .dk{break-after:page}</style><div style=\'--dkf:"' + FONTS[st.font] + '"\'>' + sheets() + '</div>'; window.print(); setTimeout(function () { out.innerHTML = ''; }, 800);
       }).then(function () { host.remove(); busy = false; document.body.classList.remove('pdf-busy'); });
   }
@@ -292,7 +292,6 @@
   // تنبيه قبل ما يضيع اللي كتبو، ومسح ملي كيخرج من الصفحة (حتى بزر الرجوع ما يرجعوش)
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('pagehide', reset);
-  if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent)) $('inAppNote').hidden = false;
   var rs, lastW = window.innerWidth;
   window.addEventListener('resize', function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rs); rs = setTimeout(function () { stage(); strip(); looks(); }, 120); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { document.body.classList.toggle('in-studio', en[0].isIntersecting); }).observe(root);

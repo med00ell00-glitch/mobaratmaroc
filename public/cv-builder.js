@@ -880,9 +880,7 @@
       paper = x[1];
       return x[0].makePdf(paper.sheet, { font: state.font, pages: paper.pages, title: name, lang: state.lang });
     }).then(function (data) {
-      return giveFile(new Blob([data], { type: 'application/pdf' }), name + '.pdf');
-    }).then(function () {
-      toast(tr('تم تحميل ملف PDF', 'PDF téléchargé'));
+      if (window.MMSave.give(new Blob([data], { type: 'application/pdf' }), name + '.pdf')) toast(tr('تم تحميل ملف PDF', 'PDF téléchargé'));
     }).catch(function (e) {
       if (window.console) console.warn('PDF', e);
       return printDoc(); // متصفح قديم ولا بلا انترنت: نافذة الطباعة ديال قبل
@@ -891,15 +889,10 @@
       busy = false; document.body.classList.remove('pdf-busy');
     });
   }
-  function giveFile(blob, name) {
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
-  }
 
   /* الاحتياط: نافذة الطباعة */
   function printDoc() {
+    if (window.MMSave.noPrint()) return;
     return cleanPaper().then(function (paper) {
       var root = $('printRoot'), sheet = paper.sheet.cloneNode(true);
       paper.host.remove();
@@ -934,15 +927,16 @@
     var edu = s.edu.filter(function (e) { return e.a; })[0];
     var poste = s.title || x('[اسم المنصب]', '[intitulé du poste]', '[job title]');
     var sk = s.skills.filter(function (e) { return e.n; }).slice(0, 3).map(function (e) { return e.n; }).join(x('، ', ', ', ', '));
-    var body = (LETTERS[kind] || LETTERS.concours)[s.lang].split('{poste}').join(poste).split('{org}').join(L.org || x('[اسم المؤسسة]', '[nom de l’organisme]', '[organisation]'))
+    var de = s.lang === 'fr' && window.MM_CV.elide(poste) ? 'd’' : 'de ';
+    var body = (LETTERS[kind] || LETTERS.concours)[s.lang].split('de {poste}').join(de + poste).split('{poste}').join(poste).split('{org}').join(L.org || x('[اسم المؤسسة]', '[nom de l’organisme]', '[organisation]'))
       .split('{diplome}').join(edu ? edu.a : x('[شهادتك]', '[votre diplôme]', '[your degree]'))
       .split('{domaine}').join(sk || x('[مهاراتك]', '[vos compétences]', '[your skills]'));
     if (!silent && L.body && !confirm(tr('ستعوض الرسالة الجاهزة النص الذي كتبته. هل تريد المتابعة؟', 'La lettre prête remplacera votre texte. Continuer ?'))) return;
     L.body = body;
     var autoSubj = L.subject && L.subject.slice(-poste.length) === poste;
     if (!L.subject || autoSubj) L.subject = kind === 'stage' ? x('طلب تدريب: ', 'Demande de stage : ', 'Internship application: ') + poste
-      : kind === 'company' ? x('الترشيح لمنصب ', 'Candidature au poste de ', 'Application for the position of ') + poste
-        : x('طلب الترشيح لمباراة ', 'Candidature au concours de ', 'Application for the recruitment competition: ') + poste;
+      : kind === 'company' ? x('الترشيح لمنصب ', 'Candidature au poste ' + de, 'Application for the position of ') + poste
+        : x('طلب الترشيح لمباراة ', 'Candidature au concours ' + de, 'Application for the recruitment competition: ') + poste;
     if (!L.date) L.date = today();
     if (!L.to) L.to = x('السيد المدير المحترم', 'Monsieur le Directeur', 'The Manager');
     Array.prototype.forEach.call(document.querySelectorAll('[data-lt]'), function (n) { n.value = L[n.dataset.lt] || ''; });
@@ -958,11 +952,7 @@
   }
   function exportJson() {
     var blob = new Blob([JSON.stringify(state, null, 1)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'mon-cv-mobaratmaroc.json';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    toast(tr('✓ تم حفظ الملف. يمكنك استرجاعه لاحقا بزر «استرجاع»', '✓ Fichier enregistré. Utilisez « Restaurer » pour le reprendre'));
+    if (window.MMSave.give(blob, 'mon-cv-mobaratmaroc.json')) toast(tr('✓ تم حفظ الملف. يمكنك استرجاعه لاحقا بزر «استرجاع»', '✓ Fichier enregistré. Utilisez « Restaurer » pour le reprendre'));
   }
   function importJson(input) {
     var f = input.files && input.files[0]; input.value = '';
@@ -1013,7 +1003,6 @@
         if (k === 'z' || k === 'y') { e.preventDefault(); travel(k === 'y' || e.shiftKey ? 1 : -1); }
       }
     });
-    if (/FBAN|FBAV|FB_IAB|Instagram|Messenger|TikTok|Snapchat/i.test(navigator.userAgent)) $('inAppNote').hidden = false;
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
     syncForm(); record();
     // فالتليفون: شريط "المعاينة / PDF" كيبان غير ملي توصل للاستوديو
