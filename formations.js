@@ -57,7 +57,7 @@ const PAGES = {
     d: 'd', h: ['الدكتوراه في الجامعات المغربية', 'Doctorats des universités marocaines'],
     ti: ['لائحة تكوينات الدكتوراه في المغرب حسب الجامعة', 'Liste des formations doctorales au Maroc par université'],
     s: ['ثلاث سنوات بعد الماستر، قابلة للتمديد', '3 ans après le master, avec prolongation possible'],
-    p: [['اللائحة تضم التكوينات التي نشرتها الجامعات فقط. الجامعات التي لم نجد لها لائحة مذكورة أسفل الصفحة.', 'La liste ne contient que les formations publiées par les universités. Celles dont nous n’avons pas trouvé la liste sont indiquées plus bas.'],
+    p: [['اللائحة تضم التكوينات التي نشرتها الجامعات فقط. الجامعات التي لم نجد لها لائحة كاملة مذكورة أسفل الصفحة.', 'La liste ne contient que les formations publiées par les universités. Celles dont nous n’avons pas trouvé la liste complète sont indiquées plus bas.'],
       ['مواضيع البحث المفتوحة والمشرفون تعلنها مراكز الدكتوراه في كل جامعة.', 'Les sujets ouverts et les encadrants sont annoncés par les centres d’études doctorales.']]
   }
 };
