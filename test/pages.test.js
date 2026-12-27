@@ -278,3 +278,20 @@ test('CV phrases exist in Arabic, French and English for every field', () => {
     for (const l of ['ar', 'fr', 'en']) for (const v of ['{poste}', '{org}', '{diplome}', '{domaine}']) assert.ok(t[l].includes(v), `${id} ${l} ${v}`);
   }
 });
+
+test('phone chrome: every page has the tab bar, a back button and the full menu', async () => {
+  for (const [pathname, tab] of [['/', 'jobs'], ['/articles', 'articles'], ['/cv', 'menu'], ['/documents', 'menu'], ['/villes', 'jobs']]) {
+    const { body } = await get(pathname);
+    const nav = body.match(/<nav class="bottom-nav"[\s\S]*?<\/nav>/)[0];
+    assert.equal((nav.match(/data-nav="/g) || []).length, 5, pathname);
+    if (tab !== 'jobs' || pathname === '/') assert.match(nav, new RegExp('aria-current="(page|true)" data-nav="' + tab + '"'), pathname);
+    assert.equal((nav.match(/aria-current=/g) || []).length, 1, pathname);
+    assert.match(body, /class="tb-back" href="\/" data-back/, pathname);
+    const menu = body.match(/<dialog class="mm-menu"[\s\S]*?<\/dialog>/)[0];
+    for (const href of ['/cv', '/documents', '/tableaux', '/presentations', '/soutenance', '/articles', '/villes', '/secteurs', '/privacy-policy.html']) {
+      assert.ok(menu.includes('href="' + href + '"'), 'menu link ' + href);
+    }
+    assert.ok(body.includes('id="site-links"'), 'menu works without JavaScript');
+    assert.ok(body.includes('viewport-fit=cover'), pathname);
+  }
+});

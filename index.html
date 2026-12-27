@@ -186,7 +186,20 @@
       #jobsList { grid-template-columns: 1fr; }
       .info-grid { grid-template-columns: 1fr; }
     }
+    .svc-home { display: none; }
     @media (max-width: 760px) {
+      /* الخدمات أيقونات صغيرة عوض الشرائط الطويلة */
+      .svc-home { display: grid; margin-top: 16px; }
+      .docs-strip { display: none; }
+      /* التبويبات تبقى تحت الشريط العلوي أثناء التمرير */
+      .panel { display: contents; }
+      .tabs { position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 20; margin: 0 -16px; padding: 8px 16px; background: var(--bg); }
+      .jc:active, .soon-card:active, .sector:active { transform: scale(.985); }
+      /* خانة البحث وخانة المحفوظة: شاشة مستقلة */
+      [data-view] .hero :is(.eyebrow, h1, .stat-cards), [data-view] :is(.svc-home, #soonSec, #secSec, .new-banner, .info-grid) { display: none; }
+      [data-view="search"] .hero { padding: 12px 0; }
+      [data-view="search"] #listTop { display: none; }
+      [data-view="saved"] :is(.hero, .tabs, .filters) { display: none; }
       .hero { padding: 18px 0 18px; }
       .eyebrow { font-size: 12.5px; margin-bottom: 8px; }
       .hero h1 { font-size: 24px; }
@@ -218,6 +231,15 @@
   </style>
 </head>
 <body>
+  <script>
+    // خانات الهاتف (بحث / المحفوظة): تحدد قبل الرسم حتى لا تظهر الرئيسية ثم تختفي
+    (function () {
+      var h = location.hash, p = new URLSearchParams(location.search), s = history.state;
+      var v = s && 'mmView' in s ? s.mmView : h === '#saved' || p.get('tab') === 'saved' ? 'saved'
+        : h === '#q' || h === '#search' || ['q', 'tab', 'sector', 'city', 'level', 'sort'].some(function (k) { return p.get(k); }) ? 'search' : '';
+      if (v) document.documentElement.setAttribute('data-view', v);
+    })();
+  </script>
   <!--mm:topbar:jobs-->
 
   <section class="hero pattern-band">
@@ -251,6 +273,7 @@
   </section>
 
   <main class="wrap">
+    <nav class="svc svc-home" aria-label="{{t:خدمات||Services}}"><!--mm:services--></nav>
     <div id="newBanner" class="new-banner" hidden>
       <span id="newBannerText"></span>
       <button type="button" class="btn btn-red" style="min-height:38px;padding:6px 16px;font-size:14px" data-goto-tab="new">{{t:عرضها||Les voir}}</button>
@@ -261,7 +284,7 @@
       <div class="scroller soon" id="soonList"></div>
     </section>
 
-    <section aria-labelledby="secTitle">
+    <section id="secSec" aria-labelledby="secTitle">
       <div class="sec-head"><h2 id="secTitle">{{t:تصفح حسب القطاع||Parcourir par secteur}}</h2></div>
       <div class="scroller sectors" id="sectorTiles"></div>
     </section>
@@ -281,7 +304,7 @@
       <span><b>{{t:التحضير للمناقشة: بحث وعرض ومراجع||Préparer sa soutenance : mémoire, PowerPoint, références}}</b><small>{{t:إجازة وماستر ودكتوراه: ملف Word منظم وعرض PowerPoint وأسئلة اللجنة||Licence, master, doctorat : fichier Word structuré, présentation et questions du jury}}</small></span>
     </a>
 
-    <div class="sec-head" id="listTop"><h2>{{t:جميع المباريات||Tous les concours}}</h2></div>
+    <div class="sec-head" id="listTop"><h2 id="listTitle">{{t:جميع المباريات||Tous les concours}}</h2></div>
 
     <div class="panel">
       <div class="tabs" role="tablist" aria-label="{{t:نوع المباريات||Type de concours}}">
@@ -485,7 +508,61 @@
       if (state.tab !== 'open') p.set('tab', state.tab);
       ['sector', 'city', 'level', 'sort'].forEach(function (k) { if (state[k]) p.set(k, state[k]); });
       var qs = p.toString();
-      try { history.replaceState(null, '', qs ? '?' + qs : location.pathname); } catch (e) {}
+      // الخانة وعدد البطاقات في سجل المتصفح: الرجوع من مباراة يعيد الزائر إلى مكانه
+      try { history.replaceState({ mmView: view, n: visible, pushed: pushed }, '', qs ? '?' + qs : location.pathname); } catch (e) {}
+    }
+
+    /* ---------- خانات الهاتف: الرئيسية، البحث، المحفوظة ---------- */
+    var root = document.documentElement;
+    var view = root.getAttribute('data-view') || '';
+    var pushed = !!(history.state && history.state.pushed);
+    var homeY = 0;
+    var phoneMq = window.matchMedia('(max-width: 760px)');
+    function paintView() {
+      if (view) root.setAttribute('data-view', view); else root.removeAttribute('data-view');
+      $('listTitle').textContent = view === 'saved' && phoneMq.matches ? '{{t:⭐ المباريات المحفوظة||⭐ Concours enregistrés}}' : '{{t:جميع المباريات||Tous les concours}}';
+      document.querySelectorAll('.bottom-nav a').forEach(function (x) {
+        if (x.getAttribute('data-nav') === (view || 'jobs')) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current');
+      });
+    }
+    function syncInputs() {
+      qEl.value = state.q;
+      selSector.value = state.sector; selCity.value = state.city; selLevel.value = state.level; selSort.value = state.sort;
+    }
+    function toTop() { window.scrollTo({ top: 0, behavior: 'instant' }); }
+    // تفتح خانة. keep: نحتفظ بالبحث والتصفية الحالية (مثلا بعد اختيار قطاع)
+    function openView(v, keep) {
+      if (v === view) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (!v && pushed) { history.back(); return; }
+      if (!view) {
+        homeY = window.scrollY;
+        pushed = true;
+        // الرجوع يعيد الرئيسية نظيفة، دون الاختيار الذي فتح هذه الخانة
+        try {
+          history.replaceState({ mmView: '', n: visible, pushed: false }, '', location.pathname);
+          history.pushState({ mmView: v, pushed: true }, '');
+        } catch (e) { pushed = false; }
+      }
+      if (!keep) {
+        state.q = state.sector = state.city = state.level = '';
+        state.tab = v === 'saved' ? 'saved' : 'open';
+        syncInputs();
+      }
+      view = v;
+      visible = PAGE_SIZE;
+      paintView(); render(); toTop();
+    }
+    window.addEventListener('popstate', function (e) {
+      if (!e.state || !('mmView' in e.state)) return;
+      view = e.state.mmView; pushed = !!e.state.pushed; visible = e.state.n || PAGE_SIZE;
+      readUrl(); syncInputs(); paintView(); render();
+      var y = view ? 0 : homeY;
+      requestAnimationFrame(function () { window.scrollTo({ top: y, behavior: 'instant' }); });
+    });
+    // إظهار النتائج بعد بحث أو اختيار
+    function showResults() {
+      if (!phoneMq.matches) { $('listTop').scrollIntoView({ behavior: 'smooth' }); return; }
+      if (view) toTop(); else openView('search', true);
     }
 
     /* ---------- الفلترة ---------- */
@@ -667,11 +744,16 @@
     document.querySelectorAll('.quick [data-q]').forEach(function (b) {
       b.addEventListener('click', function () {
         qEl.value = b.getAttribute('data-q'); state.q = qEl.value; visible = PAGE_SIZE; render();
-        $('listTop').scrollIntoView({ behavior: 'smooth' });
+        showResults();
       });
     });
     document.querySelectorAll('.tab').forEach(function (b) {
-      b.addEventListener('click', function () { state.tab = b.getAttribute('data-tab'); visible = PAGE_SIZE; render(); });
+      b.addEventListener('click', function () { 
+        state.tab = b.getAttribute('data-tab'); visible = PAGE_SIZE; render();
+        // التبويبات لاصقة فوق: نرجع إلى أول النتائج
+        var y = document.querySelector('.filters').getBoundingClientRect().top + window.scrollY - document.querySelector('.tabs').getBoundingClientRect().bottom;
+        if (phoneMq.matches && window.scrollY > y) window.scrollTo({ top: y, behavior: 'instant' });
+      });
     });
     [['sector', selSector], ['city', selCity], ['level', selLevel], ['sort', selSort]].forEach(function (pair) {
       pair[1].addEventListener('change', function () { state[pair[0]] = pair[1].value; visible = PAGE_SIZE; render(); });
@@ -679,7 +761,7 @@
     $('reset').addEventListener('click', resetFilters);
     $('qGo').addEventListener('click', function () {
       state.q = qEl.value; visible = PAGE_SIZE; render(); qEl.blur();
-      $('listTop').scrollIntoView({ behavior: 'smooth' });
+      showResults();
     });
     $('sectorTiles').addEventListener('click', function (e) {
       var b = e.target.closest('.sector');
@@ -688,13 +770,13 @@
       state.sector = state.sector === k ? '' : k;
       selSector.value = state.sector;
       visible = PAGE_SIZE; render();
-      $('listTop').scrollIntoView({ behavior: 'smooth' });
+      showResults();
     });
     document.querySelector('[data-reset]').addEventListener('click', resetFilters);
     $('moreBtn').addEventListener('click', function () { visible += PAGE_SIZE; render(); });
     document.querySelector('[data-goto-tab]').addEventListener('click', function () {
       state.tab = 'new'; visible = PAGE_SIZE; $('newBanner').hidden = true; render();
-      document.querySelector('.panel').scrollIntoView({ behavior: 'smooth' });
+      showResults();
     });
     listEl.addEventListener('click', function (e) {
       var fav = e.target.closest('.jc-fav');
@@ -707,33 +789,33 @@
       ls(SAVED_KEY, JSON.stringify(s.slice(0, 200)));
       render();
     });
-    // روابط قديمة: #search أو #q تفتح البحث
-    function focusSearchFromHash() {
+    // لمس خانة البحث في الرئيسية يفتح شاشة البحث
+    qEl.addEventListener('focus', function () {
+      if (phoneMq.matches && !view) setTimeout(function () { if (!view) openView('search', true); }, 60);
+    });
+    // الروابط #q و #search و #saved (من صفحة أخرى أو من اختصارات التطبيق)
+    function fromHash() {
       var h = (location.hash || '').toLowerCase();
-      if (h === '#saved') { state.tab = 'saved'; visible = PAGE_SIZE; render(); return; }
-      if (h === '#q' || h === '#search') {
+      var isSearch = h === '#q' || h === '#search';
+      if (!isSearch && h !== '#saved') return;
+      if (phoneMq.matches) {
+        if (isSearch && view === 'search') { qEl.focus({ preventScroll: true }); return; }
+        openView(isSearch ? 'search' : 'saved');
+      } else if (isSearch) {
         qEl.scrollIntoView({ block: 'center' });
         setTimeout(function () { qEl.focus(); }, 50);
-      }
+      } else { state.tab = 'saved'; visible = PAGE_SIZE; render(); }
     }
-    window.addEventListener('hashchange', focusSearchFromHash);
-    // القائمة السفلية: «المحفوظة» في الصفحة نفسها
+    window.addEventListener('hashchange', fromHash);
+    // القائمة السفلية في الصفحة نفسها
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('.bottom-nav a[data-nav]');
-      if (!a) return;
-      var nav = a.getAttribute('data-nav');
-      if (nav === 'saved' || nav === 'jobs') {
-        e.preventDefault();
-        state.tab = nav === 'saved' ? 'saved' : 'open';
-        visible = PAGE_SIZE; render();
-        document.querySelectorAll('.bottom-nav a').forEach(function (x) { x.removeAttribute('aria-current'); });
-        a.setAttribute('aria-current', 'page');
-        window.scrollTo({ top: nav === 'saved' ? document.querySelector('.panel').offsetTop - 60 : 0, behavior: 'smooth' });
-      } else if (nav === 'search') {
-        e.preventDefault();
-        qEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(function () { qEl.focus(); }, 250);
-      }
+      var nav = a && a.getAttribute('data-nav');
+      if (nav !== 'jobs' && nav !== 'search' && nav !== 'saved') return;
+      e.preventDefault();
+      openView(nav === 'jobs' ? '' : nav);
+      // مباشرة داخل اللمسة: آيفون لا يفتح لوحة المفاتيح بعد تأخير
+      if (nav === 'search') qEl.focus({ preventScroll: true });
     });
 
     readUrl();
@@ -743,8 +825,14 @@
     state.sector = selSector.value; state.city = selCity.value; state.level = selLevel.value; state.sort = selSort.value;
     stats();
     sectorTiles();
+    if (history.state && history.state.n) visible = history.state.n;
+    var startHash = location.hash;
+    paintView();
     render();
-    focusSearchFromHash();
+    if (/^#(q|search)$/i.test(startHash)) {
+      if (!phoneMq.matches) qEl.scrollIntoView({ block: 'center' });
+      setTimeout(function () { qEl.focus({ preventScroll: phoneMq.matches }); }, 50);
+    }
   })();
   </script>
 </body>

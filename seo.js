@@ -363,6 +363,11 @@ const THEME_BOOT = '<script>try{var t=localStorage.getItem("mm_theme")||(localSt
   // darkreader-lock: إضافات المتصفح لا تسوّد الصفحة من تلقاء نفسها
   '\n  <meta name="darkreader-lock">';
 
+// اتجاه الانتقال بين الصفحات فالتليفون: لقدام ملي كندخلو لصفحة، واللور ملي كنرجعو (ui.css: mm-fwd / mm-back)
+const NAV_BOOT = '<script>addEventListener("pagereveal",function(e){try{var v=e.viewTransition,a=window.navigation&&navigation.activation;if(!v||!a||!a.from)return;' +
+  'if(a.navigationType==="traverse")v.types.add(a.entry.index<a.from.index?"mm-back":"mm-fwd");' +
+  'else if(a.navigationType==="push"&&/^(\\/fr)?\\/(job|articles|documents|tableaux|presentations|soutenance|ville|secteur)\\/./.test(location.pathname))v.types.add("mm-fwd")}catch(x){}})</script>';
+
 // لغة الزائر محفوظة في المتصفح (mm_lang): إذا فتح رابطا باللغة الأخرى يذهب مباشرة إلى نسخته.
 // في المتصفح وليس في السيرفر، لأن الصفحات مخزنة في CDN لكل الزوار. replace: زر الرجوع يبقى سليما
 const LANG_BOOT = '<script>try{var l=localStorage.getItem("mm_lang"),p=location.pathname,f=/^\\/fr(\\/|$)/.test(p);' +
@@ -370,7 +375,7 @@ const LANG_BOOT = '<script>try{var l=localStorage.getItem("mm_lang"),p=location.
   'else if(l==="ar"&&f)location.replace((p.slice(3)||"/")+location.search+location.hash)}catch(e){}</script>';
 
 function headAssets() {
-  return LANG_BOOT + '\n  ' + THEME_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +
+  return LANG_BOOT + '\n  ' + THEME_BOOT + '\n  ' + NAV_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +
     '\n  <link rel="manifest" href="/' + T('manifest', 'manifest-fr') + '.webmanifest">' +
     '\n  <meta name="mobile-web-app-capable" content="yes">' +
     '\n  <meta name="apple-mobile-web-app-capable" content="yes">' +
@@ -378,22 +383,62 @@ function headAssets() {
     '\n  <meta name="application-name" content="' + SITE_NAME + '">' +
     '\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
     '\n  <link rel="preload" href="/fonts/ibm-plex-sans-arabic-' + T('arabic', 'latin') + '-400-normal.woff2" as="font" type="font/woff2" crossorigin>' +
+    // هنا وماشي فـ ui.css: المتصفح خاصو يعرفها قبل أول رسم، وإلا الحركة بين الصفحات مرة تخدم ومرة لا
+    '\n  <style>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>' +
     '\n  <link rel="stylesheet" href="/ui.css">';
 }
 
-// [المفتاح، الرابط، العربية، الفرنسية، الأيقونة]
+// أيقونات خطية (نفس الشكل فكل التليفونات، على خلاف الإيموجي)
+const ICONS = {
+  home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
+  book: '<path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5zM12 6.5v13"/>',
+  menu: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
+  cv: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8.5 14.5c.6-1.6 1.9-2.3 3.5-2.3s2.9.7 3.5 2.3M9 17.5h6"/>',
+  doc: '<path d="M6 3.5h8l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5zM14 3.5V8h4.5M8 12.5h7M8 16h5"/>',
+  table: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',
+  slides: '<path d="M3 4.5h18M4.5 4.5v10.5h15V4.5M12 15v2.5M8.5 20.5l3.5-3 3.5 3M8.5 12v-2M12 12V7.5M15.5 12v-3"/>',
+  cap: '<path d="M12 5L2.5 9.5 12 14l9.5-4.5zM6.5 11.5V16c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5M21.5 9.5V15"/>',
+  pin: '<path d="M12 21c4.5-4.6 7-8 7-11a7 7 0 0 0-14 0c0 3 2.5 6.4 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  tag: '<path d="M4 20V9l8-5 8 5v11M4 20h16M9 20v-6h6v6"/>',
+  moon: '<path d="M20 14.5A8.3 8.3 0 0 1 9.5 4 8.3 8.3 0 1 0 20 14.5z"/>',
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>',
+  down: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3"/>',
+  back: '<path d="M9 5l7 7-7 7"/>',
+  share: '<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="M8.2 10.8l7-4M8.2 13.2l7 4"/>'
+};
+const icon = (k) => '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + '</svg>';
+
+// [المفتاح، الرابط، العربية، الفرنسية]: القائمة الفوقانية فالكمبيوتر
 const NAV_ITEMS = [
-  ['jobs', '/', 'المباريات', 'Concours', '🏠'],
-  ['search', '/#q', 'بحث', 'Recherche', '🔍'],
-  // #saved ماشي ?tab=saved: باش Google ما يحسبهاش صفحة أخرى مكررة
-  ['saved', '/#saved', 'المحفوظة', 'Favoris', '⭐'],
-  ['articles', '/articles', 'نصائح', 'Conseils', '📚'],
-  ['cv', '/cv', 'السيرة الذاتية', 'Mon CV', '📄'],
-  // القائمة التحتانية فالتليفون عامرة: الوثائق والجداول كيبانو فالفوق وفالفوتر والرئيسية
-  ['docs', '/documents', 'وثائق جاهزة', 'Documents', '📝'],
-  ['tables', '/tableaux', 'جداول', 'Tableaux', '📊'],
-  ['pres', '/presentations', 'عروض', 'PowerPoint', '🎓']
+  ['jobs', '/', 'المباريات', 'Concours'],
+  ['articles', '/articles', 'نصائح', 'Conseils'],
+  ['cv', '/cv', 'السيرة الذاتية', 'Mon CV'],
+  ['docs', '/documents', 'وثائق جاهزة', 'Documents'],
+  ['tables', '/tableaux', 'جداول', 'Tableaux'],
+  ['pres', '/presentations', 'عروض', 'PowerPoint']
 ];
+// القائمة التحتانية فالتليفون: [المفتاح، الرابط، العربية، الفرنسية، الأيقونة]
+const TAB_ITEMS = [
+  ['jobs', '/', 'المباريات', 'Concours', 'home'],
+  ['search', '/#q', 'بحث', 'Recherche', 'search'],
+  // #saved ماشي ?tab=saved: باش Google ما يحسبهاش صفحة أخرى مكررة
+  ['saved', '/#saved', 'المحفوظة', 'Favoris', 'star'],
+  ['articles', '/articles', 'نصائح', 'Conseils', 'book'],
+  // بلا JavaScript كتهبط لروابط الفوتر
+  ['menu', '#site-links', 'القائمة', 'Menu', 'menu']
+];
+// الخدمات: كيبانو فالقائمة ديال التليفون وفالرئيسية. خدمة جديدة = سطر جديد هنا (اللون من ui.css: .sv-...)
+const SERVICES = [
+  ['/cv', 'السيرة الذاتية', 'Mon CV', 'cv', 'green'],
+  ['/documents', 'وثائق جاهزة', 'Documents', 'doc', 'blue'],
+  ['/tableaux', 'جداول ومبيانات', 'Tableaux', 'table', 'orange'],
+  ['/presentations', 'عروض PowerPoint', 'PowerPoint', 'slides', 'red'],
+  ['/soutenance', 'التحضير للمناقشة', 'Soutenance', 'cap', 'violet'],
+  ['/articles', 'نصائح', 'Conseils', 'book', 'gold']
+];
+const servicesHtml = (list) => list.map((v) => '<a class="sv sv-' + v[4] + '" href="' + v[0] + '"><span>' + icon(v[3]) + '</span>' + T(v[1], v[2]) + '</a>').join('');
 const navLabel = (n) => T(n[2], n[3]);
 
 // زر اختيار اللغة: كبسولة فيها اللغتان، والمختارة بالذهبي. رابط عادي لكل نسخة (يعمل بلا JavaScript)
@@ -406,15 +451,17 @@ function langSwitch() {
 }
 
 function topbarHtml(active) {
-  const links = NAV_ITEMS.filter((n) => n[0] !== 'search' && n[0] !== 'saved')
-    .map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + navLabel(n) + '</a>').join('');
-  return '<header class="topbar"><div class="topbar-in">' +
+  const links = NAV_ITEMS.map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') + '>' + navLabel(n) + '</a>').join('');
+  return '<header class="topbar' + (cur.path === '/' ? ' is-home' : '') + '"><div class="topbar-in">' +
+    '<a class="tb-back" href="/" data-back aria-label="' + T('رجوع', 'Retour') + '">' + icon('back') + '</a>' +
     '<a class="brand" href="/" aria-label="' + SITE_NAME + ' - ' + T('الرئيسية', 'Accueil') + '"><img src="/favicon-96.png" alt="" width="34" height="34">' +
     '<span><b>' + SITE_NAME + '</b><small>' + T('مباريات المغرب', 'Concours du Maroc') + '</small></span></a>' +
+    '<span class="tb-title" aria-hidden="true"></span>' +
     '<nav class="nav" aria-label="' + T('القائمة الرئيسية', 'Menu principal') + '">' + links + '</nav>' +
+    '<button type="button" class="icon-btn tb-share" data-share hidden aria-label="' + T('مشاركة', 'Partager') + '">' + icon('share') + '</button>' +
     langSwitch() +
     '<button type="button" class="icon-btn" data-push-open hidden aria-label="' + T('الإشعارات', 'Notifications') + '">🔔</button>' +
-    '<button type="button" class="icon-btn" data-theme-toggle aria-label="' + T('الوضع الليلي', 'Mode sombre') + '">🌙</button>' +
+    '<button type="button" class="icon-btn tb-theme" data-theme-toggle aria-label="' + T('الوضع الليلي', 'Mode sombre') + '">🌙</button>' +
     '</div></header>';
 }
 
@@ -426,13 +473,35 @@ function socialHtml() {
   return items.length ? '<div class="f-social">' + items.join('') + '</div>' : '';
 }
 
+// القائمة الكاملة فالتليفون: كتطلع من التحت (dialog)، وفيها الخدمات والإعدادات والروابط
+function menuHtml() {
+  const row = (tag, attrs, ic, label, extra) => '<' + tag + ' class="mn-row" ' + attrs + '>' + icon(ic) + '<span>' + label + '</span>' + (extra || '') + '</' + tag + '>';
+  const social = [['facebook', 'فيسبوك', 'Facebook', 'f-fb'], ['whatsapp', 'قناة واتساب', 'WhatsApp', 'f-wa']].filter((x) => SOCIAL[x[0]])
+    .map((x) => '<a class="f-soc ' + x[3] + '" href="' + esc(SOCIAL[x[0]]) + '" target="_blank" rel="noopener me">' + T(x[1], x[2]) + '</a>').join('');
+  return '<dialog class="mm-menu" id="mmMenu" aria-label="' + T('القائمة', 'Menu') + '"><div class="mn-in">' +
+    '<div class="mn-grab"><i></i><b>' + T('القائمة', 'Menu') + '</b><button type="button" class="mm-x" data-menu-close aria-label="' + T('إغلاق', 'Fermer') + '">✕</button></div>' +
+    '<div class="svc">' + servicesHtml(SERVICES) + '</div>' +
+    '<div class="mn-group">' +
+    row('a', 'href="/villes"', 'pin', T('مباريات حسب المدينة', 'Concours par ville')) +
+    row('a', 'href="/secteurs"', 'tag', T('مباريات حسب القطاع', 'Concours par secteur')) + '</div>' +
+    '<div class="mn-group">' +
+    row('button', 'type="button" data-theme-switch role="switch" aria-checked="false"', 'moon', T('الوضع الليلي', 'Mode sombre'), '<i class="mn-switch" aria-hidden="true"></i>') +
+    row('button', 'type="button" data-push-open hidden', 'bell', T('الإشعارات', 'Notifications')) +
+    row('button', 'type="button" data-app-install hidden', 'down', T('تثبيت التطبيق في الهاتف', 'Installer l’application')) + '</div>' +
+    (social ? '<div class="f-social">' + social + '</div>' : '') +
+    '<div class="mn-links"><a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a></div>' +
+    '</div></dialog>';
+}
+
 function footerHtml(active) {
-  const bottom = NAV_ITEMS.filter((n) => n[0] !== 'docs' && n[0] !== 'tables' && n[0] !== 'pres').map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') +
-    ' data-nav="' + n[0] + '"><span aria-hidden="true">' + n[4] + '</span>' + navLabel(n) + '</a>').join('');
+  // الصفحات اللي ما عندهاش خانة (CV، الوثائق...) كيتلون فيها زر "القائمة"
+  const on = TAB_ITEMS.some((n) => n[0] === active) ? active : 'menu';
+  const bottom = TAB_ITEMS.map((n) => '<a href="' + n[1] + '"' + (n[0] === on ? (on === 'menu' ? ' aria-current="true"' : ' aria-current="page"') : '') +
+    ' data-nav="' + n[0] + '"' + (n[0] === 'menu' ? ' aria-haspopup="dialog"' : '') + '><span class="tab-ic">' + icon(n[4]) + '</span>' + navLabel(n) + '</a>').join('');
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
     '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
       'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
-    '<nav aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
+    '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
     '<a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
@@ -440,7 +509,7 @@ function footerHtml(active) {
     '<p class="f-copy">© 2026 ' + SITE_NAME + ' · ' + T('موقع مستقل غير تابع لأي جهة حكومية. الترشيح يتم حصريا عبر المواقع الرسمية.',
       'Site indépendant, sans lien avec l’administration. Les candidatures se font uniquement sur les sites officiels.') + '</p>' +
     '</div></footer>\n' +
-    '<nav class="bottom-nav" aria-label="' + T('التنقل السريع', 'Navigation rapide') + '">' + bottom + '</nav>\n' +
+    '<nav class="bottom-nav" aria-label="' + T('التنقل السريع', 'Navigation rapide') + '">' + bottom + '</nav>\n' + menuHtml() + '\n' +
     '<script src="/ui.js" defer></script>\n' +
     '<script src="/app.js" defer></script>';
 }
@@ -450,6 +519,7 @@ function applyChrome(html) {
   return applyLang(html)
     .replace('<!--mm:head-->', () => headAssets())
     .replace(/<!--mm:topbar:([a-z]*)-->/, (m, k) => topbarHtml(k))
+    .replace('<!--mm:services-->', () => servicesHtml(SERVICES.slice(0, -1)))
     .replace(/<!--mm:footer:([a-z]*)-->/, (m, k) => footerHtml(k));
 }
 

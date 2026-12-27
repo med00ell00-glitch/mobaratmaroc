@@ -23,7 +23,7 @@ function layout(base, pathname, o) {
 <html lang="{{t:ar||fr}}" dir="{{t:rtl||ltr}}">
 <head>
 ${o.stats ? GTM : ''}  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>${o.title} - Mobaratmaroc</title>
   <meta name="description" content="${o.description}">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
