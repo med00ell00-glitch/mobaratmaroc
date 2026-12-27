@@ -295,3 +295,29 @@ test('phone chrome: every page has the tab bar, a back button and the full menu'
     assert.ok(body.includes('viewport-fit=cover'), pathname);
   }
 });
+
+test('a closed competition stays on Google until its exam has passed', () => {
+  const day = (iso) => Date.parse(iso + 'T12:00:00Z');
+  const job = { id: 'x', title: 'x', deadline: '2026-12-02', examDate: 'الأحد 31 يناير 2027' };
+  assert.equal(seo.isListed(job, day('2027-01-30')), true);
+  assert.equal(seo.isListed(job, day('2027-02-10')), true);
+  assert.equal(seo.isListed(job, day('2027-02-20')), false);
+  assert.equal(seo.isListed({ ...job, examDate: '' }, day('2027-01-30')), false);
+});
+
+test('job titles reach Google whole, and the same employer\'s pages are linked', async () => {
+  const id = 'justice-greffier-2eme-2026';
+  const job = seo.loadJobs().find((j) => j.id === id);
+  if (!job) return; // خرجت من jobs.json
+  const { body } = await get('/job/' + id);
+  assert.ok(body.includes('<title>' + job.title + '</title>'));
+  if (!seo.isListed(job, Date.now())) return;
+  assert.doesNotMatch(body, /noindex/);
+  assert.match(body, /href="\/job\/justice-redacteur-4eme-2026"/);
+});
+
+test('the home title follows the calendar', async () => {
+  assert.equal(seo.yearsLabel(Date.parse('2026-12-27')), '2026 و2027');
+  assert.equal(seo.yearsLabel(Date.parse('2027-01-02')), '2027');
+  assert.doesNotMatch((await get('/')).body, /\{\{/);
+});
