@@ -49,6 +49,7 @@ ${T.LIST.filter((x) => x.g === g.id).map(card).join('\n')}
         <details><summary>${t('ما معنى النص بين [ ]؟', 'Que signifient les textes entre [ ] ?')}</summary><p>${t('هو إرشاد يذكرك بما يجب كتابته. يختفي عندما تكتب نصك، ويمكنك إخفاؤه كله قبل التحميل.', 'Ce sont des aides qui rappellent quoi écrire. Elles disparaissent dès que vous écrivez, et vous pouvez toutes les masquer avant le téléchargement.')}</p></details>
         <details><summary>${t('أين تذهب معلوماتي وصوري؟', 'Où vont mes textes et mes images ?')}</summary><p>${t('تبقى في جهازك. الملف يُنشأ داخل متصفحك، ولا نحفظ أي شيء: عند إغلاق الصفحة يُمسح كل شيء. حمّل ملف PowerPoint لتكمل العمل لاحقا.', 'Ils restent sur votre appareil. Le fichier est créé dans votre navigateur et rien n’est enregistré : tout s’efface à la fermeture. Téléchargez le PowerPoint pour continuer plus tard.')}</p></details>
       </div>
+      <p class="dlegal">${t('تحضر مناقشة؟ <a href="/soutenance">ملف البحث في Word والمراجع وأسئلة اللجنة</a>.', 'Vous préparez une soutenance ? <a href="/soutenance">Mémoire Word, références et questions du jury</a>.')}</p>
       <p class="dlegal">${LEGAL}</p>
       <p class="dlegal">${t('تحتاج مبيانا أو إحصائيات لنتائجك؟ <a href="/tableaux">اصنع جدولك</a>. وطلبات التدريب والمناقشة في <a href="/documents">الوثائق الجاهزة</a>.', 'Des graphiques ou statistiques pour vos résultats ? <a href="/tableaux">Créez votre tableau</a>. Demandes de stage et de soutenance : <a href="/documents">documents prêts</a>.')}</p>
     </div>`
@@ -117,6 +118,7 @@ function renderDeck(x, base) {
           </div>
         </div>
       </div>
+      <p class="dlegal">${t('تحضر مناقشة؟ <a href="/soutenance">ملف البحث في Word والمراجع وأسئلة اللجنة</a>.', 'Vous préparez une soutenance ? <a href="/soutenance">Mémoire Word, références et questions du jury</a>.')}</p>
       <p class="dlegal">${LEGAL}</p>
       <section class="dg">
         <h2>${t('عروض أخرى جاهزة', 'Autres présentations')}</h2><p></p>
