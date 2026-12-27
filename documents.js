@@ -33,18 +33,15 @@ ${o.stats ? GTM : ''}  <meta charset="UTF-8">
   <!--mm:head-->
   <link rel="stylesheet" href="/cv-builder.css">
   <link rel="stylesheet" href="/doc-studio.css">
-</head>
+${(o.css || []).map((f) => `  <link rel="stylesheet" href="/${f}">\n`).join('')}</head>
 <body>
-  <!--mm:topbar:docs-->
+  <!--mm:topbar:${o.nav || 'docs'}-->
   <main class="cvp">
 ${o.body}
   </main>
-  <!--mm:footer:docs-->
+  <!--mm:footer:${o.nav || 'docs'}-->
   <div id="printRoot"></div>
-  <script src="/doc-models.js" defer></script>
-  <script src="/doc-word.js" defer></script>
-  <script src="/doc-studio.js" defer></script>
-</body>
+${(o.js || ['doc-models.js', 'doc-word.js', 'doc-studio.js']).map((f) => `  <script src="/${f}" defer></script>\n`).join('')}</body>
 </html>
 `);
   const pick = (re) => (re.exec(html) || [])[1] || '';
@@ -97,6 +94,7 @@ ${M.DOCS.filter((d) => d.g === g.id).map(card).join('\n')}
         <details><summary>${t('أين تذهب معلوماتي؟', 'Où vont mes informations ?')}</summary><p>${t('لا تغادر جهازك. يُنشأ الملف داخل متصفحك، ولا يُحفظ ما كتبته في أي مكان: عند إغلاق الصفحة يُمسح كل شيء، فحمّل وثيقتك قبل ذلك.', 'Elles ne quittent pas votre appareil. Le fichier est créé dans votre navigateur et votre saisie n’est enregistrée nulle part : tout s’efface à la fermeture de la page, téléchargez donc votre document avant.')}</p></details>
       </div>
       <p class="dlegal">${LEGAL}</p>
+      <p class="dlegal">${t('تحتاج جدولا أو مبيانا؟ <a href="/tableaux">اصنع جدولك</a>.', 'Besoin d’un tableau ou d’un graphique ? <a href="/tableaux">Créez votre tableau</a>.')}</p>
       <p class="dlegal">${t('تحتاج سيرة ذاتية ورسالة ترشيح؟ <a href="/cv">استعمل استوديو السيرة الذاتية</a>.', 'Besoin d’un CV et d’une lettre de motivation ? <a href="/cv">Utilisez le Studio CV</a>.')}</p>
     </div>`
   });
@@ -168,4 +166,4 @@ ${near.map((x) => card(x).replace(' star', '').replace(/\n\s*<div class="thumb"[
   });
 }
 
-module.exports = { find: M.find, renderHub, renderDocument };
+module.exports = { find: M.find, renderHub, renderDocument, layout, t, t2, ICON_DL };
