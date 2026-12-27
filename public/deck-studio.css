@@ -1,0 +1,85 @@
+/* العروض الجاهزة (/presentations). الأزرار والبطاقات والخانات جايين من cv-builder.css و doc-studio.css */
+.pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 16px; }
+.pcard { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; box-shadow: 0 2px 10px rgba(10,40,30,.05); transition: transform .15s, border-color .15s, box-shadow .15s; }
+.pcard:hover { transform: translateY(-2px); border-color: #12805f; box-shadow: 0 10px 24px rgba(10,40,30,.14); }
+.pcard .th { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--line); background: #eef3f0; pointer-events: none; }
+.pcard .tx { padding: 13px 15px 15px; }
+.pcard h3 { margin: 0 0 3px; font-size: 17px; line-height: 1.45; }
+.pcard p { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--muted); }
+.pcard .go { display: inline-block; margin-top: 6px; font-size: 13px; font-weight: 800; color: var(--brand); }
+
+.dk { position: relative; width: 1280px; height: 720px; overflow: hidden; color-scheme: only light; line-height: 1.34; text-align: start; font-family: var(--dkf, "CV Plex"), sans-serif; }
+.dk * { box-sizing: border-box; }
+.dk .ph { display: block; object-fit: cover; }
+.dk .li { display: flex; }
+.dk .li > span { flex: none; }
+.dk .li > div { flex: 1; min-width: 0; }
+.dk div { overflow-wrap: break-word; }
+.dk .chw { position: relative; }
+.dk .chw svg { display: block; }
+.dk .cht { position: absolute; white-space: nowrap; }
+.dkbox { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; transform-origin: top left; }
+
+.kstudio { display: grid; grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); gap: 20px; align-items: start; margin-top: 10px; }
+.kv { grid-column: 2; grid-row: 1; position: sticky; top: 70px; min-width: 0; }
+.ked { grid-column: 1; grid-row: 1; display: grid; gap: 12px; min-width: 0; }
+.kstage { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px #cfdcd6, 0 14px 40px rgba(10,40,30,.18); }
+.kops { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin: 10px 0; }
+.kops .grow { flex: 1; }
+.kops .cvb { min-height: 36px; }
+.kops b { font-size: 14px; }
+.kstrip { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 9px; max-height: 40vh; overflow: auto; padding: 4px; }
+.kstrip button { position: relative; aspect-ratio: 16 / 9; border: 0; padding: 0; border-radius: 7px; overflow: hidden; background: #fff; cursor: pointer; box-shadow: 0 0 0 1px #cfdcd6; }
+.kstrip button.on { box-shadow: 0 0 0 3px #e0a93a; }
+.kstrip button > div { pointer-events: none; }
+.kstrip button > i { position: absolute; inset-inline-start: 4px; bottom: 4px; z-index: 2; font-style: normal; font-size: 11px; font-weight: 800; line-height: 17px; min-width: 20px; padding: 0 5px; border-radius: 6px; background: rgba(15,25,21,.82); color: #fff; }
+.kstrip button.warn::after { content: "!"; position: absolute; inset-inline-end: 4px; top: 4px; z-index: 2; width: 18px; height: 18px; border-radius: 50%; background: #b42318; color: #fff; font-size: 12px; font-weight: 800; line-height: 18px; text-align: center; }
+.kstrip button.add { display: grid; place-items: center; background: #f3faf6; color: #0a5c45; font: inherit; font-size: 13px; font-weight: 800; box-shadow: inset 0 0 0 1.5px #9fc5b5; }
+.kform { padding: 12px 16px 16px; }
+.kform .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.kform .top b { font-size: 16px; }
+.kform .top select { width: auto; flex: 1; min-width: 150px; }
+.kform .dtip { margin-top: 10px; }
+.kform .kwarn { margin-top: 10px; background: #fdeceb; border: 1px solid #f3c1bc; color: #7a1a12; border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.7; }
+.kform .kwarn .cvb { margin-top: 6px; }
+.kform textarea.in { min-height: 62px; }
+.kg { overflow: auto; border: 1px solid #cfdcd6; border-radius: 10px; background: #fff; }
+.kg table { border-collapse: collapse; width: 100%; }
+.kg td { border: 1px solid #dde6e1; padding: 0; min-width: 96px; }
+.kg tr:first-child td { background: #eaf3ee; }
+.kg input { width: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; padding: 9px 8px; color: #13201b; }
+.kg tr:first-child input { font-weight: 800; }
+.kg input:focus { box-shadow: inset 0 0 0 2px #257de0; }
+.kgb { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.kimg { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.kimg { position: relative; }
+.cvp .kimg input.sr-only { width: 1px; min-width: 0; padding: 0; inset-inline-start: 0; }
+.kimg img { max-width: 120px; max-height: 70px; border-radius: 6px; border: 1px solid #cfdcd6; background: #fff; }
+.klooks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.klooks button { border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit; font-size: 12.5px; font-weight: 700; }
+.klooks .th { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 7px; margin-bottom: 4px; box-shadow: 0 0 0 1px #cfdcd6; pointer-events: none; }
+.klooks .on .th { box-shadow: 0 0 0 3px #12805f; }
+.kcol { display: flex; flex-wrap: wrap; gap: 9px; }
+.kcol button, .kcol label { position: relative; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #b9c7c0; cursor: pointer; padding: 0; overflow: hidden; }
+.kcol .on { box-shadow: 0 0 0 3px #12805f; }
+.kcol label { background: conic-gradient(#ec4647, #f2a600, #008a17, #00b894, #257de0, #6a4ce2, #ec4647); }
+.kcol label input { position: absolute; inset: -6px; width: 60px; height: 60px; opacity: 0; cursor: pointer; }
+.kpick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; padding: 12px; }
+.kpick button { min-height: 42px; }
+.cvb.ppt { background: linear-gradient(135deg, #d0532c, #a83a18); color: #fff; box-shadow: 0 6px 18px rgba(168,58,24,.28); }
+.ktime { font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
+.cvp .ktime input { width: 66px; padding: 5px; text-align: center; }
+.cvp .cvb:disabled { opacity: .4; cursor: default; transform: none; }
+.kplay { position: fixed; inset: 0; z-index: 400; background: #000; touch-action: manipulation; }
+.kplay .bx { position: absolute; }
+.kplay .tm { position: absolute; z-index: 3; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(0,0,0,.6); color: #fff; border-radius: 99px; padding: 4px 8px 4px; font-size: 14px; font-weight: 700; direction: ltr; opacity: .75; }
+.kplay .tm button { border: 0; background: rgba(255,255,255,.16); color: #fff; border-radius: 99px; min-width: 38px; height: 34px; font-size: 16px; cursor: pointer; }
+:root[data-theme="dark"] .kstrip button.add { background: #0f231c; color: var(--brand); }
+:root[data-theme="dark"] .kform .kwarn { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+:root[data-theme="dark"] .cvp select.in option { background: #0d1613; }
+@media (max-width: 1080px) {
+  .kstudio { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kv, .ked { grid-column: 1; grid-row: auto; position: static; }
+  .kstrip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 116px; max-height: none; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 8px; }
+  .kform textarea.in, .kform input.in, .cvp select.in, .cvp .ktime input, .kg input { font-size: 16px; }
+}

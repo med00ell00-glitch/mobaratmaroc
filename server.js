@@ -6,6 +6,7 @@ const fs = require('fs');
 const seo = require('./seo');
 const documents = require('./documents');
 const tables = require('./tables');
+const presentations = require('./presentations');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -295,6 +296,13 @@ page('/tableaux', (req) => tables.renderHub(baseUrl(req)));
 page('/tableaux/:id', (req, res) => {
   const table = tables.find(req.params.id);
   return table ? tables.renderTable(table, baseUrl(req)) : notFound(req, res);
+});
+
+// العروض الجاهزة: PowerPoint و PDF كيتصاوبو فالمتصفح
+page('/presentations', (req) => presentations.renderHub(baseUrl(req)));
+page('/presentations/:id', (req, res) => {
+  const deck = presentations.find(req.params.id);
+  return deck ? presentations.renderDeck(deck, baseUrl(req)) : notFound(req, res);
 });
 
 // صفحة "لا يوجد اتصال" (كتتحفظ فالتليفون وكتبان ملي يطيح الانترنت)

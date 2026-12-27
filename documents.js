@@ -95,6 +95,7 @@ ${M.DOCS.filter((d) => d.g === g.id).map(card).join('\n')}
       </div>
       <p class="dlegal">${LEGAL}</p>
       <p class="dlegal">${t('تحتاج جدولا أو مبيانا؟ <a href="/tableaux">اصنع جدولك</a>.', 'Besoin d’un tableau ou d’un graphique ? <a href="/tableaux">Créez votre tableau</a>.')}</p>
+      <p class="dlegal">${t('تحضر مناقشة بحثك أو عرضا؟ <a href="/presentations">عروض PowerPoint جاهزة</a>.', 'Une soutenance ou un exposé à préparer ? <a href="/presentations">Présentations PowerPoint prêtes</a>.')}</p>
       <p class="dlegal">${t('تحتاج سيرة ذاتية ورسالة ترشيح؟ <a href="/cv">استعمل استوديو السيرة الذاتية</a>.', 'Besoin d’un CV et d’une lettre de motivation ? <a href="/cv">Utilisez le Studio CV</a>.')}</p>
     </div>`
   });

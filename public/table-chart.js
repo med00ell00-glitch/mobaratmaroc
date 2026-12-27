@@ -121,7 +121,7 @@
       return { w: W, h: Math.ceil(bot + 26), paths: P, texts: T, data: d };
     }
 
-    var H2 = ch.size === 's' ? 190 : 235, ax = 0;
+    var H2 = ch.h || (ch.size === 's' ? 190 : 235), ax = 0;
     tk.forEach(function (v) { ax = Math.max(ax, measure(tf(v), 12)); });
     var L0 = ax + 14, R0 = W - 8, ptop = y + (ch.vals ? 18 : 8), pbot = ptop + H2, slot = (R0 - L0) / N, sy = function (v) { return pbot - (v - t0) / (t1 - t0) * (pbot - ptop); };
     tk.forEach(function (v) { path(barPath(rtl ? X(R0) : L0, sy(v) - .5, R0 - L0, 1), v === 0 ? AXIS : GRID); text(X(L0 - 8), sy(v), tf(v), 12, A.e, { c: MUTED }); });
@@ -178,12 +178,14 @@
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   // SVG للأشكال، و HTML للكتابة باش الحروف العربية يتقراو مزيان من PDF
-  function html(g, lang) {
-    return '<div class="chw" style="width:' + g.w + 'px;height:' + g.h + 'px"><svg class="ch" width="' + g.w + '" height="' + g.h + '" viewBox="0 0 ' + g.w + ' ' + g.h + '">' + g.paths.map(function (p) {
+  // k: تكبير (الشرائح)
+  function html(g, lang, k) {
+    k = k || 1;
+    return '<div class="chw" style="width:' + n(g.w * k) + 'px;height:' + n(g.h * k) + 'px"><svg class="ch" width="' + n(g.w * k) + '" height="' + n(g.h * k) + '" viewBox="0 0 ' + g.w + ' ' + g.h + '">' + g.paths.map(function (p) {
       return '<path d="' + p.d + '" fill="' + (p.fill || 'none') + '"' + (p.op ? ' fill-opacity="' + p.op + '"' : '') + (p.stroke ? ' stroke="' + p.stroke + '" stroke-width="' + p.sw + '" stroke-linejoin="round" stroke-linecap="round"' : '') + '/>';
     }).join('') + '</svg>' + g.texts.map(function (t) {
-      var b = 700, x = t.a === 's' ? t.x : t.a === 'e' ? t.x - b : t.x - b / 2;
-      return '<div class="cht" style="left:' + n(x) + 'px;top:' + n(t.y - 12) + 'px;width:' + b + 'px;text-align:' + (t.a === 's' ? 'left' : t.a === 'e' ? 'right' : 'center') + ';font-size:' + t.z + 'px;color:' + t.c + (t.b ? ';font-weight:700' : '') + '">' +
+      var b = 700 * k, tx = t.x * k, x = t.a === 's' ? tx : t.a === 'e' ? tx - b : tx - b / 2;
+      return '<div class="cht" style="left:' + n(x) + 'px;top:' + n((t.y - 12) * k) + 'px;width:' + b + 'px;text-align:' + (t.a === 's' ? 'left' : t.a === 'e' ? 'right' : 'center') + ';font-size:' + n(t.z * k) + 'px;' + (k === 1 ? '' : 'line-height:' + n(24 * k) + 'px;') + 'color:' + t.c + (t.b ? ';font-weight:700' : '') + '">' +
         M.runs(t.s, lang).map(function (r) { return r.l ? '<bdi dir="ltr">' + esc(r.s) + '</bdi>' : esc(r.s); }).join('') + '</div>';
     }).join('') + '</div>';
   }
