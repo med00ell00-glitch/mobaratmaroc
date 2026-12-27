@@ -301,11 +301,23 @@
     return DocWord.zip(files);
   }
 
-  function chartXml(st, c) {
+  /* مبيان لشريحة PowerPoint: XML ديالو + ملف Excel صغير فيه الأرقام، باش "تعديل البيانات" يخدم.
+   * st: جدول فيه عمود الأسماء ثم عمود لكل سلسلة. fs: تكبير الكتابة */
+  function slideChart(st, ch, fs) {
+    var d = M.chartData(st, ch); if (!d) return null;
+    var N = st.rows.length, q = "'" + (st.lang === 'fr' ? 'Tableau' : 'الجدول') + "'!", col = function (c) { return q + '$' + letter(c) + '$2:$' + letter(c) + '$' + (N + 1); };
+    if (d.folded) { // الدائرة: كنكتبو غير اللي كيبان فيها
+      var u = st.cols[1].unit; st = Object.assign({}, st, { cols: st.cols.slice(0, 2), rows: d.cats.map(function (c, i) { return [M.cell(c), M.cell(String(u === '%' ? M.clean(d.series[0].v[i] * 100) : d.series[0].v[i]))]; }) }); N = d.cats.length;
+    }
+    return { xml: chartXml(st, { ch: ch, d: d, cat: col(0), ser: d.series.map(function (_, i) { return { val: col(i + 1) }; }), ext: 1 }, fs), xlsx: xlsx(st) };
+  }
+
+  function chartXml(st, c, k) {
+    k = k || 1;
     var ch = c.ch, d = c.d, ar = st.lang !== 'fr', t = ch.t, pie = t === 'pie' || t === 'donut', bar = t === 'bar' || t === 'hbar' || t === 'stack', N = d.cats.length;
-    var fill = function (h) { return '<a:solidFill><a:srgbClr val="' + hex(h) + '"/></a:solidFill>'; }, txt = function (s, b, h) { return '<a:defRPr sz="' + s + '" b="' + (b ? 1 : 0) + '">' + fill(h || '#1f2937') + '</a:defRPr>'; };
+    var fill = function (h) { return '<a:solidFill><a:srgbClr val="' + hex(h) + '"/></a:solidFill>'; }, txt = function (s, b, h) { return '<a:defRPr sz="' + Math.round(s * k) + '" b="' + (b ? 1 : 0) + '">' + fill(h || '#1f2937') + '</a:defRPr>'; };
     var fmt = numFormat([].concat.apply([], d.series.map(function (s) { return s.v; })), d.series[0].col.unit, d.series[0].col.dec) || 'General';
-    var lbl = ch.vals ? '<c:dLbls><c:numFmt formatCode="' + (pie ? '0%' : esc(fmt)) + '" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>' + (pie ? '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + txt(1000, 1, '#ffffff') + '</a:pPr><a:endParaRPr lang="fr-FR"/></a:p></c:txPr>' : '') + (t === 'bar' || t === 'hbar' ? '<c:dLblPos val="outEnd"/>' : t === 'line' ? '<c:dLblPos val="t"/>' : '') + '<c:showLegendKey val="0"/><c:showVal val="' + (pie ? 0 : 1) + '"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="' + (pie ? 1 : 0) + '"/><c:showBubbleSize val="0"/></c:dLbls>' : '';
+    var lbl = ch.vals ? '<c:dLbls><c:numFmt formatCode="' + (pie ? '0%' : esc(fmt)) + '" sourceLinked="0"/><c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>' + (pie || k > 1 ? '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + txt(1000, 1, pie ? '#ffffff' : '') + '</a:pPr><a:endParaRPr lang="fr-FR"/></a:p></c:txPr>' : '') + (t === 'bar' || t === 'hbar' ? '<c:dLblPos val="outEnd"/>' : t === 'line' ? '<c:dLblPos val="t"/>' : '') + '<c:showLegendKey val="0"/><c:showVal val="' + (pie ? 0 : 1) + '"/><c:showCatName val="0"/><c:showSerName val="0"/><c:showPercent val="' + (pie ? 1 : 0) + '"/><c:showBubbleSize val="0"/></c:dLbls>' : '';
     if (t === 'area' || (t === 'line' && d.series.length > 1)) lbl = '';
     var ser = d.series.map(function (s, i) {
       var col = Chart.colorOf(st, ch, i, d.series.length), pts = function (a, tag) { return '<c:ptCount val="' + a.length + '"/>' + a.map(function (v, j) { return v == null || v === '' ? '' : '<c:pt idx="' + j + '"><c:v>' + esc(v) + '</c:v></c:pt>'; }).join(''); };
@@ -328,9 +340,9 @@
         '<c:valAx><c:axId val="222"/>' + o(hb && ar) + '<c:axPos val="' + (hb ? 'b' : ar ? 'r' : 'l') + '"/><c:majorGridlines><c:spPr><a:ln w="9525">' + fill('#e3e7ea') + '</a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="' + (/%$/.test(fmt) ? '0%' : fmt === 'General' ? fmt : '#,##0.##'.slice(0, 5)) + '" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:spPr><a:ln><a:noFill/></a:ln></c:spPr>' + tp + '<c:crossAx val="111"/><c:crosses val="' + (hb ? 'max' : 'autoZero') + '"/><c:crossBetween val="' + (t === 'area' ? 'midCat' : 'between') + '"/></c:valAx>';
     }
     return XML + '<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="' + A + '" xmlns:r="' + REL + '"><c:roundedCorners val="0"/><c:chart>' +
-      (ch.n ? '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + txt(1300, 1) + '</a:pPr><a:r><a:rPr lang="' + (ar ? 'ar-MA' : 'fr-FR') + '" sz="1300" b="1">' + fill('#1f2937') + '</a:rPr><a:t>' + esc(ch.n) + '</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>' : '') + '<c:autoTitleDeleted val="' + (ch.n ? 0 : 1) + '"/><c:plotArea><c:layout/>' + plot + '</c:plotArea>' +
-      (pie || d.series.length > 1 ? '<c:legend><c:legendPos val="' + (pie ? (ar ? 'l' : 'r') : 't') + '"/><c:overlay val="0"/></c:legend>' : '') + '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr>' + fill('#ffffff') + '<a:ln><a:noFill/></a:ln></c:spPr></c:chartSpace>';
+      (ch.n ? '<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + txt(1300, 1) + '</a:pPr><a:r><a:rPr lang="' + (ar ? 'ar-MA' : 'fr-FR') + '" sz="' + Math.round(1300 * k) + '" b="1">' + fill('#1f2937') + '</a:rPr><a:t>' + esc(ch.n) + '</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>' : '') + '<c:autoTitleDeleted val="' + (ch.n ? 0 : 1) + '"/><c:plotArea><c:layout/>' + plot + '</c:plotArea>' +
+      (pie || d.series.length > 1 ? '<c:legend><c:legendPos val="' + (pie ? (ar ? 'l' : 'r') : 't') + '"/><c:overlay val="0"/>' + (k > 1 ? '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr>' + txt(950) + '</a:pPr><a:endParaRPr lang="fr-FR"/></a:p></c:txPr>' : '') + '</c:legend>' : '') + '<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr>' + fill('#ffffff') + '<a:ln><a:noFill/></a:ln></c:spPr>' + (c.ext ? '<c:externalData r:id="rId1"><c:autoUpdate val="0"/></c:externalData>' : '') + '</c:chartSpace>';
   }
 
-  return { docx: docx, xlsx: xlsx, XLSX: CT + 'spreadsheetml.sheet', DOCX: CT + 'wordprocessingml.document' };
+  return { docx: docx, xlsx: xlsx, slideChart: slideChart, rels: rels, esc: esc, XLSX: CT + 'spreadsheetml.sheet', DOCX: CT + 'wordprocessingml.document' };
 });

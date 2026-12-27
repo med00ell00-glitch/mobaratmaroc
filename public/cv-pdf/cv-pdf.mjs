@@ -244,6 +244,7 @@ class Painter {
   emit(y, h, op) {
     if (this.hold) { this.hold.push([y, h, op]); return; }
     const H = this.pageH;
+    if (this.only >= 0) { this.pages[this.only].push(op); return; } // شريحة: ما كتخرجش لصفحة أخرى
     this.pages.forEach((ops, i) => { if (y + h > i * H + 0.01 && y < (i + 1) * H - 0.01) ops.push(op); });
   }
   gs(a) {
@@ -265,6 +266,7 @@ class Painter {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden') return;
     alpha *= parseFloat(cs.opacity);
+    if (el.dataset && el.dataset.page) this.only = +el.dataset.page;
     if (el.localName === 'table') this.lines = [];
     if (el.localName === 'svg') return this.svg(el, cs, alpha);
     this.decor(el, cs, alpha);
@@ -378,7 +380,8 @@ class Painter {
       const fill = at('fill') !== 'none', stroke = at('stroke');
       return `q\n${this.gs(alpha * (parseFloat(at('fill-opacity')) || 1))}${fill ? rgb(at('fill')) + ' rg\n' : ''}${stroke ? `${rgb(stroke)} RG ${n(px(at('stroke-width')))} w 1 j ${fill ? 0 : 1} J\n` : ''}${svgPath(at('d'))}${fill ? (stroke ? 'B' : 'f') : 'S'}\nQ`;
     }).join('\n');
-    this.emit(b.y, b.h, `q\n1 0 0 1 ${n(b.x)} ${n(b.y)} cm\n${ops}\nQ`);
+    const k = b.w / (px((el.getAttribute('viewBox') || '').split(' ')[2]) || b.w); // الشرائح كتكبر المبيان
+    this.emit(b.y, b.h, `q\n${n(k)} 0 0 ${n(k)} ${n(b.x)} ${n(b.y)} cm\n${ops}\nQ`);
   }
 
   marker(el, cs, alpha) {
@@ -530,9 +533,11 @@ function flatten(sheet) {
   }
 }
 
-/* sheet: ورقة ظاهرة فالصفحة بلا تصغير (794px، ولا 1123px إلا كانت بالعرض: opt.land) */
+/* sheet: ورقة ظاهرة فالصفحة بلا تصغير (794px، ولا 1123px إلا كانت بالعرض: opt.land).
+ * opt.size: [العرض، الطول] بالبيكسل لقياس آخر (الشرائح 1280×720) */
 export async function makePdf(sheet, opt) {
-  const pageH = opt.land ? PAGE_W : PAGE_H, box = opt.land ? '841.89 595.28' : '595.28 841.89';
+  const z = opt.size, k = z ? 0.75 : PT;
+  const pageH = z ? z[1] : opt.land ? PAGE_W : PAGE_H, box = z ? `${n(z[0] * k)} ${n(z[1] * k)}` : opt.land ? '841.89 595.28' : '595.28 841.89';
   const painter = new Painter(sheet, opt.font, opt.pages, pageH);
   await painter.load();
   flatten(sheet);
@@ -551,7 +556,7 @@ export async function makePdf(sheet, opt) {
   }
   const res = pdf.add(`<</Font<<${fonts.join('')}>>/ExtGState<<${gs.join('')}>>/XObject<<${xo.join('')}>>/Shading<<${sh.join('')}>>>>`);
   for (let i = 0; i < painter.pages.length; i++) {
-    const body = await pdf.stream(`${PT.toFixed(6)} 0 0 ${(-PT).toFixed(6)} 0 ${((i + 1) * pageH * PT).toFixed(3)} cm\n${painter.pages[i].join('\n')}`);
+    const body = await pdf.stream(`${k.toFixed(6)} 0 0 ${(-k).toFixed(6)} 0 ${((i + 1) * pageH * k).toFixed(3)} cm\n${painter.pages[i].join('\n')}`);
     kids.push(pdf.add(`<</Type/Page/Parent ${tree} 0 R/MediaBox[0 0 ${box}]/Resources ${res} 0 R/Contents ${body} 0 R>>`));
   }
   pdf.set(tree, `<</Type/Pages/Count ${kids.length}/Kids[${kids.map((k) => k + ' 0 R').join(' ')}]>>`);

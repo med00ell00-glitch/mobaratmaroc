@@ -10,6 +10,7 @@ const JobFormat = require('./public/job-format');
 const JobFacets = require('./public/job-facets');
 const DocModels = require('./public/doc-models');
 const TableTemplates = require('./public/table-templates');
+const DeckTemplates = require('./public/deck-templates');
 
 // سمية وحدة للموقع فكل بلاصة (العنوان، og:site_name، JSON-LD) باش Google يعرفها
 const SITE_NAME = 'Mobaratmaroc';
@@ -42,7 +43,7 @@ const isFr = () => cur.lang === 'fr';
 const T = (ar, fr) => (isFr() ? fr : ar);
 
 // روابط صفحات الموقع التي لها نسخة فرنسية
-const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|documents|tableaux|villes|secteurs|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|documents|tableaux|ville|secteur)\/[^"]*))"/g;
+const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|documents|tableaux|presentations|villes|secteurs|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|documents|tableaux|presentations|ville|secteur)\/[^"]*))"/g;
 
 function frPath(p) {
   return p === '/' ? '/fr' : '/fr' + p.replace(/^\/(?=[?#])/, '');
@@ -390,7 +391,8 @@ const NAV_ITEMS = [
   ['cv', '/cv', 'السيرة الذاتية', 'Mon CV', '📄'],
   // القائمة التحتانية فالتليفون عامرة: الوثائق والجداول كيبانو فالفوق وفالفوتر والرئيسية
   ['docs', '/documents', 'وثائق جاهزة', 'Documents', '📝'],
-  ['tables', '/tableaux', 'جداول', 'Tableaux', '📊']
+  ['tables', '/tableaux', 'جداول', 'Tableaux', '📊'],
+  ['pres', '/presentations', 'عروض', 'PowerPoint', '🎓']
 ];
 const navLabel = (n) => T(n[2], n[3]);
 
@@ -425,12 +427,12 @@ function socialHtml() {
 }
 
 function footerHtml(active) {
-  const bottom = NAV_ITEMS.filter((n) => n[0] !== 'docs' && n[0] !== 'tables').map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') +
+  const bottom = NAV_ITEMS.filter((n) => n[0] !== 'docs' && n[0] !== 'tables' && n[0] !== 'pres').map((n) => '<a href="' + n[1] + '"' + (n[0] === active ? ' aria-current="page"' : '') +
     ' data-nav="' + n[0] + '"><span aria-hidden="true">' + n[4] + '</span>' + navLabel(n) + '</a>').join('');
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
     '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
       'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
-    '<nav aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a>' +
+    '<nav aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a>' +
     '<a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
@@ -1599,7 +1601,7 @@ function xmlEsc(value) {
 }
 
 function renderSitemap(base, nowTs) {
-  const main = ['/', '/cv', '/documents'].concat(DocModels.DOCS.map((d) => '/documents/' + d.id), '/tableaux', TableTemplates.LIST.map((x) => '/tableaux/' + x.id), ['/articles', '/about.html', '/contact.html', '/privacy-policy.html']);
+  const main = ['/', '/cv', '/documents'].concat(DocModels.DOCS.map((d) => '/documents/' + d.id), '/tableaux', TableTemplates.LIST.map((x) => '/tableaux/' + x.id), '/presentations', DeckTemplates.LIST.map((x) => '/presentations/' + x.id), ['/articles', '/about.html', '/contact.html', '/privacy-policy.html']);
   // الصفحات المترجمة كاملة وحدها تدخل بالفرنسية (المباريات والمدن أصلها العربي)
   const urls = main.concat(main.map(frPath), landingSitemapPaths(nowTs)).map((p) => ({ loc: base + p }));
   loadArticles().forEach((a) => {
