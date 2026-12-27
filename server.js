@@ -7,6 +7,7 @@ const seo = require('./seo');
 const documents = require('./documents');
 const tables = require('./tables');
 const presentations = require('./presentations');
+const soutenance = require('./soutenance');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -303,6 +304,13 @@ page('/presentations', (req) => presentations.renderHub(baseUrl(req)));
 page('/presentations/:id', (req, res) => {
   const deck = presentations.find(req.params.id);
   return deck ? presentations.renderDeck(deck, baseUrl(req)) : notFound(req, res);
+});
+
+// التحضير للمناقشة: ملف البحث، المراجع، ولائحة التحقق
+page('/soutenance', (req) => soutenance.renderHub(baseUrl(req)));
+page('/soutenance/:id', (req, res) => {
+  const render = Object.hasOwn(soutenance.PAGES, req.params.id) && soutenance.PAGES[req.params.id];
+  return render ? render(baseUrl(req)) : notFound(req, res);
 });
 
 // صفحة "لا يوجد اتصال" (كتتحفظ فالتليفون وكتبان ملي يطيح الانترنت)

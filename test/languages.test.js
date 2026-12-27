@@ -25,7 +25,7 @@ async function get(pathname) {
   const res = await fetch(base + pathname, { redirect: 'manual' });
   return { res, body: await res.text() };
 }
-const PAIRS = ['/', '/cv', '/documents', '/documents/talab-khatti', '/tableaux', '/tableaux/mizaniyat-osra', '/presentations', '/presentations/monaqachat-master', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'];
+const PAIRS = ['/', '/cv', '/documents', '/documents/talab-khatti', '/tableaux', '/tableaux/mizaniyat-osra', '/presentations', '/presentations/monaqachat-master', '/soutenance', '/soutenance/modakkira', '/soutenance/maraji3', '/soutenance/lista', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'];
 
 test('main pages exist in both languages, point to each other and have a switch', async () => {
   for (const p of PAIRS) {
