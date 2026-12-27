@@ -84,3 +84,27 @@ test('Word file is a valid zip, escapes what the visitor types and marks Arabic 
   assert.ok(s.includes('<w:bidi/>') && s.includes('<w:rtl/>'));
   assert.ok(!Buffer.from(Word.make(M.build(d, {}, 'fr', ''), { lang: 'fr', font: 'plex' })).toString('utf8').includes('<w:rtl/>'));
 });
+
+const plain = (id, values, lang) => flat(M.build(M.find(id), values, lang, '')).replace(/\\u000[1-4]/g, '');
+
+test('French "de" is elided before a vowel, and typed full stops or numbers are not doubled', () => {
+  assert.match(plain('talab-3amal', { post: 'ingénieur' }, 'fr'), /au poste d’ingénieur/);
+  assert.match(plain('talab-3amal', { post: 'comptable' }, 'fr'), /au poste de comptable/);
+  assert.match(plain('istiqala', { job: 'Hôtesse' }, 'fr'), /du poste d’Hôtesse/);
+  for (const w of ['responsable', 'huit agents', 'onze agents', 'oui']) assert.ok(!M.elide(w), w);
+  assert.match(plain('talab-rokhsa', { kind: 'autorisation d’absence' }, 'fr'), /Demande d’autorisation/);
+  assert.match(plain('talab-khatti', { what: 'le réexamen et la correction\nla réparation' }, 'fr'), /la correction ainsi que la réparation/);
+  assert.match(plain('talab-khatti', { what: 'le réexamen\nla réparation' }, 'fr'), /le réexamen et la réparation/);
+  assert.doesNotMatch(plain('talab-rokhsa', { why: 'raison de santé.' }, 'fr'), /santé\.\./);
+  const list = M.build(M.find('mahdar-ijtima3'), { agenda: '1- الميزانية\n2) متفرقات\n2027 سنة' }, 'ar', '').find((b) => b.k === 'ol');
+  assert.deepEqual(list.items.map((s) => s.replace(/[\u0001-\u0004]/g, '')), ['الميزانية', 'متفرقات', '2027 سنة']);
+});
+
+test('every page that gives a file loads save-file.js, which neither stores nor sends anything', async () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'public', 'save-file.js'), 'utf8');
+  assert.doesNotMatch(src, /localStorage|sessionStorage|indexedDB|fetch\(|XMLHttpRequest|sendBeacon|document\.cookie/);
+  for (const p of ['/cv', '/fr/documents/talab-khatti', '/tableaux/mabi3at', '/presentations/' + require('../public/deck-templates').LIST[0].id]) {
+    const html = await (await fetch(base + p)).text(), at = html.indexOf('src="/save-file.js"');
+    assert.ok(at > 0 && at < html.search(/src="\/[a-z]+-(studio|builder)\.js"/), p);
+  }
+});
