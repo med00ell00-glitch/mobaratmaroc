@@ -1,4 +1,4 @@
-import createHarfBuzz from "./harfbuzz-core.js";
+import createHarfBuzz from "./harfbuzz-core.mjs";
 //#region src/helpers.ts
 let Module;
 let exports;
