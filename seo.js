@@ -30,6 +30,7 @@ const ARTICLE_REDIRECTS = {
 };
 const ARTICLES_FR_FILE = path.join(__dirname, 'articles.fr.json');
 const HIDE_AFTER_DAYS = 30; // المباريات المنتهية كتبقى ظاهرة بعلامة "منتهية" هاد المدة، من بعد كتخرج
+const KEEP_AFTER_EXAM_DAYS = 14; // إذا كان الاختبار بعد هذه المدة، تبقى المباراة ظاهرة حتى يمر الاختبار بأسبوعين
 const JOBS_FILE = path.join(__dirname, 'jobs.json');
 const ARTICLES_FILE = path.join(__dirname, 'articles.json');
 
@@ -62,9 +63,16 @@ function inLang(lang, pathname, render) {
   }
 }
 
+// {{years}}: السنة الحالية، وفي دجنبر معها السنة المقبلة لأن الناس يبحثون عن مبارياتها مبكرا
+function yearsLabel(nowTs) {
+  const d = new Date(nowTs || Date.now());
+  const y = d.getUTCFullYear();
+  return d.getUTCMonth() === 11 ? y + T(' و', ' et ') + (y + 1) : String(y);
+}
+
 // {{t:العربية||français}} في صفحات HTML الثابتة
 function applyLang(html) {
-  return String(html).replace(/\{\{t:([\s\S]*?)\|\|([\s\S]*?)\}\}/g, (m, ar, fr) => T(ar, fr));
+  return String(html).replace(/\{\{years\}\}/g, yearsLabel()).replace(/\{\{t:([\s\S]*?)\|\|([\s\S]*?)\}\}/g, (m, ar, fr) => T(ar, fr));
 }
 
 // لغة نص الإعلان نفسه: المباريات بالعربية دائما، إلا إذا نشرت المؤسسة إعلانها بالفرنسية
@@ -274,9 +282,18 @@ function isThin(job) {
   return contentLength(job) < MIN_CONTENT_CHARS;
 }
 
+// آخر تاريخ معروف للاختبار (examDate نص حر)، أو null
+function examTs(job) {
+  const dates = JobFormat.parseArabicDates(job.examDate);
+  return dates.length ? Math.max(...dates.map((iso) => Date.parse(iso + 'T00:00:00Z'))) : null;
+}
+
+// الناس يبحثون عن المباراة حتى يوم الاختبار (اللوائح، المراكز): لا نخرجها من الموقع ومن Google قبله
 function isListed(job, nowTs) {
   const e = expiryInfo(job, nowTs);
-  return !(e.expired && e.days > HIDE_AFTER_DAYS);
+  if (!e.expired || e.days <= HIDE_AFTER_DAYS) return true;
+  const exam = examTs(job);
+  return exam !== null && (nowTs || Date.now()) < exam + KEEP_AFTER_EXAM_DAYS * 86400000;
 }
 
 // المباريات المفتوحة أولا، ومن بعد المنتهية (اللي باقة ظاهرة)
@@ -509,7 +526,7 @@ function footerHtml(active) {
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
     '<button type="button" class="f-app" data-push-open hidden>🔔 ' + T('الإشعارات', 'Notifications') + '</button></nav>' +
-    '<p class="f-copy">© 2026 ' + SITE_NAME + ' · ' + T('موقع مستقل غير تابع لأي جهة حكومية. الترشيح يتم حصريا عبر المواقع الرسمية.',
+    '<p class="f-copy">© ' + yearOf() + ' ' + SITE_NAME + ' · ' + T('موقع مستقل غير تابع لأي جهة حكومية. الترشيح يتم حصريا عبر المواقع الرسمية.',
       'Site indépendant, sans lien avec l’administration. Les candidatures se font uniquement sur les sites officiels.') + '</p>' +
     '</div></footer>\n' +
     '<nav class="bottom-nav" aria-label="' + T('التنقل السريع', 'Navigation rapide') + '">' + bottom + '</nav>\n' + menuHtml() + '\n' +
@@ -903,16 +920,21 @@ function renderJobPage(job, ctx) {
   const details = String(job.details || '').trim();
   const deadline = deadlineText(job);
   const exp = expiryInfo(job, nowTs);
-  const noindex = (exp.expired && exp.days > HIDE_AFTER_DAYS) || isThin(job);
+  const noindex = !isListed(job, nowTs) || isThin(job);
   const f = JobFacets.facetsOf(job);
   const daysLeft = JobFacets.daysLeft(job.deadline, nowTs);
 
   const descParts = [];
-  if (org) descParts.push(org);
-  if (deadline) descParts.push(T('آخر أجل: ', 'Date limite : ') + oneLine(deadline));
+  if (org && !oneLine(job.title).includes(org)) descParts.push(org);
+  // من يبحث بعد انتهاء الترشيح يهمه موعد الاختبار، لا الأجل الذي فات
+  const examDate = oneLine(job.examDate);
+  if (deadline && !exp.expired) descParts.push(T('آخر أجل: ', 'Date limite : ') + oneLine(deadline));
+  else if (examDate) descParts.push(/^[^\d:]+:/.test(examDate) ? examDate : T('تاريخ المباراة: ', 'Date du concours : ') + examDate);
   if (details) descParts.push(oneLine(details));
   const description = truncate(descParts.join(' — '), 160);
-  const titleTag = truncate(job.title, 70) + ' - ' + SITE_NAME;
+  // العنوان كامل لـ Google (الدرجة والتاريخ يأتيان في آخره)، واسم الموقع فقط إذا بقي له مكان
+  const fullTitle = truncate(job.title, 130);
+  const titleTag = fullTitle.length <= 60 ? fullTitle + ' - ' + SITE_NAME : fullTitle;
 
   const images = collectImages(job);
   const ogImage = images.length ? absoluteUrl(base, images[0].href) : '';
@@ -920,7 +942,7 @@ function renderJobPage(job, ctx) {
 
   const primary = safeHref(job.applyUrl);
   const applyLinks = [];
-  if (primary) applyLinks.push({ href: primary, label: '✅ ' + T('سجّل في الموقع الرسمي', 'Postuler sur le site officiel'), cls: 'btn' });
+  if (primary) applyLinks.push({ href: primary, label: exp.expired ? '🔗 ' + T('الموقع الرسمي', 'Site officiel') : '✅ ' + T('سجّل في الموقع الرسمي', 'Postuler sur le site officiel'), cls: 'btn' });
   const form = safeHref(job.formUrl);
   if (form && form !== primary) applyLinks.push({ href: form, label: '📝 ' + T('الاستمارة الإلكترونية', 'Formulaire en ligne'), cls: 'btn btn-ghost' });
 
@@ -938,8 +960,12 @@ function renderJobPage(job, ctx) {
   else if (f.positions) fact(T('👥 عدد المناصب', '👥 Nombre de postes'), f.positions);
   if (publishedDate(job)) fact(T('🕒 نُشرت في الموقع', '🕒 Publié le'), publishedDate(job));
 
+  // إعلانات أخرى من نفس المؤسسة، حتى التي أغلق ترشيحها: صاحب المباراة يحتاج صفحة اللوائح والعكس
+  const siblings = org && !GROUP_ORG_RE.test(org)
+    ? listedJobs(loadJobs(), nowTs).filter((r) => r.job.id !== job.id && orgOf(r.job) === org && !isThin(r.job)).slice(0, 6)
+    : [];
   const related = listedJobs(loadJobs(), nowTs)
-    .filter((r) => r.job.id !== job.id && !r.expired)
+    .filter((r) => r.job.id !== job.id && !r.expired && !siblings.includes(r))
     .map((r) => ({ r, same: JobFacets.sectorOf(r.job).key === f.sector.key ? 1 : 0 }))
     .sort((a, b) => b.same - a.same)
     .slice(0, 6)
@@ -1030,19 +1056,19 @@ function renderJobPage(job, ctx) {
   }
   const stepsHtml = listBlock(T('خطوات الترشيح', 'Étapes de la candidature'), job.steps);
   if (stepsHtml) lines.push('    ' + stepsHtml);
-  lines.push('    <div class="apply-box"><p><strong>' + (applyLinks.length || f.kind === 'results'
+  lines.push('    <div class="apply-box"><p><strong>' + (exp.expired
+    ? T('انتهى الترشيح. تابع اللوائح والمواعيد في الموقع الرسمي للجهة المنظمة.', 'Les candidatures sont closes. Suivez les listes et les dates sur le site officiel de l’organisme.')
+    : applyLinks.length || f.kind === 'results'
     ? T('يتم الترشيح فقط عبر الموقع الرسمي للجهة المنظمة:', 'La candidature se fait uniquement sur le site officiel de l’organisme :')
     : T('طريقة الترشيح موضحة في الإعلان أعلاه.', 'La marche à suivre pour postuler est indiquée dans l’annonce ci-dessus.')) + '</strong></p><div class="actions">' +
     applyLinks.map((l) => '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('') +
     '<a class="btn btn-ghost" href="/">' + T('⬅️ مباريات أخرى', 'Autres concours ➡️') + '</a></div></div>');
   lines.push('    </article>');
-  if (related.length) {
-    lines.push('    <section class="card"><h2 style="margin-top:0">' + T('مباريات مفتوحة أخرى', 'Autres concours ouverts') + '</h2><ul class="related-list">' + related.map((r) => {
-      const d = JobFacets.daysLeft(r.job.deadline, nowTs);
-      return '<li><a href="/job/' + esc(encodeURIComponent(r.job.id)) + '"><span class="rl-t"' + langAttr(r.job.title) + '>' + esc(r.job.title) + '</span>' +
-        '<small>' + bdi(orgOf(r.job)) + (d !== null ? ' · ' + esc(daysText(d)) : '') + '</small></a></li>';
-    }).join('') + '</ul></section>');
-  }
+  const jobLinks = (heading, rows) => {
+    if (rows.length) lines.push('    <section class="card"><h2 style="margin-top:0">' + heading + '</h2><ul class="related-list">' + jobListItems(rows, nowTs) + '</ul></section>');
+  };
+  jobLinks(T('إعلانات أخرى من ', 'Autres annonces : ') + bdi(org), siblings);
+  jobLinks(T('مباريات مفتوحة أخرى', 'Autres concours ouverts'), related);
   // روابط لصفحات المدينة والقطاع (كتعاون Google والزوار يلقاو مباريات بحالها)
   const seeAlso = f.cities.filter((c) => c.key !== 'national').slice(0, 4)
     .map((c) => LANDING_CITIES.find((x) => x.key === c.key)).filter(Boolean)
@@ -1750,6 +1776,7 @@ module.exports = {
   getDeadlineTs,
   expiryInfo,
   isListed,
+  yearsLabel,
   listedJobs,
   seoHead,
   renderIndexCards,
