@@ -21,7 +21,8 @@ const JobFacets = require('../public/job-facets');
 const rateLimit = require('./_rate-limit');
 
 const SECTOR_KEYS = ['justice', 'health', 'edu', 'security', 'finance', 'interior', 'enterprise', 'public', 'other'];
-const PUSH_HOSTS = [/\.googleapis\.com$/, /\.mozilla\.com$/, /\.notify\.windows\.com$/, /\.push\.apple\.com$/, /^web\.push\.apple\.com$/];
+// غير السيرفرات ديال الإشعارات بالضبط: السيرفر ديالنا كيصيفط ليها طلبات، ما خاصوش يتوجه لشي بلاصة أخرى
+const PUSH_HOSTS = [/^(fcm|jmt17|android)\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /\.notify\.windows\.com$/, /\.push\.apple\.com$/];
 const ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
 const MAX_SAVED = 100;
 const MAX_NEW_PER_TICK = 6;
@@ -120,12 +121,6 @@ function sameOrigin(req) {
   } catch (e) {
     return false;
   }
-}
-
-function clientIp(req) {
-  const fwd = req.headers['x-forwarded-for'];
-  if (fwd) return String(fwd).split(',')[0].trim();
-  return (req.socket && req.socket.remoteAddress) || 'unknown';
 }
 
 // الساعة فالمغرب (UTC+1)
@@ -305,7 +300,7 @@ async function handler(req, res) {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
 
     if (action === 'subscribe') {
-      const count = await rateLimit.increment('rl:push-sub:' + clientIp(req), SUB_LIMIT.windowMs);
+      const count = await rateLimit.increment('rl:push-sub:' + rateLimit.clientIp(req), SUB_LIMIT.windowMs);
       if (count > SUB_LIMIT.max) return res.status(429).json({ error: 'Too many requests' });
       const sub = validSubscription(body.subscription);
       if (!sub) return res.status(400).json({ error: 'Invalid subscription' });
@@ -335,7 +330,7 @@ async function handler(req, res) {
     if (action === 'unsubscribe') {
       const endpoint = String(body.endpoint || '');
       if (!endpoint || endpoint.length > 1000) return res.status(400).json({ error: 'Invalid' });
-      const count = await rateLimit.increment('rl:push-sub:' + clientIp(req), SUB_LIMIT.windowMs);
+      const count = await rateLimit.increment('rl:push-sub:' + rateLimit.clientIp(req), SUB_LIMIT.windowMs);
       if (count > SUB_LIMIT.max) return res.status(429).json({ error: 'Too many requests' });
       await redis(cfg, [['HDEL', 'push:subs', subKey(endpoint)]]);
       return res.json({ ok: true });

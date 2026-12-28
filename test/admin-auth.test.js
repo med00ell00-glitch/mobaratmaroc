@@ -126,3 +126,40 @@ test('a broken ADMIN_TOTP_SECRET never lets anyone in', async () => {
     delete process.env.ADMIN_TOTP_SECRET;
   }
 });
+
+test('many wrong passwords at the same moment cannot pass the limit', async () => {
+  // Redis وهمي كيتعطل شوية بحال الحقيقي: هنا كيبان واش المحاولات كيتسابقو
+  const store = new Map();
+  const mocked = globalThis.fetch;
+  process.env.KV_REST_API_URL = 'https://redis.test';
+  process.env.KV_REST_API_TOKEN = 't';
+  globalThis.fetch = async (url, opts) => {
+    if (!String(url).startsWith('https://redis.test/')) return mocked(url, opts);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const result = JSON.parse(opts.body).map(([cmd, key, value]) => {
+      if (cmd === 'SET') { if (!store.has(key)) store.set(key, Number(value)); return { result: 'OK' }; }
+      if (cmd === 'INCR') { store.set(key, (store.get(key) || 0) + 1); return { result: store.get(key) }; }
+      if (cmd === 'DEL') { store.delete(key); return { result: 1 }; }
+      return { result: store.has(key) ? String(store.get(key)) : null };
+    });
+    return new Response(JSON.stringify(result), { status: 200 });
+  };
+  try {
+    const ip = { 'X-Forwarded-For': '203.0.113.77' };
+    const tries = await Promise.all(Array.from({ length: 40 }, (_, i) =>
+      call(Object.assign({ Authorization: 'Bearer guess-' + i }, ip))));
+    assert.equal(tries.filter((r) => r.status === 401).length, 8);
+    assert.equal(tries.filter((r) => r.status === 429).length, 32);
+    // حتى كلمة السر الصحيحة كتتسنى من بعد الحد
+    assert.equal((await call(Object.assign({ Authorization: 'Bearer correct horse battery' }, ip))).status, 429);
+  } finally {
+    globalThis.fetch = mocked;
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+  }
+});
+
+test('a valid session is never counted as a failed attempt', async () => {
+  const headers = { Authorization: 'Bearer ' + auth.issueSession('correct horse battery'), 'X-Forwarded-For': '203.0.113.78' };
+  for (let i = 0; i < 12; i++) assert.equal((await call(headers)).status, 200);
+});

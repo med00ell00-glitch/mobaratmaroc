@@ -108,6 +108,11 @@ async function codeAlreadyUsed(step) {
   return count > 1;
 }
 
+// واش الطلب جاي بجلسة (ماشي بكلمة السر)
+function hasSession(req) {
+  return /^Bearer v1\./.test(String((req.headers && req.headers.authorization) || ''));
+}
+
 // النتيجة: { ok, session?, error? }
 //  - Bearer v1.xxx  : جلسة
 //  - Bearer <كلمة السر> + X-Admin-Code (إلا 2FA مفعّل) : دخول جديد، كيرجع session
@@ -117,7 +122,7 @@ async function authenticate(req, password, nowMs) {
   const provided = header.startsWith('Bearer ') ? header.slice(7) : '';
   if (!provided) return { ok: false };
 
-  if (provided.startsWith('v1.')) {
+  if (hasSession(req)) {
     return { ok: verifySession(provided, password, now) };
   }
 
@@ -135,6 +140,7 @@ async function authenticate(req, password, nowMs) {
 
 module.exports = {
   authenticate,
+  hasSession,
   twoFactorEnabled: () => !!totpKey(),
   totpConfigBroken: () => totpKey() === false,
   // للتجارب

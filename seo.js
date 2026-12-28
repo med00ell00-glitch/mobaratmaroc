@@ -386,10 +386,11 @@ const NAV_BOOT = '<script>addEventListener("pagereveal",function(e){try{var v=e.
   'else if(a.navigationType==="push"&&/^(\\/fr)?\\/(job|articles|formations|documents|tableaux|presentations|soutenance|ville|secteur)\\/./.test(location.pathname))v.types.add("mm-fwd")}catch(x){}})</script>';
 
 // لغة الزائر محفوظة في المتصفح (mm_lang): إذا فتح رابطا باللغة الأخرى يذهب مباشرة إلى نسخته.
+// الرابط الجديد يبدأ بـ / واحدة فقط: ‎/fr//موقع-آخر‎ لا يخرج الزائر من موقعنا.
 // في المتصفح وليس في السيرفر، لأن الصفحات مخزنة في CDN لكل الزوار. replace: زر الرجوع يبقى سليما
 const LANG_BOOT = '<script>try{var l=localStorage.getItem("mm_lang"),p=location.pathname,f=/^\\/fr(\\/|$)/.test(p);' +
   'if(l==="fr"&&!f)location.replace("/fr"+(p==="/"?"":p)+location.search+location.hash);' +
-  'else if(l==="ar"&&f)location.replace((p.slice(3)||"/")+location.search+location.hash)}catch(e){}</script>';
+  'else if(l==="ar"&&f)location.replace("/"+p.slice(3).replace(/^[\\/\\\\]+/,"")+location.search+location.hash)}catch(e){}</script>';
 
 function headAssets() {
   return LANG_BOOT + '\n  ' + THEME_BOOT + '\n  ' + NAV_BOOT + '\n  <meta name="theme-color" content="#063a2c">' +

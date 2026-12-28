@@ -32,12 +32,6 @@ const SYSTEM_INSTRUCTION = `أنت المساعد الذكي الرسمي لبو
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function clientIp(req) {
-  const forwarded = req.headers && req.headers['x-forwarded-for'];
-  if (forwarded) return String(forwarded).split(',')[0].trim();
-  return (req.socket && req.socket.remoteAddress) || 'unknown';
-}
-
 async function isRateLimited(ip) {
   const count = await rateLimit.increment('rl:chat:' + ip, RATE_LIMIT.windowMs);
   return count > RATE_LIMIT.max;
@@ -93,7 +87,7 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'Forbidden' });
   }
 
-  if (await isRateLimited(clientIp(req))) {
+  if (await isRateLimited(rateLimit.clientIp(req))) {
     res.setHeader('Retry-After', '60');
     return res.status(429).json({ error: 'بزاف د الرسائل فوقت قصير، عاود جرب من بعد دقيقة.' });
   }

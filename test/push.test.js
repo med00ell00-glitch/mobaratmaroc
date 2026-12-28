@@ -16,6 +16,9 @@ const KEYS = {
 test('subscription validation accepts real push services only', () => {
   assert.ok(validSubscription({ endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: KEYS }));
   assert.ok(validSubscription({ endpoint: 'https://web.push.apple.com/QH-abc', keys: KEYS }));
+  assert.ok(validSubscription({ endpoint: 'https://updates.push.services.mozilla.com/wpush/v2/abc', keys: KEYS }));
+  assert.ok(validSubscription({ endpoint: 'https://wns2-par02p.notify.windows.com/w/?token=abc', keys: KEYS }));
+  assert.equal(validSubscription({ endpoint: 'https://storage.googleapis.com/x', keys: KEYS }), null);
   assert.equal(validSubscription({ endpoint: 'https://evil.example/x', keys: KEYS }), null);
   assert.equal(validSubscription({ endpoint: 'http://fcm.googleapis.com/x', keys: KEYS }), null);
   assert.equal(validSubscription({ endpoint: 'https://fcm.googleapis.com:8443/x', keys: KEYS }), null);

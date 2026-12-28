@@ -8,6 +8,8 @@
 //   أو UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN
 // إلا ما كانوش، أو Redis ما جاوبش، كنرجعو للذاكرة المحلية (بحال قبل).
 
+const net = require('net');
+
 const REQUEST_TIMEOUT_MS = 1500;
 const MAX_MEMORY_KEYS = 5000;
 
@@ -121,4 +123,23 @@ async function reset(key) {
   }
 }
 
-module.exports = { increment, get, reset };
+// عنوان الزائر. Vercel هو اللي كيكتب x-forwarded-for، الزائر ما يقدرش يزورو.
+// فـ IPv6 كل واحد عندو ملايير ديال العناوين (/64): كنحسبوهم زائر واحد، وإلا الحد ما عندو معنى.
+function clientIp(req) {
+  const forwarded = req.headers && req.headers['x-forwarded-for'];
+  const ip = forwarded ? String(forwarded).split(',')[0].trim() : ((req.socket && req.socket.remoteAddress) || '');
+  if (!net.isIPv6(ip)) return ip || 'unknown';
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
+  if (mapped) return mapped[1];
+  const [head, tail] = ip.toLowerCase().split('%')[0].split('::');
+  const left = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const right = tail ? tail.split(':') : [];
+    const width = right.length + (tail.includes('.') ? 1 : 0); // IPv4 فالآخر كيحسب بجوج
+    while (left.length + width < 8) left.push('0');
+    left.push(...right);
+  }
+  return left.slice(0, 4).map((part) => parseInt(part, 16).toString(16)).join(':') + '::/64';
+}
+
+module.exports = { increment, get, reset, clientIp };
