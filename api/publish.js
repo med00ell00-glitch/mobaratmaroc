@@ -46,22 +46,16 @@ function missingConfig(cfg) {
   return missing;
 }
 
-function clientIp(req) {
-  const forwarded = req.headers && req.headers['x-forwarded-for'];
-  if (forwarded) return String(forwarded).split(',')[0].trim();
-  return (req.socket && req.socket.remoteAddress) || 'unknown';
-}
-
 function failKey(ip) {
   return 'rl:admin-fail:' + ip;
 }
 
-async function tooManyFailures(ip) {
-  return (await rateLimit.get(failKey(ip))) >= FAIL_LIMIT.max;
-}
-
-async function registerFailure(ip) {
-  await rateLimit.increment(failKey(ip), FAIL_LIMIT.windowMs);
+// المحاولة كتتحسب قبل ما نشوفو كلمة السر، ماشي من بعد: إلا صيفط شي حد آلاف المحاولات
+// فنفس اللحظة، كل وحدة كتاخد رقمها وما كيدوز غير الحد المسموح.
+// الجلسات الصالحة ما كتتحسبش (كتتمسح غير بدخول ناجح).
+async function tooManyFailures(req, ip) {
+  if (adminAuth.hasSession(req)) return (await rateLimit.get(failKey(ip))) >= FAIL_LIMIT.max;
+  return (await rateLimit.increment(failKey(ip), FAIL_LIMIT.windowMs)) > FAIL_LIMIT.max;
 }
 
 function safeEqual(a, b) {
@@ -332,8 +326,8 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'الإعدادات ناقصة فـ Vercel: ' + missing.join(' , ') });
   }
 
-  const ip = clientIp(req);
-  if (await tooManyFailures(ip)) {
+  const ip = rateLimit.clientIp(req);
+  if (await tooManyFailures(req, ip)) {
     res.setHeader('Retry-After', '900');
     return res.status(429).json({ error: 'محاولات كثيرة غالطة. عاود من بعد 15 دقيقة.' });
   }
@@ -344,7 +338,7 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'ADMIN_TOTP_SECRET فـ Vercel غالط. نسخو من جديد بلا زيادة ولا نقصان.' });
   }
   if (!auth.ok) {
-    await registerFailure(ip);
+    if (adminAuth.hasSession(req)) await rateLimit.increment(failKey(ip), FAIL_LIMIT.windowMs);
     return res.status(401).json({
       error: adminAuth.twoFactorEnabled() ? 'كلمة السر أو كود التطبيق غالط.' : 'كلمة السر غير صحيحة.'
     });

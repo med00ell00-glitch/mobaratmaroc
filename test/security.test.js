@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const app = require('../server');
+const { clientIp } = require('../api/_rate-limit');
 
 let server;
 let base;
@@ -87,4 +88,30 @@ test('public pages are cached at the CDN, admin and API are not', async () => {
     const res = await fetch(base + page);
     assert.equal(res.headers.get('vercel-cdn-cache-control'), null, page);
   }
+});
+
+test('rate limits see one IPv6 network (/64) as one visitor', () => {
+  const ip = (v) => clientIp({ headers: { 'x-forwarded-for': v } });
+  assert.equal(ip('2001:db8:1:2:aaaa::1'), ip('2001:DB8:1:2:bbbb:cccc:dddd:eeee'));
+  assert.equal(ip('2001:db8::1'), ip('2001:0db8:0:0:1:2:3:4'));
+  assert.notEqual(ip('2001:db8:1:2::1'), ip('2001:db8:1:3::1'));
+  assert.equal(ip('::ffff:196.12.1.5'), '196.12.1.5');
+  assert.equal(ip('196.12.1.5, 10.0.0.1'), '196.12.1.5');
+  assert.equal(clientIp({ headers: {} }), 'unknown');
+});
+
+test('the language switch never leaves the site', async () => {
+  const html = await (await fetch(base + '/fr//evil.example/x')).text();
+  const script = html.match(/<script>(try\{var l=localStorage[\s\S]*?)<\/script>/)[1];
+  const go = (lang, pathname) => {
+    let to = null;
+    new Function('localStorage', 'location', script)({ getItem: () => lang },
+      { pathname, search: '?a=1', hash: '', replace: (u) => { to = u; } });
+    return to && new URL(to, 'https://www.mobaratmaroc.com' + pathname).href;
+  };
+  assert.equal(go('ar', '/fr//evil.example/x'), 'https://www.mobaratmaroc.com/evil.example/x?a=1');
+  assert.equal(go('ar', '/fr'), 'https://www.mobaratmaroc.com/?a=1');
+  assert.equal(go('ar', '/fr/job/abc'), 'https://www.mobaratmaroc.com/job/abc?a=1');
+  assert.equal(go('fr', '/job/abc'), 'https://www.mobaratmaroc.com/fr/job/abc?a=1');
+  assert.equal(go('ar', '/job/abc'), null);
 });
