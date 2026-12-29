@@ -148,7 +148,7 @@
   var LEVELS = [
     { key: 'doctorat', label: 'دكتوراه', fr: 'Doctorat', re: /دكتوراه|doctorat|استاذ محاضر|استاذ التعليم العالي|طبيب/ },
     { key: 'master', label: 'ماستر / مهندس', fr: 'Master / ingénieur', re: /ماستر|باك\s*\+\s*5|bac\s*\+\s*5|master|مهندس|ingenieur|ingénieur|(?:^|[^\d])سلم\s*11(?!\d)|السلم\s*11(?!\d)/ },
-    { key: 'licence', label: 'إجازة', fr: 'Licence', re: /اجازه|باك\s*\+\s*3|bac\s*\+\s*3|licence|ليسانس|متصرف|(?:^|[^\d])سلم\s*10(?!\d)|السلم\s*10(?!\d)/ },
+    { key: 'licence', label: 'إجازة', fr: 'Licence', re: /اجازه|باك\s*\+\s*3|bac\s*\+\s*3|licence|ليسانس|(?:^|[^\d])سلم\s*10(?!\d)|السلم\s*10(?!\d)/ },
     { key: 'bac2', label: 'باك+2 / تقني متخصص', fr: 'Bac+2 / technicien spécialisé', re: /تقني متخصص|التقني المتخصص|bac\s*\+\s*2|باك\s*\+\s*2|\bdts\b|\bbts\b|\bdut\b|(?:^|[^\d])سلم\s*9(?!\d)|السلم\s*9(?!\d)|تقني من الدرجه الثالثه|تقنيا من الدرجه الثالثه/ },
     { key: 'bac', label: 'باكالوريا', fr: 'Baccalauréat', re: /باكالوريا|البكالوريا|بكالوريا|baccalaur|(?:^|[^\d])سلم\s*8(?!\d)|السلم\s*8(?!\d)|الدرجه الرابعه/ },
     { key: 'nobac', label: 'دون باكالوريا / تأهيل مهني', fr: 'Sans bac / qualification', re: /التاهيل المهني|شهاده الدروس|مستوي السنه|(?:^|[^\d])سلم\s*[67](?!\d)|السلم\s*[67](?!\d)|سائق|حارس/ }
@@ -159,7 +159,10 @@
       return typeof s === 'string' ? s : (s && s.name) || '';
     }).join(' ') : '';
     var hay = norm([str(job.title), specs, str(job.details)].join(' \n '));
-    return LEVELS.filter(function (l) { return l.re.test(hay); }).map(function (l) { return { key: l.key, label: l.label, fr: l.fr }; });
+    // "متصرف" وحدها كتعني إجازة، إلا إذا كانت المباراة غير ديال الدرجة الثانية (خاصها ماستر)
+    var admin = /متصرف/.test(hay) &&
+      (!/متصرف\S*(?: من)? الدرجه الثانيه/.test(hay) || /متصرف\S*(?: من)? الدرجه الثالثه/.test(hay));
+    return LEVELS.filter(function (l) { return l.re.test(hay) || (l.key === 'licence' && admin); }).map(function (l) { return { key: l.key, label: l.label, fr: l.fr }; });
   }
 
   /* ---------- النوع: ترشيح ولا لوائح/نتائج ---------- */
