@@ -32,6 +32,9 @@ test('levelsOf reads diploma words and salary scales', () => {
   assert.deepEqual(keys({ title: 'مباراة لتوظيف تقني من الدرجة الثالثة - سلم 9' }), ['bac2']);
   assert.deepEqual(keys({ title: 'منتدب قضائي - سلم 11' }), ['master']);
   assert.deepEqual(keys({ title: 'منتدب قضائي - سلم 10' }), ['licence']);
+  // متصرف من الدرجة الثانية خاصو ماستر، ماشي إجازة
+  assert.deepEqual(keys({ title: 'متصرفان في المالية', details: 'متصرف من الدرجة الثانية (السلم 11)' }), ['master']);
+  assert.deepEqual(keys({ title: 'مباراة لتوظيف 30 متصرفا' }), ['licence']);
   assert.deepEqual(keys({ title: 'أستاذ محاضر', details: 'شهادة الدكتوراه' }), ['doctorat']);
 });
 
