@@ -435,7 +435,7 @@ const NAV_ITEMS = [
   ['jobs', '/', 'المباريات', 'Concours'],
   ['articles', '/articles', 'نصائح', 'Conseils'],
   ['nmd', '/namadij', 'نماذج الامتحانات', 'Sujets'],
-  ['form', '/formations', 'التكوينات الجامعية', 'Formations'],
+  ['form', '/formations', 'التكوينات', 'Formations'],
   ['cv', '/cv', 'السيرة الذاتية', 'Mon CV'],
   ['docs', '/documents', 'وثائق جاهزة', 'Documents'],
   ['tables', '/tableaux', 'جداول', 'Tableaux'],
