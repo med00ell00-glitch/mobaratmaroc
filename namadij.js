@@ -18,6 +18,12 @@ const PATHS = [ROOT].concat(LIST.map((x) => ROOT + '/' + x.id));
 const MONTHS = [['يناير', 'janvier'], ['فبراير', 'février'], ['مارس', 'mars'], ['أبريل', 'avril'], ['ماي', 'mai'], ['يونيو', 'juin'], ['يوليوز', 'juillet'], ['غشت', 'août'], ['شتنبر', 'septembre'], ['أكتوبر', 'octobre'], ['نونبر', 'novembre'], ['دجنبر', 'décembre']];
 const when = (iso) => { const [y, m, d] = iso.split('-').map(Number), n = MONTHS[m - 1]; return [`${d ? d + ' ' : ''}${n[0]} ${y}`, `${d ? (d === 1 ? '1er' : d) + ' ' : ''}${n[1]} ${y}`]; };
 const hours = (n) => t(n === 1 ? 'ساعة واحدة' : n === 2 ? 'ساعتان' : n + ' ساعات', n + ' h');
+const duration = (v) => {
+  if (!v) return '';
+  const l = [].concat(v);
+  if (l.length > 1 && new Set(l).size === 1) return hours(l[0]) + t(' لكل اختبار', ' par épreuve');
+  return l.map(hours).join(t(' ثم ', ' puis '));
+};
 const nPapers = (n) => t(n === 1 ? 'نموذج واحد' : n === 2 ? 'نموذجان' : n + (n > 10 ? ' نموذجا' : ' نماذج'), n + (n > 1 ? ' sujets' : ' sujet'));
 const langs = (x) => x.l || ['ar', 'fr'].filter((l) => new RegExp('^@' + l + '$', 'm').test(x.body));
 const isQcm = (x) => (x.body.match(/^(a|أ)\) /gm) || []).length >= 10;
@@ -103,13 +109,13 @@ function render(x, base) {
     body: `    <div class="cvw nm s-${x.s}">
       <div class="dtop">
         <nav class="crumbs" aria-label="${t('مسار التصفح', 'Fil d’Ariane')}"><a href="${ROOT}">${t('نماذج الامتحانات', 'Sujets de concours')}</a> › <a href="${ROOT}#${x.s}">${t(g.s.label, g.s.fr)}</a></nav>
-        <h1>${t2(x.t)}${t(':', ' :')} ${t2(x.sp)}</h1>
+        <h1>${t2(x.t)}${t(':', '\u00a0:')} ${t2(x.sp)}</h1>
         <p>${t2(x.org)} · ${t2(d)}</p>
       </div>
       <button type="button" class="cvb green sm nm-print" data-print hidden>${t('طباعة أو حفظ PDF', 'Imprimer ou enregistrer en PDF')}</button>
       <article class="nm-sheet">
         <header><b>${t2(x.org)}</b><span>${t('مباراة:', 'Concours :')} ${t2(x.t)}</span>
-          <dl>${cell(t('الاختبار', 'Épreuve'), t2(x.sp))}${cell(t('التاريخ', 'Date'), t2(d))}${cell(t('المدة', 'Durée'), [].concat(x.coef).length > 1 ? t(`3 ساعات لكل اختبار`, `3 h par épreuve`) : hours(x.dur))}${cell(t('المعامل', 'Coefficient'), coef)}</dl>
+          <dl>${cell(t('الاختبار', 'Épreuve'), t2(x.sp))}${cell(t('التاريخ', 'Date'), t2(d))}${cell(t('المدة', 'Durée'), duration(x.dur))}${cell(t('المعامل', 'Coefficient'), coef)}</dl>
         </header>
         ${renderBody(x.body)}
         <footer>${t('أعاد كتابته موقع mobaratmaroc.com من ورقة الامتحان، وليس وثيقة رسمية', 'Ressaisi par mobaratmaroc.com à partir de la feuille d’examen ; document non officiel')}</footer>

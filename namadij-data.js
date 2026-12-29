@@ -2,14 +2,565 @@
 
 // نماذج امتحانات المباريات السابقة. النص منقول كما هو من ورقة الامتحان التي تحمل اسم الإدارة وتاريخ المباراة.
 // الكتابة: "# " عنوان، "- " نقطة، "1. " سؤال، "a) " اختيار، "| .. |" جدول (أول سطر هو العناوين)، "> " نص منقول، "! " ملاحظة منا،
-// l: لغة الأسئلة إذا كانت العناوين وحدها بلغة أخرى. "@ar" / "@fr" تبدل لغة ما بعدها، وما بين سطري ~~~ كود. لا تزد ورقة بلا اسم إدارة أو بلا تاريخ ظاهر عليها.
+// dur و coef: رقم واحد، أو [العام، الخاص] إذا كان في الصفحة اختباران، وتحذف إذا لم تظهر في الورقة. l: لغة الأسئلة إذا كانت العناوين وحدها بلغة أخرى. "@ar" / "@fr" تبدل لغة ما بعدها، وما بين سطري ~~~ كود. لا تزد ورقة بلا اسم إدارة أو بلا تاريخ ظاهر عليها.
 const R = String.raw;
 const EDU = ['وزارة التربية الوطنية', 'Ministère de l’Éducation nationale'];
 const JUS = ['وزارة العدل', 'Ministère de la Justice'];
 const FIN = ['وزارة الاقتصاد والمالية', 'Ministère de l’Économie et des Finances'];
 const IT = ['المعلوميات', 'Informatique'];
+const FINR = ['وزارة الاقتصاد والمالية وإصلاح الإدارة', 'Ministère de l’Économie, des Finances et de la Réforme de l’administration'];
+const JUSL = ['وزارة العدل والحريات', 'Ministère de la Justice et des Libertés'];
+const INT = ['وزارة الداخلية', 'Ministère de l’Intérieur'];
+const SAN = ['وزارة الصحة والحماية الاجتماعية', 'Ministère de la Santé et de la Protection sociale'];
+const ENSA = ['المدرسة الوطنية العليا للإدارة', 'École nationale supérieure de l’administration (ENSA)'];
+const ADM2 = ['متصرفون من الدرجة الثانية', 'Administrateurs de 2e grade'];
+const ADM3 = ['متصرفون من الدرجة الثالثة', 'Administrateurs de 3e grade'];
+const RED4 = ['محررون قضائيون من الدرجة الرابعة', 'Rédacteurs judiciaires de 4e grade'];
+const IRAT = ['ولوج السلك العادي للمعهد الملكي للإدارة الترابية', 'Accès au cycle normal de l’Institut royal de l’administration territoriale'];
+const GEN_ECO = ['اختبار عام + العلوم الاقتصادية', 'Épreuve générale + sciences économiques'];
+const GEN_DROIT = ['اختبار عام + القانون الخاص', 'Épreuve générale + droit privé'];
+const CHOIX_AR = 'اكتبوا حسب اختياركم باللغة العربية أو الفرنسية، في أحد الموضوعين التاليين:';
+const CHOIX_FR = 'Traiter, selon votre choix, en arabe ou en français, l’un des sujets suivants :';
+const CONSIGNE = 'الإجابة عن أحد المواضيع التالية باللغة العربية أو الفرنسية في حدود ورقة مزدوجة واحدة (4 صفحات).';
 
 module.exports = [
+  // ---- متصرفو المالية من الدرجة الثانية: الاختبار العام والاختبار الخاص لنفس المباراة ----
+  {
+    id: 'finances-administrateurs-2e-grade-2023', s: 'finance', org: FIN, date: '2023-05-14', dur: 3,
+    t: ADM2, sp: ['الاختبار الكتابي', 'Épreuve écrite'],
+    body: R`
+@ar
+اكتبوا حسب اختياركم في أحد الموضوعين التاليين:
+1. في نظركم، كيف يمكن ضمان توازن المالية العمومية بالمغرب في سياق يتسم بالإكراهات المتعلقة بالميزانية، من جهة، والحاجيات المتزايدة على الصعيدين الاجتماعي والاقتصادي من جهة أخرى؟
+2. ما هي أهداف ورهانات مقتضيات قانون المالية لسنة 2023 المتعلقة بالمجالين الاقتصادي والاجتماعي؟
+@fr
+1. A votre avis, comment peut-on assurer l’équilibre des finances publiques marocaines dans un contexte caractérisé par des contraintes budgétaires, d’une part, et des besoins socio-économiques croissants, d’autre part ?
+2. Quels sont les objectifs et les enjeux des dispositions de la loi de finances de l’année 2023 relatives aux domaines économique et social ?`
+  },
+  {
+    id: 'douane-inspecteurs-1er-grade-2022', s: 'finance', org: FIN, date: '2022-07-03', dur: 2,
+    t: ['مفتشو الجمارك من الدرجة الأولى', 'Inspecteurs des douanes de 1er grade'], sp: ['الاختبار الكتابي', 'Épreuve écrite'],
+    body: R`
+@ar
+اكتبوا حسب اختياركم، في أحد الموضوعين التاليين:
+1. عرفت التجارة الإلكترونية في المغرب تطورا كبيرا في السنوات الأخيرة. ما هي العوامل التي ساهمت في هذه الظاهرة والآثار الناجمة عنها والإجراءات الواجب اتخاذها لمواكبتها؟
+2. المشروع الملكي لتعميم الحماية الاجتماعية بالمغرب: التحديات والآفاق؟
+@fr
+1. Le commerce électronique connaît un grand développement au Maroc ces dernières années. Quels sont les facteurs ayant contribué à ce phénomène, ses répercussions et les mesures à prendre pour l’accompagner ?
+2. Le projet royal de généralisation de la protection sociale au Maroc : enjeux et perspectives ?`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-2020', s: 'finance', org: FINR, date: '2020-11-22', dur: 2,
+    t: ADM2, sp: ['الاختبار الكتابي', 'Épreuve écrite'],
+    body: R`
+@ar
+اكتبوا حسب اختياركم في أحد الموضوعين التاليين:
+1. يعتبر كل من اللاتركيز الإداري ورقمنة الإدارة وتبسيط المساطر الإدارية من أهم المرتكزات التي يقوم عليها ورش إصلاح الإدارة بالمغرب. ما هي أهم الإجراءات التي تم تنزيلها في هذا الصدد؟ وما مدى تأثيرها، في نظركم، على علاقة الإدارة بالمواطن/المرتفق؟
+2. رفع المغرب خلال السنوات الأخيرة من وتيرة انفتاحه الاقتصادي والدبلوماسي على بلدان القارة الإفريقية. ما هي الأهداف المتوخاة من هذه السياسة؟ وما هي، في نظركم، أهم الإنجازات التي حققها المغرب في هذا الإطار من أجل تعزيز مكانته قاريا؟
+@fr
+1. La déconcentration administrative, la numérisation de l’Administration et la simplification des procédures administratives sont parmi les composantes les plus importantes du chantier de la réforme de l’Administration au Maroc. Quelles sont les principales mesures mises en œuvre à cet égard ? Et quel est, à votre avis, leur impact sur la relation entre l’Administration et le citoyen/usager ?
+2. Durant ces dernières années, le Maroc a accéléré la cadence de son ouverture économique et diplomatique envers les pays du continent africain. Quels sont les objectifs escomptés de cette politique ? Et quelles sont, à votre avis, les principales réalisations enregistrées par notre pays à cet égard afin de renforcer son positionnement au niveau continental ?`
+  },
+  {
+    id: 'inspection-generale-finances-inspecteurs-2020', s: 'finance', org: [FINR[0] + ' (المفتشية العامة للمالية)', FINR[1] + ' (Inspection générale des finances)'], date: '2020-11-22', dur: 2,
+    t: ['مفتشو المالية', 'Inspecteurs des finances'], sp: ['الاختبار الكتابي', 'Épreuve écrite'],
+    body: R`
+@ar
+يحرر باللغة العربية أو بلغة أجنبية حسب اختيار المرشح.
+إلى أي حد استطاعت السياسات التي انتهجها المغرب لمواجهة أزمة كوفيد 19 أن توفق بين ضرورة الإنعاش الاقتصادي ومتطلبات الحفاظ على التوازنات الماكرو اقتصادية على المدى المتوسط؟
+@fr
+Dans quelle mesure les politiques de réponse du Maroc à la crise de la Covid-19 permettent-elles de concilier entre la nécessité de la relance économique et le souci du maintien des équilibres macro-économiques à moyen terme ?
+! السؤال نفسه مكتوب أيضا بالإنجليزية والإسبانية في ورقة الامتحان.||La même question figure aussi en anglais et en espagnol sur la feuille d’examen.`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-economie-2019', s: 'finance', org: FIN, date: '2019-06-23', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_ECO,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. ما هي في نظركم التدابير الممكن اتخاذها في مجال السياسات العمومية من أجل تحقيق تنمية مستدامة بالمغرب؟
+2. ما هي في نظركم التدابير الكفيلة بتحسين علاقة الإدارة المغربية بالمواطن وبالمقاولة؟
+# اختبار كتابي خاص: العلوم الاقتصادية
+${CHOIX_AR}
+1. ما هي في نظركم الإجراءات التي يمكن اتخاذها من أجل الرفع من مناصب الشغل بالمغرب؟
+2. ما هي في نظركم التدابير الممكن اتخاذها في مجال المالية العمومية للتوفيق بين التوازنات الماكرو اقتصادية ومتطلبات التنمية الاجتماعية بالمغرب؟
+@fr
+# Épreuve générale
+1. Quelles sont à votre avis les mesures à mettre en œuvre en matière de politiques publiques pour un développement durable au Maroc ?
+2. Quelles sont à votre avis les mesures susceptibles d’améliorer la relation de l’administration marocaine avec le citoyen et l’entreprise ?
+# Épreuve spécialisée : sciences économiques
+1. Quelles sont, à votre avis, les mesures à prendre pour améliorer la création d’emplois au Maroc ?
+2. Quelles sont, à votre avis, les mesures à mettre en œuvre en matière des finances publiques pour concilier entre les équilibres macroéconomiques et les exigences du développement social au Maroc ?`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-economie-2018', s: 'finance', org: FIN, date: '2018-10-21', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_ECO,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. ما هي في نظركم مقومات بناء نموذج تنموي جديد كفيل برفع التحديات الاجتماعية التي يعرفها المغرب؟
+2. ما هي في نظركم الإجراءات الواجب اتخاذها من أجل الحد من ظاهرة الهدر المدرسي؟
+# اختبار كتابي خاص: العلوم الاقتصادية
+${CHOIX_AR}
+1. الاستثمارات الخارجية المباشرة في المغرب: الواقع والآفاق.
+2. ما هي الإجراءات الكفيلة بجعل السياسات القطاعية المعتمدة من طرف المغرب أكثر فعالية؟
+@fr
+# Épreuve générale
+1. Quels sont, à votre avis, les fondements d’un nouveau modèle de développement susceptible de relever les défis sociaux que connaît le Maroc ?
+2. Quels sont, à votre avis, les mécanismes qui devraient être mis en place pour lutter contre l’abandon scolaire ?
+# Épreuve spécialisée : sciences économiques
+1. Les investissements directs étrangers au Maroc : état des lieux et perspectives.
+2. Quelles sont les mesures susceptibles d’améliorer l’efficacité des politiques sectorielles entreprises par le Maroc ?`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-droit-prive-2017', s: 'finance', org: FIN, date: '2017-10-15', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_DROIT,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. كيف يمكن أن يساهم ربط المسؤولية بالمحاسبة في ربح رهان التنمية؟
+2. يلعب البحث العلمي دورا هاما في النمو الاقتصادي والاجتماعي. كيف يمكن في نظركم النهوض بالبحث العلمي بالمغرب؟
+# اختبار كتابي خاص: القانون الخاص
+${CHOIX_AR}
+1. الإثراء بلا سبب على ضوء قانون الالتزامات والعقود.
+2. مسطرة وإجراءات التنفيذ الجبري للأحكام.
+@fr
+# Épreuve générale
+${CHOIX_FR}
+1. Comment la relation entre responsabilité et reddition des comptes peut contribuer à relever le pari du développement ?
+2. La recherche scientifique joue un rôle important dans le développement économique et social. Comment peut-on, à votre avis, promouvoir la recherche scientifique au Maroc ?
+# Épreuve spécialisée : droit privé
+${CHOIX_FR}
+1. L’enrichissement sans cause à la lumière du code des obligations et contrats.
+2. Procédure et mesures d’exécution forcée des jugements.`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-droit-prive-2016', s: 'finance', l: ['ar'], org: FIN, date: '2016-09-25', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_DROIT,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. إلى أي حد يمكن التوفيق بين متطلبات حماية البيئة ومستلزمات التنمية؟
+2. هل يعتبر في نظركم اللجوء إلى التعليم الخصوصي حلا لإشكالية التعليم في بلادنا؟
+# اختبار كتابي خاص: القانون الخاص
+${CHOIX_AR}
+1. تحصيل الديون العمومية بين مدونة التحصيل والقواعد العامة للقانون
+2. العقود الرسمية والعقود العرفية وآثارها في ضمان الأمن التعاقدي`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-droit-prive-2015', s: 'finance', org: FIN, date: '2015-11-22', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_DROIT,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. الجهوية المتقدمة بالمغرب: الرهانات والآفاق.
+2. في ظل تنامي السلوكات اللاحضارية بالمغرب، كيف يمكن محاربة هذه الظاهرة؟
+# اختبار كتابي خاص: القانون الخاص
+${CHOIX_AR}
+1. دور التقادم، كأداة قانونية، في اكتساب الحقوق وانقضاء الالتزامات.
+2. حجز وبيع الأصل التجاري بين مدونة التجارة والمسطرة المدنية.
+@fr
+# Épreuve générale
+${CHOIX_FR}
+1. La régionalisation avancée au Maroc : enjeux et perspectives.
+2. Face à la montée de l’incivisme au Maroc, comment lutter contre ce phénomène ?
+# Épreuve spécialisée : droit privé
+${CHOIX_FR}
+1. Le rôle de la prescription, en tant qu’outil juridique, dans l’acquisition des droits et l’extinction des obligations.
+2. Saisie et vente du fonds de commerce entre le code du commerce et la procédure civile.`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-droit-prive-novembre-2014', s: 'finance', org: FIN, date: '2014-11-09', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_DROIT,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. بحكم موقعه الجغرافي وروابطه التاريخية بالقارة الإفريقية، كيف يمكن للمغرب في نظركم أن يعزز مكانته السياسية والاقتصادية والثقافية مع بلدان هذه القارة؟
+2. يكتسي دور المرأة أهمية بالغة في بناء المجتمع. كيف تقيمون عمل المرأة المغربية ومساهمتها في مختلف الميادين؟ وما هي في نظركم الإكراهات التي تعترضها؟
+# اختبار كتابي خاص: القانون الخاص
+${CHOIX_AR}
+1. الوسائل البديلة لتسوية المنازعات
+2. الأمن القانوني كآلية لاستقرار العلاقات القانونية وتحقيق السلم داخل المجتمع
+@fr
+# Épreuve générale
+${CHOIX_FR}
+1. Eu égard à sa situation géographique et à ses liens historiques avec le continent africain, comment le Maroc peut-il, à votre avis, consolider sa position politique, économique et culturelle avec les pays de ce continent ?
+2. La femme joue un rôle capital dans la société. Comment appréciez-vous le travail de la femme marocaine et sa participation dans différents domaines ? Et quelles sont, à votre avis, les contraintes auxquelles elle se heurte ?
+# Épreuve spécialisée : droit privé
+${CHOIX_FR}
+1. Les voies alternatives de résolution du contentieux
+2. La sécurité juridique comme mécanisme de stabilité des relations juridiques et de paix au sein de la société`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-economie-fevrier-2014', s: 'finance', org: FIN, date: '2014-02-09', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_ECO,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. تعتبر الإدارة الإلكترونية وسيلة من وسائل التدبير الحديث. كيف يمكن أن تساهم هذه الوسيلة في تطوير أداء الإدارة المغربية وتحسين علاقتها مع المواطن؟
+2. دور المجتمع المدني في التنمية الاقتصادية والاجتماعية.
+# اختبار كتابي خاص: العلوم الاقتصادية
+${CHOIX_AR}
+1. يعتبر تحسين مناخ الأعمال شرطا ضروريا لتقوية تنافسية الاقتصاد المغربي. ما هي في رأيكم التدابير اللازم اتخاذها لتحقيق هذا الهدف؟
+2. يعتبر عجز المالية العامة من الخصائص البنيوية للاقتصاد المغربي. ما هي في رأيكم التدابير التي يمكن اتخاذها للتحكم في آثار هذا العجز؟
+@fr
+# Épreuve générale
+${CHOIX_FR}
+1. L’administration électronique constitue un moyen moderne de gestion. Comment peut-elle contribuer à l’amélioration du fonctionnement de l’administration marocaine et de sa relation avec le citoyen ?
+2. Le rôle de la société civile dans le développement économique et social.
+# Épreuve spécialisée : sciences économiques
+${CHOIX_FR}
+1. L’amélioration du climat des affaires constitue une condition indispensable pour renforcer la compétitivité de l’économie marocaine. Quelles sont, à votre avis, les mesures à prendre pour atteindre cet objectif ?
+2. Le déficit des finances publiques constitue une caractéristique structurelle de l’économie marocaine. Quelles sont, à votre avis, les mesures à adopter pour maîtriser l’impact de ce déficit ?`
+  },
+  {
+    id: 'finances-administrateurs-2e-grade-economie-2012', s: 'finance', org: FIN, date: '2012-10-21', dur: [3, 4], coef: [2, 4],
+    t: ADM2, sp: GEN_ECO,
+    body: R`
+@ar
+# اختبار كتابي عام
+يتعلق بمختلف المظاهر الاقتصادية أو الاجتماعية. ${CHOIX_AR}
+1. يحتل المغرب أحد المراكز الأولى في مجال حوادث السير في العالم رغم اتخاذ عدد من الإجراءات التحسيسية والزجرية من طرف السلطات العمومية. ما هي الانعكاسات الاقتصادية والاجتماعية لهذه الظاهرة وما هي الآليات الكفيلة للحد منها؟
+2. تعد الشفافية من بين المظاهر الأساسية للديمقراطية والحكامة الجيدة. ما هي الآليات التي ينبغي على الإدارة العمومية المغربية اتخاذها من أجل تعزيز الشفافية على مستوى تدبير الشأن العام؟
+# اختبار كتابي خاص: العلوم الاقتصادية
+${CHOIX_AR}
+1. هل يمكن في نظركم اعتبار الطاقات المتجددة حلا لتبعية المغرب في مجال الطاقة؟
+2. تشكل المديونية العامة إحدى وسائل تمويل النفقات العمومية وإحدى أهم تحملات الميزانية. ما هي في نظركم آثار المديونية العمومية على الاقتصاد المغربي؟
+@fr
+# Épreuve générale
+${CHOIX_FR}
+1. Le Maroc occupe une des premières places au niveau des accidents de la circulation et ce, malgré les mesures de sensibilisation et de répression prises par les pouvoirs publics. Quels sont les impacts économiques et sociaux de ce phénomène et quels mécanismes pourraient être mis en place pour limiter les effets de ce fléau ?
+2. La transparence constitue un des aspects fondamentaux de la démocratie et de la bonne gouvernance. Quels sont les mécanismes qui devraient être mis en place par l’administration publique marocaine pour consolider la transparence dans la gestion de la chose publique ?
+# Épreuve spécialisée : sciences économiques
+${CHOIX_FR}
+1. Les énergies renouvelables sont-elles, à votre avis, la solution à la dépendance énergétique du Maroc ?
+2. L’endettement public constitue un des moyens de financement de la dépense publique et une des charges budgétaires les plus importantes au Maroc. Quels sont, à votre avis, les effets de l’endettement public sur l’économie marocaine ?`
+  },
+
+  // ---- المعهد الملكي للإدارة الترابية ----
+  {
+    id: 'institut-royal-administration-territoriale-2023', s: 'interior', org: INT, date: '2023-02-26',
+    t: IRAT, sp: ['ورقة بالعربية', 'Sujet en arabe'],
+    body: R`
+@ar
+أجب على أحد الموضوعين التاليين:
+## الموضوع الاختياري الأول
+تحتل المسألة الاجتماعية مكانة أساسية في التوجه الجديد للتدبير العمومي، حيث دشن المغرب انطلاق جيل جديد من السياسات الاجتماعية التي تنبني على التشخيص الترابي الذي يجعل التدخلات العمومية أكثر قدرة على الاستهداف الجيد، وإشراك مختلف الفاعلين في خلق مشاريع للتنمية الاجتماعية.
+حلل وناقش.
+## الموضوع الاختياري الثاني
+تعتبر استراتيجية النهوض بالاستثمار التي انخرط فيها المغرب ركيزة أساسية في المسار التنموي لبلادنا، علما أن من بين أهدافها تقليص الفوارق بين الأقاليم والعمالات في جلب الاستثمارات، وتوجيه الاستثمار نحو القطاعات الإنتاجية ذات القيمة المضافة العالية، مع الرفع من مساهمة الاستثمار الخاص الوطني، وتحسين مناخ الأعمال، وخلق فرص الشغل القار، وتعزيز جاذبية المملكة وجعلها قطبا قاريا ودوليا في مجال الاستثمارات الأجنبية المباشرة...
+حلل وناقش.`
+  },
+  {
+    id: 'institut-royal-administration-territoriale-2021', s: 'interior', org: INT, date: '2021-03-21', dur: [3, 3],
+    t: IRAT, sp: ['ورقة بالعربية وورقة بالفرنسية', 'Sujet en arabe et sujet en français'],
+    body: R`
+@ar
+# الورقة العربية
+أجب على أحد الموضوعين التاليين:
+## الموضوع الاختياري الأول
+إن تحقيق الحكامة الترابية الجيدة في ظل الجهوية المتقدمة يتطلب استحضار وتفعيل مجموعة من الآليات والأدوات اللازمة لمواكبة ومساندة الجهة لبلوغ مرامي التدبير الجيد لشؤونها وممارسة الاختصاصات الموكولة إليها بكل فعالية واحترافية. فالركيزة الأساسية الأولى التي تقوم عليها الحكامة الجيدة للإدارات الترابية الجهوية هي أجرأة أسسها من أجل تحسين أداء الفاعلين المنتخبين والمستخدمين على المستوى الجهوي بشكل يتماشى مع طموحات واحتياجات المواطنين ومتطلبات التنمية الترابية.
+في أفق الاستحقاقات الانتخابية التي ستعرفها بلادنا سنة 2021 لتجديد كافة المؤسسات الترابية المنتخبة، كيف يمكن في نظرك بلوغ أهداف هذه الحكامة؟
+## الموضوع الاختياري الثاني
+يرتبط الحق في الولوج إلى المعلومة بتكريس مفهوم الإدارة المواطنة في تجلياتها المتعددة.
+كيف يمكن أن يساهم تعزيز الحق في الولوج إلى المعلومة في انفتاح الإدارة وفعالياتها؟
+@fr
+# Le sujet en français
+Répondez, au choix, à l’un des sujets suivants :
+## Sujet 1
+Doit-on attendre de l’Etat qu’il protège le citoyen de tous les risques ?
+Traitez ce sujet en évoquant le rôle des autres acteurs et forces vives de la société dans la protection contre les risques.
+## Sujet 2
+La relance économique post Covid-19 au Maroc : quelles contraintes, quels défis et quelles perspectives ?`
+  },
+  {
+    id: 'institut-royal-administration-territoriale-2020', s: 'interior', org: INT, date: '2020-07-19', dur: [3, 3],
+    t: IRAT, sp: ['ورقة بالعربية وورقة بالفرنسية', 'Sujet en arabe et sujet en français'],
+    body: R`
+@ar
+# الورقة العربية
+أجب على أحد الموضوعين التاليين:
+## الموضوع الاختياري الأول
+خلقت إعادة النظر في نموذجنا التنموي لمواكبة التطورات التي تعرفها المملكة المغربية دينامية جديدة انخرطت فيها جميع القوى الحية ببلادنا، وهي دينامية إيجابية في حد ذاتها وحبلى بالآمال. كما أنها أظهرت أن المغاربة مقتنعون بأن بمقدور بلادهم تحقيق مستوى عال من التنمية، خاصة وأن المغرب بلد يمتلك العديد من المؤهلات ويمكنه أن يتطلع إلى الطموح التنموي.
+ما هي في تقديرك الخيارات الكبرى التي يمكن على أساسها بناء نموذج تنموي جديد يعتمد على المقاربة الترابية؟
+## الموضوع الاختياري الثاني
+دور الإدارة الإلكترونية في إطار سياسة تبسيط المساطر الإدارية.
+@fr
+# Le sujet en français
+Répondez, au choix, à l’un des sujets suivants :
+## Sujet 1
+La pandémie du Covid-19 a eu des effets ravageurs sur tous les domaines de la vie et n’a épargné aucun endroit au Monde, même si l’impact de l’épidémie et la riposte à la crise diffère d’un pays à l’autre. Le Maroc ne fait pas l’exception, plusieurs secteurs ont été fragilisés et les vulnérabilités accentuées.
+A la lumière de ce qui précède et compte tenu de votre suivi de la crise sanitaire, appréciez l’état de la gestion de cette pandémie et des mesures prises pour en atténuer les effets, en articulant votre analyse et argumentaire autour des axes suivants :
+1. Les instruments juridiques et réglementaires au moyen desquels le gouvernement a instauré l’état d’urgence sanitaire et la gestion des phases de restriction et d’allègement ;
+2. Le rôle du Ministère de l’Intérieur et de ses démembrements territoriaux dans la mise en œuvre de ces mesures de confinement et de déconfinement ;
+3. Les mesures prises par le gouvernement, sur le plan du pilotage central et territorial, communicationnel, sanitaire et sécuritaire et socio-économique pour lutter contre les effets pervers de cette pandémie.
+## Sujet 2
+Face à l’accroissement de la criminalité sous toutes ses formes et à la persistance de la menace terroriste, comment, à votre avis, peut-on concilier les impératifs de la sécurité et de l’ordre public avec les exigences des droits de l’Homme ?`
+  },
+  {
+    id: 'institut-royal-administration-territoriale-2019', s: 'interior', org: INT, date: '2019-04-28', dur: 3,
+    t: IRAT, sp: ['ورقة بالعربية', 'Sujet en arabe'],
+    body: R`
+@ar
+أجب على أحد الموضوعين التاليين:
+## الموضوع الاختياري الأول
+رغم جهودها الحثيثة وما راكمته من مكتسبات في شتى المجالات، خاصة من أجل إرساء أسس الجهوية المتقدمة ومحاربة الهشاشة والنهوض بالحقوق الاقتصادية والاجتماعية، ما زالت بلادنا في حاجة إلى تعبئة كافة المؤهلات والإمكانيات المتوفرة ومباشرة المزيد من الإصلاحات الهيكلية وتنفيذ استراتيجيات طموحة من خلال اعتماد نموذج تنموي جديد وفق مقاربة تشاركية، باعتباره السبيل الأمثل لمواجهة الإكراهات والتحديات وتحقيق التنمية المستدامة المنشودة.
+حلل وناقش.
+## الموضوع الاختياري الثاني
+يقصد باللاتمركز الإداري عدم تركيز السلطة وتوزيعها بين البنيات والمستويات الإدارية المختلفة في التنظيم الإداري على مستوى الدولة.
+وتتمثل مهمتها في:
+1. نقل اختصاصات الإدارة المركزية إلى الإدارات البعيدة عنها جغرافيا للقيام بمهام معينة عهدت إليها؛
+2. تخويل المصالح الجهوية والإقليمية صلاحيات اتخاذ القرارات.
+إلى أي حد يمكن للاتمركز الإداري أن يكون رافعة لورش الجهوية المتقدمة؟`
+  },
+  {
+    id: 'institut-royal-administration-territoriale-2018', s: 'interior', org: INT, date: '2018-06-24', dur: 3,
+    t: IRAT, sp: ['ورقة بالعربية', 'Sujet en arabe'],
+    body: R`
+@ar
+أجب على أحد الموضوعين التاليين:
+## الموضوع الاختياري الأول
+رغم الإكراهات والتحديات، تعمل بلادنا بثبات على إعطاء دفعة قوية للتنمية الجهوية باعتبارها رافدا أساسيا من روافد التنمية الوطنية المستدامة، وخاصة من خلال ترسيخ الديموقراطية المحلية وسياسة القرب، وتدعيم المقاربة التشاركية والحكامة الجيدة في تدبير الشؤون المحلية.
+حلل وناقش.
+## الموضوع الاختياري الثاني
+الحكامة الجيدة وعلاقتها بمبدأ ربط المسؤولية بالمحاسبة.`
+  },
+
+  // ---- العدل ----
+  {
+    id: 'justice-delegues-judiciaires-3e-grade-droit-2019', s: 'justice', org: JUS, date: '2019-02-24', dur: 3, coef: 4,
+    t: ['منتدبون قضائيون من الدرجة الثالثة', 'Délégués judiciaires de 3e grade'], sp: ['العلوم القانونية أو الشريعة', 'Sciences juridiques ou charia'],
+    body: R`
+@ar
+المادة الثانية: اختبار في العلوم القانونية أو الشريعة.
+تخصص: العلوم القانونية أو الشريعة (الشريعة أو الشريعة والقانون).
+أجب على أحد الأسئلة التالية:
+1. مسطرة كفالة الأطفال المهملين وأهم الإشكاليات المرتبطة بها.
+2. التنفيذ على أشخاص القانون العام عن طريق مسطرة حجز ما للمدين لدى الغير.
+3. تنازع الاختصاص بين المحاكم الإدارية والمحاكم التجارية.`
+  },
+  {
+    id: 'justice-redacteurs-judiciaires-4e-grade-sujet-general-2017', s: 'justice', org: JUSL, date: '2017-01-15', dur: 2, coef: 2,
+    t: RED4, sp: ['المادة الأولى: موضوع عام', 'Première épreuve : sujet général'],
+    body: R`
+@ar
+المادة الأولى: موضوع عام يحرر وجوبا باللغة العربية.
+ورد في الخطاب الملكي السامي بمناسبة الذكرى الرابعة عشرة لعيد العرش المجيد:
+> «... ومهما تكن أهمية هذا الإصلاح، وما عبأنا له من نصوص تنظيمية، وآليات فعالة، فسيظل "الضمير المسؤول" للفاعلين فيه، هو المحك الحقيقي لإصلاحه...»
+تحدث عن "الضمير المسؤول" ودوره في إصلاح منظومة العدالة.`
+  },
+  {
+    id: 'justice-redacteurs-judiciaires-4e-grade-droit-2017', s: 'justice', org: JUSL, date: '2017-01-08', dur: 3, coef: 4,
+    t: RED4, sp: ['المادة الثانية: مجال التخصص', 'Deuxième épreuve : spécialité'],
+    body: R`
+@ar
+المادة الثانية: اختبار في مجال التخصصات المطلوبة.
+أجب عن أحد السؤالين التاليين باختيارك:
+1. الالتزام عن الغير القاصر.
+2. تحدث عن الحماية القانونية للمرأة والطفل بين مدونة الأسرة والاتفاقيات الدولية التي صادقت عليها المملكة المغربية.`
+  },
+
+  // ---- المدرسة الوطنية العليا للإدارة ----
+  {
+    id: 'ensa-administration-dissertation-2020', s: 'public', org: ENSA, date: '2020-12-19', dur: 4,
+    t: ['ولوج سلك التكوين الأساسي', 'Accès au cycle de formation initiale'], sp: ['الاختبار الأول: تحليل موضوع عام', 'Épreuve 1 : dissertation sur un sujet d’ordre général'],
+    body: R`
+@ar
+أعادت الأزمات العالمية الأخيرة طرح النقاش حول دور الدولة. ما هي في نظركم عناصر هذا النقاش؟
+تذكير هام: يمكن للمترشح، حسب اختياره، أن يحرر هذا الاختبار باللغة العربية أو الفرنسية، علما أنه يتعين تحرير الاختبار الثاني بلغة مخالفة.
+@fr
+Les crises mondiales récentes ont relancé le débat sur le rôle de l’Etat. Quels sont d’après vous les termes de ce débat ?
+Rappel important : Les candidats peuvent rédiger cette épreuve en langue arabe ou en langue française (selon leur choix), sachant que la deuxième épreuve doit être rédigée en langue différente.`
+  },
+
+  // ---- الصحة والحماية الاجتماعية ----
+  {
+    id: 'sante-administrateurs-3e-grade-premiere-epreuve-janvier-2024', s: 'health', org: SAN, date: '2024-01-28', dur: 3, coef: 2,
+    t: ADM3, sp: ['الاختبار الأول', 'Première épreuve'],
+    body: R`
+@ar
+${CONSIGNE}
+## الموضوع الأول
+في السنوات الأخيرة، شكل تثمين الرأسمال البشري عنصرا حاسما في السياسة الصحية المغربية بهدف تجاوز النقص الحاصل في الموارد البشرية الصحية.
+تحدث أكثر عن الموضوع.
+## الموضوع الثاني
+رقمنة النظام الصحي المغربي: نحو تحول عميق للمنظومة الصحية. ما هي أبعاد هذا التطور؟
+@fr
+## Sujet 1
+Au cours de ces dernières années, la valorisation du capital humain revêt une importance décisive dans la politique de santé au Maroc, et ce pour surmonter la pénurie existante en matière des ressources humaines dans le secteur de santé.
+Développez plus.
+## Sujet 2
+La digitalisation du système de santé marocain : vers une transformation en profondeur du système de santé. Quelles sont les dimensions de cette évolution ?`
+  },
+  {
+    id: 'sante-administrateurs-3e-grade-droit-janvier-2024', s: 'health', org: SAN, date: '2024-01-28', dur: 3, coef: 3,
+    t: ADM3, sp: ['الاختبار الثاني: العلوم القانونية', 'Deuxième épreuve : sciences juridiques'],
+    body: R`
+@ar
+${CONSIGNE}
+## الموضوع الأول
+في إطار التدبير الإداري، يعتمد نشاط الإدارة على مجموعة من الوسائل، تحدث عن هذه الوسائل.
+## الموضوع الثاني
+شهد القطاع الصحي مجموعة من المستجدات التشريعية، خاصة على المستوى التنظيمي، أبرز الجانب التنظيمي من هذه القوانين والقوانين ذات الصلة.
+@fr
+## Sujet 1
+Dans le cadre de la gestion administrative : L’action administrative est basée sur plusieurs moyens, parlez de ces moyens.
+## Sujet 2
+Le secteur de la santé a connu plusieurs nouveautés législatives, principalement sur le plan organisationnel.
+Préciser ces principales lois, ainsi que les lois pertinentes.`
+  },
+  {
+    id: 'sante-administrateurs-3e-grade-economie-gestion-janvier-2024', s: 'health', org: SAN, date: '2024-01-28', dur: 3, coef: 3,
+    t: ADM3, sp: ['الاختبار الثاني: علوم الاقتصاد والتدبير', 'Deuxième épreuve : sciences économiques et gestion'],
+    body: R`
+@ar
+${CONSIGNE}
+## الموضوع الأول
+يتطلب البلوغ لحكامة جيدة اعتماد التدبير الميزانياتي المرتكز حول النتائج. منهجية ترتكز على الانتقال من مقاربة مبنية على الوسائل إلى مقاربة مبنية على النتائج.
+تحدث عن هذه الآلية وعن تأثيرها على الإدارة العمومية.
+## الموضوع الثاني
+ما هو تأثير الانتقال الرقمي في ترشيد نفقات قطاع الصحة وكيف يعزز ذلك نهوض هذا القطاع؟
+@fr
+## Sujet 1
+Une bonne gouvernance des finances publiques suppose la mise en place d’une gestion budgétaire axée sur les résultats. Une logique qui se fond sur une migration d’une approche de moyens vers une approche de résultats.
+Parlez de cette nouvelle pratique et son impact sur l’administration publique.
+## Sujet 2
+Quelles sont les répercussions de la digitalisation sur l’efficacité des dépenses du secteur de la santé et de quelle manière elle favorise leur amélioration et leur évolution ?`
+  },
+  {
+    id: 'sante-administrateurs-3e-grade-langues-communication-janvier-2024', s: 'health', org: SAN, date: '2024-01-28', dur: 3, coef: 3,
+    t: ADM3, sp: ['الاختبار الثاني: اللغات والتواصل', 'Deuxième épreuve : langues et communication'],
+    body: R`
+@ar
+${CONSIGNE}
+## الموضوع الأول
+يكمن دور التواصل في البحث عن التدابير اللازمة لتحسين الأداء بالمؤسسة العمومية وصورتها، وتعزيز قيمة الموظفين من أجل خلق شعور بالانتماء. تحدث عن دور التواصل في الرفع من المردودية بالمؤسسات العمومية؟
+## الموضوع الثاني
+في خضم تعدد المناهج الحديثة في سبيل تحقيق الإدارة الناجحة للمؤسسات المجتمعية بما فيها المنظومة الصحية، اتخذت المؤسسات لنفسها الأسلوب المناسب حتى تحقق أهدافها المنشودة. وقد اتخذ التواصل الفعال النهج الأبرز والأنجح لتحقيق نجاح المؤسسات الصحية للوصول إلى أهدافها وبأعلى مستويات جودة الخدمات الصحية المقدمة. تحدث عن دور التواصل المؤسساتي الفعال داخل المؤسسة الصحية العمومية.
+@fr
+## Sujet 1
+Le rôle de la communication est de rechercher dans l’existant les pratiques et mesures qui améliorent la performance globale de l’établissement public, son image, et valorisent le personnel afin de fédérer et créer un sentiment d’appartenance. Montrez comment la communication peut-elle être un levier important pour la performance globale de l’établissement public ?
+! طرف الصورة المتوفرة لدينا مقطوع: أكملنا أواخر ثلاث كلمات في النص العربي للموضوع الثاني، ولم ننقل صيغته الفرنسية لأنها غير كاملة.||Le bord de la photo dont nous disposons est coupé : nous avons complété la fin de trois mots dans le texte arabe du sujet 2 et n’avons pas repris sa version française, incomplète.`
+  },
+  {
+    id: 'sante-oriental-administrateurs-3e-grade-economie-gestion-novembre-2023', s: 'health', org: [SAN[0] + ' (جهة الشرق)', SAN[1] + ' (région de l’Oriental)'], date: '2023-11-19', dur: 3, coef: 2,
+    t: ADM3, sp: ['الاختبار الأول: الاقتصاد والتدبير والبيئة', 'Première épreuve : économie, gestion et environnement'],
+    body: R`
+@ar
+أجب عن أحد المواضيع التالية في حدود أربع صفحات (ورقة مزدوجة واحدة) باللغة الفرنسية أو العربية.
+## الموضوع الأول
+ترأس صاحب الجلالة الملك محمد السادس نصره الله، يومه 28 أكتوبر 2023، حفل توقيع اتفاقية متعلقة بإحداث برنامج الوحدات الطبية المتنقلة والمتصلة لفائدة العالم القروي. في رأيك، كيف يمكن لهذا البرنامج أن يساهم في تقليص الفوارق بين المناطق الحضرية والمناطق القروية في ما يتعلق بالولوج إلى الخدمات الصحية؟
+## الموضوع الثاني
+الانتقال نحو اقتصاد رقمي، يحترم التوازنات الإيكولوجية ويفتح فرص خلق الثروة والشغل المستدام، يعد الهدف الأمثل للمقاربات الإستراتيجية الجديدة للتنمية المستدامة، كيف تموقعون تجربة المغرب في هذا المجال وما هي التحديات التي يواجهها؟
+@fr
+Spécialité : Economie / Gestion / Modélisation et gestion de l’environnement.
+## Sujet 1
+Le 28 octobre 2023, Sa Majesté le Roi Mohammed VI, que Dieu L’assiste, a présidé la cérémonie de signature d’une convention relative au déploiement d’un programme d’unités médicales mobiles connectées en faveur du monde rural. À votre avis, comment le programme en question pourra-t-il contribuer à réduire les disparités, en matière d’accès aux soins, entre les zones urbaines et les zones rurales ?
+## Sujet 2
+La transition vers une économie verte respectueuse des équilibres écologiques et susceptible d’ouvrir de nouvelles opportunités de création de richesses et d’emplois durables, s’inscrit désormais comme un objectif majeur des nouvelles approches stratégiques du développement durable. Comment positionnez-vous l’expérience du Maroc dans ce domaine et quels sont les enjeux qu’il affronte ?
+! في الموضوع الثاني كتبت الورقة «اقتصاد رقمي» بالعربية و«économie verte» (اقتصاد أخضر) بالفرنسية، ونقلنا النصين كما هما.||Dans le sujet 2, la feuille parle d’« économie numérique » en arabe et d’« économie verte » en français : nous avons gardé les deux textes tels quels.`
+  },
+  {
+    id: 'sante-administrateurs-3e-grade-premiere-epreuve-juillet-2023', s: 'health', org: SAN, date: '2023-07-23',
+    t: ADM3, sp: ['الاختبار الكتابي الأول', 'Première épreuve écrite'],
+    body: R`
+@ar
+${CONSIGNE}
+## الموضوع الأول
+> «... فإن المملكة المغربية تدعم جميع المبادرات البناءة المتعددة الأطراف، وكذا العمل المشترك على المستوى القاري في هذا الميدان. حيث تكرس كل الجهود من أجل بناء نموذج صحي إفريقي متكامل، وتنخرط في بلورة الأسس الكفيلة ببناء منظومة صحية متماسكة على مستوى قارتنا، تعتمد البحث والتطوير مع كل الشركاء، وتسعى إلى توفير الإمكانات المادية والبشرية، وذلك من خلال برامج وسياسات استباقية...»
+مقتطف من رسالة صاحب الجلالة الملك محمد السادس نصره الله إلى المشاركين في المناظرة الإفريقية الأولى للحد من المخاطر الصحية.
+حلل مضامين هذا المقتطف.
+## الموضوع الثاني
+في ظل الإكراهات المرتبطة بالاستدامة الميزانياتية لمرافق الدولة العمومية، تحدث عن الأنماط التدبيرية الممكن اعتمادها في سبيل تعزيز الكفاءة المالية لهذه المؤسسات وتحقيق مبادئ الحكامة الجيدة.
+@fr
+## Sujet 1
+> « ... Le Royaume du Maroc soutient toutes les initiatives multilatérales constructives et l’action conjointe menées dans ce domaine à l’échelle du continent. Il souscrit pleinement aux efforts visant à l’élaboration d’un modèle sanitaire africain intégré sur des bases de promotion de la Recherche et Développement en collaboration avec tous les partenaires et il encourage la conception de politiques et de programmes d’anticipation permettant d’assurer en la matière les ressources humaines et matérielles requises... »
+Extrait du message de Sa Majesté le Roi Mohammed VI, que Dieu L’assiste, adressé aux participants à la 1ère Conférence africaine sur la réduction des risques en santé.
+Analysez le contenu de cet extrait.
+## Sujet 2
+Face aux contraintes liées à la viabilité budgétaire des services publics, parlez des modes de gestion possibles pour renforcer l’efficience financière de ces services et réaliser les principes de la bonne gouvernance.`
+  },
+  {
+    id: 'sante-marrakech-safi-administrateurs-2e-grade-mars-2023', s: 'health', org: [SAN[0] + ' (جهة مراكش آسفي)', SAN[1] + ' (région Marrakech-Safi)'], date: '2023-03-26', dur: 3, coef: 3,
+    t: ADM2, sp: ['اختبار كتابي', 'Épreuve écrite'],
+    body: R`
+@ar
+أجب عن أحد المواضيع الآتية في حدود أربع صفحات باللغة العربية أو اللغة الفرنسية.
+## الموضوع الأول
+انسجاما مع التوجيهات الملكية السامية الداعية إلى إصلاح الإدارة، ومع مضامين التصريح الحكومي في شقه المتعلق بالإدارة والرفع من جودة خدماتها، صادق مجلس الحكومة، يوم الخميس 09 فبراير 2023، على مشروع المرسوم رقم 2.22.81 يتعلق بتفويض السلطة والإمضاء.
+حسب رأيك: ما هي العناصر الأساسية التي يقوم عليها هذا المشروع؟ وما هي الآليات المعتمدة لتنزيله؟
+## الموضوع الثاني
+يعتمد نجاح مشروع تعميم الحماية الاجتماعية على إنشاء إطار حكامة من أجل ضمان تكامل وتناسق الإجراءات المتخذة. وفي هذا الصدد، أعلن القانون الإطار المتعلق بالحماية الاجتماعية في عنوانه 3 (المادة 16) عن إنشاء آلية للقيادة تسهر بصفة خاصة على تتبع تنفيذ هذا الإصلاح؛
+تحدث عن العناصر الأساسية التي تشكل هذه الآلية القيادية والمهام الموكلة إليها في إطار تعميم الحماية الاجتماعية.
+## الموضوع الثالث
+تعتبر منظمة الصحة العالمية، أن تمويل الصحة يعد ركيزة من الركائز الستة التي يقوم عليها قطاع الصحة.
+حلل المقاربات التي يقوم عليها تمويل منظومة الصحة بالمغرب.
+@fr
+## Sujet 1
+Conformément aux Hautes directives Royales de mise en œuvre de la Charte Nationale de la déconcentration administrative et de la réforme de l’administration, et au programme gouvernemental dans ses axes relatifs à la promotion et à l’amélioration de l’efficacité et la qualité des services administratifs, le jeudi 9 février 2023, le Conseil du gouvernement a adopté un projet de décret n° 2.12.801 sur la délégation des pouvoirs et la signature.
+A votre avis : quels sont les principaux éléments sur lesquels repose ce projet ? Et quels sont les mécanismes adoptés pour sa mise en œuvre ?
+## Sujet 2
+La réussite du chantier de la généralisation de la protection sociale est tributaire de la mise en place d’un cadre de gouvernance permettant un pilotage et un déploiement efficace de la réforme. A ce titre, la loi-cadre relative à la protection sociale a annoncé, dans son titre 3 (article 16), la mise en place d’un mécanisme de pilotage qui veille, particulièrement, sur le suivi de sa mise en œuvre ;
+Déterminez les composantes de ce mécanisme de pilotage en précisant les missions qui lui ont été attribuées dans le cadre de la généralisation de la protection sociale.
+## Sujet 3
+L’organisation mondiale de la santé a relevé que le financement de la santé est l’un des six piliers sur lesquels repose le secteur de la santé ;
+Analysez les approches sur lesquelles repose le financement du système de santé marocain.
+! رقم المرسوم مكتوب في الورقة بشكلين مختلفين بين النص العربي والنص الفرنسي، ونقلناهما كما هما.||Le numéro du décret diffère entre le texte arabe et le texte français de la feuille : nous les avons repris tels quels.`
+  },
+  {
+    id: 'sante-administrateurs-2e-grade-droit-septembre-2022', s: 'health', org: SAN, date: '2022-09-04', dur: 3, coef: 3,
+    t: ADM2, sp: ['العلوم القانونية', 'Sciences juridiques'],
+    body: R`
+@ar
+أجب عن أحد المواضيع التالية باللغة الفرنسية أو العربية في حدود ورقة مزدوجة واحدة.
+## الموضوع الأول
+حسب الفقرة الأولى من الفصل 154 من الباب 12 من دستور 2011:
+> "يتم تنظيم المرافق العمومية على أساس المساواة بين المواطنات والمواطنين في الولوج إليها، والإنصاف في تغطية التراب الوطني، والاستمرارية في أداء الخدمات..."
+سؤال: حسب تحليلكم الشخصي، كيف استطاعت وزارة الصحة والحماية الاجتماعية، الحفاظ على الاستمرارية في تقديم الخدمات الصحية تزامنا مع جائحة كورونا؟
+## الموضوع الثاني
+تقوم المرافق العمومية على مبادئ أساسية من بينها: "قابلية المرفق العمومي للتعديل والتجديد والتغيير حسب التغيرات الاجتماعية والاقتصادية التي يعرفها المجتمع".
+سؤال: كيف يتم تحقيق هذا المبدأ في ظل الحديث على الرقمنة والأنظمة المعلوماتية؟
+## الموضوع الثالث
+تعاني بلادنا في السنوات الأخيرة من ظاهرة هجرة الكفاءات الصحية.
+سؤال: في نظركم، ما هي الأسباب وسبل الحد من هذه الظاهرة؟`
+  },
+  {
+    id: 'sante-administrateurs-2e-grade-economie-gestion-septembre-2022', s: 'health', org: SAN, date: '2022-09-04', dur: 3, coef: 3,
+    t: ADM2, sp: ['العلوم الاقتصادية والتدبيرية', 'Sciences économiques et de gestion'],
+    body: R`
+@ar
+أجب عن أحد المواضيع الآتية في حدود أربع (04) صفحات باللغة العربية أو اللغة الفرنسية.
+## الموضوع الأول
+"أظهر وباء كوفيد 19 هشاشة المنظومة الصحية عالميا، كيف يمكن لهذه الجائحة أن تساهم في تطوير القطاع الصحي؟"
+## الموضوع الثاني
+"قدم النموذج التنموي الاقتصادي توصيات لعدة إشكاليات في مختلف الميادين. ما مساهمة هذا النموذج في ورش إصلاح المنظومة الصحية قصد الرقي بالخدمات المقدمة للمواطنين؟"
+## الموضوع الثالث
+@fr
+> « Les données récentes du Haut-Commissariat au Plan soulignent que le Maroc connaît actuellement un contexte marqué par un taux d’inflation au plus haut de son niveau. »
+Quelle analyse pouvez-vous présenter ?`
+  },
+  {
+    id: 'sante-administrateurs-2e-grade-gestion-decembre-2021', s: 'health', org: SAN, date: '2021-12-05', dur: 3, coef: 3,
+    t: ADM2, sp: ['التدبير / التسيير', 'Gestion / management'],
+    body: R`
+@ar
+اختبار كتابي خاص يتعلق بمجال اختصاصات وزارة الصحة والحماية الاجتماعية أو بالتخصصات المطلوبة أو بالمهام أو الوظائف المطلوب شغلها.
+أجب عن أحد المواضيع الآتية في حدود أربع صفحات باللغة العربية أو اللغة الفرنسية.
+## الموضوع الأول
+@fr
+La pandémie covid-19 a mis à rude épreuve le système de santé marocain. À votre avis, quel est le modèle managérial adéquat à adopter pour pallier aux insuffisances du système de santé marocain ?
+@ar
+## الموضوع الثاني
+تتولى وزارة الصحة والحماية الاجتماعية إعداد وتنفيذ السياسة الحكومية المتعلقة بصحة المواطنين، ويدخل في هذا الإطار تعميم الحماية الاجتماعية طبقا للتوجيهات الملكية السامية لصاحب الجلالة محمد السادس نصره الله.
+حسب رأيك: ما هي العناصر الأساسية التي يقوم عليها هذا الورش؟ وما هي الآليات والمقومات الكفيلة بالتنزيل السليم له؟`
+  },
   {
     id: 'finances-techniciens-3e-grade-sujet-general-2014', s: 'finance', org: FIN, date: '2014-12-28', dur: 2, coef: 2,
     t: ['تقنيون من الدرجة الثالثة', 'Techniciens de 3e grade'], sp: ['اختبار كتابي عام', 'Épreuve générale'],
@@ -193,7 +744,7 @@ b) La dépense
 c) Le revenu`
   },
   {
-    id: 'justice-ingenieurs-etat-developpement-informatique-2012', s: 'justice', l: ['fr'], org: ['وزارة العدل والحريات', 'Ministère de la Justice et des Libertés'], date: '2012-12-23', dur: 4, coef: 4,
+    id: 'justice-ingenieurs-etat-developpement-informatique-2012', s: 'justice', l: ['fr'], org: JUSL, date: '2012-12-23', dur: 4, coef: 4,
     t: ['مهندسو الدولة من الدرجة الأولى', 'Ingénieurs d’État de 1er grade'], sp: ['التنمية المعلوماتية', 'Développement informatique'],
     body: R`
 @ar
@@ -378,7 +929,7 @@ c) Sachant que tous les périphériques sont des périphériques 16 bits, quels 
 d) Présenter de manière schématique le chaînage des différents périphériques en mettant en évidence la position des terminaisons.`
   },
   {
-    id: 'environnement-administrateurs-2e-grade-2012', s: 'public', org: ['وزارة الطاقة والمعادن والماء والبيئة (قطاع البيئة)', 'Ministère de l’Énergie, des Mines, de l’Eau et de l’Environnement (Environnement)'], date: '2012-10-20', dur: 3, coef: [2, 3],
+    id: 'environnement-administrateurs-2e-grade-2012', s: 'public', org: ['وزارة الطاقة والمعادن والماء والبيئة (قطاع البيئة)', 'Ministère de l’Énergie, des Mines, de l’Eau et de l’Environnement (Environnement)'], date: '2012-10-20', dur: [3, 3], coef: [2, 3],
     t: ['متصرفون من الدرجة الثانية', 'Administrateurs de 2e grade'], sp: ['الاختبار العام والاختبار الخاص', 'Épreuve générale et épreuve spéciale'],
     body: R`
 @ar
@@ -450,7 +1001,7 @@ L’agriculteur vous fournit les informations suivantes :
 - N : Azote, P : Phosphore, K : Potassium`
   },
   {
-    id: 'interieur-ingenieurs-etat-informatique-2012', s: 'interior', org: ['وزارة الداخلية', 'Ministère de l’Intérieur'], date: '2012-11-16', dur: 4, coef: 4,
+    id: 'interieur-ingenieurs-etat-informatique-2012', s: 'interior', org: INT, date: '2012-11-16', dur: 4, coef: 4,
     t: ['مهندسو الدولة من الدرجة الأولى', 'Ingénieurs d’État de 1er grade'], sp: IT,
     body: R`
 @fr
@@ -692,7 +1243,7 @@ b) Citer et définir les différentes formes de maintenance
 c) Définir les 5 niveaux de maintenance`
   },
   {
-    id: 'ensa-administration-dissertation-2016', s: 'public', org: ['المدرسة الوطنية العليا للإدارة', 'École nationale supérieure de l’administration (ENSA)'], date: '2016-11-26', dur: 4, coef: 3,
+    id: 'ensa-administration-dissertation-2016', s: 'public', org: ENSA, date: '2016-11-26', dur: 4, coef: 3,
     t: ['ولوج سلك التكوين الأساسي', 'Accès au cycle de formation initiale'], sp: ['الاختبار الأول: تحليل موضوع عام', 'Épreuve 1 : dissertation sur un sujet d’ordre général'],
     body: R`
 @ar

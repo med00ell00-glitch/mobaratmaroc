@@ -23,7 +23,7 @@ test('Every paper names its administration, date and test', () => {
     assert.ok(x.id.endsWith(x.date.slice(0, 4)), x.id);
     assert.ok(N.GROUPS.some((g) => g.s.key === x.s), x.id);
     for (const k of ['org', 't', 'sp']) assert.ok(x[k].length === 2 && x[k].every(Boolean), x.id + ' ' + k);
-    assert.ok(x.dur > 0, x.id);
+    for (const k of ['dur', 'coef']) if (k in x) assert.ok([].concat(x[k]).every((v) => v > 0 && v < 7), x.id + ' ' + k);
     assert.match(x.body.trim(), /^@(ar|fr)\n/, x.id);
     assert.equal((x.body.match(/^~~~$/gm) || []).length % 2, 0, x.id);
     assert.doesNotMatch(x.body, /alwadifa|https?:|www\.|\{\{t:/i, x.id);
