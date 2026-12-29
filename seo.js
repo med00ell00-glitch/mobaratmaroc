@@ -44,7 +44,7 @@ const isFr = () => cur.lang === 'fr';
 const T = (ar, fr) => (isFr() ? fr : ar);
 
 // روابط صفحات الموقع التي لها نسخة فرنسية
-const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|formations|documents|tableaux|presentations|soutenance|villes|secteurs|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|formations|documents|tableaux|presentations|soutenance|ville|secteur)\/[^"]*))"/g;
+const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|formations|namadij|documents|tableaux|presentations|soutenance|villes|secteurs|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|formations|namadij|documents|tableaux|presentations|soutenance|ville|secteur)\/[^"]*))"/g;
 
 function frPath(p) {
   return p === '/' ? '/fr' : '/fr' + p.replace(/^\/(?=[?#])/, '');
@@ -383,7 +383,7 @@ const THEME_BOOT = '<script>try{var t=localStorage.getItem("mm_theme")||(localSt
 // اتجاه الانتقال بين الصفحات فالتليفون: لقدام ملي كندخلو لصفحة، واللور ملي كنرجعو (ui.css: mm-fwd / mm-back)
 const NAV_BOOT = '<script>addEventListener("pagereveal",function(e){try{var v=e.viewTransition,a=window.navigation&&navigation.activation;if(!v||!a||!a.from)return;' +
   'if(a.navigationType==="traverse")v.types.add(a.entry.index<a.from.index?"mm-back":"mm-fwd");' +
-  'else if(a.navigationType==="push"&&/^(\\/fr)?\\/(job|articles|formations|documents|tableaux|presentations|soutenance|ville|secteur)\\/./.test(location.pathname))v.types.add("mm-fwd")}catch(x){}})</script>';
+  'else if(a.navigationType==="push"&&/^(\\/fr)?\\/(job|articles|formations|namadij|documents|tableaux|presentations|soutenance|ville|secteur)\\/./.test(location.pathname))v.types.add("mm-fwd")}catch(x){}})</script>';
 
 // لغة الزائر محفوظة في المتصفح (mm_lang): إذا فتح رابطا باللغة الأخرى يذهب مباشرة إلى نسخته.
 // الرابط الجديد يبدأ بـ / واحدة فقط: ‎/fr//موقع-آخر‎ لا يخرج الزائر من موقعنا.
@@ -415,6 +415,7 @@ const ICONS = {
   menu: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>',
   cv: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M8.5 14.5c.6-1.6 1.9-2.3 3.5-2.3s2.9.7 3.5 2.3M9 17.5h6"/>',
   doc: '<path d="M6 3.5h8l4.5 4.5v11a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5zM14 3.5V8h4.5M8 12.5h7M8 16h5"/>',
+  exam: '<path d="M6 3.5h12v17H6zM9 8h6M9 12h6"/><path d="M9 16.2l1.4 1.4 2.8-2.8"/>',
   table: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',
   slides: '<path d="M3 4.5h18M4.5 4.5v10.5h15V4.5M12 15v2.5M8.5 20.5l3.5-3 3.5 3M8.5 12v-2M12 12V7.5M15.5 12v-3"/>',
   cap: '<path d="M12 5L2.5 9.5 12 14l9.5-4.5zM6.5 11.5V16c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-4.5M21.5 9.5V15"/>',
@@ -433,6 +434,7 @@ const icon = (k) => '<svg class="ic" viewBox="0 0 24 24" width="24" height="24" 
 const NAV_ITEMS = [
   ['jobs', '/', 'المباريات', 'Concours'],
   ['articles', '/articles', 'نصائح', 'Conseils'],
+  ['nmd', '/namadij', 'نماذج الامتحانات', 'Sujets'],
   ['form', '/formations', 'التكوينات الجامعية', 'Formations'],
   ['cv', '/cv', 'السيرة الذاتية', 'Mon CV'],
   ['docs', '/documents', 'وثائق جاهزة', 'Documents'],
@@ -451,6 +453,7 @@ const TAB_ITEMS = [
 ];
 // الخدمات: كيبانو فالقائمة ديال التليفون وفالرئيسية. خدمة جديدة = سطر جديد هنا (اللون من ui.css: .sv-...)
 const SERVICES = [
+  ['/namadij', 'نماذج الامتحانات', 'Sujets d’examens', 'exam', 'violet'],
   ['/formations', 'إجازة وماستر', 'Formations', 'uni', 'gold'],
   ['/cv', 'السيرة الذاتية', 'Mon CV', 'cv', 'green'],
   ['/documents', 'وثائق جاهزة', 'Documents', 'doc', 'blue'],
@@ -522,7 +525,7 @@ function footerHtml(active) {
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
     '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
       'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
-    '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
+    '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/namadij">' + T('نماذج امتحانات سابقة', 'Sujets d’anciens concours') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
     '<a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
@@ -1701,7 +1704,7 @@ function xmlEsc(value) {
 }
 
 function renderSitemap(base, nowTs) {
-  const main = ['/', '/cv'].concat(require('./formations').PATHS, '/documents', DocModels.DOCS.map((d) => '/documents/' + d.id), '/tableaux', TableTemplates.LIST.map((x) => '/tableaux/' + x.id), '/presentations', DeckTemplates.LIST.map((x) => '/presentations/' + x.id), ['/soutenance', '/soutenance/modakkira', '/soutenance/maraji3', '/soutenance/lista', '/articles', '/about.html', '/contact.html', '/privacy-policy.html']);
+  const main = ['/', '/cv'].concat(require('./namadij').PATHS, require('./formations').PATHS, '/documents', DocModels.DOCS.map((d) => '/documents/' + d.id), '/tableaux', TableTemplates.LIST.map((x) => '/tableaux/' + x.id), '/presentations', DeckTemplates.LIST.map((x) => '/presentations/' + x.id), ['/soutenance', '/soutenance/modakkira', '/soutenance/maraji3', '/soutenance/lista', '/articles', '/about.html', '/contact.html', '/privacy-policy.html']);
   // الصفحات المترجمة كاملة وحدها تدخل بالفرنسية (المباريات والمدن أصلها العربي)
   const urls = main.concat(main.map(frPath), landingSitemapPaths(nowTs)).map((p) => ({ loc: base + p }));
   loadArticles().forEach((a) => {
