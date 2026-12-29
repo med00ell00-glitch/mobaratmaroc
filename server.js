@@ -9,6 +9,7 @@ const tables = require('./tables');
 const presentations = require('./presentations');
 const soutenance = require('./soutenance');
 const formations = require('./formations');
+const namadij = require('./namadij');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -312,6 +313,13 @@ page('/soutenance', (req) => soutenance.renderHub(baseUrl(req)));
 page('/soutenance/:id', (req, res) => {
   const render = Object.hasOwn(soutenance.PAGES, req.params.id) && soutenance.PAGES[req.params.id];
   return render ? render(baseUrl(req)) : notFound(req, res);
+});
+
+// نماذج امتحانات المباريات السابقة
+page('/namadij', (req) => namadij.renderHub(baseUrl(req)));
+page('/namadij/:id', (req, res) => {
+  const paper = namadij.find(req.params.id);
+  return paper ? namadij.render(paper, baseUrl(req)) : notFound(req, res);
 });
 
 // الإجازة والماستر والدكتوراه: البحث، صفحة لكل شهادة وصفحة لكل جامعة
