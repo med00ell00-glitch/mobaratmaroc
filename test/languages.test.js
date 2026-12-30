@@ -25,7 +25,7 @@ async function get(pathname) {
   const res = await fetch(base + pathname, { redirect: 'manual' });
   return { res, body: await res.text() };
 }
-const PAIRS = ['/', '/cv', '/namadij', '/namadij/finances-techniciens-3e-grade-sujet-general-2014', '/formations', '/formations/master', '/formations/cadi-ayyad', '/formations/uic-casablanca', '/documents', '/documents/talab-khatti', '/tableaux', '/tableaux/mizaniyat-osra', '/presentations', '/presentations/monaqachat-master', '/soutenance', '/soutenance/modakkira', '/soutenance/maraji3', '/soutenance/lista', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'];
+const PAIRS = ['/', '/cv', '/namadij', '/namadij/finances-techniciens-3e-grade-sujet-general-2014', '/tests-psychotechniques', '/tests-psychotechniques/quotidien', '/tests-psychotechniques/matrices', '/formations', '/formations/master', '/formations/cadi-ayyad', '/formations/uic-casablanca', '/documents', '/documents/talab-khatti', '/tableaux', '/tableaux/mizaniyat-osra', '/presentations', '/presentations/monaqachat-master', '/soutenance', '/soutenance/modakkira', '/soutenance/maraji3', '/soutenance/lista', '/articles', '/about.html', '/contact.html', '/privacy-policy.html'];
 
 test('main pages exist in both languages, point to each other and have a switch', async () => {
   for (const p of PAIRS) {

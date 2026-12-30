@@ -10,6 +10,7 @@ const presentations = require('./presentations');
 const soutenance = require('./soutenance');
 const formations = require('./formations');
 const namadij = require('./namadij');
+const psychotests = require('./psychotests');
 
 const chatHandler = require('./api/chat');
 const publishHandler = require('./api/publish');
@@ -320,6 +321,13 @@ page('/namadij', (req) => namadij.renderHub(baseUrl(req)));
 page('/namadij/:id', (req, res) => {
   const paper = namadij.find(req.params.id);
   return paper ? namadij.render(paper, baseUrl(req)) : notFound(req, res);
+});
+
+// تمارين الاختبارات السيكوتقنية
+page('/tests-psychotechniques', (req) => psychotests.renderHub(baseUrl(req), Date.now()));
+page('/tests-psychotechniques/:id', (req, res) => {
+  const id = psychotests.find(req.params.id);
+  return id ? psychotests.render(id, baseUrl(req)) : notFound(req, res);
 });
 
 // الإجازة والماستر والدكتوراه: البحث، صفحة لكل شهادة وصفحة لكل جامعة

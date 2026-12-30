@@ -1,0 +1,75 @@
+/* تمارين الاختبارات السيكوتقنية (/tests-psychotechniques). البطاقات والأزرار المشتركة من cv-builder.css و doc-studio.css و formations.css */
+.psy { padding-bottom: 10px; }
+.psy h2.cv-h2 { scroll-margin-top: 76px; }
+.psy-cs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px; margin-top: 12px; }
+.psy-c { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; align-items: center; padding: 15px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; box-shadow: 0 2px 10px rgba(10,40,30,.05); transition: transform .15s, border-color .15s; }
+.psy-c:hover { transform: translateY(-2px); border-color: var(--sv); }
+.psy-c > span:first-child { display: grid; place-items: center; height: 74px; border-radius: 14px; color: var(--sv); background: color-mix(in srgb, var(--sv) 13%, var(--card)); font-weight: 800; font-size: 19px; direction: ltr; white-space: nowrap; }
+.psy-c > span:first-child .pc { width: 52px; height: 52px; }
+.psy-c b { display: block; font-size: 17px; line-height: 1.5; } .psy-c small { display: block; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.psy-c em { display: block; font-style: normal; font-size: 13px; font-weight: 700; color: var(--sv); } .psy-c em:empty { display: none; }
+.psy-day { color: #f5d27a; font-weight: 700; min-height: 1.8em; margin: 14px 0 0; }
+
+/* التمرين */
+#psy { max-width: 760px; margin: 18px auto 0; padding: clamp(16px, 3.4vw, 30px); min-height: 260px; }
+#psy bdi { unicode-bidi: isolate; }
+.psy-in { text-align: center; }
+.psy-set { border: 0; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.psy-set legend { width: 100%; text-align: center; font-weight: 800; margin-bottom: 8px; padding: 0; }
+.psy-ch { padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.psy-ch[aria-pressed="true"] { background: #0a5c45; border-color: #0a5c45; color: #fff; }
+.psy-meta { color: var(--muted); margin: 6px 0 14px; } .psy-in .cvb.gold { min-width: 210px; font-size: 17px; }
+.psy-done { background: var(--brand-soft); border-radius: 12px; padding: 12px 14px; line-height: 1.8; margin: 0 0 14px; }
+.psy-top { display: flex; align-items: center; gap: 12px; } .psy-top > b, .psy-top .psy-clock { flex: none; } .psy-top > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 14px; }
+.psy-top .psy-clock { margin-inline-start: auto; font-weight: 800; font-size: 17px; color: var(--text); background: var(--brand-soft); border-radius: 10px; padding: 3px 12px; font-variant-numeric: tabular-nums; }
+.psy-top .psy-clock.low { background: var(--danger-soft); color: var(--danger); }
+.psy-dots { display: flex; gap: 4px; margin: 12px 0 18px; } .psy-dots i { flex: 1; height: 6px; border-radius: 6px; background: var(--line); }
+.psy-dots .set { background: #6fae98; } .psy-dots .yes { background: #1c9b6c; } .psy-dots .no { background: #d9465f; } .psy-dots .on { outline: 2px solid var(--gold); outline-offset: 1px; }
+.psy-q:focus, .psy-res:focus { outline: none; }
+.pt { font-size: 18px; font-weight: 800; line-height: 1.7; margin: 14px 0 12px; text-align: center; }
+.pg { list-style: none; margin: 0; padding: 14px 18px; border-radius: 14px; background: var(--brand-soft); font-size: 17.5px; line-height: 1.9; }
+.ps { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.ps span { min-width: 54px; padding: 10px 9px; text-align: center; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ps .pq, .pm .pq { border: 2px dashed var(--gold); color: var(--gold); background: none; font-weight: 800; }
+.pm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; width: min(100%, 270px); margin: 0 auto; }
+.pm > span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font-size: 34px; }
+.pc { width: 84%; height: 84%; display: block; fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pc .pf0 { fill: none; stroke-width: 2.4; } .pc .pf1 { fill: color-mix(in srgb, var(--text) 32%, var(--card)); stroke-width: 2.4; } .pc .pf2 { fill: var(--text); stroke-width: 2.4; }
+.pe { text-align: center; font-size: clamp(27px, 7vw, 38px); font-weight: 800; padding: 16px 0 4px; font-variant-numeric: tabular-nums; }
+.pw { width: max-content; max-width: 100%; margin: 0 auto; padding: 12px 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.pw code { display: block; font: 700 clamp(17px, 5.3vw, 25px)/1.65 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; letter-spacing: .22em; margin-inline-end: -.22em; }
+.pk { font: 800 1.25em ui-monospace, Menlo, Consolas, monospace; color: var(--danger); padding: 0 4px; }
+.psy-o { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 9px; }
+.psy-o.o-log, .psy-o.r-pairs { grid-template-columns: 1fr; } .psy-o.o-mat { grid-template-columns: repeat(3, 1fr); width: min(100%, 360px); margin: 0 auto; }
+.psy-a { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 13px; background: var(--card); color: var(--text); font: inherit; font-size: 17px; font-weight: 700; line-height: 1.6; text-align: start; cursor: pointer; transition: border-color .12s, background .12s; }
+.psy-a > i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--bg); color: var(--muted); font-style: normal; font-size: 13.5px; }
+.psy-a > span { min-width: 0; flex: 1; } .psy-a:hover:not(:disabled) { border-color: #12805f; } .psy-a[aria-pressed="true"] { border-color: #12805f; background: var(--brand-soft); }
+.psy-a:disabled { cursor: default; opacity: 1; color: var(--text); } .psy-a.yes { border-color: #1c9b6c; background: color-mix(in srgb, #1c9b6c 13%, var(--card)); } .psy-a.no { border-color: #d9465f; background: color-mix(in srgb, #d9465f 11%, var(--card)); }
+.psy-a.yes > i { background: #137a54; color: #fff; } .psy-a.no > i { background: #c23350; color: #fff; }
+.o-mat .psy-a { aspect-ratio: 1; padding: 6px; } .o-mat .psy-a > i { position: absolute; top: 5px; inset-inline-start: 5px; width: 22px; height: 22px; } .o-mat .pc { width: 76%; height: auto; margin: auto; }
+.pp { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; } .pp code, .psy-why code { font: 700 clamp(15px, 4.4vw, 19px)/1.6 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; letter-spacing: .05em; }
+.psy-why u { text-decoration: none; background: #f3cf6b; color: #2b1d00; border-radius: 4px; padding: 0 2px; }
+.psy-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.psy-why { margin-top: 14px; padding: 12px 16px; border-radius: 13px; border-inline-start: 5px solid #1c9b6c; background: var(--brand-soft); } .psy-why.no { border-color: #d9465f; background: var(--danger-soft); }
+.psy-why p { margin: 4px 0 0; line-height: 1.9; font-size: 16px; overflow-wrap: anywhere; }
+.psy-w .psy-done { margin: 14px 0 0; }
+.psy-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; } .psy-nav .cvb:disabled { opacity: .45; cursor: default; }
+.psy-res { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; } .psy-res strong { font-size: 44px; line-height: 1.2; color: var(--brand); font-variant-numeric: tabular-nums; }
+.psy-res h2 { margin: 0; font-size: 21px; } .psy-res p { margin: 2px 0 0; line-height: 1.8; }
+.psy-bars { display: grid; gap: 8px; margin-top: 18px; } .psy-bars > div { display: grid; grid-template-columns: minmax(112px, 170px) 1fr auto; gap: 10px; align-items: center; font-size: 14.5px; }
+.psy-bars u { height: 11px; border-radius: 9px; background: var(--line); overflow: hidden; } .psy-bars u i { display: block; height: 100%; border-radius: 9px; background: var(--sv); }
+.psy-h { margin: 26px 0 10px; } .psy-r { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; } .psy-r summary { cursor: pointer; font-weight: 700; }
+.psy-r summary i { font-style: normal; font-weight: 800; } .psy-r summary .yes { color: #137a54; } .psy-r summary .no { color: var(--danger); } .psy-r .psy-q { margin-top: 12px; }
+:root[data-theme="dark"] .psy-r summary .yes { color: #46d6a5; }
+
+/* العملية الحسابية ما كتتقسمش بين سطرين */
+.psy-why bdi, .psy-ex p bdi { display: inline-block; max-width: 100%; }
+
+/* الشرح والمثال */
+.psy-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; margin-top: 14px; }
+.psy-two .card { padding: 18px 20px; } .psy-two h3 { margin: 0 0 6px; font-size: 18px; } .psy-two li, .psy-two p { line-height: 1.9; } .psy-two ul, .psy-two ol { margin: 6px 0 0; padding-inline-start: 20px; }
+.psy-ex .pm { width: 210px; } .psy-ex .pt { font-size: 16px; } .psy-ex .ps span { font-size: 17px; min-width: 42px; padding: 7px; } .psy-ex .pe { font-size: 25px; padding-top: 6px; } .psy-ex .pp { justify-content: flex-start; }
+.psy-ex .psy-why { font-size: 15px; } .psy-ex .psy-ans { display: flex; align-items: center; gap: 10px; font-weight: 800; } .psy-ex .psy-ans .pc { width: 54px; height: 54px; }
+.psy-src { padding: 14px 20px; margin-top: 14px; } .psy-src li { line-height: 1.8; margin: 8px 0; font-size: 14.5px; overflow-wrap: anywhere; } .psy-src ul { margin: 0; padding-inline-start: 18px; }
+@media (max-width: 520px) { .psy .pm { width: 214px; gap: 5px; } .psy .o-mat { width: 282px; } .psy .pt { margin: 10px 0; } .psy-dots { margin-bottom: 14px; } }
+@media (max-width: 420px) { .ps { gap: 6px; } .ps span { min-width: 46px; font-size: 18.5px; padding: 8px 6px; } .psy-o { grid-template-columns: repeat(2, 1fr); } .psy-bars > div { grid-template-columns: 104px 1fr auto; } }
