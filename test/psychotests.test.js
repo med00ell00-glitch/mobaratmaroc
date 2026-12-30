@@ -118,6 +118,23 @@ test('The daily series changes every day, has 2 questions of each type and no re
   assert.equal(C.today(new Date('2026-12-30T22:30:00Z')).slice(0, 7), '2026-12');
 });
 
+test('A series never asks the same question twice, even with other options', () => {
+  for (const { k } of C.TYPES) for (let lv = 1; lv <= 3; lv++) for (let i = 0; i < 40; i++) {
+    const l = C.training(k, lv, 'dup' + i).map((q) => C.stem(q, 0) + (q.pairs || ''));
+    assert.equal(new Set(l).size, 10, k + lv + ' ' + i);
+  }
+});
+
+test('Explanations: two alternating operations are really different, every step is a true equality', () => {
+  each('num', (q, id) => { const m = /alternent : (.*?) puis (.*?)\. /.exec(strip(q.why[1])); if (m) assert.notEqual(m[1], m[2], id); });
+  each('cal', (q, id) => {
+    for (const s of strip(q.why[1]).split(' : ')[1].split(' ; ')) {
+      const [l, r] = s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').split(' = ');
+      assert.equal(Function('return ' + l)(), Number(r), id + ' ' + s);
+    }
+  });
+});
+
 test('Pages open in both languages, are in the sitemap and unknown ones are 404', async () => {
   const server = app.listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));

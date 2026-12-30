@@ -12,7 +12,6 @@
   var ok2 = function (v) { return Array.isArray(v) && v.length === 2 && v.every(function (n) { return typeof n === 'number' && isFinite(n); }); };
   function prev(day) { var d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); }
   function streak() { var d = C.today(), n = 0; if (!ok2(store.day[d])) d = prev(d); while (ok2(store.day[d])) { n++; d = prev(d); } return n; }
-  var days = function (n) { return tr(n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n + (n % 100 > 2 && n % 100 < 11 ? ' أيام' : n % 100 > 10 ? ' يوما' : ' يوم'), n + (n > 1 ? ' jours' : ' jour')); };
   var frac = function (a, b) { return '<bdi dir="ltr">' + a + ' / ' + b + '</bdi>'; };
   var clock = function (s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
 
@@ -21,7 +20,7 @@
   if (dayBox) {
     var t0 = store.day[C.today()], n0 = streak();
     if (ok2(t0)) dayBox.innerHTML = '✓ ' + tr('أنجزت تمرين اليوم: ', 'Série du jour faite : ') + frac(t0[0], t0[1]) + (n0 > 1 ? ' · ' + tr('أيام متتالية: ', 'Jours d’affilée : ') + n0 : '');
-    else if (n0) dayBox.innerHTML = tr('تدربت ' + days(n0) + ' على التوالي. واصل اليوم.', 'Vous vous êtes entraîné ' + days(n0) + ' d’affilée. Continuez aujourd’hui.');
+    else if (n0) dayBox.innerHTML = tr('أيام التدريب المتتالية: ' + n0 + '. واصل اليوم.', 'Jours d’entraînement d’affilée : ' + n0 + '. Continuez aujourd’hui.');
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-psy-best]'), function (e) {
     var k = e.getAttribute('data-psy-best'), out = [1, 2, 3].filter(function (l) { return ok2(store.best[k + l]); }).map(function (l) { return tr('م', 'N') + l + ' : ' + frac(store.best[k + l][0], store.best[k + l][1]); });
