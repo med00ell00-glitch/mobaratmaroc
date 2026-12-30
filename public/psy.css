@@ -40,13 +40,13 @@
 .pw code { display: block; font: 700 clamp(17px, 5.3vw, 25px)/1.65 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; letter-spacing: .22em; margin-inline-end: -.22em; }
 .pk { font: 800 1.25em ui-monospace, Menlo, Consolas, monospace; color: var(--danger); padding: 0 4px; }
 .psy-o { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 9px; }
-.psy-o.o-log, .psy-o.r-pairs { grid-template-columns: 1fr; } .psy-o.o-mat { grid-template-columns: repeat(3, 1fr); width: min(100%, 360px); margin: 0 auto; }
+.psy-o.o-log, .psy-o.r-pairs { grid-template-columns: 1fr; } .psy-o.pic { grid-template-columns: repeat(3, 1fr); width: min(100%, 360px); margin: 0 auto; }
 .psy-a { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 13px; background: var(--card); color: var(--text); font: inherit; font-size: 17px; font-weight: 700; line-height: 1.6; text-align: start; cursor: pointer; transition: border-color .12s, background .12s; }
 .psy-a > i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--bg); color: var(--muted); font-style: normal; font-size: 13.5px; }
-.psy-a > span { min-width: 0; flex: 1; } .psy-a:hover:not(:disabled) { border-color: #12805f; } .psy-a[aria-pressed="true"] { border-color: #12805f; background: var(--brand-soft); }
+.psy-a > span { min-width: 0; flex: 1; } @media (hover: hover) { .psy-a:hover:not(:disabled) { border-color: #12805f; } } .psy-a[aria-pressed="true"] { border-color: #12805f; background: var(--brand-soft); }
 .psy-a:disabled { cursor: default; opacity: 1; color: var(--text); } .psy-a.yes { border-color: #1c9b6c; background: color-mix(in srgb, #1c9b6c 13%, var(--card)); } .psy-a.no { border-color: #d9465f; background: color-mix(in srgb, #d9465f 11%, var(--card)); }
 .psy-a.yes > i { background: #137a54; color: #fff; } .psy-a.no > i { background: #c23350; color: #fff; }
-.o-mat .psy-a { aspect-ratio: 1; padding: 6px; } .o-mat .psy-a > i { position: absolute; top: 5px; inset-inline-start: 5px; width: 22px; height: 22px; } .o-mat .pc { width: 76%; height: auto; margin: auto; }
+.o-mat .psy-a, .o-spa.pic .psy-a, .o-mem.pic .psy-a { aspect-ratio: 1; padding: 6px; } .pic .psy-a > i { position: absolute; top: 5px; inset-inline-start: 5px; width: 22px; height: 22px; } .pic .pc { width: 76%; height: auto; margin: auto; }
 .pp { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; } .pp code, .psy-why code { font: 700 clamp(15px, 4.4vw, 19px)/1.6 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; letter-spacing: .05em; }
 .psy-why u { text-decoration: none; background: #f3cf6b; color: #2b1d00; border-radius: 4px; padding: 0 2px; }
 .psy-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -71,5 +71,35 @@
 .psy-ex .pm { width: 210px; } .psy-ex .pt { font-size: 16px; } .psy-ex .ps span { font-size: 17px; min-width: 42px; padding: 7px; } .psy-ex .pe { font-size: 25px; padding-top: 6px; } .psy-ex .pp { justify-content: flex-start; }
 .psy-ex .psy-why { font-size: 15px; } .psy-ex .psy-ans { display: flex; align-items: center; gap: 10px; font-weight: 800; } .psy-ex .psy-ans .pc { width: 54px; height: 54px; }
 .psy-src { padding: 14px 20px; margin-top: 14px; } .psy-src li { line-height: 1.8; margin: 8px 0; font-size: 14.5px; overflow-wrap: anywhere; } .psy-src ul { margin: 0; padding-inline-start: 18px; }
-@media (max-width: 520px) { .psy .pm { width: 214px; gap: 5px; } .psy .o-mat { width: 282px; } .psy .pt { margin: 10px 0; } .psy-dots { margin-bottom: 14px; } }
+@media (max-width: 520px) { .psy .pm { width: 214px; gap: 5px; } .psy .pic { width: min(100%, 282px); } .psy .pt { margin: 10px 0; } .psy-dots { margin-bottom: 14px; } }
 @media (max-width: 420px) { .ps { gap: 6px; } .ps span { min-width: 46px; font-size: 18.5px; padding: 8px 6px; } .psy-o { grid-template-columns: repeat(2, 1fr); } .psy-bars > div { grid-template-columns: 104px 1fr auto; } }
+
+/* الأنواع اللي تزادت */
+.pdm { width: 46px; height: auto; display: block; } .pdm rect { fill: var(--card); stroke: var(--text); stroke-width: 1.6; } .pdm path { stroke: var(--text); stroke-width: 1.2; } .pdm circle { fill: var(--text); }
+.pdo { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; } .pdo .pq { width: 46px; height: 86px; display: grid; place-items: center; border: 2px dashed var(--gold); border-radius: 9px; color: var(--gold); font-size: 24px; font-weight: 800; }
+.pdo.g3 { display: grid; grid-template-columns: repeat(3, auto); width: max-content; margin: 0 auto; gap: 9px 16px; }
+.o-dom .psy-a { padding: 10px 6px; } .o-dom .pdm { width: 40px; margin: auto; }
+.pfig { display: grid; justify-content: center; justify-items: center; } .pfig .pc { width: 150px; height: 150px; }
+.psh rect, .pgr rect { stroke-width: .07; stroke: var(--text); fill: color-mix(in srgb, #2f6fdb 38%, var(--card)); } .pgr rect { fill: var(--bg); } .pgr rect.on { fill: #12805f; }
+.pnet, .pcu { max-width: 100%; height: auto; } .pnet rect { fill: var(--bg); stroke: var(--text); stroke-width: .05; } .pnet text { font: 800 .5px system-ui, sans-serif; text-anchor: middle; fill: var(--text); }
+.pcu polygon { stroke: #14324f; stroke-width: .5; stroke-linejoin: round; } .pcu .c1 { fill: #cfe3f8; } .pcu .c2 { fill: #86b3e2; } .pcu .c3 { fill: #4d82bd; }
+.plk { padding: 12px 16px; border-radius: 14px; background: var(--brand-soft); text-align: center; font-size: 20px; font-weight: 800; } .plk p { margin: 0; line-height: 1.9; } .plk i { font-style: normal; color: var(--gold); padding: 0 6px; }
+.ptb { overflow-x: auto; margin: 10px 0; } .ptb table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; } .ptb caption { color: var(--muted); font-size: 14px; padding-bottom: 6px; } .ptb th, .ptb td { border: 1px solid var(--line); padding: 8px 9px; text-align: center; } .ptb th { background: var(--brand-soft); }
+.prl { list-style: decimal; padding-inline-start: 38px; font-size: 16px; } .pml { width: max-content; max-width: 100%; margin: 0 auto; text-align: center; font-size: 20px; } .pml b { padding-inline-start: 10px; }
+.psy-mm { margin-top: 14px; } .psy-mm .pfig .pc { width: 96px; height: 96px; } .psy-mm .pe { font-size: 26px; padding: 4px 0; } .psy-cd { text-align: center; margin-top: 18px; }
+.psy-pr { margin: 14px 0 0; } .psy-me { padding: 18px 20px; } .psy-me > p { margin: 0 0 8px; line-height: 1.9; } .psy-bars small { color: var(--muted); font-weight: 400; margin-inline-start: 8px; }
+.psy-ex .pdm { width: 34px; } .psy-ex .pdo .pq { width: 34px; height: 64px; } .psy-ex .pfig .pc { width: 100px; height: 100px; }
+@media (max-width: 420px) { .psy-bars small { display: block; margin: 0; } .pdm, .pdo .pq { width: 38px; } .pdo .pq { height: 71px; } }
+
+/* الورقة المطبوعة */
+@media print {
+  #printRoot.psy-paper { --card: #fff; --bg: #fff; --text: #111; --line: #999; --muted: #444; --brand-soft: #f3f3f3; --gold: #111; color: #111; font-size: 11.5pt; page: psy; }
+  .psy-paper h1 { font-size: 16pt; margin: 0 0 4mm; } .psy-paper section { position: relative; break-inside: avoid; border-top: 1px solid #bbb; padding: 3mm 0; } .psy-paper .n { position: absolute; top: 3mm; inset-inline-start: 0; font-size: 13pt; }
+  .psy-paper .pt { font-size: 12pt; margin: 1mm 8mm; } .psy-paper .psy-o { list-style: none; margin: 2mm 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2mm; width: auto; justify-content: center; } .psy-paper .psy-a { min-height: 0; padding: 1.5mm 3mm; border-width: 1px; font-size: 11.5pt; }
+  .psy-paper .pic .psy-a { width: 23mm; aspect-ratio: auto; min-height: 23mm; } .psy-paper .pm { width: 45mm; gap: 1.5mm; grid-auto-rows: 14mm; } .psy-paper .pm > span { aspect-ratio: auto; } .psy-paper .pm .pc { width: 11mm; height: 11mm; } .psy-paper .pfig .pc { width: 30mm; height: 30mm; } .psy-paper .pcu, .psy-paper .pnet { max-height: 40mm; } .psy-paper .pw code { font-size: 14pt; } .psy-paper .pg { font-size: 11.5pt; margin: 0 8mm; }
+  .psy-paper .psy-key { break-before: page; } .psy-paper .psy-key p { break-inside: avoid; margin: 0 0 2mm; line-height: 1.6; font-size: 10.5pt; } .psy-paper svg, .psy-paper .psy-why u, .psy-paper u { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+@page psy { size: A4; margin: 12mm; }
+@media screen and (max-width: 420px) { .psy-o.r-digits { grid-template-columns: 1fr; } }
+@media screen and (max-width: 350px) { .psy-o.o-ver, .psy-o.o-con { grid-template-columns: 1fr; } }
+@media screen and (max-width: 350px) { .ptb table { font-size: 14.5px; } .ptb th, .ptb td { padding: 7px 4px; } .ptb caption { font-size: 13px; } .pic .psy-a { padding: 4px; } }
