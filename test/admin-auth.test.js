@@ -30,7 +30,7 @@ test('sessions expire and die when the password changes', () => {
   assert.ok(auth.verifySession(token, 'pw-one', now));
   assert.ok(!auth.verifySession(token, 'pw-two', now));
   assert.ok(!auth.verifySession(token, 'pw-one', now + 9 * 60 * 60 * 1000));
-  assert.ok(!auth.verifySession(token.slice(0, -2) + 'AA', 'pw-one', now));
+  assert.ok(!auth.verifySession(token.slice(0, -2) + (token.endsWith('AA') ? 'BB' : 'AA'), 'pw-one', now));
 });
 
 /* ---------- عبر السيرفر ---------- */
