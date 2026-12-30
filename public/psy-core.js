@@ -16,7 +16,14 @@
     { k: 'mat', id: 'matrices', n: ['مصفوفات الأشكال', 'Matrices de figures'], c: 'orange' },
     { k: 'log', id: 'logique', n: ['الاستنتاج المنطقي', 'Raisonnement logique'], c: 'green' },
     { k: 'cal', id: 'calcul-mental', n: ['الحساب الذهني', 'Calcul mental'], c: 'gold' },
-    { k: 'att', id: 'attention', n: ['التركيز والدقة', 'Attention et précision'], c: 'red' }
+    { k: 'att', id: 'attention', n: ['التركيز والدقة', 'Attention et précision'], c: 'red' },
+    // هادو فـ psy-more.js
+    { k: 'dom', id: 'dominos', n: ['الدومينو', 'Dominos'], c: 'violet' },
+    { k: 'spa', id: 'spatial', n: ['التصور الفضائي', 'Raisonnement spatial'], c: 'blue' },
+    { k: 'ver', id: 'verbal', n: ['العلاقات بين الكلمات', 'Raisonnement verbal'], c: 'orange' },
+    { k: 'mem', id: 'memoire', n: ['الذاكرة', 'Mémoire'], c: 'green' },
+    { k: 'tab', id: 'tableaux-de-donnees', n: ['قراءة الجداول', 'Lecture de tableaux'], c: 'gold' },
+    { k: 'con', id: 'consignes', n: ['تطبيق القواعد', 'Application de consignes'], c: 'red' }
   ];
 
   /* ---------- عشوائية ببذرة ---------- */
@@ -260,6 +267,7 @@
     var g = lv > 1 && r() < (lv === 2 ? 0.25 : 0.4) ? matLines(r, lv) : matAttrs(r, lv);
     if (!g) return null;
     g.q = ['أي شكل يكمل الخانة الفارغة؟', 'Quelle figure complète la case vide ?'];
+    g.pic = true;
     g.o = g.opts.map(function (c) { return both(cellSvg(c)); });
     g.key = JSON.stringify(g.opts[g.a]); g.vals = g.opts.map(function (c) { return JSON.stringify(c); });
     return g;
@@ -440,7 +448,7 @@
 
   /* ---------- أسئلة وتمارين كاملة ---------- */
   function question(type, level, seed) {
-    for (var i = 0; i < 400; i++) { var q = MAKE[type](rng(type + level + ':' + seed + ':' + i), level); if (q) { q.type = type; q.level = level; return q; } }
+    for (var i = 0; i < 400; i++) { var q = MAKE[type](rng(type + level + ':' + seed + ':' + i), level); if (q) { q.type = type; q.level = level; q.seed = String(seed); q.q = [q.q[0], q.q[1].replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')]; return q; } }
     throw new Error('no question ' + type + level);
   }
   // نفس نوع القاعدة ما كيتعاودش بزاف فنفس التمرين
@@ -448,16 +456,16 @@
     var seen = {}, body = {};
     return plan.map(function (p, i) {
       for (var j = 0; ; j++) {
-        var q = question(p[0], p[1], seed + '/' + i + '/' + j), k = p[0] + q.rule, b = stem(q, 0) + (q.rule === 'pairs' ? q.o.join() : ''); // نفس المعطيات باختيارات أخرى = نفس السؤال
-        if (!body[b] && (j > 11 || (seen[k] || 0) <= Math.floor(j / 4))) { seen[k] = (seen[k] || 0) + 1; body[b] = 1; return q; }
+        var q = question(p[0], p[1], seed + '/' + i + '/' + j), k = p[0] + q.rule, b = stem(q, 0) + (q.rule === 'pairs' || q.rule === 'odd' || q.memo ? q.o.slice().sort().join() : ''); // نفس المعطيات باختيارات أخرى = نفس السؤال
+        if ((!body[b] || j > 80) && (j > 11 || (seen[k] || 0) <= Math.floor(j / 4))) { seen[k] = (seen[k] || 0) + 1; body[b] = 1; return q; }
       }
     });
   }
   var KEYS = TYPES.map(function (t) { return t.k; });
-  var training = function (type, level, seed) { var p = []; for (var i = 0; i < 10; i++) p.push([type, level]); return series(p, seed); };
-  // تمرين اليوم: جوج أسئلة من كل نوع، والصعوبة كتطلع. نفسو عند كاع الناس
-  function daily(day) { return series(KEYS.map(function (k) { return [k, 1]; }).concat(KEYS.map(function (k, i) { return [k, (Number(day.slice(-2)) + i) % 2 + 2]; })), 'day' + day); }
-  function mock(seed) { var p = []; [1, 2, 2, 3].forEach(function (lv) { KEYS.forEach(function (k) { p.push([k, lv]); }); }); return series(p, 'mock' + seed); }
+  var training = function (type, level, seed, n) { var p = []; for (var i = 0; i < (n || 10); i++) p.push([type, level]); return series(p, seed); };
+  // تمرين اليوم: سؤال من كل نوع، والمستوى كيتبدل من نهار لنهار. نفسو عند كاع الناس
+  function daily(day) { var n = Math.round(Date.parse(day + 'T00:00:00Z') / 864e5); return series(KEYS.map(function (k, i) { return [k, (n + i) % 3 + 1]; }), 'day' + day); }
+  function mock(seed) { var p = []; [0, 1].forEach(function (h) { KEYS.forEach(function (k, i) { p.push([k, h ? 2 + i % 2 : 1 + i % 2]); }); }); return series(p, 'mock' + seed); }
 
   /* نص السؤال (HTML) بلغة وحدة: 0 عربية، 1 فرنسية */
   function stem(q, l) {
@@ -466,6 +474,10 @@
     if (q.seq) h += '<div class="ps" dir="ltr">' + q.seq.map(function (v) { return '<span>' + v + '</span>'; }).join('') + '<span class="pq">?</span></div>';
     if (q.cells) h += '<div class="pm" dir="ltr">' + q.cells.slice(0, 8).map(function (c) { return '<span>' + cellSvg(c) + '</span>'; }).join('') + '<span class="pq">?</span></div>';
     if (q.calc) h += '<div class="pe" dir="ltr">' + q.calc + '</div>';
+    if (q.dom) h += '<div class="pdo' + (q.wide ? '' : ' g3') + '" dir="ltr">' + q.dom.map(function (d) { return '<span>' + api.domSvg(d) + '</span>'; }).join('') + '<span class="pq">?</span></div>';
+    if (q.fig) h += '<div class="pfig" dir="ltr">' + q.fig + '</div>';
+    if (q.link) h += '<div class="plk"><p>' + q.link[0][0][l] + ' <i>' + (l ? '→' : '←') + '</i> ' + q.link[0][1][l] + '</p><p>' + q.link[1][0][l] + ' <i>' + (l ? '→' : '←') + '</i> <b>؟</b></p></div>'.replace('؟', l ? '?' : '؟');
+    if (q.table) h += q.table[l];
     if (q.grid) h += '<div class="pw" dir="ltr">' + q.grid.map(function (g) { return '<code>' + g + '</code>'; }).join('') + '</div>';
     return h + '<p class="pt">' + q.q[l] + '</p>';
   }
@@ -478,6 +490,7 @@
     } catch (e) { return (now || new Date()).toISOString().slice(0, 10); }
   }
 
-  return { TYPES: TYPES, question: question, training: training, daily: daily, mock: mock, stem: stem, today: today, cellSvg: cellSvg,
-    _: { predict: predict, solveAttr: solveAttr, solveLines: solveLines, entails: entails, holds: holds, perms: perms } };
+  var api = { TYPES: TYPES, question: question, training: training, daily: daily, mock: mock, stem: stem, today: today, cellSvg: cellSvg,
+    _: { predict: predict, solveAttr: solveAttr, solveLines: solveLines, entails: entails, holds: holds, perms: perms, MAKE: MAKE, ltr: ltr, both: both, uniq: uniq, choices: choices, NAMES: NAMES } };
+  return api;
 });
