@@ -7,95 +7,95 @@
     "status": "مفتوح للترشيح",
     "positions": 3,
     "date": "2026-12-31",
-    "updatedAt": "2026-12-31T11:20:00.000Z",
+    "updatedAt": "2026-12-31T11:40:00.000Z",
     "deadline": "2027-01-13",
-    "examDate": "يبلغ تاريخ الاختبار الكتابي ومكانه بالبريد الإلكتروني",
+    "examDate": "Date et lieu de l’écrit communiqués par e-mail",
     "applyUrl": "https://sntl.ma/recrutement/",
-    "details": "تبحث الشركة الوطنية للنقل والوسائل اللوجيستيكية (SNTL) عن 3 أطر عليا في المعلوميات لمديرية نظم المعلومات. المباراة مفتوحة لحاملي دبلوم مهندس أو ماستر في المعلوميات، سواء كانوا حديثي التخرج أو من ذوي الخبرة، والترشيح عبر موقع الشركة. مرجع الإعلان: SNTL/CSINF2/2026.\n\n📅 تواريخ يجب تذكرها:\n- آخر أجل لإرسال الترشيح: الأربعاء 13 يناير 2027.\n- الاختبار الكتابي: لم يحدد الإعلان تاريخه. تخبر الشركة المقبولين في الانتقاء الأولي بالتاريخ والمكان عبر البريد الإلكتروني.\n\n💼 أهم المهام:\n- قيادة التحول الرقمي وتحسين طرق العمل داخل الشركة.\n- وضع الاستراتيجية الخاصة بالتطبيقات، والإشراف على الفرق وعلى مشاريع نظم المعلومات من البداية إلى التسليم.\n- إعداد ميزانيات الاستثمار والتسيير وتتبعها.\n- إعداد دفاتر التحملات، والمشاركة في اختيار مقدمي الخدمات، ومراقبة جودة أعمالهم.\n- المصادقة على البنية التقنية للحلول، واحترام قواعد الأمن المعلوماتي (DNSSI) وقانوني الأمن السيبراني (05.20) وحماية المعطيات الشخصية (09.08).\n- تدبير مخاطر المشاريع والمشاركة في عمليات تدقيق نظم المعلومات.\n\n🧠 المهارات المطلوبة:\n- دمج الأنظمة، والحكامة المعلوماتية، وتصميم التطبيقات والبنية التقنية.\n- التمكن من أمن نظم المعلومات والبنية التحتية المعلوماتية والاتصالات.\n- الدقة والتنظيم والقدرة على التحليل، مع حسن التحرير والتواصل.\n\n⚠️ انتبه:\n- يتطلب المنصب التنقل الجغرافي، وقد يعين الناجح في الشركة نفسها أو في إحدى الشركات التابعة لها.\n- يمكن أن يرتفع عدد المناصب أو ينخفض حسب الحاجة وقت التوظيف.\n- يرفض تلقائيا كل ملف ناقص أو غير مطابق للمواصفات المطلوبة أو فيه تصريح غير صحيح.",
+    "details": "La Société Nationale des Transports et de la Logistique (SNTL) cherche 3 cadres supérieurs en informatique pour sa Direction des Systèmes d’Information. Le concours est ouvert aux ingénieurs et aux titulaires d’un master en informatique, débutants ou expérimentés. La candidature se fait sur le site de la société. Référence de l’avis : SNTL/CSINF2/2026.\n\n📅 Dates à retenir :\n- Dernier jour pour envoyer sa candidature : mercredi 13 janvier 2027.\n- Épreuve écrite : l’avis ne donne pas de date. Les candidats présélectionnés reçoivent la date et le lieu par e-mail.\n\n💼 Les missions principales :\n- Conduire la transformation digitale et améliorer les processus métiers.\n- Fixer la stratégie applicative, encadrer les équipes et suivre les projets SI du lancement à la livraison.\n- Préparer les budgets d’investissement et de fonctionnement, puis veiller à leur respect.\n- Rédiger les cahiers des charges, participer au choix des prestataires et contrôler la qualité de leur travail.\n- Valider l’architecture des solutions et faire respecter la sécurité (DNSSI) ainsi que les lois 05-20 et 09-08.\n- Gérer les risques des projets et prendre part aux audits SI.\n\n🧠 Le profil attendu :\n- Intégration des systèmes, gouvernance informatique, conception d’applications et d’architectures.\n- Maîtrise de la sécurité SI, de l’infrastructure IT et des télécoms.\n- Rigueur, organisation, esprit d’analyse, aisance à l’écrit et en communication.\n\n⚠️ À savoir :\n- Le poste demande une mobilité géographique, et l’affectation peut se faire à la SNTL ou dans l’une de ses filiales.\n- Le nombre de postes peut augmenter ou diminuer selon les besoins au moment du recrutement.\n- Un dossier incomplet, hors profil ou contenant une fausse déclaration est rejeté automatiquement.",
     "specialties": [
       {
-        "name": "إطار عال في المعلوميات (Cadre Supérieur en Informatique)",
-        "count": "3 مناصب"
+        "name": "Cadre supérieur en informatique",
+        "count": "3 postes"
       }
     ],
     "conditions": [
-      "الجنسية المغربية.",
-      "ألا يتجاوز السن 35 سنة في فاتح يناير 2027.",
-      "دبلوم مهندس أو ماستر (باك+5) في المعلوميات، مسلم من مؤسسة عمومية أو من مؤسسة خاصة معترف بها من طرف الدولة.",
-      "الدبلومات المسلمة من مؤسسات أجنبية: يجب أن تكون معادلة للدبلومات الوطنية.",
-      "الخبرة: تحتسب بعد الحصول على الدبلوم المطلوب فقط، ولا تعد التداريب خبرة مهنية. ويمكن الترشح حتى دون خبرة سابقة."
+      "Être de nationalité marocaine.",
+      "Avoir 35 ans au maximum au 1er janvier 2027.",
+      "Avoir un diplôme d’ingénieur ou un master (Bac+5) en informatique, délivré par un établissement public ou par un établissement privé reconnu par l’État.",
+      "Diplômes étrangers : ils doivent être équivalents aux diplômes nationaux.",
+      "Expérience : seule compte celle acquise après le diplôme requis, et les stages ne sont pas pris en compte. Les débutants peuvent postuler."
     ],
     "documents": [
-      "استمارة الترشيح، تحمل من موقع الشركة وتملأ إلكترونيا ثم ترفق بالملف.",
-      "سيرة ذاتية محينة.",
-      "رسالة تحفيز.",
-      "نسخة من الدبلوم المطلوب.",
-      "شهادات العمل التي تثبت مدة الخبرة ومجالها.",
-      "نسخة من البطاقة الوطنية للتعريف."
+      "Le formulaire de candidature, à télécharger sur le site de la SNTL, à remplir sur ordinateur et à joindre au dossier.",
+      "Un CV à jour.",
+      "Une lettre de motivation.",
+      "Une copie du diplôme requis.",
+      "Les attestations de travail qui prouvent la durée et le domaine de l’expérience.",
+      "Une copie de la carte d’identité nationale."
     ],
     "steps": [
-      "تأكد من أن سنك ودبلومك يوافقان الشروط.",
-      "حمل استمارة الترشيح من sntl.ma/recrutement واملأها على الحاسوب، وراجع معلوماتك جيدا لأنك مسؤول عن صحتها.",
-      "اجمع باقي الوثائق مع الاستمارة في ملف كامل.",
-      "أرسل ترشيحك عبر الصفحة نفسها في أجل أقصاه الأربعاء 13 يناير 2027.",
-      "راقب بريدك الإلكتروني، فعبره يصل موعد الاختبار الكتابي ومكانه."
+      "Vérifiez que votre âge et votre diplôme correspondent aux conditions.",
+      "Téléchargez le formulaire sur sntl.ma/recrutement et remplissez-le sur ordinateur. Relisez-le bien : vous êtes responsable de l’exactitude des informations.",
+      "Réunissez les autres documents avec le formulaire dans un dossier complet.",
+      "Envoyez votre candidature sur la même page, au plus tard le mercredi 13 janvier 2027.",
+      "Surveillez votre boîte e-mail : la date et le lieu de l’écrit y seront envoyés."
     ],
     "tables": [
       {
-        "title": "الاختبار الكتابي حسب سنوات الخبرة",
+        "title": "Niveau de l’épreuve écrite selon l’expérience",
         "rows": [
           [
-            "الخبرة بعد الدبلوم",
-            "مستوى الاختبار"
+            "Expérience après le diplôme",
+            "Niveau de l’épreuve"
           ],
           [
-            "من 0 إلى 2 سنة",
-            "مبتدئ"
+            "De 0 à 2 ans",
+            "Débutant"
           ],
           [
-            "من 2 إلى 5 سنوات",
-            "متوسط"
+            "De 2 à 5 ans",
+            "Intermédiaire"
           ],
           [
-            "أكثر من 5 سنوات",
-            "متمرس"
+            "Plus de 5 ans",
+            "Expérimenté"
           ]
         ]
       },
       {
-        "title": "مراحل الانتقاء",
+        "title": "Étapes de la sélection",
         "rows": [
           [
-            "المرحلة",
-            "من يجتازها"
+            "Étape",
+            "Candidats concernés"
           ],
           [
-            "انتقاء أولي للملفات",
-            "جميع المترشحين"
+            "Présélection sur dossier",
+            "Tous les candidats"
           ],
           [
-            "اختبار كتابي",
-            "من قبلت ملفاتهم في الانتقاء الأولي"
+            "Épreuve écrite",
+            "Les candidats présélectionnés"
           ],
           [
-            "مقابلة شفوية",
-            "الناجحون في الاختبار الكتابي فقط"
+            "Entretien oral",
+            "Uniquement ceux qui ont réussi l’écrit"
           ]
         ]
       },
       {
-        "title": "روابط رسمية",
+        "title": "Liens officiels",
         "rows": [
           [
-            "الوثيقة",
-            "الرابط"
+            "Document",
+            "Lien"
           ],
           [
-            "إعلان التوظيف (بوابة التشغيل العمومي)",
+            "Avis de recrutement (portail de l’emploi public)",
             "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/1933216d-3b30-4350-9857-9d91cf0d9cac"
           ],
           [
-            "استمارة الترشيح (بوابة التشغيل العمومي)",
+            "Formulaire de candidature (portail de l’emploi public)",
             "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/fichiers_att/1933216d-3b30-4350-9857-9d91cf0d9cac/0"
           ]
         ]
