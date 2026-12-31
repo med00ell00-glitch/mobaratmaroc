@@ -52,6 +52,7 @@ test('Search understands both languages, spelling variants and filters', () => {
   assert.ok(find('علم النفس').length, 'short word after «و»');
   assert.ok(find('الطب').length && !find('الطب').some((r) => r.t === 'التوازنات الطبيعية للأراضي: قواعد الإعداد والتنمية المستدامة'), 'الطب is not الطبيعة');
   assert.ok(find('قا').length && find('قانون ال').length, 'results stay while typing');
+  assert.ok(find('bachelor cybersécurité').some((r) => r.type === 13) && find('الباشلور').some((r) => r.type === 13), 'bachelor en technologie');
   assert.equal(find('constructor').length, 0);
   assert.ok(find('master droit fes').every((r) => r.d === 'm' && F.DATA.city[r.c][1] === 'Fès'));
   assert.ok(find('master droit fes').length > 3);

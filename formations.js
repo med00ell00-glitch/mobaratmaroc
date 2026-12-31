@@ -40,10 +40,11 @@ const PAGES = {
       ['«الجذع المشترك» يعني أن الطلبة يبدؤون بدروس موحدة ثم يختارون المسار بعد ذلك.', '« Tronc commun » : les étudiants suivent d’abord des cours communs, puis choisissent leur parcours.']]
   },
   'licence-professionnelle': {
-    d: 'lp', h: ['الإجازة المهنية', 'Licences professionnelles'],
-    ti: ['لائحة الإجازة المهنية في الجامعات المغربية', 'Liste des licences professionnelles des universités marocaines'],
+    d: 'lp', h: ['الإجازة المهنية والباشلور في التكنولوجيا', 'Licences professionnelles et bachelors en technologie'],
+    ti: ['لائحة الإجازة المهنية والباشلور في التكنولوجيا بالمغرب', 'Licences professionnelles et bachelors en technologie au Maroc'],
     s: ['سنة واحدة غالبا بعد دبلوم سنتين (bac+2)', 'Souvent un an après un diplôme bac+2'],
-    p: [['هذه هي الإجازات التي تسميها الجامعات في مواقعها «مهنية». جامعات أخرى لا تنشر في لائحتها إلا الإجازة العادية ومسار التميز.', 'Ce sont les licences que les universités nomment « professionnelles » sur leur site. D’autres universités ne publient que la licence et le parcours d’excellence.'],
+    p: [['الباشلور في التكنولوجيا تمنحه المدارس العليا للتكنولوجيا (EST)، ومدته سنة واحدة بعد دبلوم سنتين (bac+2).', 'Le bachelor en technologie est délivré par les écoles supérieures de technologie (EST), en un an après un bac+2.'],
+      ['أما الإجازات المهنية فهي التي تسميها الجامعات في مواقعها «مهنية». جامعات أخرى لا تنشر في لائحتها إلا الإجازة العادية ومسار التميز.', 'Les licences professionnelles sont celles que les universités nomment « professionnelles » sur leur site. D’autres universités ne publient que la licence et le parcours d’excellence.'],
       ['«تكوين مستمر» يعني شهادة تمنحها الجامعة نفسها، ويكون غالبا بمقابل. اسأل عن الثمن وعن قيمة الشهادة قبل التسجيل.', '« Formation continue » : diplôme délivré au nom de l’université, le plus souvent payant. Demandez le tarif et la valeur du diplôme avant de vous inscrire.']]
   },
   master: {
