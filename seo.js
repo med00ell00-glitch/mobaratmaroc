@@ -1032,7 +1032,7 @@ function renderJobPage(job, ctx) {
   lines.push('    <article class="card s-' + f.sector.key + '">');
   if (exp.expired) {
     lines.push('    <div class="expired-banner">⛔ ' + T('انتهى أجل الترشيح لهذه المباراة', 'La date limite de ce concours est dépassée') +
-      (deadline ? ' (' + bdi(oneLine(deadline)) + ')' : '') + T('. يبقى الإعلان هنا للاطلاع فقط.', '. L’annonce reste ici à titre d’information.') + '</div>');
+      (deadline ? ' (' + bdi(oneLine(deadline)) + ')' : '') + (f.kind === 'results' ? '.' : T('. يبقى الإعلان هنا للاطلاع فقط.', '. L’annonce reste ici à titre d’information.')) + '</div>');
   }
   if (facts.length) lines.push('    <div class="facts">' + facts.join('') + '</div>');
   const icsHref = !exp.expired && JobFormat.isValidIso(job.deadline) ? '/job/' + encodeURIComponent(job.id) + '/tadkir.ics' : '';
@@ -1048,12 +1048,15 @@ function renderJobPage(job, ctx) {
     }
   }
   if (details) lines.push('    <h2>' + T('التفاصيل والشروط', 'Détails et conditions') + '</h2><div class="details"' + langAttr(details) + '>' + linkify(details) + '</div>');
+  // من يفتح صفحة اللوائح يريد الرابط أولا، قبل شروط ووثائق ترشيح انتهى
+  const tables = renderTables(job);
+  const listsFirst = f.kind === 'results';
+  if (tables && listsFirst) lines.push('    ' + tables);
   const cond = listBlock(T('الشروط', 'Conditions'), job.conditions);
   if (cond) lines.push('    ' + cond);
   const docs = listBlock(T('الوثائق المطلوبة', 'Documents demandés'), job.documents);
   if (docs) lines.push('    ' + docs);
-  const tables = renderTables(job);
-  if (tables) lines.push('    ' + tables);
+  if (tables && !listsFirst) lines.push('    ' + tables);
   const spec = renderSpecialties(job);
   if (spec) lines.push('    ' + spec);
   if (pdfs.length) {
