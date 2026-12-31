@@ -20,7 +20,9 @@
     ['m', 'الماستر المتخصص', 'Master spécialisé'],
     ['m', 'الماستر في العلوم والتقنيات', 'Master en sciences et techniques'],
     ['m', 'ماستر جامعي · تكوين مستمر', 'Master d’université · formation continue'],
-    ['d', 'الدكتوراه', 'Doctorat']
+    ['d', 'الدكتوراه', 'Doctorat'],
+    ['lp', 'الباشلور في التكنولوجيا', 'Bachelor en technologie'],
+    ['l', 'الباشلور', 'Bachelor']
   ];
   const DIPLOMAS = [
     ['l', 'الإجازة', 'Licence'],
@@ -55,7 +57,7 @@
   }
   const STOP = new Set('de du des la le les l d en et a au aux un une of and in the for في و من الى على او'.split(' '));
   // كلمات كيكتبوها الناس بشكل آخر
-  const SAME = { ijaza: 'الاجازه', ijasa: 'الاجازه', doctora: 'doctorat', doctorate: 'doctorat', phd: 'doctorat', doktora: 'doctorat', mastere: 'master', masters: 'master', bachelor: 'licence', pro: 'professionnelle', ia: 'intelligence artificielle', ai: 'intelligence artificielle', rh: 'ressources humaines', grh: 'ressources humaines', droit: 'droit', casa: 'casablanca', fez: 'fes', marrakesh: 'marrakech', tangier: 'tanger', tetuan: 'tetouan', psycho: 'psycholog', compta: 'comptab', eco: 'econom', info: 'informati', 'ليسانس': 'الاجازه', 'كازا': 'الدار البيضاء', 'اعلاميات': 'المعلوميات' };
+  const SAME = { ijaza: 'الاجازه', ijasa: 'الاجازه', doctora: 'doctorat', doctorate: 'doctorat', phd: 'doctorat', doktora: 'doctorat', mastere: 'master', masters: 'master', pro: 'professionnelle', ia: 'intelligence artificielle', ai: 'intelligence artificielle', rh: 'ressources humaines', grh: 'ressources humaines', droit: 'droit', casa: 'casablanca', fez: 'fes', marrakesh: 'marrakech', tangier: 'tanger', tetuan: 'tetouan', psycho: 'psycholog', compta: 'comptab', eco: 'econom', info: 'informati', 'ليسانس': 'الاجازه', 'بكالوريوس': 'الباشلور', 'باشلور': 'الباشلور', bachelors: 'bachelor', 'كازا': 'الدار البيضاء', 'اعلاميات': 'المعلوميات' };
   // أغلب العناوين بالفرنسية: كلمة عربية (بلا «ال») كتلقى حتى المقابل ديالها فالعنوان
   const AR_FR = { 'محاسبه': ['comptab', 'accounting'], 'تسويق': ['marketing'], 'تمريض': ['infirmier', 'nursing'], 'ممرض': ['infirmier'], 'قباله': ['sage femme', 'maieuti'], 'طب': ['medecin', 'medica'], 'صيدله': ['pharmac'], 'ترويض': ['kinesither', 'readaptation'], 'تدقيق': ['audit'], 'ماليه': ['financ'], 'تمويل': ['financ'], 'بنوك': ['banque', 'bancaire', 'banking'], 'تامين': ['assurance', 'actuaria'], 'لوجستيك': ['logisti'], 'نقل': ['transport'], 'سياحه': ['touris'], 'موارد': ['ressources'], 'بشريه': ['humaines'], 'خاص': ['prive'], 'عام': ['public'], 'جنائي': ['penal', 'criminel'], 'ضرائب': ['fiscal'], 'جبايات': ['fiscal'], 'تجاره': ['commerc'], 'شبكات': ['reseau', 'network'], 'برمجه': ['logiciel', 'programmation', 'software'], 'برمجيات': ['logiciel', 'software'], 'امن': ['securite', 'security', 'cyber'], 'سيبراني': ['cyber'], 'بيانات': ['donnees', 'data'], 'معطيات': ['donnees', 'data'], 'اليات': ['robotique'], 'روبوت': ['robot'], 'كهرباء': ['electri'], 'الكترونيك': ['electroni'], 'ميكانيك': ['mecani'], 'مدنيه': ['civil'], 'بناء': ['genie civil', 'construction', 'batiment'], 'معماريه': ['architectur'], 'طاقات': ['energie', 'energy'], 'متجدده': ['renouvelable', 'renewable'], 'احصاء': ['statisti'], 'ترجمه': ['traduct', 'translation'], 'انجليزيه': ['anglais', 'english'], 'فرنسيه': ['francais'], 'اسبانيه': ['espagnol', 'hispan'], 'المانيه': ['allemand', 'german'], 'امازيغيه': ['amazigh'], 'صحافه': ['journalis'], 'رياضه': ['sport'], 'تغذيه': ['nutrition', 'aliment'], 'فلاحه': ['agricol', 'agronom', 'agricult'], 'جيولوجيا': ['geolog'], 'كيمياء': ['chimi', 'chemi'], 'بيولوجيا': ['biolog'], 'هندسه': ['ingenierie', 'genie', 'engineering'], 'تدبير': ['gestion', 'management'], 'اداره': ['gestion', 'management', 'administration'], 'اعمال': ['affaires', 'business'], 'اقتصاد': ['econom'] };
   // واش الكلمة كاينة فالنص: القصيرة خاصها تبدا كلمة (ولو مسبوقة بـ «و» أو «ال»)، و«طب» خاصها تكون كلمة كاملة باش ما تجيبش «طبيعة»
