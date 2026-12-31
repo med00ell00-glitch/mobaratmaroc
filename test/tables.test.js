@@ -156,3 +156,17 @@ test('Word and Excel files are valid zips, escape text and keep live formulas', 
   const xs = Buffer.from(F.xlsx(T.make(T.find('mabi3at'), 'fr', true))).toString('utf8');
   assert.ok(xs.includes('<c:barChart>') && xs.includes("'Tableau'!$B$"));
 });
+
+test('the empty table has no invented headings, can drop its heading row and fills the page', () => {
+  for (const lang of ['ar', 'fr']) {
+    const st = T.make(T.find('jadwal-farigh'), lang, false);
+    assert.ok(st.fill && st.cols.every((c) => c.n === ''));
+    assert.equal(M.view(st).head.length, 1);
+    st.nohead = 1;
+    assert.equal(M.view(st).head.length, 0);
+    assert.ok(M.view(st).body[0][0].tp, 'the first row keeps its top line');
+    const rh = st.rows.map(() => 60), xs = Buffer.from(F.xlsx(st, rh)).toString('utf8'), ws = Buffer.from(F.docx(st, [], rh)).toString('utf8');
+    assert.ok(!xs.includes('Print_Titles') && !xs.includes('<pane') && !/undefined|NaN/.test(xs + ws));
+    assert.ok(/<w:trHeight w:val="8\d\d"/.test(ws));
+  }
+});

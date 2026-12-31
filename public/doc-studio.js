@@ -20,25 +20,30 @@
     };
     var ln = function (x) { return '<div class="ln' + (x.b ? ' b' : '') + (x.s ? ' s' : '') + '">' + tx(x.t) + '</div>'; };
     var last = function (a, i) { return i === a.length - 1 ? ' last' : ''; };
-    return '<div class="pg">' + blocks.map(function (b) {
+    var block = function (b) {
       switch (b.k) {
         case 'two': return '<div class="two"><div>' + b.a.map(ln).join('') + '</div><div>' + b.b.map(ln).join('') + '</div></div>';
         case 'to': return '<div class="to">' + b.lines.map(ln).join('') + '</div>';
-        case 'title': return '<div class="tt">' + tx(b.t) + (b.sub ? '<small>' + tx(b.sub) + '</small>' : '') + '</div>';
+        case 'tag': return '<div class="tag">' + tx(b.t) + '</div>';
+        case 'brk': return '<div class="nxp"></div>';
+        // خط القص: قطع صغار، باش يبان فـ PDF حتى هو
+        case 'halves': return '<div class="hf">' + b.a.map(block).join('') + '</div><div class="cutl">' + new Array(61).join('<i></i>') + '</div><div class="hf">' + b.b.map(block).join('') + '</div>';
+        case 'title': return '<div class="tt' + (b.box ? ' box' : '') + '">' + (b.box ? '<div>' + tx(b.t) + '</div>' : '') + (b.box ? '' : tx(b.t)) + (b.sub ? '<small>' + tx(b.sub) + '</small>' : '') + '</div>';
         case 'subj': return b.rows.map(function (r, i) { return '<div class="sb' + last(b.rows, i) + '">' + tx(r[0]) + ' ' + tx(r[1]) + '</div>'; }).join('');
         case 'p': return '<div class="p' + (b.i ? ' i' : '') + '">' + tx(b.t) + '</div>';
         case 'h': return '<div class="h' + (b.s ? ' s' : '') + '">' + tx(b.t) + '</div>';
         case 'ul': case 'ol': return b.items.map(function (t, i) { return '<div class="li' + (b.s ? ' s' : '') + '"><span class="mk">' + (b.k === 'ul' ? '•' : (i + 1) + '.') + '</span><div>' + tx(t) + '</div></div>'; }).join('');
         case 'kv': return b.rows.map(function (r, i) { return '<div class="kv' + last(b.rows, i) + '"><div>' + tx(r[0]) + '</div><div>' + tx(r[1]) + '</div></div>'; }).join('');
         case 'table': return [b.head].concat(b.rows).map(function (r, i) {
-          return '<div class="tr' + (i ? '' : ' hd') + (b.tall ? ' tall' : '') + (i === b.rows.length ? ' last' : '') + '">' + r.map(function (c, j) {
+          return '<div class="tr' + (i ? '' : ' hd') + (b.tall ? ' tall' : '') + (i === b.rows.length ? ' last' + (b.foot ? ' ft' : '') : '') + '">' + r.map(function (c, j) {
             return '<div class="td' + (!i || b.w[j] <= 12 ? ' c' : '') + '" style="width:' + b.w[j] + '%"><div>' + tx(c) + '</div></div>';
           }).join('') + '</div>';
         }).join('');
         case 'sign': return '<div class="sg">' + (b.cols.length === 1 ? '<div></div>' : '') + b.cols.map(function (c) { return '<div>' + c.map(ln).join('') + '</div>'; }).join('') + '</div>';
       }
       return '';
-    }).join('') + '</div>';
+    };
+    return '<div class="pg' + (blocks[0].k === 'halves' ? ' hv' : '') + '">' + blocks.map(block).join('') + '</div>';
   }
   function dress(sheet, lang, font) {
     sheet.className = 'sheet t-doc' + (font === 'amiri' ? ' fa' : '');
@@ -105,6 +110,7 @@
   function fieldHtml(x) {
     if (x.only && x.only !== st.lang) return '';
     var id = 'f_' + x.k, li = st.lang === 'fr' ? 1 : 0, ph = x.ph ? ' placeholder="' + esc(x.ph[li]) + '"' : '';
+    if (x.type === 'rows') return rowsHtml(x, li);
     if (x.type === 'check') return '<label class="dchk wide"><input type="checkbox" data-f="' + x.k + '">' + esc(x.c[u]) + '</label>';
     var dir = /^(tel)$/.test(x.type || '') || x.k === 'cin' ? 'ltr' : st.lang === 'fr' ? 'ltr' : 'rtl';
     var at = ' class="in' + (x.big ? ' big' : '') + '" id="' + id + '" data-f="' + x.k + '" dir="' + dir + '"' + ph;
@@ -123,6 +129,47 @@
     });
     marks();
   }
+  /* جدول الوثائق: كل سطر خانات. القيمة كتبقى نص: "بيان | عدد | ملاحظة" */
+  function cellsOf(k) { return linesOf(k).map(function (s) { var p = s.split('|').map(function (c) { return c.trim(); }); while (p.length < 3) p.push(''); return p; }); }
+  function rowHtml(x, r, i, li) {
+    var dir = li ? 'ltr' : 'rtl', at = function (j, ph) { return ' class="in" data-cell="' + j + '" dir="' + dir + '" maxlength="200" autocomplete="off" aria-label="' + esc(x.cols[j][u]) + ' ' + (i + 1) + '" placeholder="' + esc(ph) + '" value="' + esc(r[j]) + '"'; };
+    return '<div class="rw" data-row="' + i + '"><b class="rn">' + (i + 1) + '</b><input' + at(0, x.cols[0][li]) + '>' +
+      '<div class="rq"><button type="button" data-rw="less" aria-label="' + tr('أنقص العدد', 'Diminuer') + '">−</button><input' + at(1, '1') + ' inputmode="numeric"><button type="button" data-rw="more" aria-label="' + tr('زد العدد', 'Augmenter') + '">+</button></div>' +
+      '<input' + at(2, x.cols[2][li]) + '><div class="ra"><button type="button" data-rw="up" aria-label="' + tr('إلى فوق', 'Monter') + '"' + (i ? '' : ' disabled') + '>▲</button><button type="button" class="del" data-rw="del" aria-label="' + tr('حذف السطر', 'Supprimer la ligne') + '">✕</button></div></div>';
+  }
+  function rowsHtml(x, li) {
+    var R = cellsOf(x.k), dir = li ? 'ltr' : 'rtl'; if (!R.length) R = [['', '', '']];
+    var chips = function (list, act) { return '<div class="sug" lang="' + st.lang + '" dir="' + dir + '">' + list.map(function (w, i) { return '<button type="button" data-rw="' + act + '" data-i="' + i + '">' + esc((w.n || w)[li]) + '</button>'; }).join('') + '</div>'; };
+    return '<div class="wide rows" data-rows="' + x.k + '"><div class="l">' + esc(x.l[u]) + '</div><span class="lead">' + tr('ابدأ بملف جاهز بضغطة واحدة:', 'Partez d’un dossier type :') + '</span>' + chips(x.packs, 'pack') +
+      '<div class="rl">' + R.map(function (r, i) { return rowHtml(x, r, i, li); }).join('') + '</div><button type="button" class="addb" data-rw="add">' + tr('+ إضافة وثيقة', '+ Ajouter une pièce') + '</button>' +
+      '<span class="lead">' + tr('وثائق متداولة:', 'Pièces courantes :') + '</span>' + chips(x.words[0], 'word') +
+      '<span class="lead">' + tr('الملاحظة، للسطر الذي تكتب فيه:', 'Observation, pour la ligne en cours :') + '</span>' + chips(x.words[1], 'note') +
+      '<div class="hint">' + tr('عندك لائحة في Excel؟ انسخها وألصقها في أول خانة.', 'Une liste dans Excel ? Copiez-la et collez-la dans la première case.') + '</div></div>';
+  }
+  var curRow = 0;
+  function readRows(box) {
+    return Array.prototype.map.call(box.querySelectorAll('.rw'), function (n) { return Array.prototype.map.call(n.querySelectorAll('[data-cell]'), function (c) { return c.value.replace(/[|\n]/g, ' ').trim(); }); });
+  }
+  function putRows(box, R, focus) { // كنعاودو نرسمو الأسطر من بعد زيادة ولا حذف
+    var x = spec[box.dataset.rows], li = st.lang === 'fr' ? 1 : 0; if (!R.length) R = [['', '', '']];
+    box.querySelector('.rl').innerHTML = R.map(function (r, i) { return rowHtml(x, r, i, li); }).join('');
+    if (focus != null) { curRow = focus; var n = box.querySelectorAll('.rw')[focus]; if (n) n.querySelector('input').focus(); }
+    saveRows(box);
+  }
+  function saveRows(box) { set(box.dataset.rows, readRows(box).filter(function (r) { return r.join(''); }).map(function (r) { return r.join(' | '); }).join('\n')); changed(); }
+  function rowAct(b) {
+    var box = b.closest('[data-rows]'), x = spec[box.dataset.rows], li = st.lang === 'fr' ? 1 : 0, R = readRows(box), d = b.dataset.rw, n = b.closest('.rw'), i = n ? +n.dataset.row : 0, c;
+    var add = function (row) { var at = R.findIndex(function (r) { return !r.join(''); }); if (at >= 0) R[at] = row; else { if (R.length >= 60) return R.length - 1; R.push(row); at = R.length - 1; } return at; };
+    if (d === 'less' || d === 'more') { c = n.querySelector('[data-cell="1"]'); c.value = Math.max(1, Math.min(9999, (parseInt(c.value, 10) || 0) + (d === 'more' ? 1 : -1))); return saveRows(box); }
+    if (d === 'add') { R.push(['', '', '']); return putRows(box, R, R.length - 1); }
+    if (d === 'del') { R.splice(i, 1); curRow = 0; return putRows(box, R); }
+    if (d === 'up') { R.splice(i - 1, 0, R.splice(i, 1)[0]); return putRows(box, R); }
+    if (d === 'word') { curRow = add([x.words[0][b.dataset.i][li], '1', '']); return putRows(box, R); }
+    if (d === 'note') { if (!R[curRow]) curRow = 0; R[curRow][2] = x.words[1][b.dataset.i][li]; return putRows(box, R); }
+    if (d === 'pack') { x.packs[b.dataset.i].r.forEach(function (r) { add([r[0][li], String(r[1]), '']); }); putRows(box, R); }
+  }
+  // كلمات الجدول الجاهزة كيتترجمو مع اللغة
+  function rowWords(x) { return [].concat(x.words[0], x.words[1], [].concat.apply([], x.packs.map(function (p) { return p.r.map(function (r) { return r[0]; }); }))); }
   function linesOf(k) { return get(k).split('\n').map(function (s) { return s.trim(); }).filter(Boolean); }
   function marks() {
     var li = st.lang === 'fr' ? 1 : 0;
@@ -149,6 +196,11 @@
     doc.f.forEach(function (x) {
       if (box(x) === (x.shared ? st.me.x : st.docs[doc.id].x)) return;
       var L = linesOf(x.k); if (!L.length) return;
+      if (x.type === 'rows') {
+        var W = rowWords(x), ok = true, out = cellsOf(x.k).map(function (r) { return r.map(function (c) { if (!c || /^\d+$/.test(c)) return c; var w = W.filter(function (p) { return p[from] === c; })[0]; if (!w) ok = false; return w ? w[ti] : c; }).join(' | '); });
+        if (ok) moved[x.k] = out.join('\n'); else lost = true;
+        return;
+      }
       var idx = x.sug ? L.map(function (s) { return x.sug[from].indexOf(s); }) : [-1];
       if (idx.every(function (i) { return i >= 0 && x.sug[ti][i]; })) moved[x.k] = idx.map(function (i) { return x.sug[ti][i]; }).join('\n');
       else if (!x.only) lost = true;
@@ -168,8 +220,9 @@
     Array.prototype.forEach.call(r.querySelectorAll('link'), function (l) { l.onload = l.onerror = function () { if (!--left && onCss) onCss(); }; });
     return r.lastChild;
   }
+  var tall = false; // النسختان ما دخلوش فورقة وحدة: كل وحدة فورقتها
   function blocks() {
-    var v = {}; doc.f.forEach(function (x) { v[x.k] = get(x.k); });
+    var v = { _full: tall ? '1' : '' }; doc.f.forEach(function (x) { v[x.k] = get(x.k); });
     return M.build(doc, v, st.lang, st.sex);
   }
   // كيقسم الفقرة فبداية أول سطر كيفوت الحد. كيرجع النصف الثاني، ولا null
@@ -197,20 +250,26 @@
   }
   function paginate(sheet) {
     var pg = sheet.querySelector('.pg');
+    if (pg.classList.contains('hv')) {
+      sheet.style.minHeight = pg.style.minHeight = PAGE_H + 'px';
+      return Array.prototype.some.call(pg.querySelectorAll('.hf'), function (n) { return n.scrollHeight > n.clientHeight + 1; }) ? 0 : 1;
+    }
     sheet.style.minHeight = pg.style.minHeight = '';
     var o = sheet.getBoundingClientRect(), k = o.width / PAGE_W;
     if (!k) return 1;
     var page = 1, y = function (n) { var r = n.getBoundingClientRect(); return { t: (r.top - o.top) / k, b: (r.bottom - o.top) / k }; };
     for (var el = pg.firstElementChild; el && page < 40; el = el.nextElementSibling) {
       var p = y(el), limit = page * PAGE_H - PAD;
-      if (p.b <= limit) continue;
+      var brk = el.previousElementSibling && el.previousElementSibling.classList.contains('nxp');
+      if (p.b <= limit && !brk) continue;
       var target = el;
-      if (el.classList.contains('p') && p.t < limit - 60) {
+      if (!brk && el.classList.contains('p') && p.t < limit - 60) {
         var cut = splitPara(el, limit, o.top, k);
         if (cut) target = cut;
       }
       var prev = target.previousElementSibling;
       // الإمضاء كيبقى مع آخر جملة
+      if (brk) prev = null;
       if (target.classList.contains('sg') && prev && prev.classList.contains('p') && y(prev).b - y(prev).t < 120) { target = prev; prev = target.previousElementSibling; }
       // العنوان ولا رأس الجدول ما كيبقاش بوحدو فآخر الصفحة
       while (prev && /\b(h|hd)\b/.test(prev.className)) { target = prev; prev = target.previousElementSibling; }
@@ -228,12 +287,18 @@
     sheet.style.minHeight = pg.style.minHeight = n * PAGE_H + 'px';
     return n;
   }
+  // كيعمر الورقة. إلا النسختان ما دخلوش فورقة وحدة كنعاودو بجوج ورقات
+  function fillSheet(sheet) {
+    tall = false; sheet.innerHTML = sheetHtml(blocks(), st.lang);
+    var n = paginate(sheet);
+    if (!n) { tall = true; sheet.innerHTML = sheetHtml(blocks(), st.lang); n = paginate(sheet); }
+    return n;
+  }
   function render() {
     dress(SHEET, st.lang, st.font);
-    SHEET.innerHTML = sheetHtml(blocks(), st.lang);
     var stage = $('pvStage'), host = $('sheetHost'), sc = $('pvScale');
     host.style.transform = 'none';
-    pages = paginate(SHEET);
+    pages = fillSheet(SHEET);
     var k = Math.min(1, Math.max(240, stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft || 0)) / PAGE_W);
     host.style.transform = 'scale(' + k + ')';
     sc.style.width = PAGE_W * k + 'px'; sc.style.height = pages * PAGE_H * k + 'px';
@@ -264,9 +329,8 @@
     document.body.appendChild(host);
     var css = new Promise(function (ok) { sheet = paper(host, 'open', ok); }), fam = '"' + FONTS[st.font] + '"';
     dress(sheet, st.lang, st.font);
-    sheet.innerHTML = sheetHtml(blocks(), st.lang);
     return Promise.all([css, document.fonts ? Promise.all([400, 700].map(function (w) { return document.fonts.load(w + ' 16px ' + fam, 'aأ'); })) : 0])
-      .then(function () { return { host: host, sheet: sheet, pages: paginate(sheet) }; })
+      .then(function () { return { host: host, sheet: sheet, pages: fillSheet(sheet) }; })
       .catch(function (e) { host.remove(); throw e; });
   }
   function pdf() {
@@ -298,6 +362,7 @@
   }
   function word() {
     try {
+      render();
       give(window.DocWord.make(blocks(), { lang: st.lang, font: st.font, title: doc.n[st.lang === 'fr' ? 1 : 0] }), window.DocWord.MIME, '.docx');
     } catch (e) {
       if (window.console) console.warn('Word', e);
@@ -316,12 +381,29 @@
   SHEET = paper($('sheetHost'), 'closed', function () { render(); });
   buildForm(); render();
   root.addEventListener('input', function (e) {
+    if (e.target.dataset.cell) return saveRows(e.target.closest('[data-rows]'));
     var k = e.target.dataset.f; if (!k) return;
     set(k, e.target.type === 'checkbox' ? (e.target.checked ? '1' : '') : e.target.value); changed();
   });
+  root.addEventListener('focusin', function (e) { var n = e.target.closest('.rw'); if (n) curRow = +n.dataset.row; });
+  root.addEventListener('keydown', function (e) { // Enter: السطر الموالي، بلا فأرة
+    if (e.key !== 'Enter' || !e.target.dataset.cell || e.isComposing) return;
+    e.preventDefault();
+    var box = e.target.closest('[data-rows]'), R = readRows(box), i = curRow + 1;
+    if (i >= R.length) R.push(['', '', '']);
+    putRows(box, R, i);
+  });
+  root.addEventListener('paste', function (e) { // لائحة من Excel
+    var t = e.target.dataset.cell && e.clipboardData && e.clipboardData.getData('text'); if (!t || !/[\t\n]/.test(t.trim())) return;
+    e.preventDefault();
+    var box = e.target.closest('[data-rows]'), R = readRows(box), at = curRow, from = +e.target.dataset.cell;
+    t.replace(/\r/g, '').split('\n').filter(function (s) { return s.trim(); }).slice(0, 60).forEach(function (s, i) { var r = R[at + i] = R[at + i] || ['', '', '']; s.split('\t').forEach(function (c, j) { if (from + j < 3) r[from + j] = c.replace(/^"|"$/g, '').trim().slice(0, 200); }); });
+    putRows(box, R.slice(0, 60));
+  });
   document.querySelector('.cvp').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.sug) pick(b.dataset.sug, +b.dataset.i);
+    if (b.dataset.rw) rowAct(b);
+    else if (b.dataset.sug) pick(b.dataset.sug, +b.dataset.i);
     else if (b.dataset.opt === 'lang') setLang(b.dataset.v);
     else if (b.dataset.opt) { st[b.dataset.opt] = b.dataset.v; changed(); }
     else if (b.dataset.act === 'pdf') pdf();

@@ -101,6 +101,17 @@ ${M.DOCS.filter((d) => d.g === g.id).map(card).join('\n')}
   });
 }
 
+// شرح قصير تحت الأداة، للوثائق اللي كيقلبو عليها الناس بزاف
+const GUIDES = {
+  'war9at-irsal': [t('كيف تملأ ورقة الإرسال؟', 'Comment remplir un bordereau d’envoi ?'), [
+    ['ما فائدة ورقة الإرسال؟', 'À quoi sert le bordereau d’envoi ?', 'ترافق الوثائق التي ترسلها من مصلحة إلى أخرى، وتذكر كل وثيقة وعددها. وعندما ترجع النسخة موقعة، يبقى عندك ما يبين أن الملف وصل.', 'Il accompagne les pièces transmises d’un service à un autre et indique chaque pièce et son nombre. L’exemplaire revenu signé vous permet de montrer que le dossier est arrivé.'],
+    ['ماذا نكتب في كل عمود؟', 'Que mettre dans chaque colonne ?', 'في «بيان الوثائق» اسم الوثيقة وموضوعها، وفي «العدد» عدد النسخ، وفي «الملاحظات» الغرض من الإرسال: للاختصاص، أو للاطلاع، أو للتوقيع والإرجاع.', 'Dans « Désignation », le nom et l’objet de la pièce ; dans « Nombre », le nombre d’exemplaires ; dans « Observations », le but de l’envoi : pour attribution, pour information, pour signature et retour.'],
+    ['كم نسخة أطبع؟', 'Combien d’exemplaires imprimer ?', 'نسختان في الغالب: واحدة تبقى مع الوثائق، وواحدة يوقعها المتوصل وترجع إليك. اختر «نسختان في ورقة واحدة» لتطبعهما معا وتقص الورقة من الوسط.', 'Deux le plus souvent : l’un reste avec les pièces, l’autre vous revient signé. Choisissez « Deux exemplaires sur une feuille » pour les imprimer ensemble et couper au milieu.'],
+    ['هل يمكن تعديل ملف Word؟', 'Le fichier Word est-il modifiable ?', 'نعم، كل كلمة وكل سطر في الجدول. ويمكنك تحميله فارغا والاحتفاظ به لاستعماله كل مرة.', 'Oui, chaque mot et chaque ligne du tableau. Vous pouvez aussi le télécharger vierge et le garder pour vos prochains envois.']
+  ]]
+};
+const guide = (g) => (g ? `      <section class="dguide"><h2>${g[0]}</h2><div class="card">${g[1].map((q) => `<h3>${t(q[0], q[1])}</h3><p>${t(q[2], q[3])}</p>`).join('')}</div></section>\n` : '');
+
 function renderDocument(d, base) {
   const g = M.GROUPS.find((x) => x.id === d.g);
   const near = M.DOCS.filter((x) => x.g === d.g && x !== d).slice(0, 6);
@@ -114,6 +125,7 @@ function renderDocument(d, base) {
         <nav class="crumbs" aria-label="${t('مسار التصفح', 'Fil d’Ariane')}"><a href="/documents">${t('الوثائق الجاهزة', 'Documents prêts')}</a> › ${t2(g.t)}</nav>
         <h1>${t2(d.n)}</h1>
         <p>${t2(d.d)}</p>
+        <div class="dfast"><span>${t('تريده فارغا؟ حمّله مباشرة:', 'Modèle vierge ? Téléchargez-le directement :')}</span>${btn('word', 'word sm', ICON_DL + 'Word')}${btn('pdf', 'green sm', ICON_DL + 'PDF')}</div>
       </div>
       <div class="note" id="inAppNote" hidden>${t('أنت داخل تطبيق قد يمنع تحميل الملفات. قبل أن تبدأ، افتح القائمة (⋮ أو …) واختر «فتح في المتصفح».', 'Vous êtes dans une application qui peut bloquer les téléchargements. Avant de commencer, ouvrez le menu (⋮ ou …) puis « Ouvrir dans le navigateur ».')}</div>
       <noscript><div class="note">${t('تحتاج هذه الأداة إلى تفعيل JavaScript في المتصفح.', 'Cet outil nécessite JavaScript.')}</div></noscript>
@@ -149,7 +161,7 @@ function renderDocument(d, base) {
           <div class="pv-stage" id="pvStage"><div class="pv-scale" id="pvScale"><div id="sheetHost" class="sheet-host"></div></div></div>
         </div>
       </div>
-      <p class="dlegal">${LEGAL}</p>
+${guide(GUIDES[d.id])}      <p class="dlegal">${LEGAL}</p>
       <section class="dg">
         <h2>${t('وثائق أخرى جاهزة', 'Autres documents prêts')}</h2><p></p>
         <div class="dcards">
@@ -167,4 +179,4 @@ ${near.map((x) => card(x).replace(' star', '').replace(/\n\s*<div class="thumb"[
   });
 }
 
-module.exports = { find: M.find, renderHub, renderDocument, layout, t, t2, ICON_DL };
+module.exports = { find: M.find, renderHub, renderDocument, layout, t, t2, guide, ICON_DL };

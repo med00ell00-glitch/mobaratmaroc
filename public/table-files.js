@@ -32,7 +32,7 @@
   }
 
   /* ==================== Word ==================== */
-  function docx(st, images) {
+  function docx(st, images, bh) { // bh: ارتفاع كل سطر (px) ملي الأسطر كتعمر الورقة
     var ar = st.lang !== 'fr', land = st.ori === 'l', cx = M.compute(st), v = M.view(st, cx), px = land ? 1027 : 698, W = px * 15, wd = M.widths(st, px, v), pics = [];
     var run = function (s, o) {
       return M.runs(s, st.lang).map(function (r) {
@@ -49,13 +49,13 @@
       return '<w:p><w:pPr>' + (o.keep ? '<w:keepNext/>' : '') + (ar ? '<w:bidi/>' : '') + '<w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after || 0) + '" w:line="' + (o.line || 252) + '" w:lineRule="auto"/><w:jc w:val="' + JC[o.al || 's'] + '"/></w:pPr>' + (o.raw || (s ? run(s, o) : '')) + '</w:p>';
     };
     var bd = function (n, b) { return b ? '<w:' + n + ' w:val="single" w:sz="' + (b[1] > 1 ? 12 : 4) + '" w:space="0" w:color="' + hex(b[0]) + '"/>' : '<w:' + n + ' w:val="nil"/>'; };
-    function table(view, w, fs, dens) {
+    function table(view, w, fs, dens, rh) {
       var rows = view.head.concat(view.body, view.foot), nh = view.head.length, C = w.length, g = matrix(rows, C), used = 0;
       var ws = w.map(function (p, i) { var x = i === C - 1 ? W - used : Math.round(W * p / 100); used += x; return x; });
       var a = g[0][0].x, z = g[0][C - 1].x, bot = g[rows.length - 1][0].x, pad = PADY[dens] * 15;
       return '<w:tbl><w:tblPr>' + (ar ? '<w:bidiVisual/>' : '') + '<w:tblW w:w="' + W + '" w:type="dxa"/><w:tblBorders>' + bd('top', a.tp) + bd('left', a.s) + bd('bottom', bot.bt) + bd('right', z.e) + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="' + pad + '" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="' + pad + '" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' +
         ws.map(function (x) { return '<w:gridCol w:w="' + x + '"/>'; }).join('') + '</w:tblGrid>' + g.map(function (row, i) {
-          var out = '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + Math.round((fs * 1.5 + 2 * PADY[dens]) * 15) + '" w:hRule="atLeast"/>' + (i < nh ? '<w:tblHeader/>' : '') + '</w:trPr>';
+          var out = '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + Math.round((rh && i >= nh && rh[i - nh] ? Math.max(12, rh[i - nh] - 44 / rh.length) : fs * 1.5 + 2 * PADY[dens]) * 15) + '" w:hRule="atLeast"/>' + (i < nh ? '<w:tblHeader/>' : '') + '</w:trPr>';
           for (var c = 0; c < C;) {
             var k = row[c], x = k.x, tw = 0; for (var j = c; j < c + x.cs; j++) tw += ws[j];
             var up = i ? g[i - 1][c].x : null, before = c ? row[c - 1].x.e : null;
@@ -72,7 +72,7 @@
     var body = lines(st.org).map(function (s) { return para(s, { b: 1, sz: sz(t) }); }).join('');
     if (st.title) body += para(st.title, { b: 1, al: 'c', sz: sz(t * 1.55), before: 160, after: 80, keep: 1, c: M.dark(st.color) });
     lines(st.sub).forEach(function (s) { body += para(s, { al: 'c', sz: sz(t * 1.05), after: 40, keep: 1 }); });
-    body += gap(140) + table(v, wd.w, wd.fs, st.dens);
+    body += gap(140) + table(v, wd.w, wd.fs, st.dens, bh);
     var sv = M.statsView(st, cx); if (sv) body += gap(300) + table(sv, sv.w, Math.min(t, 13), 1);
     var half = null;
     var picture = function (p) {
@@ -134,7 +134,7 @@
   }
   function serial(iso) { var m = iso.split('-'); return Math.round(Date.UTC(+m[0], m[1] - 1, +m[2]) / 864e5) + 25569; }
 
-  function xlsx(st) {
+  function xlsx(st, bh) {
     var ar = st.lang !== 'fr', cx = M.compute(st), v = M.view(st, cx), S = new Styles(FONT[st.font] || 'Arial'), C = st.cols.length, land = st.ori === 'l';
     var px = Math.max(land ? 1027 : 698, C * 70), wd = M.widths(st, px, v), pt = function (p) { return Math.round(p * 1.5) / 2; }, AL = ar ? { s: 'right', c: 'center', e: 'left' } : { s: 'left', c: 'center', e: 'right' };
     var NAME = ar ? ['الجدول', 'الإحصائيات'] : ['Tableau', 'Statistiques'];
@@ -192,6 +192,7 @@
     // كيرسم جدول كامل فورقة: main ولا الإحصائيات
     function grid(sheet, view, at, fs, dens, wpx, give) {
       var rows = view.head.concat(view.body, view.foot), n = wpx.length, g = matrix(rows, n);
+      var kind0 = function (i) { return view === v && bh && bh[i - view.head.length] ? Math.min(400, bh[i - view.head.length] * .705 * (px + 5 * C) / (land ? 1027 : 698)) : 0; };
       g.forEach(function (row, i) {
         var h = 1;
         row.forEach(function (k, c) {
@@ -207,7 +208,7 @@
             if (x.rs > 1 || x.cs > 1) sheet.merges.push(letter(c) + (at + i + 1) + ':' + letter(c + x.cs - 1) + (at + i + x.rs));
           }
         });
-        sheet.put(at + i, 0, '', Math.min(400, (h * fs * 1.5 + 2 * PADY[dens] + 3) * .75));
+        sheet.put(at + i, 0, '', kind0(i) || Math.min(400, (h * fs * 1.5 + 2 * PADY[dens] + 3) * .75));
       });
       return at + rows.length;
     }
@@ -276,7 +277,7 @@
 
     var NS = ' xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="' + REL + '"', two = SR > 0, sm = CT + 'spreadsheetml.';
     var sheetXml = function (sh, ws, first) {
-      return XML + '<worksheet' + NS + '><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView' + (ar ? ' rightToLeft="1"' : '') + (first ? ' tabSelected="1"' : '') + ' showGridLines="' + (first ? 0 : 1) + '" workbookViewId="0">' + (first && RN > 12 && B0 < 9 ? '<pane ySplit="' + B0 + '" topLeftCell="A' + (B0 + 1) + '" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>' +
+      return XML + '<worksheet' + NS + '><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView' + (ar ? ' rightToLeft="1"' : '') + (first ? ' tabSelected="1"' : '') + ' showGridLines="' + (first ? 0 : 1) + '" workbookViewId="0">' + (first && RN > 12 && B0 < 9 && v.head.length ? '<pane ySplit="' + B0 + '" topLeftCell="A' + (B0 + 1) + '" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>' +
         ws.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + (w / 7 + .7).toFixed(2) + '" customWidth="1"/>'; }).join('') + '</cols><sheetData>' + sh.xml() + '</sheetData>' + (sh.merges.length ? '<mergeCells count="' + sh.merges.length + '">' + sh.merges.map(function (m) { return '<mergeCell ref="' + m + '"/>'; }).join('') + '</mergeCells>' : '') +
         '<printOptions horizontalCentered="1"/><pageMargins left="0.5" right="0.5" top="0.5" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="' + (land && first ? 'landscape' : 'portrait') + '" fitToWidth="1" fitToHeight="0"/>' + (st.pageNo ? '<headerFooter><oddFooter>&amp;C&amp;P</oddFooter></headerFooter>' : '') + (first && charts.length ? '<drawing r:id="rId1"/>' : '') + '</worksheet>';
     };
@@ -286,7 +287,7 @@
         (charts.length ? ov('/xl/drawings/drawing1.xml', CT + 'drawing+xml') : '') + charts.map(function (_, i) { return ov('/xl/charts/chart' + (i + 1) + '.xml', CT + 'drawingml.chart+xml'); }).join('') + ov('/docProps/core.xml', 'application/vnd.openxmlformats-package.core-properties+xml') + '</Types>'],
       ['_rels/.rels', rels([['officeDocument', 'xl/workbook.xml'], [CORE, 'docProps/core.xml']])],
       ['docProps/core.xml', core(st)],
-      ['xl/workbook.xml', XML + '<workbook' + NS + '><bookViews><workbookView activeTab="0"/></bookViews><sheets>' + NAME.slice(0, two ? 2 : 1).map(function (s, i) { return '<sheet name="' + s + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">' + q(0) + '$' + (H0 + 1) + ':$' + B0 + '</definedName></definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
+      ['xl/workbook.xml', XML + '<workbook' + NS + '><bookViews><workbookView activeTab="0"/></bookViews><sheets>' + NAME.slice(0, two ? 2 : 1).map(function (s, i) { return '<sheet name="' + s + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets>' + (v.head.length ? '<definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">' + q(0) + '$' + (H0 + 1) + ':$' + B0 + '</definedName></definedNames>' : '') + '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
       ['xl/_rels/workbook.xml.rels', rels([['worksheet', 'worksheets/sheet1.xml']].concat(two ? [['worksheet', 'worksheets/sheet2.xml']] : [], [['styles', 'styles.xml']]))],
       ['xl/worksheets/sheet1.xml', sheetXml(main, wpx, 1)]
     ];

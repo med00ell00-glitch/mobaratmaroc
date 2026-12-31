@@ -33,12 +33,12 @@
       return '<td' + (x.cs > 1 ? ' colspan="' + x.cs + '"' : '') + (rs > 1 ? ' rowspan="' + rs + '"' : '') + ' style="text-align:' + (x.al === 'c' ? 'center' : x.al === 'e' ? 'end' : 'start') + ';color:' + x.fg + (x.bg ? ';background-color:' + x.bg : '') + (x.b ? ';font-weight:700' : '') + ';' +
         side('top', x.tp) + side('bottom', bt) + side('inline-start', x.s) + side('inline-end', x.e) + '">' + (ghost ? '' : x.k === 'chk' ? (x.t === 'v' ? TICK : CROSS) : rich(x.t, st.lang)) + '</td>';
     };
-    var row = function (r) { return '<tr>' + r + '</tr>'; }, h = vw.head.map(function (r) { return row(r.map(function (x) { return cell(x, x.rs); }).join('')); }).join('');
+    var row = function (r, h) { return '<tr' + (h ? ' style="--rh:' + h + 'px"' : '') + '>' + r + '</tr>'; }, h = vw.head.map(function (r) { return row(r.map(function (x) { return cell(x, x.rs); }).join('')); }).join('');
     for (var i = a; i < b; i++) {
       var out = vw.body[i].map(function (x) { return { c: x.c, h: cell(x, Math.min(x.rs, b - i), i + Math.min(x.rs, b - i) === b) }; });
       // خانة مدموجة بدات فالصفحة اللي قبل
       if (i === a && a) for (var p = 0; p < a; p++) vw.body[p].forEach(function (x) { if (p + x.rs > a) out.push({ c: x.c, h: cell(x, Math.min(p + x.rs, b) - a, p + x.rs >= b, 1) }); });
-      h += row(out.sort(function (m, n) { return m.c - n.c; }).map(function (o) { return o.h; }).join(''));
+      h += row(out.sort(function (m, n) { return m.c - n.c; }).map(function (o) { return o.h; }).join(''), tb.rh && tb.rh[i]);
     }
     if (foot) h += vw.foot.map(function (r) { return row(r.map(function (x) { return cell(x, 1); }).join('')); }).join('');
     return '<table style="font-size:' + z + 'px;--py:' + PADY[tb.dens] + 'px;--rh:' + (z * 1.5 + 2 * PADY[tb.dens]) + 'px"><colgroup>' + tb.w.map(function (w) { return '<col style="width:' + w + '%">'; }).join('') + '</colgroup><tbody>' + h + '</tbody></table>';
@@ -50,7 +50,7 @@
     var D = dims(st), W = D.w - 2 * PAD, max = D.h - 2 * PAD, cx = M.compute(st), v = M.view(st, cx), wd = M.widths(st, W, v), ms = measurer(st), B = [], li = st.lang === 'fr' ? 1 : 0;
     var top = lines(st.org).map(function (s) { return '<div class="og">' + rich(s, st.lang) + '</div>'; }).join('') + (st.title ? '<div class="tt" style="color:' + M.dark(st.color) + '">' + rich(st.title, st.lang) + '</div>' : '') + lines(st.sub).map(function (s) { return '<div class="su">' + rich(s, st.lang) + '</div>'; }).join('');
     if (top) B.push({ h: top, cls: 'top' });
-    B.push({ v: v, w: wd.w, fs: wd.fs, dens: st.dens, cls: '' });
+    var MT = { v: v, w: wd.w, fs: wd.fs, dens: st.dens, cls: '' }; B.push(MT);
     var sv = M.statsView(st, cx); if (sv) B.push({ v: sv, w: sv.w, fs: Math.min(st.fs, 13), dens: 1, cls: 'gap' });
     var half = null;
     st.charts.forEach(function (ch) {
@@ -63,6 +63,21 @@
     var wrap = function (b, inner) { return '<div class="bk ' + b.cls + '">' + inner + '</div>'; };
     sheet.innerHTML = '<div class="pg"><div class="tp" style="height:auto">' + B.map(function (b) { return wrap(b, b.v ? tableHtml(st, b, 0, b.v.body.length, 1) : b.h); }).join('') + '</div></div>';
     var k = sheet.getBoundingClientRect().width / D.w || 1, H = function (n) { return n.getBoundingClientRect().height / k; };
+    // الأسطر كتكبر حتى يعمر الجدول الورقة، إلا كان كلشي داخل فورقة وحدة
+    build.rh = null;
+    if (st.fill) {
+      var all = function () { return Array.prototype.reduce.call(sheet.querySelectorAll('.bk'), function (a, n) { return a + H(n); }, 0); }, mi = B.indexOf(MT), spare = max - 3 - all(), nb0 = v.body.length;
+      if (spare > 0) {
+        var node = sheet.querySelectorAll('.bk')[mi], trs = Array.prototype.map.call(node.querySelectorAll('tr'), H).slice(v.head.length, v.head.length + nb0);
+        for (var t = 0; t < 3 && Math.abs(spare) > 1; t++) {
+          MT.rh = (MT.rh || trs).map(function (h) { return Math.round((h + spare / nb0) * 100) / 100; });
+          node.innerHTML = tableHtml(st, MT, 0, nb0, 1); spare = max - 3 - all();
+        }
+        if (spare < -2) MT.rh = null;
+        build.rh = MT.rh;
+      }
+      if (!MT.rh) node && (node.innerHTML = tableHtml(st, MT, 0, nb0, 1));
+    }
     var pages = [[]], y = 0, next = function () { pages.push([]); y = 0; }, push = function (h) { pages[pages.length - 1].push(h); };
     each(sheet.querySelectorAll('.bk'), function (n, i) {
       var b = B[i], h = H(n);
@@ -86,7 +101,7 @@
     var np = pages.length;
     sheet.firstChild.innerHTML = pages.map(function (p, i) { return '<div class="tp" style="height:' + D.h + 'px">' + p.join('') + (st.pageNo && np > 1 ? '<div class="no">' + (i + 1) + ' / ' + np + '</div>' : '') + '</div>'; }).join('');
     sheet.style.minHeight = np * D.h + 'px';
-    build.tight = wd.tight;
+    build.tight = wd.tight && v.body.concat(v.head).some(function (r) { return r.some(function (x) { return x.t && x.k !== 'num'; }); });
     return np;
   }
 
@@ -126,8 +141,7 @@
   function fresh(lang) {
     st = T.make(tp, lang || UI, false);
     var m = /^#(\d{1,3})x(\d{1,2})$/.exec(location.hash);
-    if (m && tp.id === 'jadwal-farigh') st = Object.assign(M.blank(st.lang, Math.min(M.MAX_ROWS, Math.max(1, +m[1])), Math.min(M.MAX_COLS, Math.max(1, +m[2]))), { ori: +m[2] > 6 ? 'l' : 'p' });
-    if (tp.id === 'jadwal-farigh') st.cols.forEach(function (c, i) { c.n = colName(st.lang, i); });
+    if (m && tp.id === 'jadwal-farigh') st = Object.assign(M.blank(st.lang, Math.min(M.MAX_ROWS, Math.max(1, +m[1])), Math.min(M.MAX_COLS, Math.max(1, +m[2]))), { ori: +m[2] > 6 ? 'l' : 'p', look: 'soft', fill: 1 });
     past = []; future = []; typing = ''; dirty = false; sel = { r1: 0, c1: 0, r2: 0, c2: 0 };
   }
   function colName(lang, i) { return (lang === 'fr' ? 'Colonne ' : 'العمود ') + (i + 1); }
@@ -254,6 +268,54 @@
   }
   function chip2(act, on, label) { return '<button type="button" class="cvb line xs' + (on ? ' on' : '') + '" data-do="' + act + '" aria-pressed="' + !!on + '">' + label + '</button>'; }
 
+  /* ---------- ارسم جدولك: ورقة A4 صغيرة كتتبع الأصبع ---------- */
+  var PK = $('pkSheet');
+  function numbered() { return st.cols[0].t === 'no' && !st.cols[0].n; }
+  function resize(r, c) { // كنزيدو ولا كننقصو من الآخر، واللي مكتوب كيبقى
+    r = Math.min(M.MAX_ROWS, Math.max(1, r)); c = Math.min(M.MAX_COLS, Math.max(1, c)); if (numbered()) c = Math.max(2, c);
+    while (st.rows.length < r) M.insRow(st, st.rows.length);
+    while (st.rows.length > r) M.delRow(st, st.rows.length - 1);
+    while (st.cols.length < c) M.insCol(st, st.cols.length);
+    while (st.cols.length > c) M.delCol(st, st.cols.length - 1);
+    st.dens = r > (st.ori === 'l' ? 20 : 30) ? 0 : 1; clampSel();
+  }
+  function kind(v) {
+    if (v === 'sq') { var b = M.blank(st.lang, st.ori === 'l' ? 14 : 29, 20); ['font', 'color', 'look', 'ori', 'fill'].forEach(function (k) { b[k] = st[k]; }); b.nohead = b.eq = 1; b.fill = 1; st = b; sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; return; }
+    if (st.cols.length === 20 && st.nohead && st.eq) { resize(15, 4); st.nohead = st.eq = 0; }
+    if (v === 'no' && !numbered()) M.insCol(st, 0, Object.assign(M.newCol('', 'no'), { k: .5 }));
+    if (v === 'plain' && numbered() && st.cols.length > 1) M.delCol(st, 0);
+    clampSel();
+  }
+  function drawPick(live) {
+    if (!PK) return;
+    var l = st.ori === 'l', W = l ? 297 : 210, H = l ? 210 : 297, m = 13, w = W - 2 * m, h = H - 2 * m, R = st.rows.length, K = st.cols.length, nr = R + (st.nohead ? 0 : 1), s = '', no = numbered(), fr = st.lang === 'fr';
+    var nw = no ? w / K * .5 : 0, cw = no ? (w - nw) / (K - 1) : w / K, x = m, line = function (a, b, c, d) { s += '<path d="M' + a.toFixed(1) + ' ' + b.toFixed(1) + 'L' + c.toFixed(1) + ' ' + d.toFixed(1) + '"/>'; };
+    if (!st.nohead) s += '<rect x="' + m + '" y="' + m + '" width="' + w + '" height="' + (h / nr) + '" fill="' + M.mix(st.color, .22) + '" stroke="none"/>';
+    for (var i = 0; i <= nr; i++) line(m, m + h * i / nr, m + w, m + h * i / nr);
+    for (i = 0; i <= K; i++) { var p = no && i ? nw + (i - 1) * cw : i * cw; p = m + (fr ? p : w - p); line(p, m, p, m + h); }
+    $('pkSvg').setAttribute('viewBox', '0 0 ' + W + ' ' + H); $('pkSvg').innerHTML = '<g fill="none" stroke="' + st.color + '" stroke-width="' + (nr > 45 ? .4 : .8) + '">' + s + '</g>';
+    PK.style.aspectRatio = W + '/' + H; PK.classList.toggle('land', l); PK.classList.toggle('live', !!live);
+    $('pkBig').textContent = K + ' × ' + R;
+    [['pkC', K], ['pkR', R]].forEach(function (a) { if (document.activeElement !== $(a[0])) $(a[0]).value = a[1]; });
+    $('pkColors').innerHTML = swatches('color', ['#374151', '#0a5c45', '#1d4f91', '#6a3fa0', '#b45309', '#be185d'], st.color);
+    var sq = K === 20 && st.nohead && st.eq;
+    each(root.querySelectorAll('[data-do="kind"],[data-do="size"]'), function (n) { var v = n.dataset.v, on = n.dataset.do === 'size' ? v === R + 'x' + K : sq ? v === 'sq' : v === (no ? 'no' : 'plain'); n.classList.toggle('on', on); n.setAttribute('aria-pressed', on); });
+  }
+  if (PK) (function () {
+    var down = false, last = '';
+    var move = function (e) {
+      var b = PK.getBoundingClientRect(), l = st.ori === 'l', fx = (e.clientX - b.left) / b.width, fy = (e.clientY - b.top) / b.height, one = function (v) { return Math.min(1, Math.max(0, (v - .06) / .88)); };
+      if (st.lang !== 'fr') fx = 1 - fx;
+      var c = Math.max(1, Math.ceil(one(fx) * (l ? 14 : 10))), r = Math.max(1, Math.ceil(one(fy) * (l ? 25 : 40)));
+      if (last === r + 'x' + c) return;
+      last = r + 'x' + c; resize(r, c); drawPick(1); later();
+    };
+    PK.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); down = true; last = ''; snap(); try { PK.setPointerCapture(e.pointerId); } catch (x) { /* متصفح قديم */ } if (document.activeElement) document.activeElement.blur(); if (st.cols.length === 20 && st.nohead && st.eq) st.nohead = st.eq = 0; move(e); });
+    PK.addEventListener('pointermove', function (e) { if (down) move(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { PK.addEventListener(n, function () { if (down) { down = false; all(); } }); });
+    each([$('pkC'), $('pkR')], function (n) { n.addEventListener('change', function () { snap('pk'); resize(parseInt($('pkR').value, 10) || 1, parseInt($('pkC').value, 10) || 1); all(); n.value = n.id === 'pkC' ? st.cols.length : st.rows.length; }); });
+  })();
+
   /* ---------- الشكل، النصوص، المبيانات ---------- */
   function look() {
     each(root.querySelectorAll('[data-opt]'), function (n) {
@@ -262,7 +324,7 @@
     each(root.querySelectorAll('[data-flag]'), function (n) { n.checked = !!st[n.dataset.flag]; });
     each(root.querySelectorAll('[data-text]'), function (n) { n.value = n.dataset.text === 'signs' ? st.signs.join('\n') : st[n.dataset.text]; n.dir = st.lang === 'fr' ? 'ltr' : 'rtl'; });
     $('tColors').innerHTML = swatches('color', COLORS, st.color);
-    $('fsVal').textContent = st.fs;
+    $('fsVal').textContent = st.fs; drawPick();
     $('tvaOn').checked = st.tva != null; $('tvaRate').hidden = st.tva == null; $('tvaIn').value = st.tva == null ? '20' : String(st.tva).replace('.', ',');
     $('tvaHint').hidden = st.tva == null || M.taxCol(st) >= 0;
     var nums = st.cols.filter(M.isNum); $('statOn').checked = !!st.stats.on; $('statOn').disabled = !nums.length;
@@ -360,6 +422,8 @@
     else if (d === 'addC') ok = M.insCol(st, K);
     else if (d === 'subC') { ok = M.delCol(st, K - 1); clampSel(); }
     else if (d === 'color') st.color = v;
+    else if (d === 'size') { var z = v.split('x'); resize(+z[0], +z[1]); }
+    else if (d === 'kind') kind(v);
     else if (d === 'fs+' || d === 'fs-') st.fs = Math.min(22, Math.max(9, st.fs + (d === 'fs+' ? 1 : -1)));
     else if (d === 'stat') { var nums = st.cols.filter(M.isNum).map(function (c) { return c.id; }), of = st.stats.of.length ? st.stats.of.slice() : nums; i = of.indexOf(v); if (i >= 0) of.splice(i, 1); else of.push(v); st.stats.of = of.length === nums.length ? [] : of; if (!of.length) st.stats.on = 0; }
     else if (d === 'chAdd') addChart();
@@ -406,7 +470,7 @@
   }
   grid.addEventListener('input', function (e) {
     var n = e.target;
-    if (n.dataset.h != null) { snap('h' + n.dataset.h); st.cols[+n.dataset.h].n = n.value.replace(/\n/g, ' '); fit(n); typed(); } else if (n.dataset.r != null) cellInput(n);
+    if (n.dataset.h != null) { snap('h' + n.dataset.h); if (st.nohead) { st.nohead = 0; look(); } st.cols[+n.dataset.h].n = n.value.replace(/\n/g, ' '); fit(n); typed(); } else if (n.dataset.r != null) cellInput(n);
   });
   grid.addEventListener('change', function (e) { // من بعد الكتابة: الرقم كيبان كيفما تفهم
     var n = e.target; if (n.dataset.r == null || n.type === 'date') return;
@@ -485,7 +549,7 @@
     var hd = $('pasteHead').checked, n = M.parseTsv(t), w = Math.min(M.MAX_COLS, Math.max.apply(null, n.map(function (x) { return x.length; }))), h = Math.min(M.MAX_ROWS, Math.max(1, n.length - (hd ? 1 : 0)));
     // جدول جديد بالقياس ديال اللي تلصق، مع نفس الشكل
     snap(); var b = M.blank(st.lang, h, w);
-    ['title', 'sub', 'org', 'note', 'signs', 'font', 'fs', 'ori', 'dens', 'color', 'look', 'zebra', 'first', 'eq', 'center', 'pageNo'].forEach(function (k) { b[k] = st[k]; });
+    ['title', 'sub', 'org', 'note', 'signs', 'font', 'fs', 'ori', 'dens', 'color', 'look', 'zebra', 'first', 'eq', 'center', 'pageNo', 'fill'].forEach(function (k) { b[k] = st[k]; });
     st = b; if (!hd) st.cols.forEach(function (c, i) { c.n = colName(st.lang, i); }); sel = { r1: 0, r2: 0, c1: 0, c2: 0 };
     pasteAt({ r: hd ? -1 : 0, c: 0 }, t); past.pop(); tools(); // تغيير واحد فالرجوع
     $('pasteIn').value = ''; $('pasteBox').open = false;
@@ -537,13 +601,15 @@
     var ctx = cv.getContext('2d'); ctx.scale(k, k); C.draw(g, ctx, '"' + FONTS[st.font] + '"', st.lang);
     return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) b.arrayBuffer().then(function (x) { ok({ png: new Uint8Array(x), w: g.w, h: g.h, alt: ch.n }); }, no); else no(new Error('png')); }, 'image/png'); });
   }
+  // ارتفاع الأسطر كيفما كاين فالورقة، باش Word و Excel يعمرو الورقة حتى هوما
+  function heights() { return st.fill ? cleanPaper().then(function (p) { p.host.remove(); return build.rh; }) : Promise.resolve(null); }
   function word() {
     run(tr('جار تحضير ملف Word...', 'Préparation du fichier Word...'), tr('تم تحميل ملف Word', 'Fichier Word téléchargé'), function () {
       var W = dims(st).w - 2 * PAD;
-      return fonts().then(function () { return Promise.all(st.charts.map(function (ch) { return picture(ch, ch.size === 's' ? (W - 16) / 2 : W); })); }).then(function (p) { return give(F.docx(st, p), F.DOCX, fileName() + '.docx'); });
+      return fonts().then(function () { return Promise.all(st.charts.map(function (ch) { return picture(ch, ch.size === 's' ? (W - 16) / 2 : W); })); }).then(function (p) { return heights().then(function (rh) { return give(F.docx(st, p, rh), F.DOCX, fileName() + '.docx'); }); });
     });
   }
-  function excel() { run(tr('جار تحضير ملف Excel...', 'Préparation du fichier Excel...'), tr('تم تحميل ملف Excel', 'Fichier Excel téléchargé'), function () { return give(F.xlsx(st), F.XLSX, fileName() + '.xlsx'); }); }
+  function excel() { run(tr('جار تحضير ملف Excel...', 'Préparation du fichier Excel...'), tr('تم تحميل ملف Excel', 'Fichier Excel téléchargé'), function () { return heights().then(function (rh) { return give(F.xlsx(st, rh), F.XLSX, fileName() + '.xlsx'); }); }); }
   function png(ch) { run(tr('جار تحضير الصورة...', 'Préparation de l’image...'), tr('تم تحميل الصورة', 'Image téléchargée'), function () { return fonts().then(function () { return picture(ch, 698); }).then(function (p) { return give(p.png, 'image/png', (ch.n.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'graphique') + '.png'); }); }); }
   var tt;
   function toast(s) { var n = $('docToast'); n.textContent = s; n.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { n.classList.remove('on'); }, 3800); }
@@ -562,7 +628,7 @@
     else if (b.dataset.act === 'pdf') pdf();
     else if (b.dataset.act === 'word') word();
     else if (b.dataset.act === 'excel') excel();
-    else if (b.dataset.act === 'sample') { snap(); var L = T.make(tp, st.lang, true); ['font', 'fs', 'ori', 'dens', 'color', 'look', 'zebra', 'first', 'eq', 'center', 'pageNo'].forEach(function (k) { L[k] = st[k]; }); st = L; clampSel(); all(); toast(tr('هذا مثال. اضغط «تراجع» للعودة إلى جدولك', 'Ceci est un exemple. « Annuler » ramène votre tableau')); }
+    else if (b.dataset.act === 'sample') { snap(); var L = T.make(tp, st.lang, true); ['font', 'fs', 'ori', 'dens', 'color', 'look', 'zebra', 'first', 'eq', 'center', 'pageNo', 'fill', 'nohead'].forEach(function (k) { L[k] = st[k]; }); st = L; clampSel(); all(); toast(tr('هذا مثال. اضغط «تراجع» للعودة إلى جدولك', 'Ceci est un exemple. « Annuler » ramène votre tableau')); }
     else if (b.dataset.act === 'wipe') { if (confirm(tr('هل تريد مسح كل ما كتبته؟', 'Effacer tout ce que vous avez saisi ?'))) { fresh(st.lang); all(); dirty = false; toast(tr('تم مسح كل شيء', 'Tout est effacé')); } }
     else if (b.dataset.act === 'open') { document.body.classList.add('pv-open'); render(); }
     else if (b.dataset.act === 'close') document.body.classList.remove('pv-open');
