@@ -80,7 +80,7 @@
   function cell(v) { return { v: v || '', b: 0, al: '', bg: '', fg: '' }; }
   function newRow(st) { return st.cols.map(function () { return cell(''); }); }
   function blank(lang, r, c) {
-    var st = { lang: lang, title: '', sub: '', org: '', note: '', signs: [], font: 'plex', fs: 14, ori: 'p', dens: 1, color: '#0a5c45', look: 'grid', zebra: 0, first: 0, eq: 0, center: 0, pageNo: 1,
+    var st = { lang: lang, title: '', sub: '', org: '', note: '', signs: [], font: 'plex', fs: 14, ori: 'p', dens: 1, color: '#0a5c45', look: 'grid', zebra: 0, first: 0, eq: 0, center: 0, pageNo: 1, fill: 0, nohead: 0,
       cols: [], rows: [], mg: [], tva: null, stats: { on: 0, of: [] }, charts: [] };
     for (var i = 0; i < c; i++) st.cols.push(newCol(''));
     for (i = 0; i < r; i++) st.rows.push(newRow(st));
@@ -363,12 +363,13 @@
       }
       out.head.push(g);
     }
-    var h = [];
+    // بلا سطر العناوين. المبيانات كتحتاجو، فكيبقى معاها
+    var bare = st.nohead && !hasG && !st.charts.length, h = [];
     st.cols.forEach(function (col, i) {
       if (hasG && !col.g.trim()) return;
       put(h, 'head', { t: headText(st, col), k: 'txt', c: i, cs: 1, rs: 1, al: own(['grid', 'soft'], st.look) ? 'c' : align(st, col) }, { top: !hasG, left: !i, right: i === C - 1, headEnd: 1 });
     });
-    out.head.push(h);
+    if (!bare) out.head.push(h);
     st.rows.forEach(function (row, r) {
       var a = [];
       row.forEach(function (x, c) {
@@ -380,7 +381,7 @@
         else if (col.t === 'date' && parseDate(t)) { t = dateText(t); k = 'num'; }
         else if (col.t === 'check' && !cx.full[r]) { k = t ? 'chk' : 'txt'; }
         var o = { t: t, k: k, v: v, r: r, c: c, rs: m.rs, cs: m.cs, al: cx.full[r] && !x.al ? 'c' : align(st, col, x) };
-        put(a, 'body', o, { top: 0, bottom: r + m.rs === R && !foot.length, left: !c, right: c + m.cs === C, odd: r % 2 });
+        put(a, 'body', o, { top: bare && !r, bottom: r + m.rs === R && !foot.length, left: !c, right: c + m.cs === C, odd: r % 2 });
         o = a[a.length - 1];
         if (k === 'chk' && x.v === 'x') o.fg = '#b42318';
         if (x.bg) { o.bg = x.bg; o.fg = ink(x.bg); } if (x.fg) o.fg = x.fg; if (x.b) o.b = 1;

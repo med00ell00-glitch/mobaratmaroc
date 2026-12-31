@@ -736,16 +736,40 @@
     },
     {
       id: 'war9at-irsal', g: 'idara', n: ['ورقة إرسال', 'Bordereau d’envoi'],
-      d: ['جدول بالوثائق المرسلة وعددها وملاحظات.', 'Tableau des pièces transmises, nombre et observations.'],
+      d: ['جدول بالوثائق المرسلة وعددها وملاحظات، مع نسخة ترجع إليك موقعة.', 'Tableau des pièces transmises, nombre et observations, avec un exemplaire à retourner signé.'],
       f: fields(OFFICE, 'to', 'toorg',
-        f('items', { l: ['الوثائق (كل وثيقة في سطر: الوثيقة - العدد - ملاحظات)', 'Pièces (une par ligne : Désignation - Nombre - Observations)'], type: 'area', wide: 1, big: 1, ph: ['ملف الترشيح - 1 - للاختصاص', 'Dossier de candidature - 1 - Pour attribution'] }),
+        f('copies', { l: ['النسخ', 'Exemplaires'], type: 'check', c: ['نسختان في ورقة واحدة مع خط القص: واحدة للمرسل إليه، وواحدة ترجع إليك موقعة', 'Deux exemplaires sur une feuille, avec ligne de découpe : un pour le destinataire, un à retourner signé'], wide: 1 }),
+        f('subject', { l: ['موضوع الإرسال (اختياري)', 'Objet de l’envoi (facultatif)'], wide: 1, opt: 1 }),
+        f('items', { l: ['الوثائق المرسلة', 'Pièces transmises'], type: 'rows', wide: 1, opt: 1,
+          cols: [['بيان الوثيقة', 'Désignation'], ['العدد', 'Nombre'], ['ملاحظات', 'Observations']],
+          words: [
+            [['طلب خطي', 'Demande écrite'], ['نسخة من البطاقة الوطنية', 'Copie de la CIN'], ['نسخة من الشهادة المحصل عليها', 'Copie du diplôme'], ['شهادة إدارية', 'Attestation administrative'], ['مراسلة', 'Lettre'], ['فاتورة', 'Facture'], ['محضر اجتماع', 'Procès-verbal de réunion'], ['تقرير', 'Rapport']],
+            [['للاختصاص', 'Pour attribution'], ['للاطلاع', 'Pour information'], ['للتوقيع والإرجاع', 'Pour signature et retour'], ['قصد الدراسة', 'Pour étude'], ['للحفظ', 'Pour classement'], ['بناء على طلبكم', 'Suite à votre demande']]
+          ],
+          packs: [
+            { n: ['ملف ترشيح', 'Dossier de candidature'], r: [[['طلب خطي', 'Demande écrite'], 1], [['نسخة من البطاقة الوطنية', 'Copie de la CIN'], 1], [['نسخة من الشهادة المحصل عليها', 'Copie du diplôme'], 1], [['السيرة الذاتية', 'Curriculum vitae'], 1]] },
+            { n: ['ملف موظف', 'Dossier d’un agent'], r: [[['طلب المعني بالأمر', 'Demande de l’intéressé'], 1], [['شهادة إدارية', 'Attestation administrative'], 1], [['نسخة من البطاقة الوطنية', 'Copie de la CIN'], 1]] },
+            { n: ['ملف مصاريف', 'Dossier de dépense'], r: [[['فاتورة', 'Facture'], 3], [['سند الطلب', 'Bon de commande'], 1], [['محضر التسليم', 'Procès-verbal de réception'], 1]] },
+            { n: ['بريد إداري', 'Courrier administratif'], r: [[['مراسلة', 'Lettre'], 1], [['تقرير', 'Rapport'], 2], [['محضر اجتماع', 'Procès-verbal de réunion'], 1]] }
+          ] }),
+        f('sum', { l: ['المجموع', 'Total'], type: 'check', dv: '1', c: ['احسب مجموع الوثائق في آخر الجدول', 'Calculer le total des pièces en bas du tableau'], wide: 1 }),
+        f('count', { l: ['أقل عدد من الأسطر', 'Nombre minimal de lignes'], type: 'number', dv: '5', min: 1, max: 40 }),
         'signer', END),
       build: function (o) {
-        return [head(o),
-          { k: 'to', lines: [{ t: o.t('إلى ', 'À ') + o.v('to'), b: 1 }, { t: o.v('toorg') }] },
-          { k: 'title', t: o.t('ورقة إرسال', 'Bordereau d’envoi') },
-          { k: 'table', w: [8, 52, 12, 28], tall: 1, head: [o.t('ر.ت', 'N°'), o.t('بيان الوثائق', 'Désignation des pièces'), o.t('العدد', 'Nombre'), o.t('ملاحظات', 'Observations')], rows: numbered(o.rows('items', 3, 5)) },
-          { k: 'sign', cols: [[{ t: o.t('توصل بها', 'Reçu par'), b: 1 }, { t: o.t('الاسم والتاريخ والإمضاء', 'Nom, date et signature') }], [{ t: o.v('signer'), b: 1 }, { t: o.t('الإمضاء', 'Signature') }]] }];
+        var min = Math.max(1, Math.min(40, parseInt(o.raw('count'), 10) || 5)), two = o.has('copies'), full = two && o.raw('_full') === '1';
+        var raw = o.rows('items', 3, 1), nums = raw.filter(function (r) { return r[0]; }).map(function (r) { return r[1].replace(/[\u0001\u0002]/g, ''); });
+        var total = o.has('sum') && nums.length > 1 && nums.every(function (n) { return /^\d{1,6}$/.test(n); }) ? nums.reduce(function (a, n) { return a + +n; }, 0) : 0;
+        var one = function (label) {
+          return (label ? [{ k: 'tag', t: label }] : []).concat([head(o),
+            { k: 'to', lines: [{ t: o.t('إلى ', 'À ') + o.v('to'), b: 1 }, { t: o.v('toorg') }] },
+            { k: 'title', box: 1, t: o.t('ورقة إرسال', 'Bordereau d’envoi') }],
+          o.has('subject') ? [{ k: 'subj', rows: [[o.t('الموضوع:', 'Objet :'), o.v('subject')]] }] : [],
+          [{ k: 'table', w: [8, 52, 12, 28], tall: Math.max(raw.length, min) > 9 ? 0 : 1, foot: total ? 1 : 0, head: [o.t('ر.ت', 'N°'), o.t('بيان الوثائق', 'Désignation des pièces'), o.t('العدد', 'Nombre'), o.t('ملاحظات', 'Observations')],
+            rows: numbered(o.rows('items', 3, two && !full ? Math.min(min, 5) : min)).concat(total ? [['', o.t('المجموع', 'Total'), String(total), '']] : []) },
+          { k: 'sign', cols: [[{ t: o.t('توصل بها', 'Reçu par'), b: 1 }, { t: o.t('الاسم والتاريخ والإمضاء', 'Nom, date et signature') }], [{ t: o.v('signer'), b: 1 }, { t: o.t('الإمضاء', 'Signature') }]] }]);
+        };
+        var A = o.t('نسخة المرسل إليه', 'Exemplaire du destinataire'), B = o.t('نسخة ترجع إلى المصدر بعد التوقيع', 'Exemplaire à retourner signé à l’expéditeur');
+        return !two ? one() : full ? one(A).concat([{ k: 'brk' }], one(B)) : [{ k: 'halves', a: one(A), b: one(B) }];
       }
     },
     {
@@ -842,7 +866,8 @@
       },
       rows: function (k, cols, min) {
         var R = val(k).split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(function (s) {
-          var p = s.split(/\s+[-–—]\s+|\s*[|\t]\s*/), r = p.slice(0, cols - 1);
+          // "|" من جدول الخانات. واللي كتب سطر بيدو كيفرق بـ " - "
+          var p = s.indexOf('|') >= 0 ? s.split(/\s*\|\s*/) : s.split(/\s+[-–—]\s+/), r = p.slice(0, cols - 1);
           if (p.length >= cols) r.push(p.slice(cols - 1).join(' - '));
           while (r.length < cols) r.push('');
           return r.map(function (c) { return c ? wrap(c) : ''; });

@@ -108,3 +108,20 @@ test('every page that gives a file loads save-file.js, which neither stores nor 
     assert.ok(at > 0 && at < html.search(/src="\/[a-z]+-(studio|builder)\.js"/), p);
   }
 });
+
+test('ورقة إرسال: total, two copies on one sheet, and cells that contain a dash', () => {
+  const d = M.find('war9at-irsal'), items = 'تقرير - ملحق | 2 | للاطلاع\nفاتورة | 3 | ';
+  const one = M.build(d, { items, sum: '1', count: '5' }, 'ar', ''), tb = one.find((b) => b.k === 'table');
+  const txt = (r) => r.map((c) => c.replace(/[\u0001-\u0004]/g, ''));
+  assert.deepEqual(txt(tb.rows[0]), ['1', 'تقرير - ملحق', '2', 'للاطلاع']);
+  assert.deepEqual(txt(tb.rows[tb.rows.length - 1]), ['', 'المجموع', '5', '']);
+  assert.equal(tb.rows.length, 6);
+  // عدد ماشي رقم: ما كنكتبوش مجموع غالط
+  assert.equal(M.build(d, { items: 'أ | 2 | \nب | نسختان | ', sum: '1' }, 'ar', '').find((b) => b.k === 'table').foot, 0);
+  const two = M.build(d, { items, copies: '1' }, 'fr', '');
+  assert.deepEqual(two.map((b) => b.k), ['halves']);
+  assert.equal(M.build(d, { items, copies: '1', _full: '1' }, 'fr', '').filter((b) => b.k === 'brk').length, 1);
+  const s = Buffer.from(Word.make(two, { lang: 'fr', font: 'plex' })).toString('utf8');
+  assert.ok(s.includes('w:val="dashed"') && !/undefined|NaN/.test(s));
+  for (const w of d.f.find((x) => x.type === 'rows').words.flat()) assert.equal(w.length, 2);
+});

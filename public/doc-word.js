@@ -55,12 +55,14 @@
   /* ---------- النص ---------- */
   function make(blocks, opt) {
     var ar = opt.lang !== 'fr';
+    var K = 1; // تصغير: نسختان فورقة وحدة
+    var z = function (v) { return Math.round(v * K); };
     // \u200e: باش "06 11 22" ولا "08:00 - 10:00" ما يتقلبوش وسط السطر العربي
     function text(t, st) {
       st = st || {};
       return DocModels.runs(t, opt.lang).map(function (r) {
         var rtl = ar && !r.l;
-        return '<w:r><w:rPr>' + (st.b ? '<w:b/><w:bCs/>' : '') + (st.sz ? '<w:sz w:val="' + st.sz + '"/><w:szCs w:val="' + st.sz + '"/>' : '') +
+        return '<w:r><w:rPr>' + (st.b ? '<w:b/><w:bCs/>' : '') + (st.sz || K !== 1 ? '<w:sz w:val="' + z(st.sz || 24) + '"/><w:szCs w:val="' + z(st.sz || 24) + '"/>' : '') +
           (rtl ? '<w:rtl/>' : '') + '</w:rPr><w:t xml:space="preserve">' + (ar && r.l && /[^A-Za-z\d]/.test(r.s) ? '\u200e' : '') + esc(r.s) + '</w:t></w:r>';
       }).join('');
     }
@@ -69,9 +71,10 @@
       st = st || {};
       return '<w:p><w:pPr>' + (st.keep ? '<w:keepNext/>' : '') +
         (st.num ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="' + st.num + '"/></w:numPr>' : '') +
+        (st.box ? '<w:pBdr>' + ['top', 'left', 'bottom', 'right'].map(function (s) { return '<w:' + s + ' w:val="single" w:sz="8" w:space="' + (s === 'top' || s === 'bottom' ? 3 : 8) + '" w:color="374151"/>'; }).join('') + '</w:pBdr>' : '') +
         (ar ? '<w:bidi/>' : '') +
-        '<w:spacing w:before="' + (st.before || 0) + '" w:after="' + (st.after === undefined ? 120 : st.after) + '" w:line="' + (st.line || 300) + '" w:lineRule="auto"/>' +
-        (st.ind ? '<w:ind w:firstLine="' + st.ind + '"/>' : '') +
+        '<w:spacing w:before="' + z(st.before || 0) + '" w:after="' + z(st.after === undefined ? 120 : st.after) + '" w:line="' + (K < 1 ? 250 : st.line || 300) + '" w:lineRule="auto"/>' +
+        (st.box ? '<w:ind w:left="3000" w:right="3000"/>' : st.ind ? '<w:ind w:firstLine="' + st.ind + '"/>' : '') +
         '<w:jc w:val="' + (st.jc || 'left') + '"/></w:pPr>' + text(t, st) + '</w:p>';
     }
     function lines(L, st) {
@@ -84,32 +87,42 @@
         '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="' + (o.border ? 100 : 0) + '" w:type="dxa"/><w:right w:w="' + (o.border ? 100 : 0) + '" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
         '<w:tblGrid>' + ws.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' +
         rows.map(function (r, i) {
-          return '<w:tr><w:trPr><w:cantSplit/>' + (o.tall && i ? '<w:trHeight w:val="' + o.tall + '" w:hRule="atLeast"/>' : '') + (o.head && !i ? '<w:tblHeader/>' : '') + '</w:trPr>' +
+          return '<w:tr><w:trPr><w:cantSplit/>' + (o.tall && i ? '<w:trHeight w:val="' + z(o.tall) + '" w:hRule="atLeast"/>' : '') + (o.head && !i ? '<w:tblHeader/>' : '') + '</w:trPr>' +
             r.map(function (c, j) {
-              return '<w:tc><w:tcPr><w:tcW w:w="' + ws[j] + '" w:type="dxa"/>' + (o.head && !i ? '<w:shd w:val="clear" w:color="auto" w:fill="EEF2F0"/>' : '') + (o.border ? '<w:vAlign w:val="center"/>' : '') + '</w:tcPr>' + c + '</w:tc>';
+              return '<w:tc><w:tcPr><w:tcW w:w="' + ws[j] + '" w:type="dxa"/>' + (o.head && (!i || (o.foot && i === rows.length - 1)) ? '<w:shd w:val="clear" w:color="auto" w:fill="EEF2F0"/>' : '') + (o.border ? '<w:vAlign w:val="center"/>' : '') + '</w:tcPr>' + c + '</w:tc>';
             }).join('') + '</w:tr>';
         }).join('') + '</w:tbl>';
     }
-    var gap = function (n) { return '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + n + '" w:lineRule="exact"/></w:pPr></w:p>'; };
+    var gap = function (n) { return '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + Math.max(20, z(n)) + '" w:lineRule="exact"/></w:pPr></w:p>'; };
+    // نصف ورقة: خانة فجدول بلا حدود، باش خط القص يجي فوسط الورقة
+    var half = function (list, h, cut) {
+      K = 0.78; var x = list.map(block).join(''); K = 1;
+      return '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + h + '" w:hRule="atLeast"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="' + W + '" w:type="dxa"/>' + (cut ? '<w:tcBorders><w:bottom w:val="dashed" w:sz="8" w:space="0" w:color="8A9590"/></w:tcBorders>' : '') + '</w:tcPr>' + (cut ? '' : gap(300)) + x + '</w:tc></w:tr>';
+    };
+    var halves = blocks.some(function (b) { return b.k === 'halves'; });
 
-    var body = blocks.map(function (b) {
+    var block = function (b) {
       switch (b.k) {
         case 'two': return tableXml([62, 38], [[lines(b.a, {}), lines(b.b, { jc: 'right' })]], {}) + gap(200);
         case 'to': return gap(120) + lines(b.lines, { jc: 'center', after: 40, sz: 26 }) + gap(200);
-        case 'title': return para(b.t, { b: 1, jc: 'center', sz: 36, before: 200, after: b.sub ? 60 : 240, keep: 1 }) + (b.sub ? para(b.sub, { b: 1, jc: 'center', sz: 26, after: 240 }) : '');
+        case 'tag': return para(b.t, { jc: 'center', sz: 20, after: 60 });
+        case 'brk': return '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>';
+        case 'halves': return '<w:tbl><w:tblPr>' + (ar ? '<w:bidiVisual/>' : '') + '<w:tblW w:w="' + W + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="' + W + '"/></w:tblGrid>' + half(b.a, 7919, 1) + half(b.b, 7600) + '</w:tbl>' + gap(20);
+        case 'title': return para(b.t, { b: 1, box: b.box, jc: 'center', sz: 36, before: 200, after: b.sub ? 60 : 240, keep: 1 }) + (b.sub ? para(b.sub, { b: 1, jc: 'center', sz: 26, after: 240 }) : '');
         case 'subj': return b.rows.map(function (r) { return para(r[0] + ' ' + r[1], { b: 1, after: 60 }); }).join('') + gap(160);
         case 'p': return para(b.t, { jc: 'both', ind: b.i ? 454 : 0, after: 140, line: 340 });
         case 'h': return para(b.t, { b: 1, before: 160, after: 80, keep: 1, sz: b.s ? 22 : 26 });
         case 'ul': case 'ol': return b.items.map(function (t) { return para(t, { num: b.k === 'ul' ? 1 : 2, after: 60, sz: b.s ? 22 : 0 }); }).join('');
         case 'kv': return tableXml([32, 68], b.rows.map(function (r) { return [para(r[0], { b: 1, after: 50 }), para(r[1], { after: 50 })]; }), {}) + gap(160);
         case 'table': return tableXml(b.w, [b.head].concat(b.rows).map(function (r, i) {
-          return r.map(function (c, j) { return para(c, { b: !i, before: 50, after: 50, line: 260, jc: !i || (b.w[j] <= 12) ? 'center' : 'left' }); });
-        }), { border: 1, head: 1, tall: b.tall ? 560 : 420 }) + gap(200);
+          return r.map(function (c, j) { return para(c, { b: !i || (b.foot && i === b.rows.length), before: 50, after: 50, line: 260, jc: !i || (b.w[j] <= 12) ? 'center' : 'left' }); });
+        }), { border: 1, head: 1, foot: b.foot, tall: b.tall ? 560 : 420 }) + gap(200);
         case 'sign': return gap(400) + (b.cols.length === 1 ? tableXml([50, 50], [[para('', {}), lines(b.cols[0], { jc: 'center', after: 60, keep: 1 })]], {})
           : tableXml([50, 50], [b.cols.map(function (c) { return lines(c, { jc: 'center', after: 60, keep: 1 }); })], {})) + gap(900);
       }
       return '';
-    }).join('');
+    };
+    var body = blocks.map(block).join('');
 
     var font = FONT[opt.font] || FONT.plex, loc = ar ? 'ar-MA' : 'fr-FR';
     var num = function (id, fmt, txt) {
@@ -123,7 +136,7 @@
       ['word/_rels/document.xml.rels', XML + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="' + rel + 'styles" Target="styles.xml"/><Relationship Id="rId2" Type="' + rel + 'numbering" Target="numbering.xml"/></Relationships>'],
       ['word/styles.xml', XML + '<w:styles' + NS + '><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="' + font + '" w:hAnsi="' + font + '" w:eastAsia="' + font + '" w:cs="' + font + '"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="fr-FR" w:bidi="ar-MA"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>'],
       ['word/numbering.xml', XML + '<w:numbering' + NS + '>' + num(0, 'bullet', '•') + num(1, 'decimal', '%1.') + '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>'],
-      ['word/document.xml', XML + '<w:document' + NS + '><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>' + (ar ? '<w:bidi/>' : '') + '</w:sectPr></w:body></w:document>']
+      ['word/document.xml', XML + '<w:document' + NS + '><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + (halves ? 500 : 1134) + '" w:right="1134" w:bottom="' + (halves ? 500 : 1134) + '" w:left="1134" w:header="' + (halves ? 300 : 567) + '" w:footer="' + (halves ? 300 : 567) + '" w:gutter="0"/>' + (ar ? '<w:bidi/>' : '') + '</w:sectPr></w:body></w:document>']
     ]);
   }
 

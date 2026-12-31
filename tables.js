@@ -4,7 +4,7 @@
 // الجداول الجاهزة فـ public/table-templates.js، والخدمة ديال المتصفح فـ public/table-studio.js
 const seo = require('./seo');
 const T = require('./public/table-templates');
-const { layout, t, t2, ICON_DL } = require('./documents');
+const { layout, t, t2, guide, ICON_DL } = require('./documents');
 
 const { esc } = seo;
 const pathOf = (x) => '/tableaux/' + x.id;
@@ -58,6 +58,13 @@ ${T.LIST.filter((x) => x.g === g.id).map(card).join('\n')}
   });
 }
 
+const GUIDE = [t('جدول فارغ بصيغة PDF أو Word أو Excel: أيها تختار؟', 'Tableau vide en PDF, Word ou Excel : lequel choisir ?'), [
+  ['أريد جدولا أطبعه وأكتب فيه بالقلم', 'Je veux l’imprimer et écrire au stylo', 'حمّل PDF. الجدول يملأ ورقة A4 كاملة، وارتفاع الأسطر يتغير حسب عددها، فلا يبقى فراغ في آخر الورقة.', 'Prenez le PDF. Le tableau occupe toute la page A4 : la hauteur des lignes s’adapte à leur nombre, sans vide en bas.'],
+  ['أريد أن أكتب فيه بالحاسوب', 'Je veux le remplir à l’ordinateur', 'اكتب مباشرة في الجدول أسفل هذه الصفحة، أو حمّل Word أو Excel واملأه في جهازك.', 'Écrivez directement dans le tableau de cette page, ou téléchargez Word ou Excel et complétez-le chez vous.'],
+  ['كم سطرا يكفي للكتابة باليد؟', 'Combien de lignes pour écrire à la main ?', 'بين 15 و 25 سطرا تعطي أسطرا مريحة على ورقة عمودية. وإذا زادت الأعمدة على ستة فالورقة الأفقية أفضل.', 'Entre 15 et 25 lignes, l’écriture reste confortable sur une page portrait. Au-delà de six colonnes, préférez le format paysage.'],
+  ['هل أحتاج برنامجا أو حسابا؟', 'Faut-il un logiciel ou un compte ?', 'لا. يُصنع الجدول داخل متصفحك في الهاتف أو الحاسوب، دون تسجيل، ولا يصل إلينا شيء مما تكتبه.', 'Non. Le tableau est créé dans votre navigateur, sur téléphone ou ordinateur, sans inscription, et rien de ce que vous écrivez ne nous parvient.']
+]];
+
 function renderTable(x, base) {
   const g = T.GROUPS.find((q) => q.id === x.g);
   const near = T.LIST.filter((q) => q.g === (x.g === 'khawi' ? 'idara' : x.g) && q !== x).slice(0, 6);
@@ -71,8 +78,8 @@ function renderTable(x, base) {
   const khawi = x.id === 'jadwal-farigh';
   return layout(base, pathOf(x), {
     nav: 'tables', css: CSS, js: JS,
-    title: khawi ? t('إنشاء جدول فارغ حسب الطلب: PDF و Word و Excel', 'Créer un tableau vide personnalisé : PDF, Word, Excel') : t(`${esc(x.n[0])}: نموذج جاهز Excel و Word و PDF`, `${esc(x.n[1])} : modèle Excel, Word et PDF`),
-    description: t(`${esc(x.n[0])}. ${esc(x.d[0])} املأه في هاتفك أو حاسوبك وحمّله مجانا بصيغة PDF أو Word أو Excel دون تسجيل.`, `${esc(x.n[1])}. ${esc(x.d[1])} À remplir sur téléphone ou ordinateur, gratuit, en PDF, Word ou Excel, sans inscription.`),
+    title: khawi ? t('جدول فارغ PDF جاهز للطباعة والكتابة (Word و Excel)', 'Tableau vide à imprimer : PDF, Word et Excel gratuits') : t(`${esc(x.n[0])}: نموذج جاهز Excel و Word و PDF`, `${esc(x.n[1])} : modèle Excel, Word et PDF`),
+    description: khawi ? t('جدول فارغ بصيغة PDF و Word و Excel مجانا: ارسمه بإصبعك، اختر عدد الأعمدة والأسطر، فيملأ ورقة A4 كاملة. اطبعه واكتب فيه، دون تسجيل.', 'Tableau vierge gratuit en PDF, Word et Excel : dessinez-le du doigt, choisissez colonnes et lignes, il remplit toute la page A4. À imprimer, sans inscription.') : t(`${esc(x.n[0])}. ${esc(x.d[0])} املأه في هاتفك أو حاسوبك وحمّله مجانا بصيغة PDF أو Word أو Excel دون تسجيل.`, `${esc(x.n[1])}. ${esc(x.d[1])} À remplir sur téléphone ou ordinateur, gratuit, en PDF, Word ou Excel, sans inscription.`),
     body: `    <div class="cvw">
       <div class="dtop">
         <nav class="crumbs" aria-label="${t('مسار التصفح', 'Fil d’Ariane')}"><a href="/tableaux">${t('صانع الجداول', 'Créer un tableau')}</a> › ${t2(g.t)}</nav>
@@ -82,7 +89,21 @@ function renderTable(x, base) {
       <div class="note" id="inAppNote" hidden>${t('أنت داخل تطبيق قد يمنع تحميل الملفات. قبل أن تبدأ، افتح القائمة (⋮ أو …) واختر «فتح في المتصفح».', 'Vous êtes dans une application qui peut bloquer les téléchargements. Avant de commencer, ouvrez le menu (⋮ ou …) puis « Ouvrir dans le navigateur ».')}</div>
       <noscript><div class="note">${t('تحتاج هذه الأداة إلى تفعيل JavaScript في المتصفح.', 'Cet outil nécessite JavaScript.')}</div></noscript>
       <div class="studio tstudio" id="tabStudio" data-id="${x.id}">
-        <div class="ed">
+${khawi ? `        <section class="card pick" aria-label="${t('ارسم جدولك', 'Dessinez votre tableau')}">
+          <div class="pkl"><div class="pks" id="pkSheet"><svg id="pkSvg" aria-hidden="true"></svg><b id="pkBig" aria-hidden="true"></b></div>
+            <p>${t('مرّر إصبعك على الورقة', 'Glissez le doigt sur la feuille')}</p></div>
+          <div class="pkr">
+            <h2>${t('ارسم جدولك بإصبعك', 'Dessinez votre tableau du doigt')}</h2>
+            <p>${t('كلما ابتعد إصبعك زادت الأعمدة والأسطر، والجدول يملأ الورقة كاملة. ثم حمّله.', 'Plus vous vous éloignez, plus il y a de colonnes et de lignes. Le tableau remplit toute la page. Puis téléchargez.')}</p>
+            <div class="pkn"><label>${t('الأعمدة', 'Colonnes')} <input id="pkC" type="number" inputmode="numeric" min="1" max="20"></label><label>${t('الأسطر', 'Lignes')} <input id="pkR" type="number" inputmode="numeric" min="1" max="200"></label></div>
+            ${lab('أحجام جاهزة', 'Tailles prêtes')}<div class="chips">${[[2, 20], [3, 20], [4, 15], [5, 20], [6, 25], [8, 30]].map((s) => `<button type="button" data-do="size" data-v="${s[1]}x${s[0]}">${s[0]} × ${s[1]}</button>`).join('')}</div>
+            ${lab('نوع الورقة', 'Type de feuille')}<div class="chips"><button type="button" data-do="kind" data-v="plain">${t('جدول عادي', 'Tableau simple')}</button><button type="button" data-do="kind" data-v="no">${t('أسطر مرقمة', 'Lignes numérotées')}</button><button type="button" data-do="kind" data-v="sq">${t('مربعات صغيرة', 'Petits carreaux')}</button></div>
+            <div class="r2"><div>${lab('سطر العناوين', 'Ligne de titres')}${opts('nohead', [[0, t('نعم', 'Oui')], [1, t('لا', 'Non')]])}</div><div>${lab('الورقة', 'Page')}${opts('ori', [['p', t('عمودية', 'Portrait')], ['l', t('أفقية', 'Paysage')]])}</div></div>
+            <div class="tsw" id="pkColors"></div>
+            <div class="row r3x">${btn('pdf', 'green', ICON_DL + 'PDF')}${btn('word', 'word', ICON_DL + 'Word')}${btn('excel', 'excel', ICON_DL + 'Excel')}</div>
+          </div>
+        </section>
+` : ''}        <div class="ed">
           <div class="card tmain">
             <div class="tbar">
               ${step('nRows', 'الأسطر', 'Lignes', 'subR', 'addR', t('حذف آخر سطر', 'Retirer la dernière ligne'), t('زيادة سطر', 'Ajouter une ligne'))}
@@ -106,7 +127,7 @@ function renderTable(x, base) {
           ${acc('Aa', 'العنوان والنصوص', 'Titre et textes', text('title', 'عنوان الجدول', 'Titre du tableau') + text('sub', 'سطر تحت العنوان (الفترة، القسم...)', 'Sous-titre (période, classe...)') + text('org', 'أعلى الصفحة (المؤسسة، الاسم...)', 'En haut de page (établissement, nom...)') + text('note', 'ملاحظة تحت الجدول', 'Note sous le tableau') + text('signs', 'التوقيع: سطر لكل موقع (ثلاثة على الأكثر)', 'Signatures : une par ligne (trois au plus)', t('مثال: توقيع المسؤول', 'Ex. : Signature du responsable')))}
           ${acc('🎨', 'الشكل والألوان', 'Forme et couleurs', `${lab('لون الجدول', 'Couleur du tableau')}<div id="tColors"></div>
             ${lab('شكل الجدول', 'Style du tableau')}${opts('look', [['grid', t('شبكة كاملة', 'Grille complète')], ['rows', t('خطوط أفقية', 'Lignes horizontales')], ['soft', t('ناعم', 'Doux')], ['line', t('أكاديمي', 'Académique')], ['box', t('إطار', 'Cadre')], ['none', t('بلا خطوط', 'Sans lignes')]])}
-            ${flag('zebra', 'تلوين سطر من كل سطرين', 'Colorer une ligne sur deux')}${flag('first', 'إبراز العمود الأول', 'Mettre en valeur la première colonne')}${flag('eq', 'أعمدة متساوية العرض', 'Colonnes de même largeur')}${flag('center', 'توسيط كل الكتابة', 'Centrer tout le texte')}${flag('pageNo', 'ترقيم الصفحات', 'Numéroter les pages')}
+            ${flag('fill', 'الأسطر تملأ الورقة كاملة', 'Les lignes remplissent toute la page')}${flag('zebra', 'تلوين سطر من كل سطرين', 'Colorer une ligne sur deux')}${flag('first', 'إبراز العمود الأول', 'Mettre en valeur la première colonne')}${flag('eq', 'أعمدة متساوية العرض', 'Colonnes de même largeur')}${flag('center', 'توسيط كل الكتابة', 'Centrer tout le texte')}${flag('pageNo', 'ترقيم الصفحات', 'Numéroter les pages')}
             <div class="r2"><div>${lab('الورقة', 'Page')}${opts('ori', [['p', t('عمودية', 'Portrait')], ['l', t('أفقية', 'Paysage')]])}</div><div>${lab('ارتفاع الأسطر', 'Hauteur des lignes')}${opts('dens', [[0, t('ضيق', 'Serré')], [1, t('عادي', 'Normal')], [2, t('واسع', 'Large')]])}</div></div>
             <div class="r2"><div>${lab('الخط', 'Police')}${opts('font', [['plex', t('عصري', 'Moderne')], ['cairo', 'Cairo'], ['amiri', t('كلاسيكي', 'Classique')]])}</div><div>${lab('حجم الكتابة', 'Taille du texte')}${step('fsVal', '', '', 'fs-', 'fs+', t('تصغير', 'Réduire'), t('تكبير', 'Agrandir'))}</div></div>
             ${lab('لغة الجدول', 'Langue du tableau')}${opts('lang', [['ar', 'العربية'], ['fr', 'Français']])}`)}
@@ -136,7 +157,7 @@ function renderTable(x, base) {
           <div class="pv-stage" id="pvStage"><div class="pv-scale" id="pvScale"><div id="sheetHost" class="sheet-host"></div></div></div>
         </div>
       </div>
-      <p class="dlegal">${LEGAL}</p>
+${khawi ? guide(GUIDE) : ''}      <p class="dlegal">${LEGAL}</p>
       <section class="dg">
         <h2>${t('جداول أخرى جاهزة', 'Autres tableaux prêts')}</h2><p></p>
         <div class="dcards">

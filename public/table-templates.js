@@ -30,8 +30,8 @@
   var sum = function (o) { return Object.assign({}, DH, SUM, o); };
 
   var LIST = [
-    { id: 'jadwal-farigh', g: 'khawi', star: 1, n: ['جدول فارغ حسب اختيارك', 'Tableau vide à personnaliser'], d: ['حدد عدد الأسطر والأعمدة، واكتب ما تشاء، أو الصق جدولا جاهزا من Excel.', 'Choisissez le nombre de lignes et de colonnes, écrivez ce que vous voulez ou collez un tableau depuis Excel.'],
-      c: [t('', ''), t('', ''), t('', ''), t('', '')], e: 6, look: 'grid' },
+    { id: 'jadwal-farigh', g: 'khawi', star: 1, n: ['جدول فارغ للطباعة والكتابة', 'Tableau vide à imprimer'], d: ['ارسمه بإصبعك: اختر الأعمدة والأسطر، فيملأ الورقة كاملة. اطبعه واكتب فيه بالقلم، أو املأه هنا.', 'Dessinez-le du doigt : choisissez colonnes et lignes, il remplit toute la page. Imprimez-le ou remplissez-le ici.'],
+      c: [t('', ''), t('', ''), t('', ''), t('', '')], e: 15, look: 'soft', fill: 1 },
 
     /* ---------- الطلبة والأساتذة ---------- */
     { id: 'isti3mal-zaman', g: 'dirassa', n: ['استعمال الزمن', 'Emploi du temps'], d: ['الأيام والحصص، مع إمكانية دمج الخانات للحصص الطويلة.', 'Jours et séances ; fusionnez les cases pour les séances longues.'], ori: 'l', color: '#1d4f91', first: 1, eq: 1, dens: 2,
@@ -139,7 +139,7 @@
   function make(tp, lang, sample) {
     var li = lang === 'fr' ? 1 : 0, st = M.blank(lang, 0, 0), src = sample && tp.x ? tp.x : tp.r || [];
     st.title = tp.id === 'jadwal-farigh' ? '' : tp.n[li];
-    ['ori', 'color', 'look', 'zebra', 'first', 'eq', 'dens'].forEach(function (k) { if (tp[k] != null) st[k] = tp[k]; });
+    ['ori', 'color', 'look', 'zebra', 'first', 'eq', 'dens', 'fill', 'nohead'].forEach(function (k) { if (tp[k] != null) st[k] = tp[k]; });
     if (tp.tva != null) st.tva = tp.tva;
     st.signs = (tp.signs || []).map(function (s) { return s[li]; });
     st.cols = tp.c.map(function (c) {
