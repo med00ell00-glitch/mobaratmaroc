@@ -53,27 +53,31 @@
         "rows": [
           [
             "الدرجة",
+            "رابط التسجيل",
             "التخصص",
-            "عدد المناصب",
-            "رابط التسجيل"
+            "بالفرنسية",
+            "عدد المناصب"
           ],
           [
             "مهندس دولة من الدرجة الأولى",
-            "الهندسة المدنية (Génie civil)",
-            "1",
-            "https://l1nq.com/skcy6e2"
+            "https://l1nq.com/skcy6e2",
+            "الهندسة المدنية",
+            "Génie civil",
+            "1"
           ],
           [
             "تقني من الدرجة الثالثة (محاسبة)",
-            "المحاسبة أو تدبير المقاولات أو المالية (Comptabilité, Gestion des entreprises ou Finances)",
-            "1",
-            "https://sl1nk.com/9yaftm3"
+            "https://sl1nk.com/9yaftm3",
+            "المحاسبة أو تدبير المقاولات أو المالية",
+            "Comptabilité, Gestion des entreprises ou Finances",
+            "1"
           ],
           [
             "تقني من الدرجة الثالثة (كهرباء وميكانيك)",
-            "الإلكتروميكانيك أو الكهرباء أو الميكانيك (Electromécanique, Electricité ou Mécanique)",
-            "1",
-            "https://sl1nk.com/omn1lss"
+            "https://sl1nk.com/omn1lss",
+            "الإلكتروميكانيك أو الكهرباء أو الميكانيك",
+            "Electromécanique, Electricité ou Mécanique",
+            "1"
           ]
         ]
       }
@@ -154,31 +158,37 @@
           [
             "الدرجة",
             "التخصص",
+            "بالفرنسية",
             "عدد المناصب"
           ],
           [
             "مهندس دولة من الدرجة الأولى",
-            "الهيدروجيولوجيا أو هندسة المياه (Hydrogéologie ou hydraulique)",
+            "الهيدروجيولوجيا أو هندسة المياه",
+            "Hydrogéologie ou hydraulique",
             "1"
           ],
           [
             "متصرف من الدرجة الثانية",
-            "التدبير المالي والمحاسبي (Gestion financière et comptable)",
+            "التدبير المالي والمحاسبي",
+            "Gestion financière et comptable",
             "1"
           ],
           [
             "متصرف من الدرجة الثانية",
-            "التواصل المؤسساتي أو التواصل العمومي أو علم التسويق والتواصل (Communication institutionnelle, communication publique ou marketing et communication)",
+            "التواصل المؤسساتي أو التواصل العمومي أو علم التسويق والتواصل",
+            "Communication institutionnelle, communication publique ou marketing et communication",
             "1"
           ],
           [
             "تقني من الدرجة الثالثة",
-            "المالية والمحاسبة (Finance et comptabilité)",
+            "المالية والمحاسبة",
+            "Finance et comptabilité",
             "1"
           ],
           [
             "تقني من الدرجة الثالثة",
-            "الويب المتكامل (Web Full Stack)",
+            "الويب المتكامل",
+            "Web Full Stack",
             "1"
           ]
         ]
@@ -339,36 +349,43 @@
           [
             "الدرجة",
             "التخصص",
+            "بالفرنسية",
             "عدد المناصب"
           ],
           [
             "مهندس دولة من الدرجة الأولى",
-            "الهندسة المدنية (Génie Civil)",
+            "الهندسة المدنية",
+            "Génie Civil",
             "1"
           ],
           [
             "مهندس دولة من الدرجة الأولى",
-            "الهيدروجيولوجيا (Hydrogéologie)",
+            "الهيدروجيولوجيا",
+            "Hydrogéologie",
             "1"
           ],
           [
             "تقني متخصص من الدرجة الثالثة",
-            "موارد المياه (Ressources en Eau)",
+            "موارد المياه",
+            "Ressources en Eau",
             "1"
           ],
           [
             "تقني متخصص من الدرجة الثالثة",
-            "تدبير المقاولات (Gestion des Entreprises)",
+            "تدبير المقاولات",
+            "Gestion des Entreprises",
             "1"
           ],
           [
             "تقني من الدرجة الرابعة",
-            "إلكترونيكي (Electronicien)",
+            "إلكترونيكي",
+            "Electronicien",
             "1"
           ],
           [
             "تقني من الدرجة الرابعة",
-            "محاسب أو محاسب المقاولات (Comptable ou Comptable d’entreprise)",
+            "محاسب أو محاسب المقاولات",
+            "Comptable ou Comptable d’entreprise",
             "1"
           ]
         ]
@@ -497,26 +514,31 @@
           [
             "الدرجة",
             "التخصص",
+            "بالفرنسية",
             "عدد المناصب"
           ],
           [
             "مهندس الدولة من الدرجة الأولى",
             "الهيدروجيولوجيا، أو الهيدروجيولوجيا وجيولوجيا الهندسة، أو الهندسة الهيدروجيولوجية التقنية، أو الهندسة المعدنية تخصص الهيدروجيولوجيا وجيولوجيا الهندسة، أو الهندسة الجيولوجية تخصص الهيدروجيولوجيا، أو هندسة المياه وعلوم الأرض",
+            "Hydrogéologie, Hydrogéologie et Géologie de l’ingénieur, Génie hydro-géotechnique, Génie minéral option Hydrogéologie et Géologie de l’ingénieur, Génie géologique spécialité Hydrogéologie ou Ingénierie de l’Eau et des Géosciences",
             "1"
           ],
           [
             "متصرف من الدرجة الثانية",
-            "الموارد المائية أو هندسة المياه أو علوم الأرض والبيئة (Ressources en eau, Hydraulique, Génie de l’eau ou Géosciences de l’environnement)",
+            "الموارد المائية أو هندسة المياه أو علوم الأرض والبيئة",
+            "Ressources en eau, Hydraulique, Génie de l’eau ou Géosciences de l’environnement",
             "1"
           ],
           [
             "تقني من الدرجة الثالثة (المحاسبة أو الموارد البشرية)",
             "المالية أو المحاسبة أو تسيير المقاولات أو تدبير الموارد البشرية",
+            "—",
             "2"
           ],
           [
             "تقني من الدرجة الثالثة (سائق)",
-            "تشخيص السيارات أو الإلكترونيات المدمجة بالسيارات أو صيانة السيارات أو الصيانة الميكانيكية (Diagnostic Automobile, Électronique Embarquée Automobile, Maintenance Automobile ou Maintenance Mécanique)",
+            "تشخيص السيارات أو الإلكترونيات المدمجة بالسيارات أو صيانة السيارات أو الصيانة الميكانيكية",
+            "Diagnostic Automobile, Électronique Embarquée Automobile, Maintenance Automobile ou Maintenance Mécanique",
             "1"
           ]
         ]
@@ -1634,45 +1656,52 @@
         "rows": [
           [
             "الدرجة",
+            "صفحة المباراة",
             "التخصص",
-            "عدد المناصب",
-            "صفحة المباراة"
+            "بالفرنسية",
+            "عدد المناصب"
           ],
           [
             "مهندس من الدرجة الأولى",
-            "هندسة المياه أو الهندسة القروية أو ما يعادلهما (Génie Hydraulique ou Génie Rural)",
-            "1",
-            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/8a76e2e0-45fb-44ee-80d5-ce318f49b51d"
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/8a76e2e0-45fb-44ee-80d5-ce318f49b51d",
+            "هندسة المياه أو الهندسة القروية أو ما يعادلهما",
+            "Génie Hydraulique ou Génie Rural",
+            "1"
           ],
           [
             "مهندس من الدرجة الأولى",
-            "نظم المعلومات الجغرافية أو ما يعادلها (Systèmes d’Information Géographique)",
-            "1",
-            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/1c568798-c6bb-4047-b35e-0c506607e6a7"
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/1c568798-c6bb-4047-b35e-0c506607e6a7",
+            "نظم المعلومات الجغرافية أو ما يعادلها",
+            "Systèmes d’Information Géographique",
+            "1"
           ],
           [
             "متصرف من الدرجة الثانية",
-            "التدبير المالي أو ما يعادله (Gestion Financière)",
-            "1",
-            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/ec65da8c-01d0-452c-85f1-17d406db6d3b"
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/ec65da8c-01d0-452c-85f1-17d406db6d3b",
+            "التدبير المالي أو ما يعادله",
+            "Gestion Financière",
+            "1"
           ],
           [
             "تقني متخصص من الدرجة الثالثة",
-            "هندسة المياه أو الموارد المائية أو تدبير وإتقان الموارد المائية أو ما يعادلها (Génie Hydraulique, Ressources en eau ou Gestion et maîtrise de l’eau)",
-            "2",
-            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/c5c414a1-8780-48c8-8cf0-2139bb378054"
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/c5c414a1-8780-48c8-8cf0-2139bb378054",
+            "هندسة المياه أو الموارد المائية أو تدبير وإتقان الموارد المائية أو ما يعادلها",
+            "Génie Hydraulique, Ressources en eau ou Gestion et maîtrise de l’eau",
+            "2"
           ],
           [
             "تقني من الدرجة الرابعة",
-            "المحاسبة أو ما يعادلها (Comptabilité)",
-            "1",
-            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/dccbf900-d9d2-4faa-b984-9644fd6ddd91"
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/dccbf900-d9d2-4faa-b984-9644fd6ddd91",
+            "المحاسبة أو ما يعادلها",
+            "Comptabilité",
+            "1"
           ],
           [
             "مساعد تقني من الدرجة الثانية (سائق)",
-            "ميكانيك السيارات أو إصلاح هياكل السيارات أو ما يعادلهما (Mécanique Automobile ou Réparateur de Véhicules Automobiles)",
-            "2",
-            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/70d985cc-9e39-47c2-bcd9-b51e57c31137"
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/70d985cc-9e39-47c2-bcd9-b51e57c31137",
+            "ميكانيك السيارات أو إصلاح هياكل السيارات أو ما يعادلهما",
+            "Mécanique Automobile ou Réparateur de Véhicules Automobiles",
+            "2"
           ]
         ]
       },
