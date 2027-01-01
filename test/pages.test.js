@@ -45,7 +45,7 @@ test('home page renders job cards server-side', async () => {
 test('home numbers count only announcements still open to applications, and arrive in the HTML', async () => {
   const now = Date.now();
   const open = seo.listedJobs(seo.loadJobs(), now).filter((r) => !r.expired && JobFacets.kindOf(r.job) === 'recruit');
-  const posts = open.reduce((n, r) => n + JobFacets.positionsOf(r.job), 0);
+  const posts = open.reduce((n, r) => n + JobFacets.countedPositions(r.job, now), 0);
   for (const p of ['/', '/fr']) {
     const { body } = await get(p);
     const nums = [...body.matchAll(/<div class="stat[^"]*">.*?<b>(\d+)<\/b>/g)].map((m) => Number(m[1]));
@@ -349,4 +349,22 @@ test('the home title follows the calendar', async () => {
   assert.equal(seo.yearsLabel(Date.parse('2026-12-27')), '2026 و2027');
   assert.equal(seo.yearsLabel(Date.parse('2027-01-02')), '2027');
   assert.doesNotMatch((await get('/')).body, /\{\{/);
+});
+
+test('إعلان بعدة آجال: لا تحسب المناصب التي فات أجلها ولا المناصب التي لها صفحة خاصة', () => {
+  const JobFacets = require('../public/job-facets');
+  const job = { positions: 410, slots: [
+    { deadline: '2026-12-31', positions: 100, ownPage: true },
+    { deadline: '2027-01-13', positions: 70, ownPage: true },
+    { deadline: '2027-02-19', positions: 240 }
+  ] };
+  const now = Date.parse('2027-01-01T12:00:00Z');
+  assert.strictEqual(JobFacets.openPositions(job, now), 310);
+  assert.strictEqual(JobFacets.countedPositions(job, now), 240);
+  assert.strictEqual(JobFacets.openPositions(job, Date.parse('2027-01-14T12:00:00Z')), 240);
+  // في jobs.json: مجموع slots يساوي positions، وآخر أجل فيها هو أجل الإعلان
+  require('../seo').loadJobs().filter((j) => j.slots).forEach((j) => {
+    assert.strictEqual(j.slots.reduce((n, s) => n + s.positions, 0), j.positions, j.id);
+    assert.strictEqual(j.slots.map((s) => s.deadline).sort().pop(), j.deadline, j.id);
+  });
 });
