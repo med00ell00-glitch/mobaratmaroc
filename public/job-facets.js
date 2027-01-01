@@ -247,6 +247,17 @@
     return n > 0 ? n : 0;
   }
 
+  // إعلان فيه عدة آجال: slots = [{deadline, positions, ownPage}]. المناصب التي فات أجلها لا تحسب مفتوحة
+  function openPositions(job, nowTs) {
+    if (!Array.isArray(job.slots)) return positionsOf(job);
+    return job.slots.reduce(function (n, s) { return n + (daysLeft(s.deadline, nowTs) >= 0 ? s.positions : 0); }, 0);
+  }
+  // للمجموع في الرئيسية وصفحات المدن: ownPage = مناصب لها صفحة خاصة في الموقع، فلا تحسب مرتين
+  function countedPositions(job, nowTs) {
+    if (!Array.isArray(job.slots)) return positionsOf(job);
+    return openPositions({ slots: job.slots.filter(function (s) { return !s.ownPage; }) }, nowTs);
+  }
+
   // كلشي فمرة وحدة (كيتستعمل فالسيرفر)
   function facetsOf(job) {
     return {
@@ -330,6 +341,8 @@
     kindOf: kindOf,
     publishedIso: publishedIso,
     positionsOf: positionsOf,
+    openPositions: openPositions,
+    countedPositions: countedPositions,
     daysLeft: daysLeft,
     daysLeftText: daysLeftText,
     searchText: searchText,

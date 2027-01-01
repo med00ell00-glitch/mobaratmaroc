@@ -570,7 +570,7 @@ function applyChrome(html) {
 // سطر فرنسي لكل مباراة مفتوحة، الأقرب أجلا أولا: يتحدث وحده مع jobs.json
 function frGuideItems(nowTs) {
   return listedJobs(loadJobs(), nowTs)
-    .map((r) => ({ job: r.job, expired: r.expired, f: JobFacets.facetsOf(r.job) }))
+    .map((r) => ({ job: r.job, expired: r.expired, f: Object.assign(JobFacets.facetsOf(r.job), { positions: JobFacets.openPositions(r.job, nowTs) }) }))
     .filter((r) => !r.expired && r.f.kind === 'recruit')
     .sort((a, b) => String(a.job.deadline || '9').localeCompare(String(b.job.deadline || '9')))
     .map(({ job, f }) => {
@@ -651,7 +651,9 @@ function renderIndexCards(jobs, nowTs) {
     const chips = [deadlineChip(j, now)];
     if (f.kind === 'results') chips.push('<span class="chip chip-brand">📋 ' + T('لوائح ومواعيد', 'Listes et dates') + '</span>');
     if (cities.length) chips.push('<span class="chip">📍 ' + esc(labelOf(cities[0])) + (cities.length > 1 ? ' +' + (cities.length - 1) : '') + '</span>');
-    if (f.positions) chips.push('<span class="chip">👥 ' + nPosts(f.positions) + '</span>');
+    const openPos = JobFacets.openPositions(j, now);
+    if (r.expired || openPos === f.positions) { if (f.positions) chips.push('<span class="chip">👥 ' + nPosts(f.positions) + '</span>'); }
+    else if (openPos) chips.push('<span class="chip">👥 ' + nPosts(openPos) + T(' للترشيح حاليا', ' encore ouverts') + '</span>');
     if (f.levels.length) chips.push('<span class="chip">🎓 ' + esc(labelOf(f.levels[f.levels.length - 1])) + (f.levels.length > 1 ? T(' فأعلى', ' et plus') : '') + '</span>');
     return '<article class="jc s-' + f.sector.key + (r.expired ? ' expired' : '') + '"' +
       ' data-id="' + esc(j.id) + '"' +
@@ -661,7 +663,7 @@ function renderIndexCards(jobs, nowTs) {
       ' data-kind="' + f.kind + '"' +
       ' data-dl="' + esc(JobFormat.isValidIso(j.deadline) ? j.deadline : '') + '"' +
       ' data-pub="' + esc(f.published) + '"' +
-      ' data-pos="' + f.positions + '"' +
+      ' data-pos="' + JobFacets.countedPositions(j, now) + '"' +
       ' data-s="' + esc(JobFacets.searchText(j)) + '">' +
       '<div class="jc-head"><span class="jc-ico" aria-hidden="true">' + f.sector.icon + '</span>' +
       '<div class="jc-org"><span' + langAttr(org) + '>' + esc(org || labelOf(f.sector)) + '</span></div>' +
@@ -681,7 +683,7 @@ function fillHome(html, jobs, nowTs) {
   const list = listedJobs(jobs, now).map((r) => {
     const f = JobFacets.facetsOf(r.job);
     return {
-      expired: r.expired, days: JobFacets.daysLeft(r.job.deadline, now), kind: f.kind, pos: f.positions, sector: f.sector.key, pub: f.published,
+      expired: r.expired, days: JobFacets.daysLeft(r.job.deadline, now), kind: f.kind, pos: JobFacets.countedPositions(r.job, now), sector: f.sector.key, pub: f.published,
       href: '/job/' + encodeURIComponent(r.job.id), title: r.job.title, org: orgOf(r.job) || labelOf(f.sector)
     };
   });
@@ -1003,7 +1005,8 @@ function jobPostingLd(job, url, f, exp, nowTs) {
     url
   };
   if (hasDeadline) ld.validThrough = job.deadline + 'T' + (job.deadlineTime || '23:59') + ':00+00:00'; // المغرب: GMT طول العام من 20 شتنبر 2026
-  if (f.positions) ld.totalJobOpenings = f.positions;
+  const openings = JobFacets.openPositions(job);
+  if (openings) ld.totalJobOpenings = openings;
   return ld;
 }
 
@@ -1053,7 +1056,9 @@ function renderJobPage(job, ctx) {
   if (job.examDate) fact(T('📝 تاريخ المباراة', '📝 Date du concours'), job.examDate);
   if (job.city) fact(T('📍 المكان', '📍 Lieu'), job.city);
   else if (f.cities.length) fact(T('📍 المكان', '📍 Lieu'), f.cities.map(labelOf).join(T('، ', ', ')));
-  if (job.positions) fact(T('👥 عدد المناصب', '👥 Nombre de postes'), job.positions);
+  const openPos = JobFacets.openPositions(job, nowTs);
+  if (openPos && openPos < f.positions) fact(T('👥 عدد المناصب', '👥 Nombre de postes'), f.positions + T('، منها ' + openPos + ' للترشيح حاليا', ', dont ' + openPos + ' encore ouverts'));
+  else if (job.positions) fact(T('👥 عدد المناصب', '👥 Nombre de postes'), job.positions);
   else if (f.positions) fact(T('👥 عدد المناصب', '👥 Nombre de postes'), f.positions);
   if (publishedDate(job)) fact(T('🕒 نُشرت في الموقع', '🕒 Publié le'), publishedDate(job));
 
@@ -1689,7 +1694,7 @@ function renderLandingPage(kind, item, base, nowTs) {
   const open = rows.filter(openRecruit);
   const lists = rows.filter((r) => !r.expired && !openRecruit(r));
   const closed = rows.filter((r) => r.expired);
-  const positions = open.reduce((n, r) => n + JobFacets.positionsOf(r.job), 0);
+  const positions = open.reduce((n, r) => n + JobFacets.countedPositions(r.job, now), 0);
   const where = isCity ? T('في ' + name, 'à ' + name) : T('في قطاع ' + name, '- secteur ' + name);
   const heading = T('مباريات ', isCity ? 'Concours à ' : 'Concours : ') + name + ' ' + year;
 
