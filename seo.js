@@ -232,6 +232,19 @@ function ogImageTags(ogImage, src, alt) {
   return out;
 }
 
+// صورة المشاركة للصفحات التي ليست لها صورة خاصة بها (public/og/<اسم>-<لغة>.jpg)
+const OG_KEYS = ['cv', 'namadij', 'tests-psychotechniques', 'formations', 'documents', 'tableaux', 'presentations', 'soutenance', 'articles'];
+function defaultOgTags(base, pathname, alt) {
+  const first = String(pathname || '/').split('/')[1];
+  const src = '/og/' + (OG_KEYS.includes(first) ? first : 'home') + '-' + cur.lang + '.jpg';
+  return ogImageTags(base + src, src, alt || SITE_NAME);
+}
+// width و height: المتصفح يحجز مكان الصورة قبل تحميلها، فلا تتحرك الصفحة
+function sizeAttrs(src) {
+  const size = localImageSize(src);
+  return size ? ' width="' + size.width + '" height="' + size.height + '"' : '';
+}
+
 const LINK_RE = /(https?:\/\/[^\s<>"']+|www\.[^\s<>"']+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/gi;
 
 // يحول الروابط والإيميلات داخل النص إلى روابط، مع تهريب كل شي
@@ -317,6 +330,7 @@ function seoHead(base, pathname, extra) {
     '  <meta property="og:url" content="' + esc(url) + '">';
   if (e.title) out += '\n  <meta property="og:title" content="' + esc(e.title) + '">';
   if (e.description) out += '\n  <meta property="og:description" content="' + esc(e.description) + '">';
+  out += '\n' + defaultOgTags(base, pathname, e.title).join('\n') + '\n  <meta name="twitter:card" content="summary_large_image">';
   // الصفحة الرئيسية: خانة البحث ديال الموقع فنتائج Google
   if (pathname === '/') {
     out += '\n  ' + jsonLd({
@@ -661,6 +675,26 @@ function renderIndexCards(jobs, nowTs) {
   }).join('\n');
 }
 
+// الأرقام و«لا تفوتها» والقطاعات في الرئيسية: تأتي جاهزة من الخادم بنفس قوالب المتصفح
+function fillHome(html, jobs, nowTs) {
+  const now = nowTs || Date.now();
+  const list = listedJobs(jobs, now).map((r) => {
+    const f = JobFacets.facetsOf(r.job);
+    return {
+      expired: r.expired, days: JobFacets.daysLeft(r.job.deadline, now), kind: f.kind, pos: f.positions, sector: f.sector.key, pub: f.published,
+      href: '/job/' + encodeURIComponent(r.job.id), title: r.job.title, org: orgOf(r.job) || labelOf(f.sector)
+    };
+  });
+  const soon = JobFacets.soonHtml(list, cur.lang);
+  const latest = list.filter((j) => !j.expired).map((j) => j.pub || '').sort().pop() || '';
+  return html
+    .replace('<!--mm:stats-->', () => JobFacets.statsHtml(list, cur.lang))
+    .replace('<!--mm:latest-->', () => esc(latest))
+    .replace('<!--mm:soonhidden-->', () => (soon ? '' : ' hidden'))
+    .replace('<!--mm:soon-->', () => soon)
+    .replace('<!--mm:tiles-->', () => JobFacets.tilesHtml(list, cur.lang));
+}
+
 /* ---------- صفحة المباراة ---------- */
 
 function collectPdfs(job) {
@@ -968,7 +1002,7 @@ function jobPostingLd(job, url, f, exp, nowTs) {
     directApply: false,
     url
   };
-  if (hasDeadline) ld.validThrough = job.deadline + 'T' + (job.deadlineTime || '23:59') + ':00+01:00';
+  if (hasDeadline) ld.validThrough = job.deadline + 'T' + (job.deadlineTime || '23:59') + ':00+00:00'; // المغرب: GMT طول العام من 20 شتنبر 2026
   if (f.positions) ld.totalJobOpenings = f.positions;
   return ld;
 }
@@ -1055,8 +1089,8 @@ function renderJobPage(job, ctx) {
   lines.push('  <meta property="og:url" content="' + esc(url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(truncate(job.title, 90)) + '">');
   lines.push('  <meta property="og:description" content="' + esc(description) + '">');
-  lines.push(...ogImageTags(ogImage, images.length ? images[0].href : '', job.title));
-  lines.push('  <meta name="twitter:card" content="' + (ogImage ? 'summary_large_image' : 'summary') + '">');
+  lines.push(...(ogImage ? ogImageTags(ogImage, images[0].href, job.title) : defaultOgTags(base, '/', job.title)));
+  lines.push('  <meta name="twitter:card" content="summary_large_image">');
   lines.push('  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">');
@@ -1097,7 +1131,7 @@ function renderJobPage(job, ctx) {
   // الصورة (الإعلان الأصلي) كتبان أولا، وتحتها التفاصيل والجداول
   if (images.length) {
     lines.push('    <div class="gallery">' + images.map((im) =>
-      '<figure><img src="' + esc(im.href) + '" alt="' + esc(im.label || job.title) + '" loading="lazy">' +
+      '<figure><img src="' + esc(im.href) + '"' + sizeAttrs(im.href) + ' alt="' + esc(im.label || job.title) + '" loading="lazy">' +
       (im.label && im.label !== 'صورة الإعلان' ? '<figcaption>' + bdi(im.label) + '</figcaption>' : '') + '</figure>'
     ).join('') + '</div>');
     if (!details && !(Array.isArray(job.tables) && job.tables.length)) {
@@ -1376,7 +1410,7 @@ function renderMedia(line) {
     const src = safeHref(m[2]);
     if (!src) return '';
     const alt = m[1].trim();
-    return '<figure class="article-fig"><img src="' + esc(src) + '" alt="' + esc(alt) + '" loading="lazy">' +
+    return '<figure class="article-fig"><img src="' + esc(src) + '"' + sizeAttrs(src) + ' alt="' + esc(alt) + '" loading="lazy">' +
       (alt ? '<figcaption>' + esc(alt) + '</figcaption>' : '') + '</figure>';
   }
   return null;
@@ -1434,8 +1468,8 @@ function shell(opts) {
   lines.push('  <meta property="og:url" content="' + esc(url) + '">');
   lines.push('  <meta property="og:title" content="' + esc(opts.ogTitle || opts.title) + '">');
   lines.push('  <meta property="og:description" content="' + esc(opts.description) + '">');
-  lines.push(...ogImageTags(opts.ogImage, opts.ogImageSrc, opts.ogTitle || opts.title));
-  lines.push('  <meta name="twitter:card" content="' + (opts.ogImage ? 'summary_large_image' : 'summary') + '">');
+  lines.push(...(opts.ogImage ? ogImageTags(opts.ogImage, opts.ogImageSrc, opts.ogTitle || opts.title) : defaultOgTags(opts.base, opts.path, opts.ogTitle || opts.title)));
+  lines.push('  <meta name="twitter:card" content="summary_large_image">');
   lines.push('  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">');
   lines.push('  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">');
@@ -1462,7 +1496,7 @@ function shell(opts) {
 // صورة الغلاف: أول ما يراه الزائر في المقال وفي لائحة المقالات
 function coverHtml(a, loading) {
   const src = safeHref(a.image);
-  return src ? '<img class="article-cover" src="' + esc(src) + '" alt="' + (loading === 'lazy' ? '' : esc(a.title)) + '" loading="' + loading + '">' : '';
+  return src ? '<img class="article-cover" src="' + esc(src) + '"' + sizeAttrs(src) + ' alt="' + (loading === 'lazy' ? '' : esc(a.title)) + '" loading="' + loading + '">' : '';
 }
 
 function renderArticlesIndex(base) {
@@ -1581,15 +1615,19 @@ function landingJobs(kind, key, nowTs) {
   });
 }
 
+// مفتوحة = مازال فيها الترشيح (اللوائح والنتائج وقانون المالية لا تحتسب)
+const openRecruit = (r) => !r.expired && JobFacets.kindOf(r.job) === 'recruit';
+
 // عدد المباريات المفتوحة لكل مدينة/قطاع (للصفحات الجامعة والـ sitemap)
 function landingCounts(kind, nowTs) {
   const counts = {};
   listedJobs(loadJobs(), nowTs).forEach((r) => {
+    const isOpen = openRecruit(r);
     const keys = kind === 'city' ? JobFacets.citiesOf(r.job).map((c) => c.key) : [JobFacets.sectorOf(r.job).key];
     keys.forEach((k) => {
       if (!counts[k]) counts[k] = { open: 0, all: 0 };
       counts[k].all++;
-      if (!r.expired) counts[k].open++;
+      if (isOpen) counts[k].open++;
     });
   });
   return counts;
@@ -1648,7 +1686,8 @@ function renderLandingPage(kind, item, base, nowTs) {
   const pathName = isCity ? cityPath(item) : sectorPath(item);
   const url = base + pathName;
   const rows = landingJobs(kind, item.key, now);
-  const open = rows.filter((r) => !r.expired);
+  const open = rows.filter(openRecruit);
+  const lists = rows.filter((r) => !r.expired && !openRecruit(r));
   const closed = rows.filter((r) => r.expired);
   const positions = open.reduce((n, r) => n + JobFacets.positionsOf(r.job), 0);
   const where = isCity ? T('في ' + name, 'à ' + name) : T('في قطاع ' + name, '- secteur ' + name);
@@ -1681,6 +1720,7 @@ function renderLandingPage(kind, item, base, nowTs) {
       : '<p class="lp-intro">' + T('لا توجد حاليا مباراة مفتوحة ', 'Aucun concours ouvert pour le moment ') + esc(where) + '. ' +
         T('عد لاحقا، أو تصفح <a href="/">كل المباريات</a>.', 'Revenez plus tard ou consultez <a href="/">tous les concours</a>.') + '</p>') +
     '</section>\n' +
+    (lists.length ? '    <section class="card"><h2 style="margin-top:0">📋 ' + T('لوائح ونتائج ومواعيد', 'Listes, résultats et dates') + '</h2><ul class="related-list">' + jobListItems(lists, now) + '</ul></section>\n' : '') +
     (closed.length ? '    <section class="card"><h2 style="margin-top:0">⛔ ' + T('مباريات انتهت مؤخرا', 'Concours récemment terminés') + '</h2><ul class="related-list">' + jobListItems(closed, now) + '</ul></section>\n' : '') +
     '    <section class="card"><h2 style="margin-top:0">' + (isCity ? T('📍 مباريات في مدن أخرى', '📍 Concours dans d’autres villes') : T('🏢 قطاعات أخرى', '🏢 Autres secteurs')) + '</h2>' + landingLinks(kind, counts, item.key) +
     '<h2>' + (isCity ? T('🏢 المباريات حسب القطاع', '🏢 Concours par secteur') : T('📍 المباريات حسب المدينة', '📍 Concours par ville')) + '</h2>' + landingLinks(isCity ? 'sector' : 'city', otherCounts, '') + '</section>';
@@ -1846,6 +1886,7 @@ module.exports = {
   listedJobs,
   seoHead,
   renderIndexCards,
+  fillHome,
   headAssets,
   topbarHtml,
   footerHtml,

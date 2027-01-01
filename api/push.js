@@ -123,13 +123,13 @@ function sameOrigin(req) {
   }
 }
 
-// الساعة فالمغرب (UTC+1)
+// الساعة فالمغرب: GMT طول العام من 20 شتنبر 2026
 function moroccoHour(nowTs) {
-  return new Date(nowTs + 60 * 60 * 1000).getUTCHours();
+  return new Date(nowTs).getUTCHours();
 }
 
 function moroccoDay(nowTs) {
-  return new Date(nowTs + 60 * 60 * 1000).toISOString().slice(0, 10);
+  return new Date(nowTs).toISOString().slice(0, 10);
 }
 
 function shortTitle(text, max) {

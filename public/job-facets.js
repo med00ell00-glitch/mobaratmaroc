@@ -259,7 +259,66 @@
     };
   }
 
+  /* ---------- أجزاء الصفحة الرئيسية ---------- */
+  // نفس الـ HTML من السيرفر ومن المتصفح: هكا الصفحة ما كتنقزش ملي كيخدم السكريبت.
+  // كل مباراة: { expired, days, kind, pos, sector, href, title, org }
+  function escHtml(t) {
+    return String(t || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  function adsText(n, lang) {
+    if (lang === 'fr') return n + (n > 1 ? ' annonces' : ' annonce');
+    return n === 1 ? 'إعلان واحد' : n === 2 ? 'إعلانان' : n + ' ' + (n <= 10 ? 'إعلانات' : 'إعلانا');
+  }
+  // مفتوحة = مازال فيها الترشيح. اللوائح والنتائج وقانون المالية ما كيتحسبوش
+  function isOpenRecruit(j) { return !j.expired && j.kind === 'recruit'; }
+  function isSoon(j) { return !j.expired && j.days !== null && j.days >= 0 && j.days <= 7; }
+
+  function homeStats(list) {
+    var open = list.filter(isOpenRecruit);
+    return {
+      open: open.length,
+      posts: open.reduce(function (n, j) { return n + j.pos; }, 0),
+      soon: list.filter(isSoon).length
+    };
+  }
+  function statsHtml(list, lang) {
+    var fr = lang === 'fr';
+    var s = homeStats(list);
+    return [
+      ['📢', s.open, fr ? 'concours ouverts' : 'مباراة مفتوحة', ''],
+      ['👥', s.posts, fr ? 'postes à pourvoir' : 'منصب للترشيح', ' gold'],
+      ['⏳', s.soon, fr ? 'bientôt terminés' : 'تنتهي قريبا', '']
+    ].map(function (c) {
+      return '<div class="stat' + c[3] + '"><span class="ico" aria-hidden="true">' + c[0] + '</span><div><b>' + c[1] + '</b><small>' + c[2] + '</small></div></div>';
+    }).join('');
+  }
+  function soonHtml(list, lang) {
+    return list.filter(isSoon).sort(function (a, b) { return a.days - b.days; }).slice(0, 10).map(function (j) {
+      var d = j.days;
+      var label = lang === 'fr'
+        ? (d === 0 ? '<b>Auj.</b> dernier jour' : '<b>' + d + '</b> ' + (d === 1 ? 'jour restant' : 'jours restants'))
+        : (d === 0 ? '<b>اليوم</b> آخر يوم' : d === 1 ? '<b>1</b> يوم متبق' : d === 2 ? '<b>2</b> يومان متبقيان' : '<b>' + d + '</b> أيام متبقية');
+      return '<article class="soon-card' + (d > 3 ? ' mid' : '') + '"><span class="count">⏳ ' + label + '</span>' +
+        '<a dir="auto" href="' + escHtml(j.href) + '">' + escHtml(j.title) + '</a>' +
+        '<small dir="auto">' + escHtml(j.org) + '</small></article>';
+    }).join('');
+  }
+  function tilesHtml(list, lang) {
+    var n = {};
+    list.forEach(function (j) { if (!j.expired) n[j.sector] = (n[j.sector] || 0) + 1; });
+    return SECTORS.filter(function (s) { return n[s.key]; }).map(function (s) {
+      return '<button type="button" class="sector s-' + s.key + '" data-sector="' + s.key + '" aria-pressed="false">' +
+        '<span class="ico" aria-hidden="true">' + s.icon + '</span><b>' + escHtml(lang === 'fr' && s.fr ? s.fr : s.label) + '</b><small>' + adsText(n[s.key], lang) + '</small></button>';
+    }).join('');
+  }
+
   return {
+    homeStats: homeStats,
+    statsHtml: statsHtml,
+    soonHtml: soonHtml,
+    tilesHtml: tilesHtml,
+    isSoon: isSoon,
+    adsText: adsText,
     norm: norm,
     SECTORS: SECTORS,
     CITIES: CITIES.map(function (c) { return { key: c[0], label: c[1], fr: c[4] }; }),

@@ -105,6 +105,13 @@ Object.keys(ICON_FILES).forEach((route) => {
   });
 });
 
+// ملفات الشكل والسكريبت: كتتخزن فالـ CDN قراب من الزوار (كل deploy كيمسح الكاش ديالو)،
+// والمتصفح كيسول ديما واش تبدلات، باش أي تصحيح يوصل دغيا
+function assetCache(res) {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.setHeader('Vercel-CDN-Cache-Control', 'max-age=86400');
+}
+
 // ---------- التطبيق (PWA) ----------
 // manifest: كيخلي الزائر يزيد أيقونة الموقع فالشاشة ديال التليفون
 const MANIFESTS = {
@@ -123,7 +130,7 @@ app.get('/sw.js', (req, res) => {
   sendFileOr404(res, path.join(__dirname, 'public', 'sw.js'));
 });
 app.get('/app.js', (req, res) => {
-  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  assetCache(res);
   res.type('application/javascript; charset=utf-8');
   sendFileOr404(res, path.join(__dirname, 'public', 'app.js'));
 });
@@ -140,6 +147,8 @@ app.use(express.static(path.join(__dirname, 'public'), {
     const parts = filePath.split(path.sep);
     if (parts.includes('uploads') || parts.includes('fonts')) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else {
+      assetCache(res);
     }
   }
 }));
@@ -237,6 +246,7 @@ function staticPage(req, file, pathname, withCards) {
   });
   html = html.replace('</head>', () => '  ' + head + '\n</head>');
   if (withCards) {
+    html = seo.fillHome(html, seo.loadJobs());
     html = html.replace('<div id="jobsList"></div>',
       () => '<div id="jobsList">' + seo.renderIndexCards(seo.loadJobs()) + '</div>');
   }

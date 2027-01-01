@@ -42,6 +42,35 @@ test('home page renders job cards server-side', async () => {
   if (first) assert.ok(body.includes('/job/' + encodeURIComponent(first.job.id)), 'first listed job missing from home');
 });
 
+test('home numbers count only announcements still open to applications, and arrive in the HTML', async () => {
+  const now = Date.now();
+  const open = seo.listedJobs(seo.loadJobs(), now).filter((r) => !r.expired && JobFacets.kindOf(r.job) === 'recruit');
+  const posts = open.reduce((n, r) => n + JobFacets.positionsOf(r.job), 0);
+  for (const p of ['/', '/fr']) {
+    const { body } = await get(p);
+    const nums = [...body.matchAll(/<div class="stat[^"]*">.*?<b>(\d+)<\/b>/g)].map((m) => Number(m[1]));
+    assert.equal(nums.length, 3, p);
+    assert.deepEqual(nums.slice(0, 2), [open.length, posts], p);
+    assert.match(body, /class="sector s-/, 'sector tiles missing on ' + p);
+    assert.doesNotMatch(body, /<!--mm:/, 'unfilled marker on ' + p);
+  }
+  const list = [{ expired: false, days: null, kind: 'results', pos: 49654 }, { expired: false, days: 3, kind: 'recruit', pos: 4 }, { expired: true, days: -1, kind: 'recruit', pos: 9 }];
+  assert.deepEqual(JobFacets.homeStats(list), { open: 1, posts: 4, soon: 1 });
+});
+
+test('every page shares with an image, and local images reserve their space', async () => {
+  for (const p of ['/', '/fr', '/cv', '/namadij', '/fr/documents', '/tableaux', '/presentations', '/soutenance', '/formations', '/tests-psychotechniques', '/articles', '/villes', '/about.html']) {
+    const { body } = await get(p);
+    const m = /property="og:image" content="https?:\/\/[^/"]+([^"]+)"/.exec(body);
+    assert.ok(m, 'no og:image on ' + p);
+    assert.match(body, /og:image:width" content="1200"/, p);
+    assert.equal((await get(m[1])).res.status, 200, m[1]);
+  }
+  for (const job of seo.loadJobs()) assert.match(seo.renderJobPage(job, { base: SITE, nowTs: Date.now() }), /property="og:image"/, job.id);
+  const { body } = await get('/articles');
+  for (const img of body.match(/<img class="article-cover"[^>]*>/g)) assert.match(img, / width="\d+" height="\d+"/);
+});
+
 test('job page renders for every job in jobs.json', async () => {
   for (const job of seo.loadJobs()) {
     const { res, body } = await get('/job/' + encodeURIComponent(job.id));
@@ -106,7 +135,7 @@ test('JobPosting data has the fields Google needs', () => {
     city: 'الرباط، طنجة', tables: [{ rows: [['مكلف بالدراسات', '2', 'https://x.test/a']] }] };
   const ld = jobPosting(JobFormat.normalizeJob(base), now);
   assert.equal(ld.title, 'توظيف 06 مكلفين في عدة تخصصات');
-  assert.equal(ld.validThrough, '2026-12-29T23:59:00+01:00');
+  assert.equal(ld.validThrough, '2026-12-29T23:59:00+00:00');
   assert.equal(ld.datePosted, '2026-12-20');
   assert.equal(ld.hiringOrganization.name, 'بنك المغرب');
   assert.deepEqual(ld.jobLocation.map((p) => p.address.addressLocality), ['الرباط', 'طنجة']);

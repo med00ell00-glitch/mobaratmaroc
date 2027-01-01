@@ -68,6 +68,7 @@
     .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 30px 0 12px; }
     .sec-head h2 { margin: 0; font-size: 21px; font-weight: 700; }
     .sec-head h2 small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
+    .mm-pre #jobsList > .jc:nth-child(n+16) { display: none; }
     .scroller { display: grid; grid-auto-flow: column; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 12px; scrollbar-width: thin; }
     .sectors { grid-auto-columns: minmax(150px, 1fr); }
     .sector {
@@ -253,6 +254,9 @@
       var v = s && 'mmView' in s ? s.mmView : h === '#saved' || p.get('tab') === 'saved' ? 'saved'
         : h === '#q' || h === '#search' || ['q', 'tab', 'sector', 'city', 'level', 'sort'].some(function (k) { return p.get(k); }) ? 'search' : '';
       if (v) document.documentElement.setAttribute('data-view', v);
+      // البطاقات الأولى فقط في البداية: باقي اللائحة يرتبه السكريبت (وإذا تعطل، تظهر كلها)
+      document.documentElement.classList.add('mm-pre');
+      window.addEventListener('load', function () { document.documentElement.classList.remove('mm-pre'); });
     })();
   </script>
   <!--mm:topbar:jobs-->
@@ -283,25 +287,35 @@
           <button type="button" data-q="سلم 11">{{t:سلم 11||Échelle 11}}</button>
         </div>
       </div>
-      <div class="stat-cards" id="stats" aria-live="polite"></div>
+      <div class="stat-cards" id="stats"><!--mm:stats--></div>
     </div>
   </section>
 
   <main class="wrap">
     <nav class="svc svc-home" aria-label="{{t:خدمات||Services}}"><!--mm:services--></nav>
-    <div id="newBanner" class="new-banner" hidden>
-      <span id="newBannerText"></span>
+    <div id="newBanner" class="new-banner" data-latest="<!--mm:latest-->" hidden>
+      <span id="newBannerText">{{t:🆕 الجديد منذ زيارتك الأخيرة||🆕 Depuis votre dernière visite}}</span>
       <button type="button" class="btn btn-red" style="min-height:38px;padding:6px 16px;font-size:14px" data-goto-tab="new">{{t:عرضها||Les voir}}</button>
     </div>
+    <script>
+    // مكان شريط «الجديد» يحجز قبل الرسم، حتى لا يدفع الصفحة إلى الأسفل بعد ظهورها
+    (function () {
+      try {
+        var seen = +localStorage.getItem('mm_last_seen') || 0, b = document.getElementById('newBanner');
+        if (Date.now() - seen <= 18e5) seen = +localStorage.getItem('mm_prev_visit') || 0;
+        if (seen && b.getAttribute('data-latest') > new Date(seen).toISOString().slice(0, 10)) b.hidden = false;
+      } catch (e) {}
+    })();
+    </script>
 
-    <section id="soonSec" hidden aria-labelledby="soonTitle">
+    <section id="soonSec"<!--mm:soonhidden--> aria-labelledby="soonTitle">
       <div class="sec-head"><h2 id="soonTitle">{{t:⏳ لا تفوتها <small>مباريات ينتهي أجلها قريبا</small>||⏳ À ne pas manquer <small>Concours qui se terminent bientôt</small>}}</h2></div>
-      <div class="scroller soon" id="soonList"></div>
+      <div class="scroller soon" id="soonList"><!--mm:soon--></div>
     </section>
 
     <section id="secSec" aria-labelledby="secTitle">
       <div class="sec-head"><h2 id="secTitle">{{t:تصفح حسب القطاع||Parcourir par secteur}}</h2></div>
-      <div class="scroller sectors" id="sectorTiles"></div>
+      <div class="scroller sectors" id="sectorTiles"><!--mm:tiles--></div>
     </section>
 
     <a class="docs-strip" href="/namadij" style="margin-bottom:12px">
@@ -338,7 +352,7 @@
 
     <div class="panel">
       <div class="tabs" role="tablist" aria-label="{{t:نوع المباريات||Type de concours}}">
-        <button type="button" class="tab" role="tab" data-tab="open" aria-selected="true">{{t:مفتوحة||Ouverts}} <span class="n"></span></button>
+        <button type="button" class="tab" role="tab" data-tab="open" aria-selected="true">{{t:الحالية||En cours}} <span class="n"></span></button>
         <button type="button" class="tab" role="tab" data-tab="soon" aria-selected="false">{{t:⏳ تنتهي قريبا||⏳ Bientôt terminés}} <span class="n"></span></button>
         <button type="button" class="tab" role="tab" data-tab="new" aria-selected="false">{{t:🆕 جديدة||🆕 Nouveaux}} <span class="n"></span></button>
         <button type="button" class="tab" role="tab" data-tab="results" aria-selected="false">{{t:📋 لوائح ومواعيد||📋 Listes et dates}} <span class="n"></span></button>
@@ -406,8 +420,8 @@
     var F = window.JobFacets;
     var LANG = document.documentElement.lang === 'fr' ? 'fr' : 'ar';
     var FR = LANG === 'fr';
-    // 1 مباراة، 2-10 مباريات، 11+ مباراة
-    function nJobs(n) { return FR ? n + ' concours' : n === 1 ? 'مباراة واحدة' : n === 2 ? 'مباراتان' : n + ' ' + (n <= 10 ? 'مباريات' : 'مباراة'); }
+    // «إعلان» لا «مباراة»: اللائحة فيها أيضا اللوائح والنتائج
+    function nAds(n) { return F.adsText(n, LANG); }
     function label(x) { return FR && x.fr ? x.fr : x.label; }
     var PAGE_SIZE = 15;
     var NEW_DAYS = 3;
@@ -451,7 +465,9 @@
         levels: d.levels ? d.levels.split(' ') : [],
         kind: d.kind, dl: d.dl || '', pub: d.pub || '', pos: parseInt(d.pos || '0', 10) || 0,
         s: F.norm((title ? title.textContent : '') + ' ' + (org ? org.textContent : '') + ' ' + (d.s || '')),
-        days: F.daysLeft(d.dl, now)
+        days: F.daysLeft(d.dl, now),
+        title: title ? title.textContent : '', org: org ? org.textContent : '',
+        href: title ? title.querySelector('a').getAttribute('href') : ''
       };
       job.expired = job.days !== null && job.days < 0;
       job.isNew = !!job.pub && job.pub >= newSinceIso;
@@ -608,7 +624,7 @@
     function inTab(j, tab, saved) {
       switch (tab) {
         case 'open': return !j.expired;
-        case 'soon': return !j.expired && j.days !== null && j.days <= 7;
+        case 'soon': return F.isSoon(j);
         case 'new': return j.isNew || j.sinceVisit;
         case 'results': return j.kind === 'results';
         case 'saved': return saved.indexOf(j.id) !== -1;
@@ -657,7 +673,7 @@
       });
 
       var filtered = !!(state.q || state.sector || state.city || state.level);
-      $('count').textContent = res.length ? nJobs(res.length) : '';
+      $('count').textContent = res.length ? nAds(res.length) : '';
       $('reset').hidden = !filtered;
       var empty = $('empty');
       empty.hidden = res.length > 0;
@@ -695,67 +711,23 @@
       writeUrl();
     }
 
-    function esc(t) {
-      return String(t || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+    // نفس القوالب التي يستعملها الخادم (job-facets.js): يتغير المحتوى فقط إذا مر يوم على الصفحة المخزنة
+    function setHtml(id, html) {
+      var el = $(id);
+      var t = document.createElement('template');
+      t.innerHTML = html;
+      if (el.innerHTML !== t.innerHTML) el.innerHTML = html;
     }
-
-    // تعد الأرقام من 0 (أنيميشن خفيف)
-    function countUp(el, to) {
-      if (!to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = to; return; }
-      var t0 = null;
-      function step(t) {
-        if (!t0) t0 = t;
-        var k = Math.min(1, (t - t0) / 900);
-        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    function stats() {
-      var open = jobs.filter(function (j) { return !j.expired; });
-      var soon = open.filter(function (j) { return j.days !== null && j.days <= 7; });
-      var posts = open.reduce(function (n, j) { return n + j.pos; }, 0);
-      var cards = [
-        ['📢', open.length, '{{t:مباراة مفتوحة||concours ouverts}}', ''],
-        ['👥', posts, '{{t:منصب للترشيح||postes à pourvoir}}', 'gold'],
-        ['⏳', soon.length, '{{t:تنتهي قريبا||bientôt terminés}}', '']
-      ];
-      $('stats').innerHTML = cards.map(function (c) {
-        return '<div class="stat ' + c[3] + '"><span class="ico" aria-hidden="true">' + c[0] + '</span><div><b data-n="' + c[1] + '">0</b><small>' + c[2] + '</small></div></div>';
-      }).join('');
-      [].forEach.call($('stats').querySelectorAll('[data-n]'), function (el) { countUp(el, +el.getAttribute('data-n')); });
+    function homeBlocks() {
+      setHtml('stats', F.statsHtml(jobs, LANG));
+      var soon = F.soonHtml(jobs, LANG);
+      setHtml('soonList', soon);
+      $('soonSec').hidden = !soon;
+      setHtml('sectorTiles', F.tilesHtml(jobs, LANG));
 
       var sinceVisit = jobs.filter(function (j) { return j.sinceVisit && !j.expired; }).length;
-      if (sinceVisit) {
-        $('newBannerText').textContent = '{{t:🆕 الجديد منذ زيارتك الأخيرة: ||🆕 Depuis votre dernière visite : }}' + nJobs(sinceVisit);
-        $('newBanner').hidden = false;
-      }
-
-      // لا تفوتها: تنتهي خلال 7 أيام
-      soon.sort(function (a, b) { return a.days - b.days; });
-      if (soon.length) {
-        $('soonList').innerHTML = soon.slice(0, 10).map(function (j) {
-          var a = j.el.querySelector('.jc-title a');
-          var org = j.el.querySelector('.jc-org');
-          var label = FR
-            ? (j.days === 0 ? '<b>Auj.</b> dernier jour' : '<b>' + j.days + '</b> ' + (j.days === 1 ? 'jour restant' : 'jours restants'))
-            : (j.days === 0 ? '<b>اليوم</b> آخر يوم' : j.days === 1 ? '<b>1</b> يوم متبق' : j.days === 2 ? '<b>2</b> يومان متبقيان' : '<b>' + j.days + '</b> ' + (j.days <= 10 ? 'أيام متبقية' : 'يوما متبقيا'));
-          return '<article class="soon-card ' + (j.days > 3 ? 'mid' : '') + '"><span class="count">⏳ ' + label + '</span>' +
-            '<a dir="auto" href="' + esc(a.getAttribute('href')) + '">' + esc(a.textContent) + '</a>' +
-            '<small dir="auto">' + esc(org ? org.textContent : '') + '</small></article>';
-        }).join('');
-        $('soonSec').hidden = false;
-      }
-    }
-
-    function sectorTiles() {
-      var open = jobs.filter(function (j) { return !j.expired; });
-      var c = countBy(open, function (j) { return [j.sector]; });
-      $('sectorTiles').innerHTML = F.SECTORS.filter(function (s) { return c[s.key]; }).map(function (s) {
-        return '<button type="button" class="sector s-' + s.key + '" data-sector="' + s.key + '" aria-pressed="false">' +
-          '<span class="ico" aria-hidden="true">' + s.icon + '</span><b>' + esc(label(s)) + '</b><small>' + nJobs(c[s.key]) + '</small></button>';
-      }).join('');
+      if (sinceVisit) $('newBannerText').textContent = '{{t:🆕 الجديد منذ زيارتك الأخيرة: ||🆕 Depuis votre dernière visite : }}' + nAds(sinceVisit);
+      $('newBanner').hidden = !sinceVisit;
     }
 
     function resetFilters() {
@@ -855,12 +827,12 @@
     buildOptions();
     selSector.value = state.sector; selCity.value = state.city; selLevel.value = state.level; selSort.value = state.sort;
     state.sector = selSector.value; state.city = selCity.value; state.level = selLevel.value; state.sort = selSort.value;
-    stats();
-    sectorTiles();
+    homeBlocks();
     if (history.state && history.state.n) visible = history.state.n;
     var startHash = location.hash;
     paintView();
     render();
+    document.documentElement.classList.remove('mm-pre');
     if (/^#(q|search)$/i.test(startHash)) {
       if (!phoneMq.matches) qEl.scrollIntoView({ block: 'center' });
       setTimeout(function () { qEl.focus({ preventScroll: phoneMq.matches }); }, 50);
