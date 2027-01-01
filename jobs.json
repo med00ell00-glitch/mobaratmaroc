@@ -1,7 +1,7 @@
 [
   {
     "id": "job-20270101-srm-casablanca-settat-300",
-    "title": "الشركة الجهوية متعددة الخدمات الدار البيضاء - سطات: أكثر من 300 منصب للمهندسين والأطر والتقنيين والمؤهلين (الترشيح إلى غاية 13 يناير 2027)",
+    "title": "الشركة الجهوية متعددة الخدمات الدار البيضاء - سطات (SRM-CS): أكثر من 300 منصب للمهندسين والأطر والتقنيين والمؤهلين",
     "org": "الشركة الجهوية متعددة الخدمات الدار البيضاء - سطات (SRM-CS)",
     "category": "المؤسسات والمقاولات العمومية",
     "status": "مفتوح للترشيح",
@@ -13,7 +13,7 @@
     "deadlineTime": "23:00",
     "examDate": "Date et lieu communiqués directement aux candidats",
     "applyUrl": "https://recrutement-srmcs.com/",
-    "details": "La Société Régionale Multiservices (SRM) Casablanca-Settat, qui gère l’électricité, l’eau potable et l’assainissement liquide dans la région, ouvre sa troisième vague de recrutement. Elle annonce plus de 300 postes, répartis entre 56 annonces et cinq niveaux de diplôme, de la qualification professionnelle au diplôme d’ingénieur.\n\n📅 Dates à retenir :\n- Dernier délai pour postuler : mercredi 13 janvier 2027 à 23h00.\n- Examens : les annonces ne donnent pas encore de date. La société communique directement le lieu, le jour et l’heure aux candidats.\n\n🎯 À quel groupe appartenez-vous ?\n- Ingénieur d’État (Bac+5) : 29 annonces, en eau, assainissement et électricité.\n- Master ou grande école (Bac+5) : 15 annonces, en gestion, finance, RH, qualité, SIG et agences clientèle.\n- Technicien spécialisé, DUT ou BTS (Bac+2) : 7 annonces.\n- Diplôme de Technicien (intitulé « niveau Bac+2 » dans les annonces) : 3 annonces, pour 17 fonctions.\n- Diplôme de Qualification Professionnelle ou de Technicien : 2 annonces, surtout pour les opérateurs de réseau.\n\n⚠️ À savoir avant de postuler :\n- Une seule candidature : le portail n’autorise qu’un seul poste par candidat. Quatre annonces parlent de deux postes au maximum, mais mieux vaut s’en tenir à un seul choix.\n- Un diplôme plus élevé que celui demandé n’est pas accepté. Avec un TS, un DUT ou un BTS, choisissez une annonce Bac+2, et non une annonce « niveau Bac+2 ».\n- Chef d’agence : le portail de candidature demande 3 à 5 ans d’expérience, alors que le site de la campagne affiche plus de 5 ans. Vérifiez ce point avant l’envoi.\n- Lieux de travail : pour quatre fonctions, l’annonce et le site de la campagne ne citent pas les mêmes villes. La différence est notée dans les tableaux.\n- La société ne précise ni le nombre de postes par annonce, ni de limite d’âge dans les annonces.",
+    "details": "La SRM Casablanca-Settat recrute plus de 300 ingénieurs, cadres, techniciens et opérateurs dans 9 villes et provinces. La Société Régionale Multiservices, qui gère l’électricité, l’eau potable et l’assainissement liquide dans la région, ouvre ainsi sa troisième vague de recrutement : 56 annonces, pour cinq niveaux de diplôme, de la qualification professionnelle au diplôme d’ingénieur.\n\n📅 Dates à retenir :\n- Dernier délai pour postuler : mercredi 13 janvier 2027 à 23h00.\n- Examens : les annonces ne donnent pas encore de date. La société communique directement le lieu, le jour et l’heure aux candidats.\n\n🎯 À quel groupe appartenez-vous ?\n- Ingénieur d’État (Bac+5) : 29 annonces, en eau, assainissement et électricité.\n- Master ou grande école (Bac+5) : 15 annonces, en gestion, finance, RH, qualité, SIG et agences clientèle.\n- Technicien spécialisé, DUT ou BTS (Bac+2) : 7 annonces.\n- Diplôme de Technicien (intitulé « niveau Bac+2 » dans les annonces) : 3 annonces, pour 17 fonctions.\n- Diplôme de Qualification Professionnelle ou de Technicien : 2 annonces, surtout pour les opérateurs de réseau.\n\n⚠️ À savoir avant de postuler :\n- Une seule candidature : le portail n’autorise qu’un seul poste par candidat. Quatre annonces parlent de deux postes au maximum, mais mieux vaut s’en tenir à un seul choix.\n- Un diplôme plus élevé que celui demandé n’est pas accepté. Avec un TS, un DUT ou un BTS, choisissez une annonce Bac+2, et non une annonce « niveau Bac+2 ».\n- Chef d’agence : le portail de candidature demande 3 à 5 ans d’expérience, alors que le site de la campagne affiche plus de 5 ans. Vérifiez ce point avant l’envoi.\n- Lieux de travail : pour quatre fonctions, l’annonce et le site de la campagne ne citent pas les mêmes villes. La différence est notée dans les tableaux.\n- La société ne précise ni le nombre de postes par annonce, ni de limite d’âge dans les annonces.",
     "specialties": [
       {
         "name": "Ingénieurs d’État",
@@ -689,6 +689,134 @@
       {
         "label": "صورة الإعلان",
         "url": "/uploads/202701/srm-casablanca-settat-300.jpg"
+      }
+    ]
+  },
+  {
+    "id": "job-20270101-ammps-9-postes",
+    "title": "الوكالة المغربية للأدوية والمنتجات الصحية: 9 مناصب بالرباط لصيادلة وتقنيين في الصحة ومتصرف ومكلف بالأرشفة",
+    "org": "الوكالة المغربية للأدوية والمنتجات الصحية",
+    "ministry": "وزارة الصحة والحماية الاجتماعية",
+    "category": "الصحة والحماية الاجتماعية",
+    "status": "مفتوح للترشيح",
+    "city": "الرباط",
+    "positions": 9,
+    "date": "2027-01-01",
+    "updatedAt": "2027-01-01T11:45:00.000Z",
+    "deadline": "2027-02-03",
+    "deadlineNote": "14 يناير 2027 على الساعة 18:00 (مكلف بالأرشفة)، 3 فبراير 2027 (باقي المناصب)",
+    "examDate": "لم يحدد بعد: يعلن عنه مع لوائح المقبولين على بوابة التشغيل العمومي",
+    "applyUrl": "https://www.emploi-public.ma",
+    "details": "تفتح الوكالة المغربية للأدوية والمنتجات الصحية (AMMPS) باب الترشيح لشغل 9 مناصب: 5 صيادلة، وتقنيان في الصحة، ومتصرف في التدبير وإدارة المشاريع، ومكلف(ة) بالأرشفة بموجب عقد. لكل فئة إعلان مستقل، والترشيح إلكتروني فقط.\n\n⏰ انتبه، هناك أجلان مختلفان:\n- المكلف(ة) بالأرشفة: الخميس 14 يناير 2027 على الساعة السادسة مساء.\n- الصيادلة والتقنيان والمتصرف: الأربعاء 3 فبراير 2027. لم تحدد الإعلانات ساعة معينة، فلا تنتظر اليوم الأخير.\n\n✍️ كيف يتم الاختيار (الصيادلة والتقنيان والمتصرف):\n- انتقاء أولي بدراسة الملفات، ثم اختبار كتابي، ثم اختبار شفوي.\n- يلزم الحصول على 12 من 20 على الأقل في الكتابي للمرور إلى الشفوي.\n- ترتب لائحة الناجحين نهائيا حسب الحروف الأبجدية، ولائحة الانتظار حسب الاستحقاق.\n\n🗂️ المكلف(ة) بالأرشفة: انتقاء أولي للملفات، ثم مقابلة شفوية بمقر الوكالة حول الكفاءة المهنية والقدرة على التكيف مع بيئة العمل والاندماج فيها. لا يذكر الإعلان أي اختبار كتابي.\n\n📢 في مباريات الصيادلة والتقنيين والمتصرف، يعد نشر لوائح المقبولين مع مكان الاختبار وتاريخه استدعاء لهم. تابع www.emploi-public.ma، وتنشر النتائج أيضا على ammps.gov.ma.\n\n⚠️ يرفض كل ملف ناقص أو مودع بعد الأجل. وفي هذه المباريات الثلاث يقصى أيضا من لا يوافق ملفه المطلوب أو يدلي بتصريح غير صحيح.",
+    "specialties": [
+      {
+        "name": "صيدلي من الدرجة الأولى",
+        "count": "5 مناصب"
+      },
+      {
+        "name": "تقني في الصحة من الدرجة الأولى · تقني مختبر أو محضر في الصيدلة",
+        "count": "منصبان"
+      },
+      {
+        "name": "متصرف من الدرجة الثانية · التدبير وإدارة المشاريع",
+        "count": "منصب واحد"
+      },
+      {
+        "name": "مكلف(ة) بالأرشفة · بموجب عقد",
+        "count": "منصب واحد"
+      }
+    ],
+    "conditions": [
+      "الجنسية المغربية والتمتع بالحقوق المدنية.",
+      "الصيادلة والتقنيان والمتصرف: السن بين 18 و45 سنة في تاريخ نشر القرار، وحسن السيرة، والقدرة البدنية اللازمة لممارسة المهام.",
+      "صيدلي من الدرجة الأولى: دبلوم الدكتوراه في الصيدلة.",
+      "تقني في الصحة من الدرجة الأولى: دبلوم تقني في الصحة، تخصص تقني مختبر أو محضر في الصيدلة (Technicien de laboratoire / Préparateur en pharmacie).",
+      "متصرف من الدرجة الثانية: دبلوم باك+5 أو ماستر في التدبير وإدارة المشاريع (Management et Gestion des Projets) أو في مجال معادل.",
+      "مكلف(ة) بالأرشفة: شهادة باك+4 على الأقل في علوم المعلومات والتوثيق، مثل دبلوم مدرسة علوم الإعلام (ESI)، أو شهادة معادلة، مسلمة من مؤسسة للتعليم العالي العمومي أو مؤسسة معترف بمعادلة شهاداتها.",
+      "مكلف(ة) بالأرشفة: عدم صدور حكم نهائي بالإدانة بسبب جناية أو جنحة. ولا يذكر الإعلان شرطا للسن.",
+      "التجربة المهنية في المجال المطلوب ميزة إضافية وليست شرطا."
+    ],
+    "documents": [
+      "الصيادلة والتقنيان والمتصرف: رسالة تحفيز موجهة إلى المدير العام للوكالة، وسيرة ذاتية مفصلة، ونسخة من الدبلوم المطلوب، ونسخة من البطاقة الوطنية للتعريف الإلكترونية سارية الصلاحية.",
+      "لحاملي دبلوم أجنبي في هذه المباريات الثلاث: شهادة المعادلة.",
+      "مكلف(ة) بالأرشفة: طلب ترشيح موجه إلى مدير الوكالة، وسيرة ذاتية فيها صورة شخصية وبريد إلكتروني ورقم هاتف، ونسخة من وجهي البطاقة الوطنية، ونسخ من الشهادات والوثائق التي تثبت المؤهلات والكفاءات المطلوبة."
+    ],
+    "steps": [
+      "اختر المنصب الذي يوافق دبلومك، واقرأ قراره من جدول الروابط.",
+      "جهز وثائق ملفك في صيغة إلكترونية.",
+      "افتح صفحة المباراة على بوابة التشغيل العمومي، واملأ الاستمارة وأرفق الوثائق.",
+      "راجع معلوماتك جيدا قبل الإرسال: أنت المسؤول عن صحتها واكتمالها.",
+      "أرسل الترشيح قبل نهاية الأجل الخاص بمنصبك."
+    ],
+    "tables": [
+      {
+        "title": "المناصب وروابط الترشيح",
+        "rows": [
+          [
+            "المنصب",
+            "العدد",
+            "آخر أجل",
+            "صفحة المباراة",
+            "قرار المباراة"
+          ],
+          [
+            "صيدلي من الدرجة الأولى",
+            "5",
+            "3 فبراير 2027",
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/3f1e8090-3bcd-4f61-999f-52de53eb94a9",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/3f1e8090-3bcd-4f61-999f-52de53eb94a9"
+          ],
+          [
+            "تقني في الصحة من الدرجة الأولى",
+            "2",
+            "3 فبراير 2027",
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/c4b09345-7d6b-4143-9b07-b87c3622dab6",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/c4b09345-7d6b-4143-9b07-b87c3622dab6"
+          ],
+          [
+            "متصرف من الدرجة الثانية",
+            "1",
+            "3 فبراير 2027",
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/bb2a84a3-e3cb-40d1-adee-cb8d300b5c1a",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/bb2a84a3-e3cb-40d1-adee-cb8d300b5c1a"
+          ],
+          [
+            "مكلف(ة) بالأرشفة",
+            "1",
+            "14 يناير 2027",
+            "https://www.emploi-public.ma/ar/%D8%AA%D9%81%D8%A7%D8%B5%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/684ae7e9-0937-407a-abde-21be0316d9d6",
+            "https://www.emploi-public.ma/ar/%D8%AA%D8%AD%D9%85%D9%8A%D9%84/%D8%A7%D9%84%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA/arrete/684ae7e9-0937-407a-abde-21be0316d9d6"
+          ]
+        ]
+      },
+      {
+        "title": "اختبارات الصيادلة والتقنيين والمتصرف",
+        "rows": [
+          [
+            "الاختبار",
+            "المدة",
+            "المعامل",
+            "المكان"
+          ],
+          [
+            "كتابي في مجال التخصص",
+            "ساعة ونصف",
+            "2",
+            "يعلن عنه لاحقا"
+          ],
+          [
+            "شفوي: مقابلة مع لجنة حول القدرة على القيام بمهام المنصب",
+            "30 دقيقة",
+            "3",
+            "مقر الوكالة بمدينة العرفان، الرباط"
+          ]
+        ]
+      }
+    ],
+    "images": [
+      {
+        "label": "صورة الإعلان",
+        "url": "/uploads/202701/ammps-9-postes.jpg"
       }
     ]
   },
