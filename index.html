@@ -8,8 +8,8 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TX38RWSL"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="{{t:جميع مباريات التوظيف بالمغرب في مكان واحد: ابحث حسب المدينة والقطاع والشهادة، واطلع على آخر أجل والرابط الرسمي للترشيح.||Tous les concours de recrutement au Maroc au même endroit : recherche par ville, secteur et diplôme, date limite et lien officiel de candidature.}}">
-  <title>{{t:Mobaratmaroc | مباريات التوظيف بالمغرب {{years}}: آخر الإعلانات والآجال||Mobaratmaroc | Concours de recrutement au Maroc {{years}} : annonces et dates limites}}</title>
+  <meta name="description" content="{{t:جميع مباريات التوظيف بالمغرب في مكان واحد: ابحث حسب المدينة والقطاع والشهادة، واطلع على آخر أجل والرابط الرسمي للترشيح.||Concours Maroc {{years}} : la liste à jour des concours de recrutement ouverts, par ville, secteur et diplôme, avec postes, date limite et lien officiel.}}">
+  <title>{{t:Mobaratmaroc | مباريات التوظيف بالمغرب {{years}}: آخر الإعلانات والآجال||Concours Maroc {{years}} : recrutement, concours ouverts et dates limites | Mobaratmaroc}}</title>
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
@@ -171,6 +171,21 @@
     .more { text-align: center; margin: 18px 0 6px; }
     .more [hidden] { display: none; }
 
+    /* ---------- الدليل الفرنسي ---------- */
+    .guide { margin-top: 36px; padding: 20px 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); line-height: 1.8; }
+    .guide h2 { margin: 26px 0 8px; font-size: 21px; line-height: 1.4; }
+    .guide h2:first-child { margin-top: 0; }
+    .guide h3 { margin: 16px 0 2px; font-size: 16.5px; }
+    .guide p { margin: 0 0 10px; }
+    .guide ol { margin: 0; padding-inline-start: 22px; }
+    .guide li { margin-bottom: 6px; }
+    .guide a { color: var(--link); }
+    .guide-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 14px 0; padding: 0; }
+    .guide-list li { margin: 0; }
+    .guide-list a { display: block; height: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; line-height: 1.55; font-size: 15px; }
+    .guide-list a:hover { border-color: var(--brand); }
+    .guide-list small { display: block; color: var(--muted); font-size: 13px; }
+
     /* ---------- معلومات أسفل الصفحة ---------- */
     .info-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 36px; }
     .info { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; font-size: 15px; box-shadow: var(--shadow); }
@@ -184,7 +199,7 @@
       .hero-grid { grid-template-columns: 1fr; }
       .stat-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       #jobsList { grid-template-columns: 1fr; }
-      .info-grid { grid-template-columns: 1fr; }
+      .info-grid, .guide-list { grid-template-columns: 1fr; }
     }
     .svc-home { display: none; }
     @media (max-width: 760px) {
@@ -196,7 +211,7 @@
       .tabs { position: sticky; top: calc(52px + env(safe-area-inset-top)); z-index: 20; margin: 0 -16px; padding: 8px 16px; background: var(--bg); }
       .jc:active, .soon-card:active, .sector:active { transform: scale(.985); }
       /* خانة البحث وخانة المحفوظة: شاشة مستقلة */
-      [data-view] .hero :is(.eyebrow, h1, .stat-cards), [data-view] :is(.svc-home, #soonSec, #secSec, .new-banner, .info-grid) { display: none; }
+      [data-view] .hero :is(.eyebrow, h1, .stat-cards), [data-view] :is(.svc-home, #soonSec, #secSec, .new-banner, .guide, .info-grid) { display: none; }
       [data-view="search"] .hero { padding: 12px 0; }
       [data-view="search"] #listTop { display: none; }
       [data-view="saved"] :is(.hero, .tabs, .filters) { display: none; }
@@ -246,7 +261,7 @@
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow"><span class="dot"></span> {{t:إعلانات جديدة باستمرار||De nouvelles annonces régulièrement}}</span>
-        <h1>{{t:كل مباريات التوظيف بالمغرب <em>في مكان واحد</em>||Tous les concours de recrutement au Maroc, <em>au même endroit</em>}}</h1>
+        <h1>{{t:كل مباريات التوظيف بالمغرب <em>في مكان واحد</em>||Concours Maroc {{years}} : tous les concours de recrutement <em>au même endroit</em>}}</h1>
         <p class="hero-sub">{{t:ابحث عن مباراتك حسب المدينة والقطاع والشهادة، واطلع على الأيام المتبقية والرابط الرسمي للترشيح.||Trouvez votre concours par ville, secteur et diplôme, avec le nombre de jours restants et le lien officiel de candidature.}}</p>
         <form class="search" role="search" action="{{t:/||/fr}}" method="get" onsubmit="return false">
           <label for="q" class="sr-only">{{t:ابحث عن مباراة||Rechercher un concours}}</label>
@@ -357,6 +372,8 @@
     </div>
 
     <div class="more"><button type="button" id="moreBtn" class="btn btn-ghost" hidden>{{t:عرض المزيد||Afficher plus}}</button></div>
+
+    <!--mm:guide-->
 
     <section class="info-grid" aria-label="{{t:معلومات||Informations}}">
       <div class="info">

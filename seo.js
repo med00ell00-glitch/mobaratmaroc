@@ -28,6 +28,7 @@ const ARTICLE_REDIRECTS = {
   'article-mxknwj0g': 'preparer-entretien-oral-concours',
   'article-mxjkszco': 'preparer-concours-emploi-maroc'
 };
+const ConcoursFr = require('./concours-fr');
 const ARTICLES_FR_FILE = path.join(__dirname, 'articles.fr.json');
 const HIDE_AFTER_DAYS = 30; // المباريات المنتهية كتبقى ظاهرة بعلامة "منتهية" هاد المدة، من بعد كتخرج
 const KEEP_AFTER_EXAM_DAYS = 14; // إذا كان الاختبار بعد هذه المدة، تبقى المباراة ظاهرة حتى يمر الاختبار بأسبوعين
@@ -527,7 +528,7 @@ function footerHtml(active) {
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
     '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
       'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
-    '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours') + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/namadij">' + T('نماذج امتحانات سابقة', 'Sujets d’anciens concours') + '</a><a href="/tests-psychotechniques">' + T('اختبارات سيكوتقنية', 'Tests psychotechniques') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
+    '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours Maroc ' + yearOf()) + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/namadij">' + T('نماذج امتحانات سابقة', 'Sujets d’anciens concours') + '</a><a href="/tests-psychotechniques">' + T('اختبارات سيكوتقنية', 'Tests psychotechniques') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
     '<a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
@@ -545,8 +546,64 @@ function applyChrome(html) {
   return applyLang(html)
     .replace('<!--mm:head-->', () => headAssets())
     .replace(/<!--mm:topbar:([a-z]*)-->/, (m, k) => topbarHtml(k))
+    .replace('<!--mm:guide-->', () => (isFr() ? renderFrGuide() : ''))
     .replace('<!--mm:services-->', () => servicesHtml(SERVICES.slice(0, -1)))
     .replace(/<!--mm:footer:([a-z]*)-->/, (m, k) => footerHtml(k));
+}
+
+/* ---------- دليل "Concours Maroc" أسفل الصفحة الرئيسية الفرنسية ---------- */
+
+// سطر فرنسي لكل مباراة مفتوحة، الأقرب أجلا أولا: يتحدث وحده مع jobs.json
+function frGuideItems(nowTs) {
+  return listedJobs(loadJobs(), nowTs)
+    .map((r) => ({ job: r.job, expired: r.expired, f: JobFacets.facetsOf(r.job) }))
+    .filter((r) => !r.expired && r.f.kind === 'recruit')
+    .sort((a, b) => String(a.job.deadline || '9').localeCompare(String(b.job.deadline || '9')))
+    .map(({ job, f }) => {
+      const org = ConcoursFr.orgFr(job);
+      const internal = ConcoursFr.isInternal(job);
+      let roles = ConcoursFr.rolesFr(job).filter((x) => !(internal && x === 'cadres')).join(', ');
+      if (f.positions === 1) roles = roles.replace(/s(?=,|$)/g, '');
+      const posts = f.positions ? (ConcoursFr.isMoreThan(job) ? 'plus de ' : '') + f.positions + (f.positions > 1 ? ' postes' : ' poste') : '';
+      const places = f.cities.filter((c) => c.key !== 'national').map(labelOf);
+      const meta = [
+        f.levels.map(labelOf).join(', '),
+        places.length > 3 ? 'plusieurs villes' : places.join(', '),
+        internal ? 'réservé aux fonctionnaires du secteur' : '',
+        JobFormat.isValidIso(job.deadline) ? 'date limite : ' + JobFormat.formatDate(job.deadline, 'fr') : 'date limite : voir l’annonce'
+      ].filter(Boolean).join(' · ');
+      return '<li><a href="/job/' + esc(encodeURIComponent(job.id)) + '"><b>' + (org ? esc(org) : bdi(orgOf(job))) + '</b>' +
+        (posts || roles ? ' : ' + esc(posts && roles ? posts + ' (' + roles + ')' : posts || roles) : '') + '<small>' + esc(meta) + '</small></a></li>';
+    });
+}
+
+function renderFrGuide(nowTs) {
+  const now = nowTs || Date.now();
+  const year = yearOf(now);
+  const items = frGuideItems(now);
+  const today = JobFormat.formatDate(new Date(now).toISOString().slice(0, 10), 'fr');
+  return '<section class="guide" id="concours-maroc">' +
+    '<h2>Concours Maroc ' + year + ' : la liste des concours ouverts</h2>' +
+    '<p>Liste mise à jour le ' + today + ' : <b>' + items.length + ' concours et recrutements où vous pouvez encore postuler</b>, classés par date limite. ' +
+    'Ouvrez une annonce pour lire les conditions, les documents demandés et le lien officiel de candidature. Le détail des annonces est généralement en arabe, comme les avis publiés par les administrations.</p>' +
+    (items.length ? '<ul class="guide-list">' + items.join('') + '</ul>' : '') +
+    '<p>Voir aussi les concours <a href="/villes">par ville</a> et <a href="/secteurs">par secteur</a>. Vous cherchez une licence, un master ou un doctorat ? Consultez le <a href="/formations">guide des formations universitaires</a>.</p>' +
+    '<h2>Comment passer un concours de recrutement au Maroc ?</h2>' +
+    '<ol><li><b>Lisez l’avis de concours</b> : grade, diplôme exigé, âge, nombre de postes, lieu et date des épreuves.</li>' +
+    '<li><b>Préparez votre dossier</b> : copie du diplôme, copie de la carte nationale et les autres pièces citées dans l’avis. Voir <a href="/articles/documents-requis-concours-maroc">les documents demandés</a>.</li>' +
+    '<li><b>Postulez avant la date limite</b>, en ligne ou sur papier selon l’avis. Un dossier reçu en retard est rejeté.</li>' +
+    '<li><b>Vérifiez la liste des candidats convoqués</b> sur emploi-public.ma ou sur le site de l’administration.</li>' +
+    '<li><b>Préparez les épreuves</b> avec les <a href="/namadij">sujets des anciens concours</a> et les <a href="/tests-psychotechniques">tests psychotechniques</a>.</li></ol>' +
+    '<h2>Questions fréquentes</h2>' +
+    '<h3>Quel est l’âge maximum pour passer un concours ?</h3>' +
+    '<p>En général 45 ans à partir de l’échelle 10 et 40 ans en dessous. Certains secteurs, comme l’enseignement ou la sécurité, ont leur propre limite : c’est l’avis de concours qui compte. Voir <a href="/articles/age-conditions-concours-fonction-publique-maroc">l’âge limite et les conditions</a>.</p>' +
+    '<h3>Où sont publiés les concours officiels ?</h3>' +
+    '<p>Les avis de la fonction publique sont publiés sur le portail de l’emploi public, emploi-public.ma, au moins 15 jours avant la date limite. Mobaratmaroc est un site indépendant qui les résume et renvoie vers la source.</p>' +
+    '<h3>Combien de temps la liste d’attente reste-t-elle valable ?</h3>' +
+    '<p>Six mois à partir de la publication des résultats définitifs (décret n° 2.11.621).</p>' +
+    '<h3>Combien gagne-t-on après un concours ?</h3>' +
+    '<p>Cela dépend du grade et de l’échelle. Voir <a href="/articles/salaire-fonction-publique-maroc-2027">les salaires de la fonction publique en 2027</a>.</p>' +
+    '</section>';
 }
 
 /* ---------- بطاقات المباريات فالصفحة الرئيسية ---------- */
