@@ -247,15 +247,10 @@
     return n > 0 ? n : 0;
   }
 
-  // إعلان فيه عدة آجال: slots = [{deadline, positions, ownPage}]. المناصب التي فات أجلها لا تحسب مفتوحة
+  // إعلان فيه عدة آجال: slots = [{deadline, positions}]. المناصب التي فات أجلها لا تحسب مفتوحة
   function openPositions(job, nowTs) {
     if (!Array.isArray(job.slots)) return positionsOf(job);
     return job.slots.reduce(function (n, s) { return n + (daysLeft(s.deadline, nowTs) >= 0 ? s.positions : 0); }, 0);
-  }
-  // للمجموع في الرئيسية وصفحات المدن: ownPage = مناصب لها صفحة خاصة في الموقع، فلا تحسب مرتين
-  function countedPositions(job, nowTs) {
-    if (!Array.isArray(job.slots)) return positionsOf(job);
-    return openPositions({ slots: job.slots.filter(function (s) { return !s.ownPage; }) }, nowTs);
   }
 
   // كلشي فمرة وحدة (كيتستعمل فالسيرفر)
@@ -288,7 +283,6 @@
     var open = list.filter(isOpenRecruit);
     return {
       open: open.length,
-      posts: open.reduce(function (n, j) { return n + j.pos; }, 0),
       soon: list.filter(isSoon).length
     };
   }
@@ -297,7 +291,6 @@
     var s = homeStats(list);
     return [
       ['📢', s.open, fr ? 'concours ouverts' : 'مباراة مفتوحة', ''],
-      ['👥', s.posts, fr ? 'postes à pourvoir' : 'منصب للترشيح', ' gold'],
       ['⏳', s.soon, fr ? 'bientôt terminés' : 'تنتهي قريبا', '']
     ].map(function (c) {
       return '<div class="stat' + c[3] + '"><span class="ico" aria-hidden="true">' + c[0] + '</span><div><b>' + c[1] + '</b><small>' + c[2] + '</small></div></div>';
@@ -342,7 +335,6 @@
     publishedIso: publishedIso,
     positionsOf: positionsOf,
     openPositions: openPositions,
-    countedPositions: countedPositions,
     daysLeft: daysLeft,
     daysLeftText: daysLeftText,
     searchText: searchText,

@@ -7244,18 +7244,15 @@
     "slots": [
       {
         "deadline": "2026-12-31",
-        "positions": 100,
-        "ownPage": true
+        "positions": 100
       },
       {
         "deadline": "2027-01-13",
-        "positions": 70,
-        "ownPage": true
+        "positions": 70
       },
       {
         "deadline": "2027-01-28",
-        "positions": 120,
-        "ownPage": true
+        "positions": 120
       },
       {
         "deadline": "2027-02-19",
