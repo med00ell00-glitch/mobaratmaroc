@@ -45,17 +45,16 @@ test('home page renders job cards server-side', async () => {
 test('home numbers count only announcements still open to applications, and arrive in the HTML', async () => {
   const now = Date.now();
   const open = seo.listedJobs(seo.loadJobs(), now).filter((r) => !r.expired && JobFacets.kindOf(r.job) === 'recruit');
-  const posts = open.reduce((n, r) => n + JobFacets.countedPositions(r.job, now), 0);
   for (const p of ['/', '/fr']) {
     const { body } = await get(p);
     const nums = [...body.matchAll(/<div class="stat[^"]*">.*?<b>(\d+)<\/b>/g)].map((m) => Number(m[1]));
-    assert.equal(nums.length, 3, p);
-    assert.deepEqual(nums.slice(0, 2), [open.length, posts], p);
+    assert.equal(nums.length, 2, p); // لا مجموع للمناصب: طلب صاحب الموقع حذفه
+    assert.equal(nums[0], open.length, p);
     assert.match(body, /class="sector s-/, 'sector tiles missing on ' + p);
     assert.doesNotMatch(body, /<!--mm:/, 'unfilled marker on ' + p);
   }
   const list = [{ expired: false, days: null, kind: 'results', pos: 49654 }, { expired: false, days: 3, kind: 'recruit', pos: 4 }, { expired: true, days: -1, kind: 'recruit', pos: 9 }];
-  assert.deepEqual(JobFacets.homeStats(list), { open: 1, posts: 4, soon: 1 });
+  assert.deepEqual(JobFacets.homeStats(list), { open: 1, soon: 1 });
 });
 
 test('every page shares with an image, and local images reserve their space', async () => {
@@ -351,16 +350,15 @@ test('the home title follows the calendar', async () => {
   assert.doesNotMatch((await get('/')).body, /\{\{/);
 });
 
-test('إعلان بعدة آجال: لا تحسب المناصب التي فات أجلها ولا المناصب التي لها صفحة خاصة', () => {
+test('إعلان بعدة آجال: لا تحسب المناصب التي فات أجلها', () => {
   const JobFacets = require('../public/job-facets');
   const job = { positions: 410, slots: [
-    { deadline: '2026-12-31', positions: 100, ownPage: true },
-    { deadline: '2027-01-13', positions: 70, ownPage: true },
+    { deadline: '2026-12-31', positions: 100 },
+    { deadline: '2027-01-13', positions: 70 },
     { deadline: '2027-02-19', positions: 240 }
   ] };
   const now = Date.parse('2027-01-01T12:00:00Z');
   assert.strictEqual(JobFacets.openPositions(job, now), 310);
-  assert.strictEqual(JobFacets.countedPositions(job, now), 240);
   assert.strictEqual(JobFacets.openPositions(job, Date.parse('2027-01-14T12:00:00Z')), 240);
   // في jobs.json: مجموع slots يساوي positions، وآخر أجل فيها هو أجل الإعلان
   require('../seo').loadJobs().filter((j) => j.slots).forEach((j) => {

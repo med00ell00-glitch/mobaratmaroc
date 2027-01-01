@@ -663,7 +663,7 @@ function renderIndexCards(jobs, nowTs) {
       ' data-kind="' + f.kind + '"' +
       ' data-dl="' + esc(JobFormat.isValidIso(j.deadline) ? j.deadline : '') + '"' +
       ' data-pub="' + esc(f.published) + '"' +
-      ' data-pos="' + JobFacets.countedPositions(j, now) + '"' +
+      ' data-pos="' + openPos + '"' +
       ' data-s="' + esc(JobFacets.searchText(j)) + '">' +
       '<div class="jc-head"><span class="jc-ico" aria-hidden="true">' + f.sector.icon + '</span>' +
       '<div class="jc-org"><span' + langAttr(org) + '>' + esc(org || labelOf(f.sector)) + '</span></div>' +
@@ -683,7 +683,7 @@ function fillHome(html, jobs, nowTs) {
   const list = listedJobs(jobs, now).map((r) => {
     const f = JobFacets.facetsOf(r.job);
     return {
-      expired: r.expired, days: JobFacets.daysLeft(r.job.deadline, now), kind: f.kind, pos: JobFacets.countedPositions(r.job, now), sector: f.sector.key, pub: f.published,
+      expired: r.expired, days: JobFacets.daysLeft(r.job.deadline, now), kind: f.kind, sector: f.sector.key, pub: f.published,
       href: '/job/' + encodeURIComponent(r.job.id), title: r.job.title, org: orgOf(r.job) || labelOf(f.sector)
     };
   });
@@ -1694,14 +1694,13 @@ function renderLandingPage(kind, item, base, nowTs) {
   const open = rows.filter(openRecruit);
   const lists = rows.filter((r) => !r.expired && !openRecruit(r));
   const closed = rows.filter((r) => r.expired);
-  const positions = open.reduce((n, r) => n + JobFacets.countedPositions(r.job, now), 0);
   const where = isCity ? T('في ' + name, 'à ' + name) : T('في قطاع ' + name, '- secteur ' + name);
   const heading = T('مباريات ', isCity ? 'Concours à ' : 'Concours : ') + name + ' ' + year;
 
   const title = T('مباريات ' + name + ' ' + year + ': آخر مباريات التوظيف ' + where, heading + ' - offres de recrutement') + ' - ' + SITE_NAME;
   const openText = nJobs(open.length) + T(' (المفتوحة حاليا)', open.length > 1 ? ' ouverts' : ' ouvert');
   const description = open.length
-    ? openText + ' ' + where + (positions ? ' · ' + nPosts(positions) : '') +
+    ? openText + ' ' + where +
       T(': الشروط، الوثائق، آخر أجل والرابط الرسمي للترشيح.', ' : conditions, documents, date limite et lien officiel de candidature.')
     : T('مباريات التوظيف ' + where + ' ' + year + ': الإعلانات الجديدة، الشروط، الوثائق وآخر أجل للترشيح.',
       'Concours de recrutement ' + where + ' ' + year + ' : nouvelles annonces, conditions, documents et date limite.');
@@ -1738,7 +1737,7 @@ function renderLandingPage(kind, item, base, nowTs) {
     active: 'jobs',
     band: {
       title: (isCity ? '📍 ' : (item.icon || '') + ' ') + heading,
-      sub: open.length ? openText + (positions ? ' · ' + nPosts(positions) : '') : T('آخر مباريات التوظيف ' + where, 'Derniers concours ' + where)
+      sub: open.length ? openText : T('آخر مباريات التوظيف ' + where, 'Derniers concours ' + where)
     },
     body,
     jsonld: isFr() ? null : {
