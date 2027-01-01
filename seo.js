@@ -542,7 +542,7 @@ function footerHtml(active) {
   return '<footer class="site-footer pattern-band"><div class="footer-in">' +
     '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
       'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
-    '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('المباريات', 'Concours Maroc ' + yearOf()) + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/namadij">' + T('نماذج امتحانات سابقة', 'Sujets d’anciens concours') + '</a><a href="/tests-psychotechniques">' + T('اختبارات سيكوتقنية', 'Tests psychotechniques') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
+    '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('مباريات التوظيف', 'Concours Maroc ' + yearOf()) + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/namadij">' + T('نماذج امتحانات سابقة', 'Sujets d’anciens concours') + '</a><a href="/tests-psychotechniques">' + T('اختبارات سيكوتقنية', 'Tests psychotechniques') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
     '<a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
@@ -560,7 +560,7 @@ function applyChrome(html) {
   return applyLang(html)
     .replace('<!--mm:head-->', () => headAssets())
     .replace(/<!--mm:topbar:([a-z]*)-->/, (m, k) => topbarHtml(k))
-    .replace('<!--mm:guide-->', () => (isFr() ? renderFrGuide() : ''))
+    .replace('<!--mm:guide-->', () => (isFr() ? renderFrGuide() : renderArGuide()))
     .replace('<!--mm:services-->', () => servicesHtml(SERVICES.slice(0, -1)))
     .replace(/<!--mm:footer:([a-z]*)-->/, (m, k) => footerHtml(k));
 }
@@ -617,6 +617,47 @@ function renderFrGuide(nowTs) {
     '<p>Six mois à partir de la publication des résultats définitifs (décret n° 2.11.621).</p>' +
     '<h3>Combien gagne-t-on après un concours ?</h3>' +
     '<p>Cela dépend du grade et de l’échelle. Voir <a href="/articles/salaire-fonction-publique-maroc-2027">les salaires de la fonction publique en 2027</a>.</p>' +
+    '</section>';
+}
+
+/* ---------- دليل "مباريات التوظيف" أسفل الصفحة الرئيسية العربية ---------- */
+
+// روابط القطاعات والمدن التي فيها مباريات مفتوحة، الأكثر أولا. البطاقات نفسها فوق، فلا نكررها هنا
+function arGuideLinks(kind, nowTs) {
+  const isCity = kind === 'city';
+  const counts = landingCounts(kind, nowTs);
+  const items = (isCity ? LANDING_CITIES : LANDING_SECTORS)
+    .filter((x) => counts[x.key] && counts[x.key].open && landingIndexable(kind, counts[x.key].all))
+    .sort((a, b) => counts[b.key].open - counts[a.key].open)
+    .slice(0, 12)
+    .map((x) => '<li><a href="' + esc(isCity ? cityPath(x) : sectorPath(x)) + '"><b>' + esc('مباريات ' + (isCity ? labelOf(x) : titleOf(x))) + '</b>' +
+      '<small>' + countWord(counts[x.key].open, 'مباراة مفتوحة واحدة', 'مباراتان مفتوحتان', 'مباريات مفتوحة', 'مباراة مفتوحة') + '</small></a></li>');
+  return items.length ? '<h3>' + (isCity ? 'مباريات التوظيف حسب المدينة' : 'مباريات التوظيف حسب القطاع') + '</h3><ul class="guide-list">' + items.join('') + '</ul>' : '';
+}
+
+function renderArGuide(nowTs) {
+  const now = nowTs || Date.now();
+  const today = JobFormat.formatDate(new Date(now).toISOString().slice(0, 10), 'ar');
+  return '<section class="guide" id="mobarayat-tawdif">' +
+    '<h2>مباريات التوظيف بالمغرب ' + yearOf(now) + ' حسب القطاع والمدينة</h2>' +
+    '<p>لائحة محينة بتاريخ ' + today + '. تجد في كل إعلان الشروط والوثائق المطلوبة وآخر أجل وطريقة الترشيح.</p>' +
+    arGuideLinks('sector', now) + arGuideLinks('city', now) +
+    '<p>تصفح أيضا <a href="/secteurs">كل القطاعات</a> و<a href="/villes">كل المدن</a>. وإذا كنت تبحث عن إجازة أو ماستر أو دكتوراه، فاطلع على <a href="/formations">دليل التكوينات الجامعية</a>.</p>' +
+    '<h2>كيف تشارك في مباراة توظيف؟</h2>' +
+    '<ol><li><b>اقرأ الإعلان كاملا</b>: الدرجة، والشهادة المطلوبة، والسن، وعدد المناصب، وتاريخ الاختبارات ومكانها.</li>' +
+    '<li><b>جهز ملفك مبكرا</b>: نسخة من الشهادة ونسخة من البطاقة الوطنية وباقي الوثائق المذكورة في الإعلان. اطلع على <a href="/articles/documents-requis-concours-maroc">الوثائق المطلوبة عادة</a>.</li>' +
+    '<li><b>أرسل ترشيحك قبل آخر أجل</b>، إلكترونيا أو ورقيا حسب الإعلان. الملف الذي يصل متأخرا لا يُقبل.</li>' +
+    '<li><b>تابع لائحة المدعوين للاختبار</b> في بوابة emploi-public.ma أو في موقع الإدارة المعنية.</li>' +
+    '<li><b>استعد للاختبارات</b> بالاعتماد على <a href="/namadij">نماذج المباريات السابقة</a> و<a href="/tests-psychotechniques">الاختبارات السيكوتقنية</a> و<a href="/articles/preparer-concours-emploi-maroc">دليل الاستعداد للمباراة</a>.</li></ol>' +
+    '<h2>أسئلة شائعة حول مباريات التوظيف</h2>' +
+    '<h3>ما السن القصوى للمشاركة في مباريات التوظيف؟</h3>' +
+    '<p>القاعدة العامة هي 45 سنة ابتداء من السلم 10، و40 سنة تحت السلم 10. ولبعض القطاعات، مثل التعليم والأمن، سن خاصة بها، لذلك يبقى إعلان المباراة هو المرجع. التفاصيل في مقال <a href="/articles/age-conditions-concours-fonction-publique-maroc">السن القانونية وشروط المباريات</a>.</p>' +
+    '<h3>أين تُنشر مباريات التوظيف الرسمية؟</h3>' +
+    '<p>تُنشر إعلانات الوظيفة العمومية في بوابة التشغيل العمومي emploi-public.ma قبل آخر أجل بـ 15 يوما على الأقل. وموقع ' + SITE_NAME + ' مستقل: يلخص الإعلانات ويحيلك على مصدرها.</p>' +
+    '<h3>كم تبقى لائحة الانتظار صالحة؟</h3>' +
+    '<p>ستة أشهر من تاريخ نشر النتائج النهائية (المرسوم رقم 2.11.621).</p>' +
+    '<h3>كم يبلغ الأجر بعد النجاح في المباراة؟</h3>' +
+    '<p>يختلف حسب الدرجة والسلم. اطلع على <a href="/articles/salaire-fonction-publique-maroc-2027">أجور الوظيفة العمومية في 2027</a>.</p>' +
     '</section>';
 }
 

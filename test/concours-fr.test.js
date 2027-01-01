@@ -28,9 +28,21 @@ test('the French home targets "concours maroc" and lists every open competition'
   assert.doesNotMatch(guide, /undefined|null|NaN/);
 });
 
-test('the Arabic home has no French guide', async () => {
+test('the Arabic home targets "مباريات التوظيف" with its own Arabic guide', async () => {
   const html = await page('/');
-  assert.doesNotMatch(html, /class="guide"|mm:guide/);
+  assert.match(html, /<title>مباريات التوظيف بالمغرب 20\d\d/);
+  assert.match(html, /<h1>مباريات التوظيف بالمغرب 20\d\d/);
+  assert.doesNotMatch(html, /mm:guide|id="concours-maroc"/);
+  const guide = (/<section class="guide" id="mobarayat-tawdif">[\s\S]*?<\/section>/.exec(html) || [''])[0];
+  assert.ok(guide);
+  assert.doesNotMatch(guide, /undefined|null|NaN|\/fr\//);
+  const links = [...new Set([...guide.matchAll(/href="([^"]+)"/g)].map((m) => m[1]))];
+  assert.ok(links.some((l) => l.startsWith('/secteur/')) && links.some((l) => l.startsWith('/ville/')));
+  for (const l of links) {
+    const res = await fetch(base + l);
+    assert.equal(res.status, 200, l);
+    assert.doesNotMatch(await res.text(), /<meta name="robots" content="noindex/, l);
+  }
 });
 
 test('organisations and roles are read from the Arabic listing', () => {
