@@ -45,7 +45,7 @@ const isFr = () => cur.lang === 'fr';
 const T = (ar, fr) => (isFr() ? fr : ar);
 
 // روابط صفحات الموقع التي لها نسخة فرنسية
-const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|villes|secteurs|wadaif-omomiya|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|ville|secteur)\/[^"]*))"/g;
+const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|villes|secteurs|organismes|wadaif-omomiya|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|ville|secteur|organisme)\/[^"]*))"/g;
 
 function frPath(p) {
   return p === '/' ? '/fr' : '/fr' + p.replace(/^\/(?=[?#])/, '');
@@ -524,7 +524,8 @@ function menuHtml() {
     '<div class="svc">' + servicesHtml(SERVICES) + '</div>' +
     '<div class="mn-group">' +
     row('a', 'href="/villes"', 'pin', T('مباريات حسب المدينة', 'Concours par ville')) +
-    row('a', 'href="/secteurs"', 'tag', T('مباريات حسب القطاع', 'Concours par secteur')) + '</div>' +
+    row('a', 'href="/secteurs"', 'tag', T('مباريات حسب القطاع', 'Concours par secteur')) +
+    row('a', 'href="/organismes"', 'uni', T('مباريات حسب المؤسسة', 'Concours par organisme')) + '</div>' +
     '<div class="mn-group">' +
     row('button', 'type="button" data-theme-switch role="switch" aria-checked="false"', 'moon', T('الوضع الليلي', 'Mode sombre'), '<i class="mn-switch" aria-hidden="true"></i>') +
     row('button', 'type="button" data-push-open hidden', 'bell', T('الإشعارات', 'Notifications')) +
@@ -543,7 +544,7 @@ function footerHtml(active) {
     '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
       'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
     '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('مباريات التوظيف', 'Concours Maroc ' + yearOf()) + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/namadij">' + T('نماذج امتحانات سابقة', 'Sujets d’anciens concours') + '</a><a href="/tests-psychotechniques">' + T('اختبارات سيكوتقنية', 'Tests psychotechniques') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
-    '<a href="/wadaif-omomiya">' + T('وظائف عمومية', 'Emploi public') + '</a><a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
+    '<a href="/wadaif-omomiya">' + T('وظائف عمومية', 'Emploi public') + '</a><a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a><a href="/organismes">' + T('المؤسسات', 'Organismes') + '</a>' +
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
     '<button type="button" class="f-app" data-push-open hidden>🔔 ' + T('الإشعارات', 'Notifications') + '</button></nav>' +
@@ -601,7 +602,7 @@ function renderFrGuide(nowTs) {
     '<p>Liste mise à jour le ' + today + ' : <b>' + items.length + ' concours et recrutements où vous pouvez encore postuler</b>, classés par date limite. ' +
     'Ouvrez une annonce pour lire les conditions, les documents demandés et le lien officiel de candidature. Le détail des annonces est généralement en arabe, comme les avis publiés par les administrations.</p>' +
     (items.length ? '<ul class="guide-list">' + items.join('') + '</ul>' : '') +
-    '<p>Voir aussi les concours <a href="/villes">par ville</a>, <a href="/secteurs">par secteur</a> et <a href="/wadaif-omomiya">par diplôme dans l’emploi public</a>. Vous cherchez une licence, un master ou un doctorat ? Consultez le <a href="/formations">guide des formations universitaires</a>.</p>' +
+    '<p>Voir aussi les concours <a href="/villes">par ville</a>, <a href="/secteurs">par secteur</a>, <a href="/organismes">par organisme</a> et <a href="/wadaif-omomiya">par diplôme dans l’emploi public</a>. Vous cherchez une licence, un master ou un doctorat ? Consultez le <a href="/formations">guide des formations universitaires</a>.</p>' +
     '<h2>Comment passer un concours de recrutement au Maroc ?</h2>' +
     '<ol><li><b>Lisez l’avis de concours</b> : grade, diplôme exigé, âge, nombre de postes, lieu et date des épreuves.</li>' +
     '<li><b>Préparez votre dossier</b> : copie du diplôme, copie de la carte nationale et les autres pièces citées dans l’avis. Voir <a href="/articles/documents-requis-concours-maroc">les documents demandés</a>.</li>' +
@@ -637,14 +638,20 @@ function arGuideLinks(kind, nowTs) {
   return items.length ? '<h3>' + (isCity ? 'مباريات التوظيف حسب المدينة' : 'مباريات التوظيف حسب القطاع') + '</h3><ul class="guide-list">' + items.join('') + '</ul>' : '';
 }
 
+function orgGuideLinks(nowTs) {
+  const items = require('./organismes').top(8, nowTs).map((o) => '<li><a href="' + esc(o.href) + '"><b>' + esc('مباريات ' + o.name) + '</b><small>' +
+    countWord(o.open, 'مباراة مفتوحة واحدة', 'مباراتان مفتوحتان', 'مباريات مفتوحة', 'مباراة مفتوحة') + '</small></a></li>');
+  return items.length ? '<h3>مباريات التوظيف حسب المؤسسة</h3><ul class="guide-list">' + items.join('') + '</ul>' : '';
+}
+
 function renderArGuide(nowTs) {
   const now = nowTs || Date.now();
   const today = JobFormat.formatDate(new Date(now).toISOString().slice(0, 10), 'ar');
   return '<section class="guide" id="mobarayat-tawdif">' +
     '<h2>مباريات التوظيف بالمغرب ' + yearOf(now) + ' حسب القطاع والمدينة</h2>' +
     '<p>لائحة محينة بتاريخ ' + today + '. تجد في كل إعلان الشروط والوثائق المطلوبة وآخر أجل وطريقة الترشيح.</p>' +
-    arGuideLinks('sector', now) + arGuideLinks('city', now) +
-    '<p>تصفح أيضا <a href="/wadaif-omomiya">وظائف عمومية وحكومية حسب الشهادة</a> و<a href="/secteurs">كل القطاعات</a> و<a href="/villes">كل المدن</a>. وإذا كنت تبحث عن إجازة أو ماستر أو دكتوراه، فاطلع على <a href="/formations">دليل التكوينات الجامعية</a>.</p>' +
+    orgGuideLinks(now) + arGuideLinks('sector', now) + arGuideLinks('city', now) +
+    '<p>تصفح أيضا <a href="/wadaif-omomiya">وظائف عمومية وحكومية حسب الشهادة</a> و<a href="/organismes">كل المؤسسات</a> و<a href="/secteurs">كل القطاعات</a> و<a href="/villes">كل المدن</a>. وإذا كنت تبحث عن إجازة أو ماستر أو دكتوراه، فاطلع على <a href="/formations">دليل التكوينات الجامعية</a>.</p>' +
     '<h2>كيف تشارك في مباراة توظيف؟</h2>' +
     '<ol><li><b>اقرأ الإعلان كاملا</b>: الدرجة، والشهادة المطلوبة، والسن، وعدد المناصب، وتاريخ الاختبارات ومكانها.</li>' +
     '<li><b>جهز ملفك مبكرا</b>: نسخة من الشهادة ونسخة من البطاقة الوطنية وباقي الوثائق المذكورة في الإعلان. اطلع على <a href="/articles/documents-requis-concours-maroc">الوثائق المطلوبة عادة</a>.</li>' +
@@ -852,6 +859,7 @@ const PAGE_CSS = `
     .job-hero .crumbs, .job-hero .crumbs a { color: rgba(255,255,255,.8); }
     .job-hero h1 { margin: 6px 0 10px; font-size: 26px; line-height: 1.55; font-weight: 700; }
     .job-hero .job-org { color: rgba(255,255,255,.88); }
+    .job-hero .job-org a { color: #fff; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.5); padding: 6px 0; }
     .job-hero .job-org .ico { background: rgba(255,255,255,.14); }
     .job-hero .chip { background: rgba(255,255,255,.14); color: #fff; }
     .job-hero .chip-danger { background: #fde8e6; color: #b42318; }
@@ -1064,6 +1072,8 @@ function renderJobPage(job, ctx) {
   const url = base + jobPath;
   const pageUrl = canonicalUrl(base, jobPath, true); // رابط المشاركة: نفس لغة الزائر
   const org = orgOf(job);
+  const Org = require('./organismes');
+  const orgPages = Org.forJob(job); // صفحة المؤسسة صاحبة المباراة (أو المؤسسات المشاركة في إعلان مشترك)
   const details = String(job.details || '').trim();
   const deadline = deadlineText(job);
   const exp = expiryInfo(job, nowTs);
@@ -1111,7 +1121,7 @@ function renderJobPage(job, ctx) {
 
   // إعلانات أخرى من نفس المؤسسة، حتى التي أغلق ترشيحها: صاحب المباراة يحتاج صفحة اللوائح والعكس
   const siblings = org && !GROUP_ORG_RE.test(org)
-    ? listedJobs(loadJobs(), nowTs).filter((r) => r.job.id !== job.id && orgOf(r.job) === org && !isThin(r.job)).slice(0, 6)
+    ? listedJobs(loadJobs(), nowTs).filter((r) => r.job.id !== job.id && (orgOf(r.job) === org || (orgPages.length === 1 && Org.forJob(r.job)[0] === orgPages[0])) && !isThin(r.job)).slice(0, 6)
     : [];
   const related = listedJobs(loadJobs(), nowTs)
     .filter((r) => r.job.id !== job.id && !r.expired && !siblings.includes(r))
@@ -1165,7 +1175,8 @@ function renderJobPage(job, ctx) {
   lines.push('  <header class="job-hero pattern-band s-' + f.sector.key + '"><div class="wrap-narrow">');
   lines.push('    <nav class="crumbs" aria-label="' + T('مسار التصفح', 'Fil d’Ariane') + '"><a href="/">' + T('المباريات', 'Concours') + '</a> › <a href="' + esc(sectorPath(sectorByKey(f.sector.key))) + '">' + esc(labelOf(f.sector)) + '</a></nav>');
   lines.push('    <div class="job-hero-row"><div>');
-  lines.push('    <div class="job-org"><span class="ico" aria-hidden="true">' + f.sector.icon + '</span><span' + langAttr(org) + '>' + esc(org || labelOf(f.sector)) + '</span></div>');
+  lines.push('    <div class="job-org"><span class="ico" aria-hidden="true">' + f.sector.icon + '</span>' +
+    (orgPages.length === 1 ? '<a href="' + Org.pathOf(orgPages[0]) + '"' + langAttr(org) + '>' + esc(org) + '</a>' : '<span' + langAttr(org) + '>' + esc(org || labelOf(f.sector)) + '</span>') + '</div>');
   lines.push('    <h1' + langAttr(job.title) + '>' + esc(job.title) + '</h1>');
   // العداد كيعوض شارة الأيام
   lines.push('    <div class="chips">' + chips.slice(countdown ? 1 : 0).filter(Boolean).join('') + '</div>');
@@ -1237,6 +1248,7 @@ function renderJobPage(job, ctx) {
   const seeAlso = f.cities.filter((c) => c.key !== 'national').slice(0, 4)
     .map((c) => LANDING_CITIES.find((x) => x.key === c.key)).filter(Boolean)
     .map((c) => '<a href="' + esc(cityPath(c)) + '">📍 ' + T('مباريات ', 'Concours ') + esc(labelOf(c)) + '</a>');
+  seeAlso.unshift(...orgPages.slice(0, 8).map(Org.chip));
   const sec = sectorByKey(f.sector.key);
   seeAlso.push('<a href="' + esc(sectorPath(sec)) + '">' + sec.icon + ' ' + T('مباريات ', 'Concours ') + esc(titleOf(sec)) + '</a>');
   lines.push('    <section class="card"><h2 style="margin-top:0">' + T('انظر أيضا', 'Voir aussi') + '</h2><div class="lp-links">' + seeAlso.join('') + '</div></section>');
@@ -1544,7 +1556,8 @@ function shell(opts) {
   lines.push('</head>');
   lines.push('<body>');
   lines.push('  ' + topbarHtml(opts.active || ''));
-  if (opts.band) {
+  if (opts.hero) lines.push(opts.hero);
+  else if (opts.band) {
     lines.push('  <header class="job-hero pattern-band"><div class="wrap-narrow"><h1>' + esc(opts.band.title) + '</h1>' +
       (opts.band.sub ? '<p style="margin:0;opacity:.9">' + esc(opts.band.sub) + '</p>' : '') + '</div></header>');
   }
@@ -1772,6 +1785,8 @@ function renderLandingPage(kind, item, base, nowTs) {
     : T('تجد هنا مباريات التوظيف في قطاع ' + name + ' بالمغرب: الإعلانات الجديدة، عدد المناصب، الشروط، الوثائق وآخر أجل، مع الرابط الرسمي للترشيح.',
       'Retrouvez ici les concours de recrutement au Maroc dans le secteur « ' + name + ' » : nouvelles annonces, nombre de postes, conditions, documents et date limite, avec le lien officiel.');
 
+  const Org = require('./organismes');
+  const orgs = isCity ? [] : Org.LIST.filter((o) => o.s === item.key).map((o) => ({ o, n: Org.collect(o, now).open.length })).sort((a, b) => b.n - a.n).slice(0, 14);
   const counts = landingCounts(kind, now);
   const otherCounts = landingCounts(isCity ? 'sector' : 'city', now);
   const hubName = isCity ? T('المدن', 'Villes') : T('القطاعات', 'Secteurs');
@@ -1785,6 +1800,8 @@ function renderLandingPage(kind, item, base, nowTs) {
     '</section>\n' +
     (lists.length ? '    <section class="card"><h2 style="margin-top:0">📋 ' + T('لوائح ونتائج ومواعيد', 'Listes, résultats et dates') + '</h2><ul class="related-list">' + jobListItems(lists, now) + '</ul></section>\n' : '') +
     (closed.length ? '    <section class="card"><h2 style="margin-top:0">⛔ ' + T('مباريات انتهت مؤخرا', 'Concours récemment terminés') + '</h2><ul class="related-list">' + jobListItems(closed, now) + '</ul></section>\n' : '') +
+    (orgs.length ? '    <section class="card"><h2 style="margin-top:0">' + T('🏛️ حسب المؤسسة', '🏛️ Par organisme') + '</h2><div class="lp-links">' +
+      orgs.map((x) => '<a href="' + Org.pathOf(x.o) + '">' + esc(Org.nameOf(x.o)) + (x.n ? '<b>' + x.n + '</b>' : '') + '</a>').join('') + '</div></section>\n' : '') +
     '    <section class="card"><h2 style="margin-top:0">' + (isCity ? T('📍 مباريات في مدن أخرى', '📍 Concours dans d’autres villes') : T('🏢 قطاعات أخرى', '🏢 Autres secteurs')) + '</h2>' + landingLinks(kind, counts, item.key) +
     '<h2>' + (isCity ? T('🏢 المباريات حسب القطاع', '🏢 Concours par secteur') : T('📍 المباريات حسب المدينة', '📍 Concours par ville')) + '</h2>' + landingLinks(isCity ? 'sector' : 'city', otherCounts, '') + '</section>';
 
@@ -1931,7 +1948,8 @@ function xmlEsc(value) {
 function renderSitemap(base, nowTs) {
   const main = ['/', '/cv'].concat(require('./namadij').PATHS, require('./psychotests').PATHS, require('./formations').PATHS, '/documents', DocModels.DOCS.map((d) => '/documents/' + d.id), '/tableaux', TableTemplates.LIST.map((x) => '/tableaux/' + x.id), '/presentations', DeckTemplates.LIST.map((x) => '/presentations/' + x.id), ['/soutenance', '/soutenance/modakkira', '/soutenance/maraji3', '/soutenance/lista', '/articles', '/about.html', '/contact.html', '/privacy-policy.html']);
   // الصفحات المترجمة كاملة وحدها تدخل بالفرنسية (المباريات والمدن أصلها العربي)
-  const urls = main.concat(main.map(frPath), landingSitemapPaths(nowTs)).map((p) => ({ loc: base + p }));
+  const orgs = require('./organismes').sitemapPaths(nowTs || Date.now());
+  const urls = main.concat(main.map(frPath), orgs, orgs.map(frPath), landingSitemapPaths(nowTs)).map((p) => ({ loc: base + p }));
   loadArticles().forEach((a) => {
     const p = '/articles/' + encodeURIComponent(a.slug);
     const d = a.updated || a.date;
@@ -1976,6 +1994,10 @@ function renderAdsTxt() {
 
 module.exports = {
   renderNotFound,
+  langAttr,
+  truncate,
+  countWord,
+  examTs,
   T,
   inLang,
   frPath,

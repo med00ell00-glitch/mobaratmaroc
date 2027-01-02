@@ -10,6 +10,7 @@ const presentations = require('./presentations');
 const soutenance = require('./soutenance');
 const formations = require('./formations');
 const namadij = require('./namadij');
+const organismes = require('./organismes');
 const psychotests = require('./psychotests');
 
 const chatHandler = require('./api/chat');
@@ -376,6 +377,13 @@ page('/ville/:slug', (req, res) => {
 page('/secteur/:slug', (req, res) => {
   const sector = seo.sectorBySlug(req.params.slug);
   return sector ? seo.renderLandingPage('sector', sector, baseUrl(req), Date.now()) : notFound(req, res);
+});
+
+// صفحة لكل مؤسسة: /organisme/ministere-sante ، والصفحة الجامعة /organismes
+page('/organismes', (req) => organismes.renderHub(baseUrl(req), Date.now()));
+page('/organisme/:slug', (req, res) => {
+  const org = organismes.find(req.params.slug);
+  return org ? organismes.render(org, baseUrl(req), Date.now()) : notFound(req, res);
 });
 
 // sitemap / robots / ads.txt

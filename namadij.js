@@ -97,6 +97,12 @@ ${FAQ.map((q) => `        <details><summary>${t2(q[0])}</summary><p>${t(q[1][0],
   });
 }
 
+// رابط إلى صفحة المؤسسة صاحبة المباراة
+function orgLink(x) {
+  const Org = require('./organismes'), o = Org.forPaper(x);
+  return o ? `<p><a href="${Org.pathOf(o)}">🏛️ ${t(`كل مباريات ${o.ar} ونماذجها`, `Concours et sujets : ${o.fr}`)}</a></p>` : '';
+}
+
 function render(x, base) {
   const g = GROUPS.find((y) => y.s.key === x.s), d = when(x.date), year = x.date.slice(0, 4);
   const fam = (y) => (y.t[1] === x.t[1] || y.id.replace(/-\d+$/, '') === x.id.replace(/-\d+$/, '') ? 0 : y.s === x.s ? 1 : 2); // نفس المباراة أولا، ثم نفس القطاع
@@ -113,6 +119,7 @@ function render(x, base) {
         <nav class="crumbs" aria-label="${t('مسار التصفح', 'Fil d’Ariane')}"><a href="${ROOT}">${t('نماذج الامتحانات', 'Sujets de concours')}</a> › <a href="${ROOT}#${x.s}">${t(g.s.label, g.s.fr)}</a></nav>
         <h1>${t2(x.t)}${t(':', '\u00a0:')} ${t2(x.sp)}</h1>
         <p>${t2(x.org)} · ${t2(d)}</p>
+        ${orgLink(x)}
       </div>
       <button type="button" class="cvb green sm nm-print" data-print hidden>${t('طباعة أو حفظ PDF', 'Imprimer ou enregistrer en PDF')}</button>
       <article class="nm-sheet">
