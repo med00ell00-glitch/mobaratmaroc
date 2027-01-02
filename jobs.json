@@ -3019,7 +3019,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/uiz-2-techniciens.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261231-finances-100-assistants",
@@ -3644,7 +3645,11 @@
         "deadline": "2027-01-15",
         "positions": 5
       }
-    ]
+    ],
+    "unverified": {
+      "ar": "الوكالة الحضرية لقلعة السراغنة",
+      "fr": "agence urbaine d’El Kelâa des Sraghna"
+    }
   },
   {
     "id": "job-20261229-justice-listes-31-janvier",
@@ -3902,7 +3907,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/ofppt-39-postes.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "ministry": "وزارة التعليم العالي والبحث العلمي والابتكار",
@@ -4103,7 +4109,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/usmba-fes-4-techniciens.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "ministry": "وزارة التعليم العالي والبحث العلمي والابتكار",
@@ -5232,7 +5239,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/ras-ijerri-4-techniciens.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261226-oulad-hamdane",
@@ -5300,7 +5308,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/oulad-hamdane-4-techniciens.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261225-sante-listes-517",
@@ -5882,7 +5891,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/ircam-4-postes.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261223-protection-civile-officiers",
@@ -6024,7 +6034,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/marrakech-region-sport-2-postes.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261221-inwi-96-mansib",
@@ -6088,7 +6099,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/inwi-96-mansib.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261219-oim-maroc-3-atar",
@@ -6699,7 +6711,11 @@
         "deadline": "2027-01-15",
         "positions": 2
       }
-    ]
+    ],
+    "unverified": {
+      "ar": "كل الجماعات باستثناء تزنيت",
+      "fr": "toutes les communes sauf Tiznit"
+    }
   },
   {
     "id": "job-20261218-cndh",
@@ -6999,7 +7015,8 @@
         ]
       }
     ],
-    "deadlineTime": "16:30"
+    "deadlineTime": "16:30",
+    "unverified": true
   },
   {
     "id": "job-20261216-e4bl",
@@ -7051,7 +7068,8 @@
         "label": "صورة الإعلان",
         "url": "/uploads/202612/watermarked-img-36170775628488-259b6893.jpg"
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261216-y61i",
@@ -8140,7 +8158,8 @@
           ]
         ]
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "job-20261210-thut",
@@ -8693,7 +8712,8 @@
           ]
         ]
       }
-    ]
+    ],
+    "unverified": true
   },
   {
     "id": "المجالس-الإقليمية-لجهة-الدار-البيضاء-سطات-مباريات-مشتركة-لتوظيف-أطباء-عامين-وبيطري-وممرضي-وتقنيي-الصحة-وتقني-متخصص-27-منصب-50392",
