@@ -101,8 +101,17 @@ ${M.DOCS.filter((d) => d.g === g.id).map(card).join('\n')}
   });
 }
 
+// الاسم كما يبحث عنه الناس، إذا كان أدق من اسم الوثيقة (عنوان الصفحة في Google)
+const FR_TITLES = { 'war9at-irsal': 'Bordereau d’envoi administratif' };
+
 // شرح قصير تحت الأداة، للوثائق اللي كيقلبو عليها الناس بزاف
 const GUIDES = {
+  'talab-3amal': [t('كيف تكتب طلب عمل؟', 'Comment rédiger une demande d’emploi ?'), [
+    ['ماذا يجب أن يتضمن طلب العمل؟', 'Que doit contenir une demande d’emploi ?', 'اسمك ووسائل الاتصال بك، والجهة التي توجه إليها الطلب، والعمل المطلوب، وشهادتك، وتجربتك إن وجدت، ثم التاريخ والتوقيع.', 'Votre nom et vos coordonnées, le destinataire, le poste recherché, votre diplôme, votre expérience si vous en avez une, puis la date et la signature.'],
+    ['ما الفرق بين طلب عمل ورسالة تحفيزية؟', 'Demande d’emploi ou lettre de motivation ?', 'طلب العمل قصير ومباشر: من أنت وما العمل الذي تطلبه. أما الرسالة التحفيزية فتشرح لماذا تناسب هذا المنصب بالذات. إذا طلب الإعلان رسالة تحفيزية، فاستعمل استوديو السيرة الذاتية.', 'La demande d’emploi est courte et directe : qui vous êtes et quel poste vous cherchez. La lettre de motivation explique pourquoi vous convenez à ce poste précis. Si l’annonce demande une lettre de motivation, utilisez le Studio CV.'],
+    ['ليست لدي تجربة، ماذا أكتب؟', 'Je n’ai pas d’expérience, que mettre ?', 'اترك خانة التجربة فارغة، فلن تظهر في الطلب. واذكر شهادتك، وأرفق سيرة ذاتية فيها تداريبك.', 'Laissez la case « Expérience » vide : elle n’apparaîtra pas dans la demande. Indiquez votre diplôme et joignez un CV qui mentionne vos stages.'],
+    ['هل يصلح هذا النموذج لمباراة توظيف عمومية؟', 'Ce modèle convient-il à un concours public ?', 'إذا فرض إعلان المباراة استمارة خاصة، فاستعملها هي. وإذا طلب «طلبا خطيا» فقط، فاستعمل نموذج الطلب الخطي واذكر فيه المباراة والدرجة.', 'Si l’avis de concours impose un formulaire, utilisez-le. S’il demande seulement une « demande écrite », prenez le modèle de demande écrite et précisez le concours et le grade.']
+  ]],
   'war9at-irsal': [t('كيف تملأ ورقة الإرسال؟', 'Comment remplir un bordereau d’envoi ?'), [
     ['ما فائدة ورقة الإرسال؟', 'À quoi sert le bordereau d’envoi ?', 'ترافق الوثائق التي ترسلها من مصلحة إلى أخرى، وتذكر كل وثيقة وعددها. وعندما ترجع النسخة موقعة، يبقى عندك ما يبين أن الملف وصل.', 'Il accompagne les pièces transmises d’un service à un autre et indique chaque pièce et son nombre. L’exemplaire revenu signé vous permet de montrer que le dossier est arrivé.'],
     ['ماذا نكتب في كل عمود؟', 'Que mettre dans chaque colonne ?', 'في «بيان الوثائق» اسم الوثيقة وموضوعها، وفي «العدد» عدد النسخ، وفي «الملاحظات» الغرض من الإرسال: للاختصاص، أو للاطلاع، أو للتوقيع والإرجاع.', 'Dans « Désignation », le nom et l’objet de la pièce ; dans « Nombre », le nombre d’exemplaires ; dans « Observations », le but de l’envoi : pour attribution, pour information, pour signature et retour.'],
@@ -118,7 +127,7 @@ function renderDocument(d, base) {
   const btn = (act, cls, label) => `<button type="button" class="cvb ${cls}" data-act="${act}">${label}</button>`;
   const opts = (key, list) => `<div class="chips">${list.map((x) => `<button type="button" data-opt="${key}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   return layout(base, pathOf(d), {
-    title: t(`نموذج ${esc(d.n[0])} جاهز: Word و PDF مجانا`, `Modèle : ${esc(d.n[1])} (Word et PDF gratuits)`),
+    title: t(`نموذج ${esc(d.n[0])} جاهز: Word و PDF مجانا`, `${esc(FR_TITLES[d.id] || d.n[1])} : modèle Word et PDF gratuit`),
     description: t(`${esc(d.n[0])}: ${esc(d.d[0])} نموذج بالعربية والفرنسية، املأ الخانات وحمّله مجانا بصيغة PDF أو Word دون تسجيل.`, `${esc(d.n[1])} : ${esc(d.d[1])} Modèle en français et en arabe à remplir et télécharger gratuitement en PDF ou Word, sans inscription.`),
     body: `    <div class="cvw">
       <div class="dtop">
