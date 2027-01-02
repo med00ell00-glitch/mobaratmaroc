@@ -2,13 +2,15 @@
 
 // نماذج امتحانات المباريات السابقة. النص منقول كما هو من ورقة الامتحان التي تحمل اسم الإدارة وتاريخ المباراة.
 // الكتابة: "# " عنوان، "- " نقطة، "1. " سؤال، "a) " اختيار، "| .. |" جدول (أول سطر هو العناوين)، "> " نص منقول، "! " ملاحظة منا،
-// dur و coef: رقم واحد، أو [العام، الخاص] إذا كان في الصفحة اختباران، وتحذف إذا لم تظهر في الورقة. l: لغة الأسئلة إذا كانت العناوين وحدها بلغة أخرى. "@ar" / "@fr" تبدل لغة ما بعدها، وما بين سطري ~~~ كود. لا تزد ورقة بلا اسم إدارة أو بلا تاريخ ظاهر عليها.
+// dur و coef: رقم واحد، أو [العام، الخاص] إذا كان في الصفحة اختباران، وتحذف إذا لم تظهر في الورقة. l: لغة الأسئلة إذا كانت العناوين وحدها بلغة أخرى. "@ar" / "@fr" (و "@en" / "@es") تبدل لغة ما بعدها، وما بين سطري ~~~ كود. لا تزد ورقة بلا اسم إدارة أو بلا تاريخ ظاهر عليها.
 const R = String.raw;
 const EDU = ['وزارة التربية الوطنية', 'Ministère de l’Éducation nationale'];
 const JUS = ['وزارة العدل', 'Ministère de la Justice'];
 const FIN = ['وزارة الاقتصاد والمالية', 'Ministère de l’Économie et des Finances'];
 const IT = ['المعلوميات', 'Informatique'];
 const FINR = ['وزارة الاقتصاد والمالية وإصلاح الإدارة', 'Ministère de l’Économie, des Finances et de la Réforme de l’administration'];
+const IGF = [FIN[0] + ' (المفتشية العامة للمالية)', FIN[1] + ' (Inspection générale des finances)'];
+const INSP = ['مفتشو المالية', 'Inspecteurs des finances'];
 const JUSL = ['وزارة العدل والحريات', 'Ministère de la Justice et des Libertés'];
 const INT = ['وزارة الداخلية', 'Ministère de l’Intérieur'];
 const SAN = ['وزارة الصحة والحماية الاجتماعية', 'Ministère de la Santé et de la Protection sociale'];
@@ -24,6 +26,77 @@ const CHOIX_FR = 'Traiter, selon votre choix, en arabe ou en français, l’un d
 const CONSIGNE = 'الإجابة عن أحد المواضيع التالية باللغة العربية أو الفرنسية في حدود ورقة مزدوجة واحدة (4 صفحات).';
 
 module.exports = [
+  // ---- مفتشو المالية (المفتشية العامة للمالية): كل الأوراق تبدأ بـ inspection-generale-finances ليصل إليها إعلان المباراة (papers فـ jobs.json) ----
+  {
+    id: 'inspection-generale-finances-inspecteurs-2025', s: 'finance', org: IGF, date: '2025-02-23', dur: 5,
+    t: ['مفتشو المالية (الفوج 42)', 'Inspecteurs des finances (42e promotion)'], sp: ['الاختبار الكتابي (جزآن)', 'Épreuve écrite (deux parties)'],
+    body: R`
+@ar
+يشمل هذا الاختبار الكتابي الجزئين التاليين:
+# الجزء الأول (يحرر وجوبا باللغة العربية)
+يشكل تعميم الحماية الاجتماعية إحدى المقومات الأساسية لتعزيز الدولة الاجتماعية.
+انطلاقا من المنجزات المحققة والإكراهات المسجلة في هذا المجال، تناول بالتحليل والنقاش مساهمة هذا الورش الاستراتيجي في تحقيق نمو اقتصادي مستدام ودامج مع إبراز مستلزمات إنجاحه؟
+# الجزء الثاني (يحرر وجوبا باللغة الفرنسية أو الإنجليزية أو الإسبانية)
+@fr
+En gestion, les 3E se réfèrent à l’Efficacité, l’Efficience et l’Économie. Pour le développement au Maroc, les 3E peuvent être actuellement l’Education, l’Eau et l’Energie.
+Comment les finances publiques peuvent-elles mettre en équation les 3E de gestion et ces 3E de développement ?`
+  },
+  {
+    id: 'inspection-generale-finances-inspecteurs-2017', s: 'finance', org: IGF, date: '2017-10-15',
+    t: INSP, sp: ['الموضوع العام + المالية العمومية', 'Sujet général + finances publiques'],
+    body: R`
+@ar
+# الموضوع العام (يحرر وجوبا باللغة العربية)
+يعرف المغرب ضغطا كبيرا ومتزايدا على موارده المائية إلى درجة أن الآفاق المستقبلية قد تبدو مخيفة. ما هي، من وجهة نظركم، الأسباب وراء ذلك وكيف يمكن استدراك هذه الظاهرة أو على الأقل الحد من استفحالها؟
+@fr
+# Sujet 2 : Finances publiques
+Durée : 3 h. Coefficient : 2. A traiter obligatoirement dans l’une des langues étrangères suivantes : français, anglais, espagnol.
+Quelles sont, de votre point de vue, les marges d’amélioration des recettes et d’action sur les dépenses de l’Etat de nature à permettre le desserrement de sa contrainte de financement ?
+@en
+In your point of view, what are the ways to improve State incomes and to act on its expenditures that would permit to ease its financial constraint?
+@es
+¿Cuáles son, desde su punto de vista, los márgenes de mejoración de los ingresos y de acción sobre los gastos del Estado capaces de permitirle superar sus dificultades presupuestarias?`
+  },
+  {
+    id: 'inspection-generale-finances-inspecteurs-2016', s: 'finance', org: IGF, date: '2016-07-17',
+    t: INSP, sp: ['الموضوع الثاني: المالية العمومية', 'Sujet 2 : finances publiques'],
+    body: R`
+@fr
+Sujet 2 : Finances publiques. A traiter obligatoirement dans une langue étrangère.
+Les finances publiques marocaines entre l’impératif de maîtrise des équilibres macroéconomiques et la nécessité de satisfaire aux exigences de l’investissement public
+@en
+The Moroccan public finances between the constraint of macroeconomic balances and the need to meet the public investment requirements
+! السؤال نفسه مكتوب أيضا بالإسبانية، لكن جزءا منه غير ظاهر في الصورة المتوفرة لدينا، فلم ننقله.||La même question figure aussi en espagnol, mais une partie est cachée sur la photo dont nous disposons : nous ne l’avons pas reprise.`
+  },
+  {
+    id: 'inspection-generale-finances-inspecteurs-2014', s: 'finance', org: FIN, date: '2014-02-16', dur: [4, 3], coef: [2, 2],
+    t: ['مفتشو المالية (هيئة التفتيش العام)', 'Inspecteurs des finances (corps d’inspection générale)'], sp: ['موضوع عام + المالية العامة', 'Sujet général + finances publiques'],
+    body: R`
+@ar
+# الاختبار رقم 1
+تحرير موضوع عام يهم المغرب أو بصفة عامة العالم المعاصر أو هما معا، يتعلق بالمظاهر السياسية والاقتصادية والاجتماعية والبشرية.
+اكتبوا وجوبا باللغة العربية في الموضوع التالي:
+تؤكد المؤشرات الاقتصادية والمالية لنهاية سنة 2013 وبداية 2014 أن مكونات الاقتصاد الدولي تتجه نحو الخروج من الأزمة العالمية، كل حسب خصوصياته.
+ما هي السمات البارزة التي تطبع هذه المرحلة وكيف يتموقع الاقتصاد المغربي ضمن هذه الظرفية وما هي آفاقه على ضوء السياسات العمومية المتبعة؟
+# الاختبار رقم 2
+تحرير موضوع يتعلق بالمالية العامة.
+اكتبوا حسب اختياركم باللغة الفرنسية أو الإسبانية أو الإنجليزية في الموضوع التالي:
+@fr
+Dans quelle mesure peut-on soutenir que les finances publiques sont un instrument de politique économique nécessaire à la stimulation de la croissance économique et au développement humain en période de récession et à la reprise de l’économie ?
+@en
+To which extent can we say that public finance is an economic policy tool necessary to the stimulation of economic growth and human development in recession time, and for the recovery of the economy?
+@es
+¿Hasta qué punto se puede decir que las finanzas públicas son un instrumento de la política económica necesario, al estímulo del crecimiento económico y del desarrollo humano en tiempos de recesión, y a la recuperación económica?`
+  },
+  {
+    id: 'inspection-generale-finances-inspecteurs-2010', s: 'finance', org: FIN, date: '2010-11-28', dur: 4, coef: 2,
+    t: ['مفتشو المالية (هيئة التفتيش العام)', 'Inspecteurs des finances (corps d’inspection générale)'], sp: ['الاختبار رقم 1: موضوع عام', 'Épreuve 1 : sujet général'],
+    body: R`
+@ar
+الاختبار رقم 1: تحرير موضوع عام يهم المغرب أو بصفة عامة العالم المعاصر أو هما معا، يتعلق بالمظاهر السياسية والاقتصادية والاجتماعية والبشرية.
+اكتبوا وجوبا باللغة العربية في الموضوع التالي:
+إلى أي حد يمكن للجهوية المتقدمة أن تشكل حلا لإشكاليات الحكامة والنمو الاقتصادي والتنمية البشرية في المغرب؟`
+  },
   // ---- متصرفو المالية من الدرجة الثانية: الاختبار العام والاختبار الخاص لنفس المباراة ----
   {
     id: 'finances-administrateurs-2e-grade-2023', s: 'finance', org: FIN, date: '2023-05-14', dur: 3,
@@ -63,14 +136,17 @@ module.exports = [
   },
   {
     id: 'inspection-generale-finances-inspecteurs-2020', s: 'finance', org: [FINR[0] + ' (المفتشية العامة للمالية)', FINR[1] + ' (Inspection générale des finances)'], date: '2020-11-22', dur: 2,
-    t: ['مفتشو المالية', 'Inspecteurs des finances'], sp: ['الاختبار الكتابي', 'Épreuve écrite'],
+    t: INSP, sp: ['الاختبار الكتابي', 'Épreuve écrite'],
     body: R`
 @ar
 يحرر باللغة العربية أو بلغة أجنبية حسب اختيار المرشح.
 إلى أي حد استطاعت السياسات التي انتهجها المغرب لمواجهة أزمة كوفيد 19 أن توفق بين ضرورة الإنعاش الاقتصادي ومتطلبات الحفاظ على التوازنات الماكرو اقتصادية على المدى المتوسط؟
 @fr
 Dans quelle mesure les politiques de réponse du Maroc à la crise de la Covid-19 permettent-elles de concilier entre la nécessité de la relance économique et le souci du maintien des équilibres macro-économiques à moyen terme ?
-! السؤال نفسه مكتوب أيضا بالإنجليزية والإسبانية في ورقة الامتحان.||La même question figure aussi en anglais et en espagnol sur la feuille d’examen.`
+@en
+To what extent do Morocco’s response policies to the Covid-19 crisis make it possible to conciliate between the need for economic recovery and the concern to maintain macroeconomic balances in the medium term?
+@es
+¿En qué medida las políticas de respuesta de Marruecos a la crisis del Covid-19 permiten conciliar la necesidad de recuperación económica y la preocupación por mantener los equilibrios macroeconómicos a medio plazo?`
   },
   {
     id: 'finances-administrateurs-2e-grade-economie-2019', s: 'finance', org: FIN, date: '2019-06-23', dur: [3, 4], coef: [2, 4],

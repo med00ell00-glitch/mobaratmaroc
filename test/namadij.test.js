@@ -26,7 +26,7 @@ test('Every paper names its administration, date and test', () => {
     for (const k of ['dur', 'coef']) if (k in x) assert.ok([].concat(x[k]).every((v) => v > 0 && v < 7), x.id + ' ' + k);
     assert.match(x.body.trim(), /^@(ar|fr)\n/, x.id);
     assert.equal((x.body.match(/^~~~$/gm) || []).length % 2, 0, x.id);
-    assert.doesNotMatch(x.body, /alwadifa|https?:|www\.|\{\{t:/i, x.id);
+    assert.doesNotMatch(x.body, /alwadifa|jobdiali|https?:|www\.|\{\{t:/i, x.id);
     const tables = x.body.match(/(^\|.*\|\n?)+/gm) || [];
     for (const tb of tables) assert.equal(new Set(tb.trim().split('\n').map((l) => l.split('|').length)).size, 1, x.id);
   }
@@ -56,4 +56,18 @@ test('Every page opens in both languages and shows the whole paper', async () =>
   }
   for (const bad of ['x', 'constructor', '__proto__']) assert.equal((await get('/namadij/' + bad)).status, 404, bad);
   assert.ok((await get('/sitemap.xml')).body.includes('/fr/namadij<'));
+});
+
+test('A listing and its past papers link to each other', async () => {
+  const seo = require('../seo');
+  const job = seo.loadJobs().find((j) => j.papers);
+  if (!job) return;
+  const papers = N.forJob(job);
+  assert.ok(papers.length, job.id);
+  for (const pre of ['', '/fr']) {
+    const page = (await get(pre + '/job/' + job.id)).body;
+    for (const x of papers) assert.ok(page.includes(pre + '/namadij/' + x.id + '"'), pre + x.id);
+    assert.ok(!page.includes('{{t:'));
+    assert.equal((await get(pre + '/namadij/' + papers[0].id)).body.includes('/job/' + job.id), !seo.expiryInfo(job, Date.now()).expired);
+  }
 });
