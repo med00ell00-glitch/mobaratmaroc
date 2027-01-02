@@ -1,5 +1,288 @@
 [
   {
+    "id": "job-20270102-sorec-22-postes",
+    "title": "الشركة الملكية لتشجيع الفرس SOREC 2027: توظيف 22 منصبا بعقد دائم في الرباط وطنجة ومكناس والجديدة (باك+2 إلى باك+5)",
+    "org": "الشركة الملكية لتشجيع الفرس SOREC",
+    "category": "المؤسسات والمقاولات العمومية",
+    "status": "مفتوح للترشيح",
+    "date": "2027-01-02",
+    "updatedAt": "2027-01-02T13:00:00.000Z",
+    "city": "الرباط، طنجة، مكناس، الجديدة",
+    "positions": 22,
+    "deadline": "2027-03-02",
+    "deadlineNote": "من 11 يناير إلى 2 مارس 2027 حسب المنصب",
+    "slots": [
+      {
+        "deadline": "2027-01-11",
+        "positions": 1
+      },
+      {
+        "deadline": "2027-01-25",
+        "positions": 1
+      },
+      {
+        "deadline": "2027-02-02",
+        "positions": 5
+      },
+      {
+        "deadline": "2027-02-03",
+        "positions": 3
+      },
+      {
+        "deadline": "2027-02-07",
+        "positions": 1
+      },
+      {
+        "deadline": "2027-02-08",
+        "positions": 2
+      },
+      {
+        "deadline": "2027-02-10",
+        "positions": 1
+      },
+      {
+        "deadline": "2027-02-18",
+        "positions": 2
+      },
+      {
+        "deadline": "2027-02-21",
+        "positions": 2
+      },
+      {
+        "deadline": "2027-03-01",
+        "positions": 2
+      },
+      {
+        "deadline": "2027-03-02",
+        "positions": 2
+      }
+    ],
+    "examDate": "Date non précisée dans les annonces",
+    "applyUrl": "https://www.rekrute.com/en/offres.html?recruiterId=107675",
+    "details": "La SOREC recrute 22 personnes en CDI, avec un Bac+2, Bac+3, Bac+4 ou Bac+5 : vente, marketing, informatique, comptabilité, droit, audit, élevage et laboratoire. Cette société, sous tutelle du ministère de l’Agriculture, encadre l’élevage du cheval et les courses hippiques au Maroc.\n\n📍 Où : 18 postes à Rabat, 2 à El Jadida, 1 à Tanger et 1 à Meknès.\n\n⏰ Chaque annonce a sa propre date de fin, du 11 janvier au 2 mars 2027. Le tableau les classe de la plus proche à la plus lointaine. Postulez sans attendre, car une annonce peut être retirée avant.\n\n🎯 Peu d’expérience ? Le poste de chargé(e) des courses à handicaps demande 2 ans au maximum.\n\n⚠️ À savoir :\n- Ce sont des offres d’emploi, pas un concours écrit. Les annonces ne donnent pas de date d’entretien.\n- La SOREC publie ses offres sur le site ReKrute : il faut y créer un compte pour postuler.\n- Poste de Meknès : le titre de l’annonce dit Meknès, mais sa fiche cite aussi la région de Marrakech. Vérifiez le lieu avant de postuler.",
+    "specialties": [
+      "التجارة والمبيعات",
+      "التسويق والتواصل",
+      "المعلوميات",
+      "المحاسبة والأجور",
+      "القانون والافتحاص",
+      "تربية الخيول",
+      "المختبر"
+    ],
+    "conditions": [
+      "Avoir le diplôme et l’expérience demandés pour le poste choisi (voir le tableau).",
+      "La plupart des annonces acceptent aussi un diplôme équivalent : lisez la fiche du poste."
+    ],
+    "steps": [
+      "Choisissez votre poste dans le tableau et ouvrez son lien.",
+      "Lisez toute l’annonce : missions, diplôme et expérience.",
+      "Créez un compte sur ReKrute ou connectez-vous, puis envoyez votre candidature.",
+      "Postulez avant la date de fin de l’annonce."
+    ],
+    "tables": [
+      {
+        "title": "Postes et liens des annonces",
+        "rows": [
+          [
+            "Poste",
+            "Annonce",
+            "Fin",
+            "Ville",
+            "Diplôme",
+            "Expérience",
+            "Nombre"
+          ],
+          [
+            "Chef de projet MOE-MOA",
+            "https://www.rekrute.com/en/offre-emploi-chef-de-projet-moe---moa-hf-recrutement-sorec-rabat-188413.html",
+            "11 janvier 2027",
+            "Rabat",
+            "Ingénieur en informatique (Bac+5)",
+            "5 à 8 ans",
+            "1"
+          ],
+          [
+            "Juriste contrat et conseil",
+            "https://www.rekrute.com/en/offre-emploi-juriste-contrat-et-conseil-hf-recrutement-sorec-rabat-188910.html",
+            "25 janvier 2027",
+            "Rabat",
+            "Bac+5",
+            "2 à 3 ans",
+            "1"
+          ],
+          [
+            "Chargé(e) de marketing sportif",
+            "https://www.rekrute.com/en/offre-emploi-chargee-de-marketing-sportif-recrutement-sorec-rabat-189221.html",
+            "2 février 2027",
+            "Rabat",
+            "Bac+4/5 en marketing, communication ou journalisme",
+            "3 ans au minimum",
+            "1"
+          ],
+          [
+            "Chef d’agence adjoint",
+            "https://www.rekrute.com/en/offre-emploi-chef-dagence-adjoint-hf-recrutement-sorec-rabat-189226.html",
+            "2 février 2027",
+            "Rabat",
+            "Bac+2/3 en gestion ou finance",
+            "2 à 5 ans",
+            "1"
+          ],
+          [
+            "Animateur commercial",
+            "https://www.rekrute.com/en/offre-emploi-animateur-commercial-h-f-recrutement-sorec-el-jadida-189227.html",
+            "2 février 2027",
+            "El Jadida",
+            "Bac+2/3 en gestion ou commerce",
+            "2 à 5 ans",
+            "1"
+          ],
+          [
+            "Chargé(e) de trade marketing",
+            "https://www.rekrute.com/en/offre-emploi-chargee-de-trade-marketing-hf-recrutement-sorec-rabat-189216.html",
+            "2 février 2027",
+            "Rabat",
+            "Bac+4/5 en marketing, gestion ou commerce",
+            "2 à 5 ans",
+            "2"
+          ],
+          [
+            "Assistant(e) de direction",
+            "https://www.rekrute.com/en/offre-emploi-assistante-de-direction-hf-recrutement-sorec-rabat-189258.html",
+            "3 février 2027",
+            "Rabat",
+            "Bac+2/3 en secrétariat ou assistanat",
+            "2 à 5 ans",
+            "1"
+          ],
+          [
+            "Chargé de communication et image de marque",
+            "https://www.rekrute.com/en/offre-emploi-charge-de-communication-corporate-branding-image-de-marque-hf-recrutement-sorec-rabat-189248.html",
+            "3 février 2027",
+            "Rabat",
+            "Bac+5 en communication ou marketing",
+            "3 à 5 ans",
+            "1"
+          ],
+          [
+            "Chef d’agence",
+            "https://www.rekrute.com/en/offre-emploi-chef-dagence-hf-recrutement-sorec-rabat-189246.html",
+            "3 février 2027",
+            "Rabat",
+            "Bac+4/5 en commerce, vente ou gestion",
+            "5 ans environ",
+            "1"
+          ],
+          [
+            "Chef d’agence adjoint",
+            "https://www.rekrute.com/en/offre-emploi-chef-dagence-adjoint-hf-recrutement-sorec-tanger-189350.html",
+            "7 février 2027",
+            "Tanger",
+            "Bac+2/3 en gestion ou finance",
+            "2 à 5 ans",
+            "1"
+          ],
+          [
+            "Software engineer",
+            "https://www.rekrute.com/en/offre-emploi-software-engineer-hf-recrutement-sorec-rabat-189367.html",
+            "8 février 2027",
+            "Rabat",
+            "Ingénieur (Bac+5)",
+            "1 à 5 ans",
+            "2"
+          ],
+          [
+            "Responsable des ventes",
+            "https://www.rekrute.com/en/offre-emploi-responsable-des-ventes-hf-recrutement-sorec-rabat-189487.html",
+            "10 février 2027",
+            "Rabat",
+            "Bac+5 en commerce, marketing ou gestion",
+            "10 ans au minimum",
+            "1"
+          ],
+          [
+            "Chargé(e) de la comptabilité et de la fiscalité",
+            "https://www.rekrute.com/en/offre-emploi-charge-e-de-la-comptabilite-et-de-la-fiscalite-recrutement-sorec-rabat-189801.html",
+            "18 février 2027",
+            "Rabat",
+            "Bac+5 en comptabilité, fiscalité ou finance",
+            "5 ans au minimum",
+            "1"
+          ],
+          [
+            "Administrateur paie",
+            "https://www.rekrute.com/en/offre-emploi-administrateur-paie-hf-recrutement-sorec-rabat-189771.html",
+            "18 février 2027",
+            "Rabat",
+            "Bac+3/4 en RH ou gestion",
+            "3 à 5 ans",
+            "1"
+          ],
+          [
+            "Chargé d’octroi des licences",
+            "https://www.rekrute.com/en/offre-emploi-charge-doctroi-des-licences-hf-recrutement-sorec-rabat-189841.html",
+            "21 février 2027",
+            "Rabat",
+            "Bac+2/3 en économie ou droit",
+            "2 à 5 ans",
+            "1"
+          ],
+          [
+            "Technicien laboratoire",
+            "https://www.rekrute.com/en/offre-emploi-technicien-laboratoire-hf-recrutement-sorec-rabat-189837.html",
+            "21 février 2027",
+            "Rabat",
+            "Bac+2/3 en chimie analytique, biochimie ou biologie",
+            "2 à 5 ans",
+            "1"
+          ],
+          [
+            "Auditeur interne",
+            "https://www.rekrute.com/en/offre-emploi-auditeur-interne-hf-recrutement-sorec-rabat-190088.html",
+            "1er mars 2027",
+            "Rabat",
+            "Bac+4/5 en audit",
+            "2 à 5 ans",
+            "1"
+          ],
+          [
+            "Technicien élevage équin",
+            "https://www.rekrute.com/en/offre-emploi-technicien-elevage-equin-hf-recrutement-sorec-el-jadida-190087.html",
+            "1er mars 2027",
+            "El Jadida",
+            "Bac+2/3 en élevage équin",
+            "2 à 3 ans",
+            "1"
+          ],
+          [
+            "Technicien chargé de sols équestres",
+            "https://www.rekrute.com/en/offre-emploi-technicien-charge-de-sols-equestres-hf-recrutement-sorec-meknes-190110.html",
+            "2 mars 2027",
+            "Meknès",
+            "Bac+3 en électromécanique ou génie civil",
+            "Expérience dans un poste similaire",
+            "1"
+          ],
+          [
+            "Chargé(e) des courses à handicaps",
+            "https://www.rekrute.com/en/offre-emploi-chargee-des-courses-a-handicaps---h-f-recrutement-sorec-rabat-190108.html",
+            "2 mars 2027",
+            "Rabat",
+            "Bac+3/4 en mathématiques",
+            "2 ans au maximum",
+            "1"
+          ]
+        ]
+      }
+    ],
+    "images": [
+      {
+        "label": "صورة الإعلان",
+        "url": "/uploads/202701/sorec-22-postes.jpg"
+      }
+    ]
+  },
+  {
     "id": "job-20270102-sante-160-aides-soignants",
     "title": "مباراة وزارة الصحة والحماية الاجتماعية 2027: 160 مساعدا تقنيا من الدرجة الثانية، منهم 100 مساعد معالج (يوم 14 فبراير)",
     "org": "وزارة الصحة والحماية الاجتماعية",
