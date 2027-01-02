@@ -881,6 +881,8 @@ const PAGE_CSS = `
     .fact.urgent { border-color: var(--danger); background: var(--danger-soft); }
     .details { white-space: pre-line; font-size: 16px; line-height: 1.9; margin: 8px 0; word-break: break-word; }
     .details a, .card li a { color: var(--link); font-weight: 600; word-break: break-word; }
+    .verify-note { background: var(--warn-soft); border: 1px solid var(--warn); color: inherit; padding: 10px 14px; border-radius: 12px; margin: 0 0 14px; font-size: 15px; line-height: 1.7; }
+    .verify-note b { color: var(--warn); }
     .expired-banner { background: var(--warn-soft); border: 1px solid var(--warn); color: var(--warn); padding: 10px 14px; border-radius: 12px; margin: 10px 0; font-size: 15px; font-weight: 600; }
     .info-banner { background: var(--brand-soft); color: var(--text); border: 1px solid var(--line); padding: 10px 14px; border-radius: 12px; margin: 10px 0; }
     .apply-box { background: var(--brand-soft); padding: 18px; border-radius: var(--radius); margin-top: 22px; }
@@ -1170,6 +1172,13 @@ function renderJobPage(job, ctx) {
   if (exp.expired) {
     lines.push('    <div class="expired-banner">⛔ ' + T('انتهى أجل الترشيح لهذه المباراة', 'La date limite de ce concours est dépassée') +
       (deadline ? ' (' + bdi(oneLine(deadline)) + ')' : '') + (f.kind === 'results' ? '.' : T('. يبقى الإعلان هنا للاطلاع فقط.', '. L’annonce reste ici à titre d’information.')) + '</div>');
+  }
+  // unverified: لم نتمكن من الاطلاع على الإعلان الرسمي. true للإعلان كله، أو {ar, fr} لتحديد الجزء المعني
+  if (job.unverified && !exp.expired) {
+    const part = job.unverified === true ? '' : oneLine(T(job.unverified.ar, job.unverified.fr));
+    lines.push('    <p class="verify-note" role="note"><b>⚠️ ' + T('تأكد من الإعلان الرسمي قبل إرسال طلبك.', 'Vérifiez l’annonce officielle avant d’envoyer votre candidature.') + '</b> ' +
+      T('لم نتمكن من مطابقة هذه المعلومات مع الإعلان الرسمي', 'Nous n’avons pas pu comparer ces informations avec l’annonce officielle') + (part ? ' (' + esc(part) + ')' : '') +
+      T('، ومصدرها مواقع التوظيف.', ' : elles viennent de sites d’emploi.') + '</p>');
   }
   if (facts.length) lines.push('    <div class="facts">' + facts.join('') + '</div>');
   const icsHref = !exp.expired && JobFormat.isValidIso(job.deadline) ? '/job/' + encodeURIComponent(job.id) + '/tadkir.ics' : '';

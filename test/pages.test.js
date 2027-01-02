@@ -366,3 +366,16 @@ test('إعلان بعدة آجال: لا تحسب المناصب التي فات
     assert.strictEqual(j.slots.map((s) => s.deadline).sort().pop(), j.deadline, j.id);
   });
 });
+
+test('إعلان لم يطابق مع مصدره الرسمي: تنبيه باللغتين، ولا يظهر في غيره', async () => {
+  const jobs = seo.loadJobs();
+  const open = (j) => !(JobFacets.daysLeft(j.deadline) < 0);
+  const flagged = jobs.filter((j) => j.unverified && open(j));
+  for (const j of flagged) {
+    assert.match((await get('/job/' + encodeURIComponent(j.id))).body, /class="verify-note"[^]*تأكد من الإعلان الرسمي/, j.id);
+    assert.match((await get('/fr/job/' + encodeURIComponent(j.id))).body, /class="verify-note"[^]*Vérifiez l’annonce officielle/, j.id);
+    if (j.unverified !== true) assert.ok(j.unverified.ar && j.unverified.fr, j.id);
+  }
+  const other = jobs.find((j) => !j.unverified && open(j));
+  assert.doesNotMatch((await get('/job/' + encodeURIComponent(other.id))).body, /class="verify-note"/);
+});
