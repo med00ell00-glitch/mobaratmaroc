@@ -38,3 +38,4 @@
   .nm-sheet { max-width: none; margin: 0; padding: 14mm; border: 0; box-shadow: none; color: #000; background: #fff; font-size: 12pt; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .nm-sheet .q, .nm-l li, .nm-sheet h2, .nm-sheet h3 { break-inside: avoid; } .nm-sheet h2, .nm-sheet h3 { break-after: avoid; }
 }
+.nm-open { margin: 18px 0 0; padding: 14px 16px; } .nm-open a { font-weight: 700; }

@@ -1219,6 +1219,11 @@ function renderJobPage(job, ctx) {
     applyLinks.map((l) => '<a class="' + l.cls + '" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>').join('') +
     '<a class="btn btn-ghost" href="/">' + T('⬅️ مباريات أخرى', 'Autres concours ➡️') + '</a></div></div>');
   lines.push('    </article>');
+  const exams = require('./namadij'), papers = exams.forJob(job);
+  if (papers.length) {
+    lines.push('    <section class="card"><h2 style="margin-top:0">' + T('نماذج امتحانات سابقة لنفس المباراة', 'Sujets des années précédentes pour ce concours') + '</h2><div class="lp-links">' +
+      papers.map(exams.jobLink).join('').replace(/\{\{t:([\s\S]*?)\|\|([\s\S]*?)\}\}/g, (m, ar, fr) => T(ar, fr)) + '</div></section>');
+  }
   const jobLinks = (heading, rows) => {
     if (rows.length) lines.push('    <section class="card"><h2 style="margin-top:0">' + heading + '</h2><ul class="related-list">' + jobListItems(rows, nowTs) + '</ul></section>');
   };

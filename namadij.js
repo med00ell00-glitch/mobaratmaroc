@@ -4,7 +4,7 @@
 // الأسئلة فـ namadij-data.js، وطريقة كتابتها مشروحة فأول الملف
 const DATA = require('./namadij-data');
 const { layout, t, t2 } = require('./documents');
-const { esc } = require('./seo');
+const { esc, loadJobs, expiryInfo } = require('./seo');
 const escHtml = esc;
 const { SECTORS } = require('./public/job-facets');
 
@@ -41,7 +41,7 @@ function renderBody(body) {
     if (line.startsWith('|')) { close(); (table = table || []).push(line.slice(1, -1).split('|').map((c) => esc(c.trim()))); continue; }
     endTable();
     let m;
-    if ((m = /^@(ar|fr)$/.exec(line))) { close(); if (sec) out += '</section>'; out += `<section lang="${m[1]}" dir="${m[1] === 'ar' ? 'rtl' : 'ltr'}">`; sec = true; }
+    if ((m = /^@(ar|fr|en|es)$/.exec(line))) { close(); if (sec) out += '</section>'; out += `<section lang="${m[1]}" dir="${m[1] === 'ar' ? 'rtl' : 'ltr'}">`; sec = true; }
     else if ((m = /^(##?) (.+)/.exec(line))) { close(); const h = m[1] === '#' ? 'h2' : 'h3'; out += `<${h}>${esc(m[2])}</${h}>`; }
     else if ((m = /^- (.+)/.exec(line))) item('dot', '', esc(m[1]));
     else if ((m = /^(\d+(?:\.\d+)*\.) (.+)/.exec(line))) { close(); out += `<p class="q"><b>${m[1]}</b> <span>${esc(m[2])}</span></p>`; }
@@ -99,7 +99,9 @@ ${FAQ.map((q) => `        <details><summary>${t2(q[0])}</summary><p>${t(q[1][0],
 
 function render(x, base) {
   const g = GROUPS.find((y) => y.s.key === x.s), d = when(x.date), year = x.date.slice(0, 4);
-  const near = g.list.filter((y) => y !== x).concat(LIST.filter((y) => y.s !== x.s)).slice(0, 4);
+  const fam = (y) => (y.t[1] === x.t[1] || y.id.replace(/-\d+$/, '') === x.id.replace(/-\d+$/, '') ? 0 : y.s === x.s ? 1 : 2); // نفس المباراة أولا، ثم نفس القطاع
+  const near = LIST.filter((y) => y !== x).sort((a, b) => fam(a) - fam(b)).slice(0, 4);
+  const now = Date.now(), open = loadJobs().filter((j) => j.papers && x.id.startsWith(j.papers) && !expiryInfo(j, now).expired);
   const coef = x.coef && t([].concat(x.coef).join(' ثم '), [].concat(x.coef).join(' puis '));
   const cell = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
   return layout(base, ROOT + '/' + x.id, {
@@ -120,7 +122,7 @@ function render(x, base) {
         ${renderBody(x.body)}
         <footer>${t('أعاد كتابته موقع mobaratmaroc.com من ورقة الامتحان، وليس وثيقة رسمية', 'Ressaisi par mobaratmaroc.com à partir de la feuille d’examen ; document non officiel')}</footer>
       </article>
-      <p class="dlegal">${ORIGIN}</p>
+${open.map((j) => `      <p class="card nm-open">📣 ${t('هذه المباراة مفتوحة للترشيح الآن:', 'Ce concours est ouvert en ce moment :')} <a href="/job/${encodeURIComponent(j.id)}" lang="ar" dir="auto">${esc(j.title)}</a></p>\n`).join('')}      <p class="dlegal">${ORIGIN}</p>
       <p class="dlegal">${CHANGED} ${t('وجدت خطأ في النقل؟ <a href="/contact.html">أخبرنا</a>.', 'Une erreur de saisie ? <a href="/contact.html">Signalez-la</a>.')}</p>
       <h2 class="cv-h2">${t('نماذج أخرى', 'Autres sujets')}</h2>
       <div class="nm-cs">${near.map(card).join('')}</div>
@@ -129,4 +131,8 @@ function render(x, base) {
   });
 }
 
-module.exports = { find, renderHub, render, renderBody, PATHS, LIST, GROUPS };
+// أوراق المباريات السابقة لإعلان معين (papers فـ jobs.json = بداية id الأوراق)
+const forJob = (job) => (job.papers ? LIST.filter((x) => x.id.startsWith(job.papers)) : []);
+const jobLink = (x) => `<a href="${ROOT}/${x.id}">📝 ${t2(x.sp)} (${x.date.slice(0, 4)})</a>`;
+
+module.exports = { forJob, jobLink, find, renderHub, render, renderBody, PATHS, LIST, GROUPS };
