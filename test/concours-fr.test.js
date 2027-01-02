@@ -45,6 +45,15 @@ test('the Arabic home targets "مباريات التوظيف" with its own Arabi
   }
 });
 
+test('the brand is also written "Mobarat Maroc", the way people search it', async () => {
+  for (const p of ['/', '/fr']) {
+    const html = await page(p);
+    assert.match(html, /<title>[^<]*Mobarat Maroc<\/title>/, p);
+    assert.match(html, /<h3>[^<]*Mobarat Maroc[^<]*<\/h3>/, p);
+  }
+  for (const p of ['/about.html', '/fr/about.html']) assert.match(await page(p), /<title>[^<]*Mobarat Maroc[^<]*<\/title>/, p);
+});
+
 test('organisations and roles are read from the Arabic listing', () => {
   const job = { org: 'وزارة الداخلية', title: 'وزارة الداخلية: 40 منصبا لمهندسين معماريين وتقنيين ومساعدين تقنيين' };
   assert.equal(C.orgFr(job), 'Ministère de l’Intérieur');

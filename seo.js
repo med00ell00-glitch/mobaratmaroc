@@ -547,7 +547,7 @@ function footerHtml(active) {
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
     '<button type="button" class="f-app" data-push-open hidden>🔔 ' + T('الإشعارات', 'Notifications') + '</button></nav>' +
-    '<p class="f-copy">© ' + yearOf() + ' ' + SITE_NAME + ' · ' + T('موقع مستقل غير تابع لأي جهة حكومية. الترشيح يتم حصريا عبر المواقع الرسمية.',
+    '<p class="f-copy">© ' + yearOf() + ' Mobarat Maroc (' + SITE_NAME + ') · ' + T('موقع مستقل غير تابع لأي جهة حكومية. الترشيح يتم حصريا عبر المواقع الرسمية.',
       'Site indépendant, sans lien avec l’administration. Les candidatures se font uniquement sur les sites officiels.') + '</p>' +
     '</div></footer>\n' +
     '<nav class="bottom-nav" aria-label="' + T('التنقل السريع', 'Navigation rapide') + '">' + bottom + '</nav>\n' + menuHtml() + '\n' +
@@ -609,6 +609,8 @@ function renderFrGuide(nowTs) {
     '<li><b>Vérifiez la liste des candidats convoqués</b> sur emploi-public.ma ou sur le site de l’administration.</li>' +
     '<li><b>Préparez les épreuves</b> avec les <a href="/namadij">sujets des anciens concours</a> et les <a href="/tests-psychotechniques">tests psychotechniques</a>.</li></ol>' +
     '<h2>Questions fréquentes</h2>' +
+    '<h3>Qu’est-ce que Mobarat Maroc ?</h3>' +
+    '<p>Mobarat Maroc (<a href="/about.html">' + SITE_NAME + '</a>) est un site marocain gratuit et indépendant consacré aux concours de recrutement au Maroc (« mobarat » veut dire « concours » en arabe). Sa seule adresse est www.mobaratmaroc.com.</p>' +
     '<h3>Quel est l’âge maximum pour passer un concours ?</h3>' +
     '<p>En général 45 ans à partir de l’échelle 10 et 40 ans en dessous. Certains secteurs, comme l’enseignement ou la sécurité, ont leur propre limite : c’est l’avis de concours qui compte. Voir <a href="/articles/age-conditions-concours-fonction-publique-maroc">l’âge limite et les conditions</a>.</p>' +
     '<h3>Où sont publiés les concours officiels ?</h3>' +
@@ -650,6 +652,8 @@ function renderArGuide(nowTs) {
     '<li><b>تابع لائحة المدعوين للاختبار</b> في بوابة emploi-public.ma أو في موقع الإدارة المعنية.</li>' +
     '<li><b>استعد للاختبارات</b> بالاعتماد على <a href="/namadij">نماذج المباريات السابقة</a> و<a href="/tests-psychotechniques">الاختبارات السيكوتقنية</a> و<a href="/articles/preparer-concours-emploi-maroc">دليل الاستعداد للمباراة</a>.</li></ol>' +
     '<h2>أسئلة شائعة حول مباريات التوظيف</h2>' +
+    '<h3>ما هو موقع Mobarat Maroc؟</h3>' +
+    '<p>Mobarat Maroc (<a href="/about.html">' + SITE_NAME + '</a>) موقع مغربي مجاني ومستقل متخصص في مباريات التوظيف بالمغرب: يلخص الإعلانات ويذكرك بآخر أجل. عنوانه الوحيد هو www.mobaratmaroc.com.</p>' +
     '<h3>ما السن القصوى للمشاركة في مباريات التوظيف؟</h3>' +
     '<p>القاعدة العامة هي 45 سنة ابتداء من السلم 10، و40 سنة تحت السلم 10. ولبعض القطاعات، مثل التعليم والأمن، سن خاصة بها، لذلك يبقى إعلان المباراة هو المرجع. التفاصيل في مقال <a href="/articles/age-conditions-concours-fonction-publique-maroc">السن القانونية وشروط المباريات</a>.</p>' +
     '<h3>أين تُنشر مباريات التوظيف الرسمية؟</h3>' +
