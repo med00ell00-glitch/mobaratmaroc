@@ -45,7 +45,7 @@ const isFr = () => cur.lang === 'fr';
 const T = (ar, fr) => (isFr() ? fr : ar);
 
 // روابط صفحات الموقع التي لها نسخة فرنسية
-const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|villes|secteurs|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|ville|secteur)\/[^"]*))"/g;
+const PAGE_LINK_RE = /href="(\/(?:#[^"]*|(?:articles|cv|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|villes|secteurs|wadaif-omomiya|offline|about\.html|contact\.html|privacy-policy\.html)?(?:[?#][^"]*)?|(?:job|articles|formations|namadij|tests-psychotechniques|documents|tableaux|presentations|soutenance|ville|secteur)\/[^"]*))"/g;
 
 function frPath(p) {
   return p === '/' ? '/fr' : '/fr' + p.replace(/^\/(?=[?#])/, '');
@@ -543,7 +543,7 @@ function footerHtml(active) {
     '<div class="f-brand"><b>' + SITE_NAME + '</b><p>' + T('كل مباريات التوظيف بالمغرب في مكان واحد: الشروط والوثائق وآخر أجل والرابط الرسمي. إعلانات جديدة باستمرار.',
       'Tous les concours de recrutement au Maroc au même endroit : conditions, documents, date limite et lien officiel. De nouvelles annonces régulièrement.') + '</p>' + socialHtml() + '</div>' +
     '<nav id="site-links" aria-label="' + T('روابط الموقع', 'Liens du site') + '"><a href="/">' + T('مباريات التوظيف', 'Concours Maroc ' + yearOf()) + '</a><a href="/articles">' + T('نصائح', 'Conseils') + '</a><a href="/namadij">' + T('نماذج امتحانات سابقة', 'Sujets d’anciens concours') + '</a><a href="/tests-psychotechniques">' + T('اختبارات سيكوتقنية', 'Tests psychotechniques') + '</a><a href="/formations">' + T('إجازة وماستر ودكتوراه', 'Licence, master, doctorat') + '</a><a href="/cv">' + T('إنشاء السيرة الذاتية', 'Créer mon CV') + '</a><a href="/documents">' + T('وثائق جاهزة', 'Documents prêts') + '</a><a href="/tableaux">' + T('صانع الجداول', 'Créer un tableau') + '</a><a href="/presentations">' + T('عروض PowerPoint', 'Présentations PowerPoint') + '</a><a href="/soutenance">' + T('التحضير للمناقشة', 'Préparer sa soutenance') + '</a>' +
-    '<a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
+    '<a href="/wadaif-omomiya">' + T('وظائف عمومية', 'Emploi public') + '</a><a href="/villes">' + T('المدن', 'Villes') + '</a><a href="/secteurs">' + T('القطاعات', 'Secteurs') + '</a>' +
     '<a href="/about.html">' + T('من نحن', 'Qui sommes-nous') + '</a><a href="/contact.html">' + T('اتصل بنا', 'Contact') + '</a><a href="/privacy-policy.html">' + T('سياسة الخصوصية', 'Confidentialité') + '</a>' +
     '<button type="button" class="f-app" data-app-install hidden>📲 ' + T('ثبّت التطبيق', 'Installer l’application') + '</button>' +
     '<button type="button" class="f-app" data-push-open hidden>🔔 ' + T('الإشعارات', 'Notifications') + '</button></nav>' +
@@ -601,7 +601,7 @@ function renderFrGuide(nowTs) {
     '<p>Liste mise à jour le ' + today + ' : <b>' + items.length + ' concours et recrutements où vous pouvez encore postuler</b>, classés par date limite. ' +
     'Ouvrez une annonce pour lire les conditions, les documents demandés et le lien officiel de candidature. Le détail des annonces est généralement en arabe, comme les avis publiés par les administrations.</p>' +
     (items.length ? '<ul class="guide-list">' + items.join('') + '</ul>' : '') +
-    '<p>Voir aussi les concours <a href="/villes">par ville</a> et <a href="/secteurs">par secteur</a>. Vous cherchez une licence, un master ou un doctorat ? Consultez le <a href="/formations">guide des formations universitaires</a>.</p>' +
+    '<p>Voir aussi les concours <a href="/villes">par ville</a>, <a href="/secteurs">par secteur</a> et <a href="/wadaif-omomiya">par diplôme dans l’emploi public</a>. Vous cherchez une licence, un master ou un doctorat ? Consultez le <a href="/formations">guide des formations universitaires</a>.</p>' +
     '<h2>Comment passer un concours de recrutement au Maroc ?</h2>' +
     '<ol><li><b>Lisez l’avis de concours</b> : grade, diplôme exigé, âge, nombre de postes, lieu et date des épreuves.</li>' +
     '<li><b>Préparez votre dossier</b> : copie du diplôme, copie de la carte nationale et les autres pièces citées dans l’avis. Voir <a href="/articles/documents-requis-concours-maroc">les documents demandés</a>.</li>' +
@@ -644,7 +644,7 @@ function renderArGuide(nowTs) {
     '<h2>مباريات التوظيف بالمغرب ' + yearOf(now) + ' حسب القطاع والمدينة</h2>' +
     '<p>لائحة محينة بتاريخ ' + today + '. تجد في كل إعلان الشروط والوثائق المطلوبة وآخر أجل وطريقة الترشيح.</p>' +
     arGuideLinks('sector', now) + arGuideLinks('city', now) +
-    '<p>تصفح أيضا <a href="/secteurs">كل القطاعات</a> و<a href="/villes">كل المدن</a>. وإذا كنت تبحث عن إجازة أو ماستر أو دكتوراه، فاطلع على <a href="/formations">دليل التكوينات الجامعية</a>.</p>' +
+    '<p>تصفح أيضا <a href="/wadaif-omomiya">وظائف عمومية وحكومية حسب الشهادة</a> و<a href="/secteurs">كل القطاعات</a> و<a href="/villes">كل المدن</a>. وإذا كنت تبحث عن إجازة أو ماستر أو دكتوراه، فاطلع على <a href="/formations">دليل التكوينات الجامعية</a>.</p>' +
     '<h2>كيف تشارك في مباراة توظيف؟</h2>' +
     '<ol><li><b>اقرأ الإعلان كاملا</b>: الدرجة، والشهادة المطلوبة، والسن، وعدد المناصب، وتاريخ الاختبارات ومكانها.</li>' +
     '<li><b>جهز ملفك مبكرا</b>: نسخة من الشهادة ونسخة من البطاقة الوطنية وباقي الوثائق المذكورة في الإعلان. اطلع على <a href="/articles/documents-requis-concours-maroc">الوثائق المطلوبة عادة</a>.</li>' +
@@ -1852,9 +1852,69 @@ function renderLandingHub(kind, base, nowTs) {
   }).replace('  </style>', LANDING_CSS + '\n  </style>');
 }
 
+/* ---------- وظائف عمومية وحكومية: المباريات المفتوحة مرتبة حسب الشهادة ---------- */
+
+// شركات خاصة قد يصنفها التخمين ضمن قطاع عمومي: لا تدخل صفحة الوظائف العمومية
+const PRIVATE_ORG_RE = /إنوي|\binwi\b/i;
+const PUBLIC_LEVELS = [
+  ['nobac', 'بشهادة التأهيل المهني أو دون باكالوريا', 'sans bac ou avec un diplôme de qualification'],
+  ['bac', 'بدبلوم تقني أو بمستوى الباكالوريا', 'avec un diplôme de technicien ou le niveau bac'],
+  ['bac2', 'بدبلوم تقني متخصص (باك+2)', 'avec un diplôme de technicien spécialisé (bac+2)'],
+  ['licence', 'بالإجازة (باك+3)', 'avec une licence (bac+3)'],
+  ['master', 'بالماستر أو دبلوم مهندس (باك+5)', 'avec un master ou un diplôme d’ingénieur (bac+5)'],
+  ['doctorat', 'بالدكتوراه', 'avec un doctorat'],
+  ['', 'بشهادات مختلفة حسب المنصب', 'avec un diplôme variable selon le poste']
+];
+
+function publicJobs(nowTs) {
+  return listedJobs(loadJobs(), nowTs).filter((r) => openRecruit(r) && JobFacets.sectorOf(r.job).key !== 'other' &&
+    !PRIVATE_ORG_RE.test(r.job.org + ' ' + r.job.title) && !ConcoursFr.isInternal(r.job));
+}
+
+function renderPublicJobs(base, nowTs) {
+  const now = nowTs || Date.now();
+  const year = yearOf(now);
+  const rows = publicJobs(now).sort((a, b) => String(a.job.deadline || '9').localeCompare(String(b.job.deadline || '9')));
+  const groups = PUBLIC_LEVELS.map(([key, ar, fr]) => ({
+    id: 'niveau-' + (key || 'autres'), label: T(ar, fr),
+    rows: rows.filter((r) => { const l = JobFacets.levelsOf(r.job); return key ? l.some((x) => x.key === key) : !l.length; })
+  })).filter((g) => g.rows.length);
+  const name = T('وظائف عمومية وحكومية', 'Emploi public');
+  const body = '    <nav class="crumbs" aria-label="' + T('مسار التصفح', 'Fil d’Ariane') + '"><a href="/">' + T('المباريات', 'Concours') + '</a> › ' + name + '</nav>\n' +
+    '    <section class="card"><p class="lp-intro">' + T(
+      'تجد هنا الوظائف العمومية والحكومية المفتوحة للترشيح حاليا في الوزارات والجماعات الترابية والمستشفيات والجامعات والمؤسسات والمقاولات العمومية، مرتبة حسب الشهادة ثم حسب آخر أجل. اختر شهادتك:',
+      'Retrouvez ici les emplois publics ouverts aux candidatures dans les ministères, communes, hôpitaux, universités, établissements et entreprises publics, classés par diplôme puis par date limite. Choisissez votre diplôme :') + '</p>' +
+    '<div class="lp-links">' + groups.map((g) => '<a href="#' + g.id + '">🎓 ' + esc(g.label.charAt(0).toUpperCase() + g.label.slice(1)) + '<b>' + g.rows.length + '</b></a>').join('') + '</div>' +
+    '<p class="lp-intro">' + T('قد يظهر الإعلان الواحد تحت أكثر من شهادة إذا كان يضم مناصب مختلفة. تأكد دائما من الشهادة والتخصص المطلوبين في الإعلان.',
+      'Une même annonce peut apparaître sous plusieurs diplômes si elle regroupe des postes différents. Vérifiez toujours le diplôme et la spécialité exigés dans l’annonce.') + '</p></section>\n' +
+    groups.map((g) => '    <section class="card" id="' + g.id + '"><h2 style="margin-top:0">' + T('وظائف عمومية ', 'Emplois publics ') + esc(g.label) + '</h2><ul class="related-list">' + jobListItems(g.rows, now) + '</ul></section>\n').join('') +
+    (groups.length ? '' : '    <section class="card"><p class="lp-intro">' + T('لا توجد حاليا وظيفة عمومية مفتوحة للترشيح.', 'Aucun emploi public ouvert pour le moment.') + '</p></section>\n') +
+    '    <section class="card"><h2 style="margin-top:0">' + T('أسئلة شائعة حول الوظائف العمومية', 'Questions fréquentes sur l’emploi public') + '</h2>' +
+    '<h3>' + T('ما الفرق بين الوظائف العمومية والوظائف الحكومية؟', 'Fonction publique ou établissement public : quelle différence ?') + '</h3>' +
+    '<p class="lp-intro">' + T('تستعمل العبارتان غالبا بالمعنى نفسه في الإعلانات. والمهم هو الجهة المشغلة: موظفو إدارات الدولة يخضعون للنظام الأساسي العام للوظيفة العمومية (الظهير الشريف رقم 1.58.008)، أما المؤسسات والمقاولات العمومية فلها في الغالب أنظمة خاصة بها، فاقرأ شروط كل إعلان.',
+      'Les fonctionnaires de l’État relèvent du statut général de la fonction publique (dahir n° 1.58.008). Les établissements et entreprises publics ont le plus souvent leur propre statut : lisez les conditions de chaque annonce.') + '</p>' +
+    '<h3>' + T('كيف يتم التوظيف في الوظيفة العمومية؟', 'Comment se fait le recrutement dans la fonction publique ?') + '</h3>' +
+    '<p class="lp-intro">' + T('أساسا عن طريق المباراة، ضمانا للمساواة بين المترشحين. اطلع على <a href="/articles/concours-ecrit-ou-selection-sur-dossier">الفرق بين الاختبار والانتقاء على أساس الملف</a> وعلى <a href="/articles/documents-requis-concours-maroc">الوثائق المطلوبة عادة</a>.',
+      'Principalement par concours, pour garantir l’égalité entre les candidats. Voir <a href="/articles/documents-requis-concours-maroc">les documents demandés</a>.') + '</p>' +
+    '<h3>' + T('ما الدرجة والسلم المناسبان لشهادتي؟', 'Quel grade et quelle échelle pour mon diplôme ?') + '</h3>' +
+    '<p class="lp-intro">' + T('تجد الجواب في مقال <a href="/articles/grades-echelles-fonction-publique-maroc">الدرجة والسلم في الوظيفة العمومية</a>، والأجور في مقال <a href="/articles/salaire-fonction-publique-maroc-2027">أجور الوظيفة العمومية 2027</a>.',
+      'Voir <a href="/articles/grades-echelles-fonction-publique-maroc">grades et échelles de la fonction publique</a> et <a href="/articles/salaire-fonction-publique-maroc-2027">les salaires 2027</a>.') + '</p>' +
+    '<h2>' + T('🏢 المباريات حسب القطاع', '🏢 Concours par secteur') + '</h2>' + landingLinks('sector', landingCounts('sector', now), '') + '</section>';
+  return shell({
+    title: T('وظائف عمومية وحكومية بالمغرب ' + year + ' حسب الشهادة', 'Emploi public au Maroc ' + year + ' : offres par diplôme') + ' - ' + SITE_NAME,
+    description: T('وظائف عمومية ووظائف حكومية مفتوحة للترشيح بالمغرب ' + year + ': ابحث حسب شهادتك، من التأهيل المهني إلى الدكتوراه، مع الشروط وآخر أجل.',
+      'Emplois publics ouverts au Maroc en ' + year + ' : cherchez selon votre diplôme, du niveau bac au doctorat, avec conditions et date limite.'),
+    base,
+    path: '/wadaif-omomiya',
+    active: 'jobs',
+    band: { title: '🏛️ ' + T('وظائف عمومية وحكومية بالمغرب ' + year, 'Emploi public au Maroc ' + year), sub: T('اختر شهادتك واطلع على الوظائف المفتوحة', 'Choisissez votre diplôme et découvrez les postes ouverts') },
+    body
+  }).replace('  </style>', LANDING_CSS + '\n    [id^="niveau-"] { scroll-margin-top: 76px; }\n    .lp-links + .lp-intro { margin-top: 14px; }\n    .card h3 { margin: 18px 0 2px; font-size: 16.5px; }\n  </style>');
+}
+
 // روابط الصفحات اللي فيها مباريات (للـ sitemap)
 function landingSitemapPaths(nowTs) {
-  const out = ['/villes', '/secteurs'];
+  const out = ['/villes', '/secteurs', '/wadaif-omomiya'];
   const cc = landingCounts('city', nowTs);
   LANDING_CITIES.forEach((c) => { if (landingIndexable('city', cc[c.key] ? cc[c.key].all : 0)) out.push(cityPath(c)); });
   const sc = landingCounts('sector', nowTs);
@@ -1938,6 +1998,7 @@ module.exports = {
   sectorPath,
   renderLandingPage,
   renderLandingHub,
+  renderPublicJobs,
   HIDE_AFTER_DAYS,
   loadJobs,
   findJob,
