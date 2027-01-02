@@ -368,6 +368,7 @@ page('/articles/:slug', (req, res) => {
 // صفحات المدن والقطاعات: /ville/marrakech ، /secteur/sante ، والصفحات الجامعة /villes و /secteurs
 page('/villes', (req) => seo.renderLandingHub('city', baseUrl(req), Date.now()));
 page('/secteurs', (req) => seo.renderLandingHub('sector', baseUrl(req), Date.now()));
+page('/wadaif-omomiya', (req) => seo.renderPublicJobs(baseUrl(req), Date.now()));
 page('/ville/:slug', (req, res) => {
   const city = seo.cityBySlug(req.params.slug);
   return city ? seo.renderLandingPage('city', city, baseUrl(req), Date.now()) : notFound(req, res);
